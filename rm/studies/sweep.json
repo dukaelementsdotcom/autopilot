@@ -1,0 +1,85 @@
+{
+ "at": "2026-11-28 20:12",
+ "gridSize": 640,
+ "folds": [],
+ "design": "see the docstring of rm/sweep.py",
+ "trialsCounted": 1920,
+ "trainQualified": 39,
+ "top5": [
+  {
+   "config": "m50 s2.0 start2% floor1% cap24h",
+   "trainMedianMonthly%": 16.44,
+   "test": {
+    "trades": 32,
+    "monthly%": 1.33,
+    "maxDrawdown%": 35.6,
+    "win%": 53.1,
+    "endEquityX": 1.051
+   }
+  },
+  {
+   "config": "m35 s2.0 start2% floor0% cap24h",
+   "trainMedianMonthly%": 13.73,
+   "test": {
+    "trades": 33,
+    "monthly%": 1.7,
+    "maxDrawdown%": 23.7,
+    "win%": 54.5,
+    "endEquityX": 1.065
+   }
+  },
+  {
+   "config": "m35 s2.0 start2% floor1% cap24h",
+   "trainMedianMonthly%": 13.35,
+   "test": {
+    "trades": 32,
+    "monthly%": 1.48,
+    "maxDrawdown%": 25.8,
+    "win%": 53.1,
+    "endEquityX": 1.057
+   }
+  },
+  {
+   "config": "m20 s2.0 start2% floor0% cap24h",
+   "trainMedianMonthly%": 8.84,
+   "test": {
+    "trades": 33,
+    "monthly%": 1.28,
+    "maxDrawdown%": 13.9,
+    "win%": 54.5,
+    "endEquityX": 1.049
+   }
+  },
+  {
+   "config": "m35 s2.0 start4% floor1% cap12h",
+   "trainMedianMonthly%": 8.52,
+   "test": {
+    "trades": 36,
+    "monthly%": -0.28,
+    "maxDrawdown%": 28.7,
+    "win%": 41.7,
+    "endEquityX": 0.989
+   }
+  }
+ ],
+ "candidate": {
+  "config": "m50 s2.0 start2% floor1% cap24h",
+  "params": {
+   "margin": 0.5,
+   "stopx": 2.0,
+   "start": 0.02,
+   "floor": 0.01,
+   "cap": 24
+  },
+  "trainMedianMonthly%": 16.44,
+  "test": {
+   "trades": 32,
+   "monthly%": 1.33,
+   "maxDrawdown%": 35.6,
+   "win%": 53.1,
+   "endEquityX": 1.051
+  },
+  "graduated": true,
+  "verdict": "GRADUATES as the universal candidate (still needs live paper proof)"
+ }
+}
