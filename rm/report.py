@@ -201,7 +201,7 @@ $("kpi").innerHTML=k.map(([a,b,c])=>`<div class="card"><div class="mute">${a}</d
   ${path?`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:60px;margin-top:6px"><path d="${path}" fill="none" stroke="var(--${p[p.length-1][1]>=A.start?"good":"bad"})" stroke-width="2"/></svg><div class="mute" style="font-size:12px">closed trades only${A.open.length?"; open trades are counted in the value above":""}</div>`:'<div class="mute" style="font-size:13px;margin-top:6px">Chart appears after the first closed trade.</div>'}
   <a href="#accounts" data-go="accounts" style="font-size:13px;color:var(--acc)">See trades →</a></div>`};
  $("minis").innerHTML=mini(D.referee&&D.referee.acct,"Arbiter (10x)")+mini(A1,"Binance demo: real orders (1:1 copy)")})();
-(()=>{const fmt=x=>x==null?"–":(x>=100?x.toLocaleString(undefined,{maximumFractionDigits:2}):Number(x.toPrecision(5)));const when=s=>s?new Date(s*1000).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):"–";
+(()=>{const fmt=x=>x==null?"–":(x>=100?x.toLocaleString(undefined,{maximumFractionDigits:2}):Number(x.toPrecision(5)));const when=s=>s?new Date(s*1000).toLocaleString("en-GB", {timeZone:"UTC",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})+" UTC":"–";
  const S=D.signals||[],L=D.live||{};const age=D.newest?Math.round((Date.now()/1000-D.newest-3600)/60):null;
  const fresh=L.coins?`Live data from Binance (via our own relay server), newest complete hour closed ${age!=null?Math.max(0,age-60)+" min ago":"?"}. These are signals from the research rules that the best-rule account trades, <b>not</b> the referee's decisions (those are on the Accounts tab).`:`<span style="color:var(--warn)">The live relay is not connected yet: data is about a day behind, so these signals are too late to trade.</span>`;
  $("signals").innerHTML=`<p class="mute" style="font-size:13px">${fresh} Entries fired in the last 3 hours by the rules the accounts are trading. Paper only: this is not financial advice.</p>`+
@@ -229,7 +229,7 @@ ${t.certChecks?`<details><summary>undeniable-edge checklist</summary><ul>${Objec
 ${t.evidence?`<div class="nums">evidence by year (trades · avg as traded): ${Object.entries(t.evidence).map(([y,v])=>`<span style="color:var(--${v[1]>=0?"good":"bad"})">${y}: ${v[0]} · ${v[1]>0?"+":""}${v[1]}%</span>`).join(" &nbsp; ")}${(()=>{const e=Object.entries(t.evidence),n=e.reduce((a,[,v])=>a+v[0],0),old=e.filter(([y])=>+y<2023).reduce((a,[,v])=>a+v[0],0);return n&&old/n<0.15?' <span class="tag near">young evidence: mostly 2023+</span>':""})()}</div>`:""}
 ${t.signals?.length?`<div class="nums">recent signals: ${t.signals.map(s=>`${s.side} ${s.coin} @ ${s.px} (${new Date(s.t*1000).toISOString().slice(5,16).replace("T"," ")})`).join(" · ")}</div>`:""}</details></div>`;
 const T=D.trades||[];const fmt=x=>x==null?"–":(x>=100?x.toLocaleString(undefined,{maximumFractionDigits:2}):Number(x.toPrecision(5)));
-const when=s=>s?new Date(s*1000).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):"–";
+const when=s=>s?new Date(s*1000).toLocaleString("en-GB", {timeZone:"UTC",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})+" UTC":"–";
 const sum=a=>a.reduce((x,r)=>x+r.usd,0);
 const grp=ty=>{const a=T.filter(r=>r.type==ty);const w=a.filter(r=>r.usd>0).length;return [a.length,w,sum(a)]};
 const [ln,lw,lu]=grp("live"),[en,ew,eu]=grp("exam"),[on,,ou]=grp("open");
@@ -532,8 +532,9 @@ setInterval(()=>{fetch("summary.json?"+Date.now()).then(r=>r.json()).then(x=>{if
  $("chalpos").innerHTML=`<details class="card" style="margin-top:10px"><summary><b>Contestants' open positions</b> <span class="mute">(${ks.reduce((a,k)=>a+O[k].length,0)} in ${ks.length} shadow accounts; paper only)</span></summary>${ks.map(k=>`<div style="margin-top:10px"><div class="mute" style="font-size:12.5px"><b>${esc(k)}</b></div>${O[k].map(p=>posCard(p,10,"chal-"+k)).join("")}</div>`).join("")}</details>`})();
 (()=>{const R=D.referee||{},C=R.chal||{},S=R.chalScores||{},rej=R.chalRejected||{},W=R.witnesses||{},ch=R.champ||{},f2=x=>x==null?"–":x;
  const rows=Object.entries(C).map(([n,c])=>{const s=S[n]||{},me=s.me||{},cp=s.champion||{};
-  const few=(s.bets||0)<10;
-  const score=c.kind==="policy"&&me.growth!=null?`return since start ${me.growth>=0?"+":""}${me.growth}% (champion ${cp.growth>=0?"+":""}${cp.growth}%) · ${me.trades} closed trade${me.trades==1?"":"s"}`
+  const few=(s.bets||0)<10, ax=((D.referee||{}).focus||{})[n];
+  const gr=ax&&ax.start?Number(((ax.equity/ax.start-1)*100).toFixed(2)):me.growth;                 // the same equity as this account's card above
+  const score=c.kind==="policy"&&gr!=null?`return since start ${gr>=0?"+":""}${gr}% (champion ${cp.growth>=0?"+":""}${cp.growth}%) · ${me.trades} closed trade${me.trades==1?"":"s"}`
    :me.ll!=null&&!few?`odds error ${me.ll} (champion ${cp.ll}) · Grade A calls/day ${me.aPerDay} (champion ${cp.aPerDay}) · profit/day ${me.profitPerDay}% (champion ${cp.profitPerDay}%)`
    :me.ll!=null?`too few bets to compare yet (${s.bets||0} of 10)`:"collecting its first scored candidates";
   const age=c.born?Math.max(0,Math.round((Date.now()-Date.parse(c.born.replace(" ","T")+"Z"))/864e5)):null;
@@ -796,7 +797,7 @@ if(!reduce){try{new IntersectionObserver(en=>{vis=en[0].isIntersecting}).observe
 // times written as "YYYY-MM-DD HH:MM UTC" are shown in the viewer's own time zone
 try{const re=/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::\d{2})? UTC/g;const t1=new RegExp(re.source);const tz=(new Intl.DateTimeFormat(undefined,{timeZoneName:"short"}).formatToParts(new Date()).find(x=>x.type==="timeZoneName")||{}).value||"";
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)?NodeFilter.FILTER_REJECT:t1.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP});const ns=[];while(w.nextNode())ns.push(w.currentNode);
- ns.forEach(n=>{n.nodeValue=n.nodeValue.replace(re,(m,y,mo,d,h,mi)=>new Date(Date.UTC(+y,+mo-1,+d,+h,+mi)).toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})+" "+tz)})}catch(e){console.log("localtime",e)}
+ ns.forEach(n=>{n.nodeValue=n.nodeValue.replace(re,(m,y,mo,d,h,mi)=>new Date(Date.UTC(+y,+mo-1,+d,+h,+mi)).toLocaleString("en-GB",{timeZone:"UTC",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})+" UTC")})}catch(e){console.log("localtime",e)}
 </script></body></html>"""
 
 def _trades(mem, J, log=print):
