@@ -856,6 +856,9 @@ def _online_interact_update(R, side, fams, base, y, prob):
     oi["n"] = int(oi.get("n", 0)) + 1
 
 # ── shadow book: every A/B call on BOTH sides is scored against what really happened (live, out-of-sample) ────────────
+REG_ON_MOVES = 15      # independent market moves in a regime before a side is switched on there
+REG_OFF_MOVES = 30     # ... and before it is switched off there (the same bar we use to judge anything)
+
 def side_live(R, name, sd, reg=None):
     """a side trades if its exams passed, unless its own live shadow record has since proven otherwise (either way).
     The most specific evidence wins: its live record in THIS market regime, then its overall live record, then its exams.
@@ -1023,9 +1026,11 @@ def adapt(R):
             if x["side"] == name and x.get("reg"): byreg.setdefault(x["reg"], []).append(x)
         for reg, d in byreg.items():
             d = _moves(d[-150:])
-            if len(d) < 8: continue
+            if len(d) < REG_ON_MOVES: continue                              # too few independent moves: the overall record decides
             hit = np.mean([x["y"] for x in d]); be = np.mean([x["be"] for x in d]); avg = np.mean([x["ret"] for x in d])
-            rov.setdefault(name, {})[reg] = {"live": bool(avg > 0 and hit >= be), "n": len(d), "hit": round(float(hit), 3), "be": round(float(be), 3), "avg": round(float(avg) * 100, 3)}
+            live = bool(avg > 0 and hit >= be)
+            if not live and len(d) < REG_OFF_MOVES: continue                # switching a side OFF needs 30 moves (was 8): a thin losing record must not silence a side
+            rov.setdefault(name, {})[reg] = {"live": live, "n": len(d), "hit": round(float(hit), 3), "be": round(float(be), 3), "avg": round(float(avg) * 100, 3)}
     R["adapt"] = ad; R["regimeOverride"] = rov
 
 
