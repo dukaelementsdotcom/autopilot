@@ -34,7 +34,8 @@ def digest():
         except Exception: pass
     goals = (_load("goals.json") or {}).get("ladder") or []
     wish = [f"{w.get('name')} [{w.get('status')}, {w.get('cost')}]" for w in ((_load("data_wishlist.json") or {}).get("items") or [])]
-    return {"liveReferee": _small(ref, 900), "agentIdeasTried": ideas_, "goalLadder": _small(goals, 400), "dataWishlist": wish}
+    board = [f"{i.get('name')} [{i.get('status')}] needs {i.get('needs')}" for i in ((_load("idea_board.json") or {}).get("ideas") or [])]
+    return {"liveReferee": _small(ref, 900), "agentIdeasTried": ideas_, "goalLadder": _small(goals, 400), "dataWishlist": wish, "ideaBoard": board}
 
 PROMPT = """You are the planner for Volvox, an autonomous PAPER crypto futures system (hourly bars, 40 liquid coins). A locked judge promotes a trader only on live evidence; contestants race in shadow accounts.
 You never decide anything: you only propose what to test next, in order of expected value. The owner's goals (targets, not rules): consistent compounding, a real verifiable edge on both sides, shorts that work in any market, then bigger size once proven.

@@ -159,7 +159,7 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <details><summary>Idea families explored</summary><div class="scroll"><table id="fam"></table></div></details>
 </section>
 
-<section data-tab="roadmap"><h2>Build board</h2><p class="mute">What is built, what comes next, and what is waiting for evidence. Updated with every build.</p><div id="roadmap" class="card rm"></div></section>
+<section data-tab="roadmap"><h2>Build board</h2><p class="mute">What is built, what comes next, and what is waiting for evidence. Updated with every build.</p><div id="roadmap" class="card rm"></div><div id="ideaBoard" class="card" style="margin-top:12px"></div></section>
 <section data-tab="help">
 <h2>How to read this page</h2>
 <div class="card">
@@ -626,6 +626,10 @@ $("died").innerHTML=lst(D.died_live)||'<p class="mute">None.</p>';
 $("lessons").innerHTML=D.lessons.length?"<ul>"+D.lessons.map(l=>`<li>${esc(l)}</li>`).join("")+"</ul>":'<p class="mute">The AI researcher writes lessons once a week (needs the GROQ_API_KEY secret).</p>';
 $("fam").innerHTML="<tr><th>family</th><th>tests</th><th>best t</th><th>survivors</th></tr>"+D.families.map(f=>`<tr><td>${esc(f[0])}</td><td>${f[1]}</td><td>${f[2]}</td><td>${f[3]}</td></tr>`).join("");
 $("runs").innerHTML="<tr><th>run (UTC)</th><th>tested</th><th>result</th><th>new validated</th><th>secs</th></tr>"+D.runs.map(r=>`<tr><td>${esc(r.at)}</td><td>${r.tested}</td><td>${esc(Object.entries(r.counts).map(([a,b])=>a+" "+b).join(", "))}</td><td>${r.validated}</td><td>${r.secs}</td></tr>`).join("");
+// Idea board: strategy ideas waiting to be tested (rm/idea_board.json)
+(()=>{const ib=D.ideaBoard; const el=$("ideaBoard"); if(!el) return; if(!ib){el.innerHTML='';return;}
+  el.innerHTML=`<h3>Idea board: strategies to test</h3><p class="mute" style="font-size:13px">${esc(ib.note||"")}</p><div class="scroll"><table><thead><tr><th>Idea</th><th>Needs</th><th>Status</th><th>Rule</th></tr></thead><tbody>${(ib.ideas||[]).map(i=>`<tr><td><b>${esc(i.name)}</b></td><td class="mute">${esc(i.needs)}</td><td><span class="tag">${esc(i.status)}</span></td><td style="font-size:13px">${esc(i.rule)}</td></tr>`).join("")}</tbody></table></div>`;})();
+
 // Regime & Blitz renderer (redesigned Nov 28: every number says what it is and whether it has been tested)
 (function(){
   const esc2 = s => String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -925,6 +929,10 @@ def write(mem, J=None, log=print):
     d["twins"] = [{"text": t.get("plain") or t["text"], "of": t.get("twinOf")} for t in mem["tests"].values() if t["status"] == "twin"][:40]
     d["regimeVotes"] = mem.get("regimeVotes")
     d["blitz"] = mem.get("blitz")
+    try:
+        import json as _jj, os as _oo
+        d["ideaBoard"] = _jj.load(open(_oo.path.join(_oo.path.dirname(__file__), "idea_board.json")))  # strategy ideas waiting to be tested
+    except Exception: d["ideaBoard"] = None
     try:                                                   # the regime composite's backtest (rm/regime_backtest.py): shown next to it, always
         import json as _j, os as _o
         d["regimeBacktest"] = _j.load(open(_o.path.join(_o.path.dirname(__file__), "studies", "regime_backtest.json")))
