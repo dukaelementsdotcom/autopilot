@@ -11,6 +11,7 @@ from . import config as C
 
 START = 500.0
 HOUR = 3600
+MAX_STOP_LOSS = 0.35          # the most a full stop may cost, as a share of the margin: leverage follows the stop, not the other way round
 MARGINS = (0.2, 0.5, 0.9)
 EXITS = {"scalp": {"tgt": 0.01125, "stopx": 1.0, "hold": 12}, "std": {"tgt": 0.02, "stopx": 1.0, "hold": 48}, "wide": {"tgt": 0.05, "stopx": 1.5, "hold": 48}}
 VERSION = 3
@@ -54,7 +55,7 @@ def _step_arm(key, cfg, state, candles, signals, t_now):
         for sg in signals:
             df = candles.get(sg["coin"])
             if df is None or len(df) == 0: continue
-            if cfg["kind"] == "grid": sl = float(np.clip(sg["stop"] * cfg["stopx"], 0.008, 0.08)); lev = int(max(1, min(20, 0.8 // sl)))
+            if cfg["kind"] == "grid": sl = float(np.clip(sg["stop"] * cfg["stopx"], 0.008, 0.08)); lev = int(max(1, min(20, MAX_STOP_LOSS // sl)))   # a full stop costs at most MAX_STOP_LOSS of the margin (was 80%, which made every loss a near-wipeout)
             else: sl, lev = cfg["sl"], cfg["lev"]
             margin = state["cash"] * cfg["margin"]
             if margin < 5.0: continue
