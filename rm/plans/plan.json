@@ -1,38 +1,38 @@
 {
  "model": "openai/gpt-oss-120b",
- "headline": "Short edge still only seen in falling markets; we need to map when it works and try a modest long reversal idea",
+ "headline": "Shorts are still the only live edge, we need focused tests on when each edge works and a first credible long signal",
  "items": [
   {
-   "title": "short regime split test",
-   "why": "Checks whether the short edge survives in both down\u2011wild and down\u2011calm periods",
-   "how": "Run two parallel short shadow accounts, one gated on down\u2011wild regime and one on down\u2011calm, using the existing short signal",
+   "title": "Previous\u2011day high/low sweep and reclaim",
+   "why": "Seen in down markets; a short entry after price sweeps the prior\u2011day low and then reclaims could capture the exhaustion phase",
+   "how": "Run a back\u2011test on the last 6\u202fmonths of hourly data, filtering for down\u2011calm regimes, flagging bars that breach the prior\u2011day low and then move back above it within the next two bars",
    "cost": "free"
   },
   {
-   "title": "short exhaustion timing",
-   "why": "Determines if the edge depends on price exhaustion rather than just direction",
-   "how": "Add a filter to a short contestant to fire only after a 5% move within the hour and compare results with a version without the filter",
+   "title": "Opening\u2011range breakout by session",
+   "why": "A classic long entry that may reveal a usable edge in rising markets where we currently have none",
+   "how": "Compute the first 30\u2011minute range for each UTC session, then test long entries on a breakout above that range, evaluating performance per regime",
    "cost": "free"
   },
   {
-   "title": "short entry window",
-   "why": "Order\u2011book depth is hourly, so entry timing may affect execution quality",
-   "how": "Create two short contestants that use the same signal but enter in the first 10 minutes of the hour versus the last 10 minutes",
+   "title": "20\u2011bar Donchian channel breakout",
+   "why": "Breakouts from a 20\u2011hour channel could work on both sides; testing will show which regime and side is favorable",
+   "how": "Back\u2011test both long and short entries when price exceeds the upper or lower Donchian band, adding a simple volatility filter, using existing price data",
    "cost": "free"
   },
   {
-   "title": "long bounce after crash",
-   "why": "A simple reversal after a sharp drop might provide a usable long edge",
-   "how": "Run a long contestant that opens only after a >4% drop in an hour and a subsequent price bounce in the next 15 minutes",
+   "title": "Volatility\u2011squeeze breakout (short focus)",
+   "why": "A compressed volatility period followed by an expansion often precedes sharp moves; shorting the breakout may work in down\u2011wild regimes",
+   "how": "Identify periods where Bollinger\u2011Band width falls below the 10th percentile for three consecutive bars and then price breaks lower; back\u2011test on hourly data",
    "cost": "free"
   },
   {
-   "title": "tick\u2011level book",
-   "why": "Hourly depth hides spoofing and slippage; finer data could improve signal reliability",
-   "how": "Purchase a month of tick\u2011level order\u2011book history for the top 40 coins and store it for offline analysis",
-   "cost": "paid"
+   "title": "Funding\u2011rate extreme with price stretch (short)",
+   "why": "High positive funding rates indicate strong long bias; pairing that with price stretched far above recent VWAP may signal a short reversal",
+   "how": "Combine collected funding data with price VWAP calculations; back\u2011test short entries when funding >90th percentile and price is >2\u202f% above VWAP, segmented by regime",
+   "cost": "free"
   }
  ],
- "at": "2026-11-22 06:11 UTC",
+ "at": "2026-11-29 05:10 UTC",
  "note": "A suggestion list only. Nothing here changes a setting or places a trade; the live race decides."
 }
