@@ -48,7 +48,8 @@ def main():
         w = walk(cache[coin], int(c["t"]), float(px), sd, float(stop))
         if w is None: continue
         hr = int((int(c["t"]) // HOUR) % 24)
-        rows.append({"fav": w[0], "close": w[1], "stopped": w[2], "mom2": float(w[3]), "hour": hr, "reg": c.get("reg") or "unknown", "side": "long" if sd > 0 else "short"})
+        rows.append({"fav": w[0], "close": w[1], "stopped": w[2], "mom2": float(w[3]), "hour": hr, "reg": c.get("reg") or "unknown", "side": "long" if sd > 0 else "short",
+                     "grade": c.get("grade") or "none", "stop": float(stop)})
     n = len(rows)
     out = {"calls": n, "note": "hypothetical live calls scored on the hourly path; no fills; a hypothesis to test forward", "reach": {}, "hazard": {}, "timeClose": {}, "bySession": {}, "byRegime": {}, "bySide": {}}
     if n < 100:
@@ -75,6 +76,8 @@ def main():
         return R, {str(h + 1): tc[h] for h in SHOW}
     out["reach"], out["timeClose"] = block(rows)
     out["veto"] = veto_study(rows)
+    out["capStopAware"] = cap_study(rows)
+    out["grades"] = grade_study(rows)
     for name, a, b in SESS:
         sub = [r for r in rows if a <= r["hour"] < b]
         if len(sub) >= 100: out["bySession"][name] = {"calls": len(sub), "timeClose_pct": block(sub)[1]}
@@ -101,6 +104,36 @@ def veto_study(rows):
             g["vetoed" if r["mom2"] >= 0.02 else "not_vetoed"].append(further)
         out[name] = {k: {"calls": len(v), "meanFurther12hPct": round(float(np.mean(v)), 3) if v else None,
                          "share2pctPlus": round(float(np.mean([x >= 2 for x in v])), 3) if v else None} for k, v in g.items()}
+    return out
+
+def net_at(r, h):
+    """net return of a call closed at the close of hour h (1-based), stop first, after the round-trip fee. Stopped calls count as the full stop."""
+    if r["stopped"][h - 1]: return -r["stop"] - C.FEE
+    v = r["close"][h - 1]
+    return None if np.isnan(v) else float(v) - C.FEE
+
+def _summ(vals):
+    v = [x for x in vals if x is not None]
+    if not v: return {"calls": 0}
+    a = np.array(v) * 100
+    return {"calls": len(v), "meanNetPct": round(float(a.mean()), 3), "winPct": round(float((a > 0).mean() * 100), 1)}
+
+def cap_study(rows):
+    """stop-aware, fee-aware: what a time cap does to the net result (same calls, same stop; only the duration differs)"""
+    out = {}
+    for name, sub in (("all", rows), ("short", [r for r in rows if r["side"] == "short"]), ("long", [r for r in rows if r["side"] == "long"])):
+        out[name] = {f"{h}h": _summ([net_at(r, h) for r in sub]) for h in (1, 2, 4, 8, 12, 24, 48)}
+    return out
+
+def grade_study(rows):
+    """are the bars right? net result of each grade held to 12 hours (stop first, fee after), by side and by market regime"""
+    out = {}
+    for g in ("S", "A", "B", "none"):
+        sub = [r for r in rows if r["grade"] == g]
+        out[g] = {"all": _summ([net_at(r, 12) for r in sub]),
+                  "short": _summ([net_at(r, 12) for r in sub if r["side"] == "short"]),
+                  "long": _summ([net_at(r, 12) for r in sub if r["side"] == "long"]),
+                  "byRegime": {reg: _summ([net_at(r, 12) for r in sub if r["reg"] == reg]) for reg in sorted({r["reg"] for r in sub})}}
     return out
 
 def _save(out):
