@@ -118,11 +118,19 @@ def cftc(log=print):
 
 ETF_TICKER = re.compile(r"^[A-Z]{3,5}$")     # real spot ETF tickers (IBIT, FBTC, GBTC, ARKB, BITB, HODL, ETHA, ...); percentages and "Unnamed" headers are not
 
+def _ticker_of(c):
+    """the page's headers are tuples like ('Unnamed: 1_level_0', 'IBIT', '0.25%'): the ticker is the element that looks like one (the fee is the last)"""
+    if isinstance(c, tuple):
+        for x in c:
+            if ETF_TICKER.match(str(x).strip()): return str(x).strip()
+        return str(c[-1]).strip()
+    return str(c).strip()
+
 def _etf_table(tabs):
     """the flow table is the one with the most real ETF tickers as column headers (not simply the longest table, which picked a share table)"""
     best = None
     for tab in tabs:
-        cols = [str(c[-1] if isinstance(c, tuple) else c).strip() for c in tab.columns]
+        cols = [_ticker_of(c) for c in tab.columns]
         real = [c for c in cols if ETF_TICKER.match(c)]
         if len(real) >= 3 and (best is None or len(real) > len(best[1])): best = (tab, real)
     return best
@@ -134,7 +142,7 @@ def etf(log=print):
         tabs = pd.read_html(io.StringIO(r.text)); picked = _etf_table(tabs)
         if picked is None: return {"error": f"{asset}: no table with ETF tickers found; nothing written"}
         tab, real = picked
-        tab.columns = [str(c[-1] if isinstance(c, tuple) else c).strip() for c in tab.columns]; dc = tab.columns[0]
+        tab.columns = [_ticker_of(c) for c in tab.columns]; dc = tab.columns[0]
         for _, row in tab.iterrows():
             try: d = pd.to_datetime(str(row[dc]), format="%d %b %Y", utc=True)
             except Exception: continue
