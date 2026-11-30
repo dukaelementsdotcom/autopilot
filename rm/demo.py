@@ -52,6 +52,14 @@ def cond(sym, side, typ, trigger, tick, qty=None, step=None):
     try:
         o = req("POST", "/fapi/v1/order", stopPrice=_fmt(trigger, tick), **base); return "o", o.get("orderId")
     except IOError as e:
+        if "-4130" in str(e) and qty is None:                 # Nov 30: the exchange allows ONE close-all stop/take-profit per direction; the second one (the target) is sized to the position instead
+            try:
+                pos = req("GET", "/fapi/v2/positionRisk", symbol=sym)
+                amt = abs(float((pos[0] if isinstance(pos, list) else pos)["positionAmt"]))
+                if amt > 0:
+                    o = req("POST", "/fapi/v1/order", stopPrice=_fmt(trigger, tick), quantity=_fmt(amt, step or 0.001), reduceOnly="true", **{k: v for k, v in base.items() if k not in ("closePosition", "quantity", "reduceOnly")})
+                    return "o", o.get("orderId")
+            except IOError: pass
         if "lgo" not in str(e) and "-4120" not in str(e): raise
     o = req("POST", "/fapi/v1/algoOrder", algoType="CONDITIONAL", triggerPrice=_fmt(trigger, tick), **base); return "a", o.get("algoId")
 

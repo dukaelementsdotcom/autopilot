@@ -163,7 +163,17 @@ def run(budget=None, log=print):
             hs = J.holdout(t["h"]); t["hold"] = hs
             min_h = {"event": C.MIN_HOLD_TRADES, "pair": 5, "carry": 20}.get(t["h"]["kind"], 12)
             enough_days = hs.get("days", 0) >= C.MIN_EVIDENCE_DAYS and hs.get("t", 0) >= C.MIN_EVIDENCE_T       # separate days, not one move
-            if hs["n"] >= min_h and hs["mean"] > 0 and enough_days and champs < 30:
+            ready = hs["n"] >= min_h and hs["mean"] > 0 and enough_days
+            weakest = None                                                  # owner, Nov 30: the 30-champion cap blocked every promotion; now a stronger rule replaces the weakest champion
+            if ready and champs >= 30:
+                cands_ = [(kk, tt) for kk, tt in mem["tests"].items() if tt["status"] == "champion" and tt.get("hold")]
+                if cands_:
+                    weakest = min(cands_, key=lambda kt: (kt[1]["hold"].get("t") or 0))
+                    if (hs.get("t") or 0) <= (weakest[1]["hold"].get("t") or 0): ready = False
+                else: ready = False
+            if ready:
+                if weakest is not None:
+                    weakest[1]["status"] = "validated"; weakest[1]["demotedAt"] = now_iso(); weakest[1]["demotedBy"] = k; weakest[1].pop("no", None); events.append(("demoted", weakest[0])); champs -= 1
                 t["status"] = "champion"; t["promotedAt"] = J.t_end; t["promotedOn"] = now_iso(); champs += 1; events.append(("promoted", k))
                 mem["nextNo"] = mem.get("nextNo", 1); t["no"] = mem["nextNo"]; mem["nextNo"] += 1
                 seen.append((fp, t["no"]))
