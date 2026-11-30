@@ -478,3 +478,38 @@ def promote(R, log=print):
         for k in list((R.get("chal") or {})): R["chal"][k].pop("acct", None)          # every shadow account restarts against the new champion
         return n
     return None
+
+# ── automatic review (owner, Nov 30: "do what you think is best") ──────────────────────────
+# Runs every hour before the accounts trade. Three rules, all on the contestant's own paper record:
+#   duplicate  its first three closed trades are the same trades (time, side, coin) as an earlier contestant's: PARK it (the first one stays)
+#   stalled    no trade at all after 14 days: PARK it
+#   losing     at least 10 closed trades and the account is below its start after costs: PAUSE new entries (open trades still run); unpause when it is back above its start
+# Parked records go to R["parked"] first, so nothing is lost. Every action is returned for the log.
+STALL_DAYS = 14; LOSS_MIN_CLOSED = 10
+
+def park_contestant(R, chal, n, why, now_iso):
+    c = chal[n]; a = c.pop("acct", None)
+    if a: R.setdefault("parked", {})[f"{n}-auto-{now_iso[:10]}"] = {"parkedAt": now_iso, "why": why, "start": a.get("start"), "equity": a.get("equity", a.get("cash")), "closed": a.get("closed", [])[-60:], "open": a.get("open", [])}
+    c["parked"] = why
+
+def review(R, chal, now_t, now_iso, log=print):
+    acts = []; seen = {}
+    for n, c in list(chal.items()):
+        if c.get("kind") != "policy" or not c.get("acct") or c.get("parked"): continue
+        a = c["acct"]; cl = a.get("closed", []); op = a.get("open", [])
+        if len(cl) >= 3 and all(x.get("t") is not None for x in cl[:3]):
+            sig = tuple((x.get("t"), x.get("side"), x.get("coin")) for x in cl[:3])
+            if sig in seen:
+                park_contestant(R, chal, n, f"duplicate of {seen[sig]} (same first three trades)", now_iso); acts.append(f"parked {n}: duplicate of {seen[sig]}"); continue
+            seen[sig] = n
+        born = a.get("bornT") or c.get("born")
+        if not cl and not op and born and now_t - float(born) > STALL_DAYS * 86400:
+            park_contestant(R, chal, n, f"stalled: no trade in {STALL_DAYS} days", now_iso); acts.append(f"parked {n}: stalled"); continue
+        start = float(a.get("start", 500) or 500); eq = float(a.get("equity", a.get("cash", start)))
+        ret = 100 * (eq / start - 1)
+        if len(cl) >= LOSS_MIN_CLOSED and ret < 0 and not c.get("paused"):
+            c["paused"] = f"losing: {len(cl)} closed trades, {ret:+.1f}% after costs"; acts.append(f"paused {n}: {c['paused']}")
+        elif c.get("paused") and str(c["paused"]).startswith("losing") and ret >= 0:
+            c.pop("paused"); acts.append(f"unpaused {n}: back above its start ({ret:+.1f}%)")
+    for x in acts: log(f"review: {x}")
+    return acts

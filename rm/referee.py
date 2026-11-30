@@ -225,6 +225,7 @@ def step(mem, J, now_iso, log=print, problems=None):
             a = c.pop("acct"); R.setdefault("parked", {})[f"{n}-duplicate-Nov30"] = {"parkedAt": now_iso, "why": why, "start": a.get("start"), "equity": a.get("equity", a.get("cash")), "closed": a.get("closed", [])[-60:]}
             log(f"challengers: {n} parked as a duplicate")
         c["parked"] = why
+    R["review"] = CH.review(R, chal, newest, now_iso, log)                # owner, Nov 30: automatic duplicate / stalled / losing review
     for n, c in chal.items():
         if c["kind"] == "policy" and "acct" not in c and not c.get("parked"):
             c["acct"] = new_acct(J, now_iso); c["acct"].update(champAtBirth=A.get("equity", A["cash"]), bornT=newest)
