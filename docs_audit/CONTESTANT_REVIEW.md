@@ -102,3 +102,10 @@ flushlong, confluence-long, pullback, leader, squeeze, spotled: zero trades sinc
 - **Cautious Arbiter upgraded** to the relaxed grade bar: probability above break-even, at least 2 families for, at most 1 against. Those calls are graded B, and the late-day restriction on B is lifted for this setting only. Its pace is still one trade a day, which is a limit to watch.
 - **Eight duplicates parked** (above). Nothing else was cut. The losing contestants (pairs, runner) stay running, flagged for review.
 - **Only the champion** uses the relaxed bar. lowbar (half margin), recal and online-fast/slow (recalibrated odds) are different rules and stay as they are.
+
+## Mistake made during the change (recorded)
+My first parking run dropped the eight duplicate accounts from the live state, because sync removes contestants that leave the registry before the parking step could save them. The state branch keeps no history, so the records were recovered from a copy taken at 12:18 UTC and saved in `docs_audit/parked_duplicates_Nov30.json`. Sync now saves a parked account before removing it. Blitz-rotate's equity in that snapshot is from 12:18, so it is slightly older than the live figure.
+
+## Live check after the change
+- The champion now grades B on about 3 of every 120 ledger calls (the relaxed rule passes about 6% of calls). It has no open trades yet.
+- The one-trade-a-day cap is now the main limit on how fast the upgraded champion trades.
