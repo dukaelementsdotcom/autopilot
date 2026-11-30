@@ -218,8 +218,15 @@ def step(mem, J, now_iso, log=print, problems=None):
         if c and c.get("acct") and f"{n}@{tag}" not in done:
             a = c["acct"]; R.setdefault("parked", {})[f"{n}-{tag}"] = {"parkedAt": now_iso, "start": a.get("start"), "equity": a.get("equity", a.get("cash")), "closed": a.get("closed", [])[-60:], "rotations": a.get("rotations", [])[-30:]}
             c.pop("acct"); done.append(f"{n}@{tag}"); log(f"challengers: {n} parked and reset ({tag})")
+    for n, why in CH.PARKED.items():                                   # owner, Nov 30: duplicates park (history kept in R['parked'], no new trades)
+        c = chal.get(n)
+        if c is None: continue
+        if c.get("acct"):
+            a = c.pop("acct"); R.setdefault("parked", {})[f"{n}-duplicate-Nov30"] = {"parkedAt": now_iso, "why": why, "start": a.get("start"), "equity": a.get("equity", a.get("cash")), "closed": a.get("closed", [])[-60:]}
+            log(f"challengers: {n} parked as a duplicate")
+        c["parked"] = why
     for n, c in chal.items():
-        if c["kind"] == "policy" and "acct" not in c:
+        if c["kind"] == "policy" and "acct" not in c and not c.get("parked"):
             c["acct"] = new_acct(J, now_iso); c["acct"].update(champAtBirth=A.get("equity", A["cash"]), bornT=newest)
     for n, c in chal.items():                                          # owner, Nov 17: give back the progress wiped on Nov 16 (13:28 UTC dashboard)
         rs = _restore_of(R, n) if c.get("acct") else None
@@ -415,6 +422,9 @@ def _cands(J, B, R, Hd, cfg, rows, S, REG):
         if cfg.get("gate") and name == "short":                    # trend gate: no shorts while the Compass trend reader says the market is rising
             from . import compass
             g = np.where(np.isin(compass.states_for(J, J.t[rows]), ("up", "strong up")), None, g)
+        if cfg.get("relaxedBar"):                                  # owner, Nov 30: no safety margin; prob above break-even, 2+ families for, at most 1 against = grade B
+            rel = np.where(~unf & (prob >= be) & (sup >= 2) & (ag <= 1), "B", None)
+            g = np.where(np.array([x is None for x in g]), rel, g)
         out[name] = {"prob": prob, "pt": ptarget, "T": T, "Hz": Hz, "ev": ev, "grade": g, "stop": stp, "be": be}
     return out
 
@@ -486,7 +496,7 @@ def _trade(J, B, R, Hd, A, cfg, rows, S, REG, V, now_iso, newest, ctx, log=print
                 except Exception: continue                     # a reader failure only stops the contestant, never the Arbiter
             elif not (cfg.get("statebar") or cfg.get("active") or fast or side_live(({**R, "regimeOverride": {}} if cfg.get("noregime") else R), name, sd, None if cfg.get("noregime") else REG.get(int(J.t[i])))): continue      # the state plan decides which side trades where
             g = K[name]["grade"][pos]
-            if g == "B" and int(J.t[i] % 86400 // H) < 18 and not active: g = None
+            if g == "B" and int(J.t[i] % 86400 // H) < 18 and not active and not cfg.get("relaxedBar"): g = None
             if not g: continue
             if len(today) >= cap_day and not (fluid and g == "S"): continue   # the champion keeps one trade a day; only the fluid-pace challenger lets Grade S through
             if fluid and len(A["open"]) >= 3 and g != "S": continue

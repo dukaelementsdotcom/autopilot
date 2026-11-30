@@ -85,13 +85,24 @@ def registry(B=None):
         from . import witnesses
         for w in witnesses.ready(B):
             reg[f"witness-{w}"] = ({"odds": f"witness:{w}"}, witnesses.WITNESSES[w]["what"], "odds")
+    for n_ in PARKED: reg.pop(n_, None)
     return reg
 
 WITNESSES = {}          # filled by witnesses.py (new evidence trained as an extra family)
 
+UPGRADES = {"relaxedBar": True}     # owner, Nov 30: the cautious Arbiter upgraded to the relaxed grade bar (prob above break-even, 2+ families for, at most 1 against; graded B). Champion only.
+PARKED = {"curious": "same trades as the champion family (identical account, equity 514.73)",
+          "gate": "same trades as the champion family (identical account, equity 514.73)",
+          "curious-side": "same trades as the champion family (identical account, equity 514.73)",
+          "rules": "same trades as the champion family (identical account, equity 514.73)",
+          "steps-coin": "same trades as steps (identical account, equity 514.73)",
+          "pace": "same trades as lock (identical account, equity 523.66)",
+          "cointrust": "same trades as shorts-only (identical account, equity 511.45)",
+          "blitz-rotate": "identical to blitz (rotation never swapped the two; same 11 trades)"}
+
 def cfg_of(R, name):
     base = dict((R.get("champ") or {}).get("cfg") or CHAMP)
-    if name == "champion": return base
+    if name == "champion": return {**base, **UPGRADES}
     if name == "previous": return dict((R.get("champ") or {}).get("prev") or CHAMP)
     ch = (R.get("chal") or {}).get(name, {}).get("change") or (registry().get(name, ({},))[0])
     return {**base, **ch}
