@@ -50,7 +50,7 @@ def main():
         hr = int((int(c["t"]) // HOUR) % 24)
         rows.append({"fav": w[0], "close": w[1], "stopped": w[2], "mom2": float(w[3]), "hour": hr, "reg": c.get("reg") or "unknown", "side": "long" if sd > 0 else "short",
                      "grade": c.get("grade") or "none", "stop": float(stop), "prob": c.get("prob"), "be": c.get("be"), "need": c.get("need"),
-                     "nfor": c.get("nfor", 0), "nag": c.get("nag", 0), "unf": bool(c.get("unf"))})
+                     "nfor": c.get("nfor", 0), "nag": c.get("nag", 0), "unf": bool(c.get("unf")), "y": c.get("y"), "ret": c.get("ret")})
     n = len(rows)
     out = {"calls": n, "note": "hypothetical live calls scored on the hourly path; no fills; a hypothesis to test forward", "reach": {}, "hazard": {}, "timeClose": {}, "bySession": {}, "byRegime": {}, "bySide": {}}
     if n < 100:
@@ -79,6 +79,7 @@ def main():
     out["veto"] = veto_study(rows)
     out["capStopAware"] = cap_study(rows)
     out["grades"] = grade_study(rows)
+    out["gradeScored"] = {g: arbiter_score([r for r in rows if r["grade"] == g]) for g in ("S", "A", "B", "none")}
     out["gradeBars"] = bar_study(rows)
     for name, a, b in SESS:
         sub = [r for r in rows if a <= r["hour"] < b]
@@ -138,6 +139,13 @@ def grade_study(rows):
                   "byRegime": {reg: _summ([net_at(r, 12) for r in sub if r["reg"] == reg]) for reg in sorted({r["reg"] for r in sub})}}
     return out
 
+def arbiter_score(sub):
+    """the Arbiter's own scoring (ledger y = hit target before stop within its horizon; ret = realized return, after fee)"""
+    v = [r for r in sub if r.get("y") is not None and r.get("ret") is not None]
+    if not v: return {"calls": 0}
+    return {"calls": len(v), "hitPct": round(100 * float(np.mean([r["y"] for r in v])), 1), "meanRetPct": round(100 * float(np.mean([r["ret"] for r in v])), 3),
+            "breakEvenHitPct": round(100 * float(np.mean([r["be"] for r in v if r.get("be") is not None])), 1) if any(r.get("be") is not None for r in v) else None}
+
 def bar_study(rows):
     """descriptive: how many calls pass each relaxed version of the grade bars, and what they earned held 12 hours (net of stop and fee).
     Bar = break-even + margin x k (k=1 is the current A bar; the current B bar is k=0.5), support = families for, against = families against."""
@@ -154,7 +162,7 @@ def bar_study(rows):
                         if r["prob"] >= r["be"] + m * k and r["nfor"] >= sup and r["nag"] <= agn: sel.append(r)
                     if len(sel) < 30: continue
                     sh = [r for r in sel if r["side"] == "short"]
-                    out["rows"].append({"barK": k, "minSupport": sup, "maxAgainst": agn, "unfamiliarAllowed": unf_ok, **{"all": _summ([net_at(r, 12) for r in sel]), "short": _summ([net_at(r, 12) for r in sh])}})
+                    out["rows"].append({"barK": k, "minSupport": sup, "maxAgainst": agn, "unfamiliarAllowed": unf_ok, "scored": arbiter_score(sel), "scoredShort": arbiter_score(sh)})
     return out
 
 def _save(out):
