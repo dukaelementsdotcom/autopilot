@@ -227,9 +227,11 @@ def step(mem, J, now_iso, log=print, problems=None):
         c["parked"] = why
     for n in CH.restore_list(R, chal):                                  # Nov 30: the first duplicate rule was too loose; these go back in, with their record
         rec_key = sorted(k for k in R["parked"] if k.startswith(f"{n}-auto-"))[-1]; rec = R["parked"][rec_key]
-        c = chal[n]; c.pop("parked", None); a = new_acct(J, now_iso); a["equity"] = rec.get("equity", a["equity"]); a["cash"] = a["equity"]
-        a["closed"] = list(rec.get("closed") or []); a["open"] = list(rec.get("open") or []); a["restoredFrom"] = rec_key
-        c["acct"] = a; log(f"review: {n} restored (its duplicate park came from the old rule); record kept in {rec_key}")
+        try:
+            c = chal[n]; c.pop("parked", None); a = new_acct(J, now_iso); eq = float(rec.get("equity") or a.get("cash") or 500.0)
+            a["equity"] = eq; a["cash"] = eq; a["closed"] = list(rec.get("closed") or []); a["open"] = list(rec.get("open") or []); a["restoredFrom"] = rec_key
+            c["acct"] = a; log(f"review: {n} restored (its duplicate park came from the old rule); record kept in {rec_key}")
+        except Exception as e: log(f"review: could not restore {n}: {str(e)[:120]}")
     R["review"] = CH.review(R, chal, newest, now_iso, log)                # owner, Nov 30: automatic duplicate / stalled / losing review
     for n, c in chal.items():
         if c["kind"] == "policy" and "acct" not in c and not c.get("parked"):
