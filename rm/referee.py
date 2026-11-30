@@ -225,6 +225,11 @@ def step(mem, J, now_iso, log=print, problems=None):
             a = c.pop("acct"); R.setdefault("parked", {})[f"{n}-duplicate-Nov30"] = {"parkedAt": now_iso, "why": why, "start": a.get("start"), "equity": a.get("equity", a.get("cash")), "closed": a.get("closed", [])[-60:]}
             log(f"challengers: {n} parked as a duplicate")
         c["parked"] = why
+    for n in CH.restore_list(R, chal):                                  # Nov 30: the first duplicate rule was too loose; these go back in, with their record
+        rec_key = sorted(k for k in R["parked"] if k.startswith(f"{n}-auto-"))[-1]; rec = R["parked"][rec_key]
+        c = chal[n]; c.pop("parked", None); a = new_acct(J, now_iso); a["equity"] = rec.get("equity", a["equity"]); a["cash"] = a["equity"]
+        a["closed"] = list(rec.get("closed") or []); a["open"] = list(rec.get("open") or []); a["restoredFrom"] = rec_key
+        c["acct"] = a; log(f"review: {n} restored (its duplicate park came from the old rule); record kept in {rec_key}")
     R["review"] = CH.review(R, chal, newest, now_iso, log)                # owner, Nov 30: automatic duplicate / stalled / losing review
     for n, c in chal.items():
         if c["kind"] == "policy" and "acct" not in c and not c.get("parked"):

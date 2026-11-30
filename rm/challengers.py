@@ -481,7 +481,7 @@ def promote(R, log=print):
 
 # ── automatic review (owner, Nov 30: "do what you think is best") ──────────────────────────
 # Runs every hour before the accounts trade. Three rules, all on the contestant's own paper record:
-#   duplicate  its first three closed trades are the same trades (time, side, coin) as an earlier contestant's: PARK it (the first one stays)
+#   duplicate  its whole closed history (at least 5 trades) is identical, trade for trade, to an earlier contestant's: PARK it (the first one stays)
 #   stalled    no trade at all after 14 days: PARK it
 #   losing     at least 10 closed trades and the account is below its start after costs: PAUSE new entries (open trades still run); unpause when it is back above its start
 # Parked records go to R["parked"] first, so nothing is lost. Every action is returned for the log.
@@ -497,10 +497,10 @@ def review(R, chal, now_t, now_iso, log=print):
     for n, c in list(chal.items()):
         if c.get("kind") != "policy" or not c.get("acct") or c.get("parked"): continue
         a = c["acct"]; cl = a.get("closed", []); op = a.get("open", [])
-        if len(cl) >= 3 and all(x.get("t") is not None for x in cl[:3]):
-            sig = tuple((x.get("t"), x.get("side"), x.get("coin")) for x in cl[:3])
+        if len(cl) >= 5 and all(x.get("t") is not None for x in cl):           # strict (Nov 30 fix): the WHOLE closed history must match, at least 5 trades; shared early entries are not duplicates
+            sig = tuple((x.get("t"), x.get("side"), x.get("coin")) for x in cl)
             if sig in seen:
-                park_contestant(R, chal, n, f"duplicate of {seen[sig]} (same first three trades)", now_iso); acts.append(f"parked {n}: duplicate of {seen[sig]}"); continue
+                park_contestant(R, chal, n, f"duplicate of {seen[sig]} (identical full trade history)", now_iso); acts.append(f"parked {n}: duplicate of {seen[sig]}"); continue
             seen[sig] = n
         born = a.get("bornT") or c.get("born")
         if not cl and not op and born and now_t - float(born) > STALL_DAYS * 86400:
@@ -513,3 +513,11 @@ def review(R, chal, now_t, now_iso, log=print):
             c.pop("paused"); acts.append(f"unpaused {n}: back above its start ({ret:+.1f}%)")
     for x in acts: log(f"review: {x}")
     return acts
+
+def restore_list(R, chal):
+    """contestants the earlier, looser duplicate rule parked (its reason starts 'duplicate of'): give them back, with their record"""
+    out = []
+    for n, c in chal.items():
+        if str(c.get("parked", "")).startswith("duplicate of") and any(k.startswith(f"{n}-auto-") for k in (R.get("parked") or {})):
+            out.append(n)
+    return out
