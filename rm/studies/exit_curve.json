@@ -302,5 +302,200 @@
     "share2pctPlus": 0.224
    }
   }
+ },
+ "capStopAware": {
+  "all": {
+   "1h": {
+    "calls": 3200,
+    "meanNetPct": -0.099,
+    "winPct": 45.6
+   },
+   "2h": {
+    "calls": 3200,
+    "meanNetPct": -0.087,
+    "winPct": 46.7
+   },
+   "4h": {
+    "calls": 3200,
+    "meanNetPct": -0.087,
+    "winPct": 46.8
+   },
+   "8h": {
+    "calls": 3200,
+    "meanNetPct": -0.075,
+    "winPct": 47.6
+   },
+   "12h": {
+    "calls": 3200,
+    "meanNetPct": -0.245,
+    "winPct": 46.5
+   },
+   "24h": {
+    "calls": 3200,
+    "meanNetPct": -0.337,
+    "winPct": 42.2
+   },
+   "48h": {
+    "calls": 3200,
+    "meanNetPct": -0.486,
+    "winPct": 34.4
+   }
+  },
+  "short": {
+   "1h": {
+    "calls": 1600,
+    "meanNetPct": -0.068,
+    "winPct": 52.6
+   },
+   "2h": {
+    "calls": 1600,
+    "meanNetPct": 0.061,
+    "winPct": 59.0
+   },
+   "4h": {
+    "calls": 1600,
+    "meanNetPct": 0.342,
+    "winPct": 56.8
+   },
+   "8h": {
+    "calls": 1600,
+    "meanNetPct": 0.253,
+    "winPct": 58.5
+   },
+   "12h": {
+    "calls": 1600,
+    "meanNetPct": 0.19,
+    "winPct": 54.9
+   },
+   "24h": {
+    "calls": 1600,
+    "meanNetPct": 0.348,
+    "winPct": 47.6
+   },
+   "48h": {
+    "calls": 1600,
+    "meanNetPct": 0.563,
+    "winPct": 44.7
+   }
+  },
+  "long": {
+   "1h": {
+    "calls": 1600,
+    "meanNetPct": -0.131,
+    "winPct": 38.6
+   },
+   "2h": {
+    "calls": 1600,
+    "meanNetPct": -0.234,
+    "winPct": 34.4
+   },
+   "4h": {
+    "calls": 1600,
+    "meanNetPct": -0.517,
+    "winPct": 36.9
+   },
+   "8h": {
+    "calls": 1600,
+    "meanNetPct": -0.403,
+    "winPct": 36.6
+   },
+   "12h": {
+    "calls": 1600,
+    "meanNetPct": -0.679,
+    "winPct": 38.1
+   },
+   "24h": {
+    "calls": 1600,
+    "meanNetPct": -1.023,
+    "winPct": 36.9
+   },
+   "48h": {
+    "calls": 1600,
+    "meanNetPct": -1.534,
+    "winPct": 24.1
+   }
+  }
+ },
+ "grades": {
+  "S": {
+   "all": {
+    "calls": 0
+   },
+   "short": {
+    "calls": 0
+   },
+   "long": {
+    "calls": 0
+   },
+   "byRegime": {}
+  },
+  "A": {
+   "all": {
+    "calls": 0
+   },
+   "short": {
+    "calls": 0
+   },
+   "long": {
+    "calls": 0
+   },
+   "byRegime": {}
+  },
+  "B": {
+   "all": {
+    "calls": 3,
+    "meanNetPct": -0.714,
+    "winPct": 33.3
+   },
+   "short": {
+    "calls": 3,
+    "meanNetPct": -0.714,
+    "winPct": 33.3
+   },
+   "long": {
+    "calls": 0
+   },
+   "byRegime": {
+    "down-calm": {
+     "calls": 1,
+     "meanNetPct": -0.548,
+     "winPct": 0.0
+    },
+    "down-wild": {
+     "calls": 2,
+     "meanNetPct": -0.796,
+     "winPct": 50.0
+    }
+   }
+  },
+  "none": {
+   "all": {
+    "calls": 3197,
+    "meanNetPct": -0.244,
+    "winPct": 46.5
+   },
+   "short": {
+    "calls": 1597,
+    "meanNetPct": 0.192,
+    "winPct": 54.9
+   },
+   "long": {
+    "calls": 1600,
+    "meanNetPct": -0.679,
+    "winPct": 38.1
+   },
+   "byRegime": {
+    "down-calm": {
+     "calls": 483,
+     "meanNetPct": -0.475,
+     "winPct": 44.7
+    },
+    "down-wild": {
+     "calls": 2714,
+     "meanNetPct": -0.203,
+     "winPct": 46.8
+    }
+   }
+  }
  }
 }
