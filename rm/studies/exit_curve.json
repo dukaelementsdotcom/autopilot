@@ -498,6 +498,26 @@
    }
   }
  },
+ "gradeScored": {
+  "S": {
+   "calls": 0
+  },
+  "A": {
+   "calls": 0
+  },
+  "B": {
+   "calls": 3,
+   "hitPct": 100.0,
+   "meanRetPct": 1.9,
+   "breakEvenHitPct": 66.0
+  },
+  "none": {
+   "calls": 3197,
+   "hitPct": 60.6,
+   "meanRetPct": -0.332,
+   "breakEvenHitPct": 66.7
+  }
+ },
  "gradeBars": {
   "calls": 3200,
   "rows": [
@@ -506,15 +526,17 @@
     "minSupport": 2,
     "maxAgainst": 2,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 30,
-     "meanNetPct": -1.3,
-     "winPct": 33.3
+     "hitPct": 73.3,
+     "meanRetPct": 0.394,
+     "breakEvenHitPct": 67.2
     },
-    "short": {
+    "scoredShort": {
      "calls": 29,
-     "meanNetPct": -1.325,
-     "winPct": 34.5
+     "hitPct": 75.9,
+     "meanRetPct": 0.462,
+     "breakEvenHitPct": 67.9
     }
    },
    {
@@ -522,15 +544,17 @@
     "minSupport": 2,
     "maxAgainst": 2,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 31,
-     "meanNetPct": -1.22,
-     "winPct": 35.5
+     "hitPct": 74.2,
+     "meanRetPct": 0.442,
+     "breakEvenHitPct": 67.2
     },
-    "short": {
+    "scoredShort": {
      "calls": 30,
-     "meanNetPct": -1.241,
-     "winPct": 36.7
+     "hitPct": 76.7,
+     "meanRetPct": 0.51,
+     "breakEvenHitPct": 67.9
     }
    },
    {
@@ -538,15 +562,17 @@
     "minSupport": 2,
     "maxAgainst": 9,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 34,
-     "meanNetPct": -1.08,
-     "winPct": 35.3
+     "hitPct": 67.6,
+     "meanRetPct": 0.267,
+     "breakEvenHitPct": 65.3
     },
-    "short": {
+    "scoredShort": {
      "calls": 30,
-     "meanNetPct": -1.195,
-     "winPct": 36.7
+     "hitPct": 76.7,
+     "meanRetPct": 0.51,
+     "breakEvenHitPct": 67.9
     }
    },
    {
@@ -554,15 +580,17 @@
     "minSupport": 2,
     "maxAgainst": 9,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 35,
-     "meanNetPct": -1.015,
-     "winPct": 37.1
+     "hitPct": 68.6,
+     "meanRetPct": 0.314,
+     "breakEvenHitPct": 65.4
     },
-    "short": {
+    "scoredShort": {
      "calls": 31,
-     "meanNetPct": -1.119,
-     "winPct": 38.7
+     "hitPct": 77.4,
+     "meanRetPct": 0.555,
+     "breakEvenHitPct": 67.9
     }
    },
    {
@@ -570,15 +598,17 @@
     "minSupport": 1,
     "maxAgainst": 2,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 35,
-     "meanNetPct": -1.395,
-     "winPct": 31.4
+     "hitPct": 65.7,
+     "meanRetPct": 0.021,
+     "breakEvenHitPct": 66.1
     },
-    "short": {
+    "scoredShort": {
      "calls": 33,
-     "meanNetPct": -1.512,
-     "winPct": 30.3
+     "hitPct": 66.7,
+     "meanRetPct": 0.013,
+     "breakEvenHitPct": 67.3
     }
    },
    {
@@ -586,15 +616,17 @@
     "minSupport": 1,
     "maxAgainst": 2,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 37,
-     "meanNetPct": -1.279,
-     "winPct": 35.1
+     "hitPct": 67.6,
+     "meanRetPct": 0.122,
+     "breakEvenHitPct": 65.9
     },
-    "short": {
+    "scoredShort": {
      "calls": 34,
-     "meanNetPct": -1.433,
-     "winPct": 32.4
+     "hitPct": 67.6,
+     "meanRetPct": 0.068,
+     "breakEvenHitPct": 67.3
     }
    },
    {
@@ -602,15 +634,17 @@
     "minSupport": 1,
     "maxAgainst": 9,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 48,
-     "meanNetPct": -1.015,
-     "winPct": 33.3
+     "hitPct": 58.3,
+     "meanRetPct": -0.078,
+     "breakEvenHitPct": 61.7
     },
-    "short": {
+    "scoredShort": {
      "calls": 36,
-     "meanNetPct": -1.339,
-     "winPct": 33.3
+     "hitPct": 66.7,
+     "meanRetPct": 0.042,
+     "breakEvenHitPct": 66.8
     }
    },
    {
@@ -618,15 +652,17 @@
     "minSupport": 1,
     "maxAgainst": 9,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 51,
-     "meanNetPct": -0.929,
-     "winPct": 35.3
+     "hitPct": 60.8,
+     "meanRetPct": 0.038,
+     "breakEvenHitPct": 61.5
     },
-    "short": {
+    "scoredShort": {
      "calls": 37,
-     "meanNetPct": -1.271,
-     "winPct": 35.1
+     "hitPct": 67.6,
+     "meanRetPct": 0.092,
+     "breakEvenHitPct": 66.8
     }
    },
    {
@@ -634,15 +670,17 @@
     "minSupport": 0,
     "maxAgainst": 1,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 31,
-     "meanNetPct": -1.262,
-     "winPct": 35.5
+     "hitPct": 67.7,
+     "meanRetPct": 0.144,
+     "breakEvenHitPct": 66.3
     },
-    "short": {
+    "scoredShort": {
      "calls": 31,
-     "meanNetPct": -1.262,
-     "winPct": 35.5
+     "hitPct": 67.7,
+     "meanRetPct": 0.144,
+     "breakEvenHitPct": 66.3
     }
    },
    {
@@ -650,15 +688,17 @@
     "minSupport": 0,
     "maxAgainst": 1,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 32,
-     "meanNetPct": -1.185,
-     "winPct": 37.5
+     "hitPct": 68.8,
+     "meanRetPct": 0.199,
+     "breakEvenHitPct": 66.4
     },
-    "short": {
+    "scoredShort": {
      "calls": 32,
-     "meanNetPct": -1.185,
-     "winPct": 37.5
+     "hitPct": 68.8,
+     "meanRetPct": 0.199,
+     "breakEvenHitPct": 66.4
     }
    },
    {
@@ -666,15 +706,17 @@
     "minSupport": 0,
     "maxAgainst": 2,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 45,
-     "meanNetPct": -1.084,
-     "winPct": 35.6
+     "hitPct": 66.7,
+     "meanRetPct": 0.116,
+     "breakEvenHitPct": 64.8
     },
-    "short": {
+    "scoredShort": {
      "calls": 43,
-     "meanNetPct": -1.16,
-     "winPct": 34.9
+     "hitPct": 67.4,
+     "meanRetPct": 0.114,
+     "breakEvenHitPct": 65.7
     }
    },
    {
@@ -682,15 +724,17 @@
     "minSupport": 0,
     "maxAgainst": 2,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 48,
-     "meanNetPct": -1.04,
-     "winPct": 37.5
+     "hitPct": 66.7,
+     "meanRetPct": 0.134,
+     "breakEvenHitPct": 64.6
     },
-    "short": {
+    "scoredShort": {
      "calls": 45,
-     "meanNetPct": -1.14,
-     "winPct": 35.6
+     "hitPct": 66.7,
+     "meanRetPct": 0.094,
+     "breakEvenHitPct": 65.5
     }
    },
    {
@@ -698,15 +742,17 @@
     "minSupport": 0,
     "maxAgainst": 9,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 67,
-     "meanNetPct": -0.577,
-     "winPct": 40.3
+     "hitPct": 62.7,
+     "meanRetPct": 0.136,
+     "breakEvenHitPct": 60.9
     },
-    "short": {
+    "scoredShort": {
      "calls": 55,
-     "meanNetPct": -0.693,
-     "winPct": 41.8
+     "hitPct": 69.1,
+     "meanRetPct": 0.261,
+     "breakEvenHitPct": 64.1
     }
    },
    {
@@ -714,15 +760,17 @@
     "minSupport": 0,
     "maxAgainst": 9,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 72,
-     "meanNetPct": -0.542,
-     "winPct": 41.7
+     "hitPct": 63.9,
+     "meanRetPct": 0.196,
+     "breakEvenHitPct": 60.6
     },
-    "short": {
+    "scoredShort": {
      "calls": 58,
-     "meanNetPct": -0.667,
-     "winPct": 43.1
+     "hitPct": 69.0,
+     "meanRetPct": 0.269,
+     "breakEvenHitPct": 63.8
     }
    },
    {
@@ -730,15 +778,17 @@
     "minSupport": 2,
     "maxAgainst": 1,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 166,
-     "meanNetPct": 0.672,
-     "winPct": 54.8
+     "hitPct": 86.7,
+     "meanRetPct": 1.141,
+     "breakEvenHitPct": 68.0
     },
-    "short": {
+    "scoredShort": {
      "calls": 161,
-     "meanNetPct": 0.681,
-     "winPct": 54.7
+     "hitPct": 87.6,
+     "meanRetPct": 1.17,
+     "breakEvenHitPct": 68.1
     }
    },
    {
@@ -746,15 +796,17 @@
     "minSupport": 2,
     "maxAgainst": 1,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 177,
-     "meanNetPct": 0.555,
-     "winPct": 53.7
+     "hitPct": 84.7,
+     "meanRetPct": 1.018,
+     "breakEvenHitPct": 68.0
     },
-    "short": {
+    "scoredShort": {
      "calls": 172,
-     "meanNetPct": 0.56,
-     "winPct": 53.5
+     "hitPct": 85.5,
+     "meanRetPct": 1.043,
+     "breakEvenHitPct": 68.1
     }
    },
    {
@@ -762,15 +814,17 @@
     "minSupport": 2,
     "maxAgainst": 2,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 204,
-     "meanNetPct": 0.535,
-     "winPct": 53.9
+     "hitPct": 85.3,
+     "meanRetPct": 1.06,
+     "breakEvenHitPct": 67.9
     },
-    "short": {
+    "scoredShort": {
      "calls": 196,
-     "meanNetPct": 0.571,
-     "winPct": 54.6
+     "hitPct": 86.7,
+     "meanRetPct": 1.119,
+     "breakEvenHitPct": 68.1
     }
    },
    {
@@ -778,15 +832,17 @@
     "minSupport": 2,
     "maxAgainst": 2,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 218,
-     "meanNetPct": 0.439,
-     "winPct": 52.8
+     "hitPct": 83.5,
+     "meanRetPct": 0.949,
+     "breakEvenHitPct": 67.9
     },
-    "short": {
+    "scoredShort": {
      "calls": 210,
-     "meanNetPct": 0.469,
-     "winPct": 53.3
+     "hitPct": 84.8,
+     "meanRetPct": 0.999,
+     "breakEvenHitPct": 68.1
     }
    },
    {
@@ -794,15 +850,17 @@
     "minSupport": 2,
     "maxAgainst": 9,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 220,
-     "meanNetPct": 0.524,
-     "winPct": 54.1
+     "hitPct": 83.6,
+     "meanRetPct": 1.023,
+     "breakEvenHitPct": 67.4
     },
-    "short": {
+    "scoredShort": {
      "calls": 207,
-     "meanNetPct": 0.574,
-     "winPct": 55.1
+     "hitPct": 87.0,
+     "meanRetPct": 1.131,
+     "breakEvenHitPct": 68.1
     }
    },
    {
@@ -810,15 +868,17 @@
     "minSupport": 2,
     "maxAgainst": 9,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 237,
-     "meanNetPct": 0.428,
-     "winPct": 52.7
+     "hitPct": 81.9,
+     "meanRetPct": 0.919,
+     "breakEvenHitPct": 67.4
     },
-    "short": {
+    "scoredShort": {
      "calls": 221,
-     "meanNetPct": 0.477,
-     "winPct": 53.8
+     "hitPct": 85.1,
+     "meanRetPct": 1.017,
+     "breakEvenHitPct": 68.1
     }
    },
    {
@@ -826,15 +886,17 @@
     "minSupport": 1,
     "maxAgainst": 1,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 196,
-     "meanNetPct": 0.496,
-     "winPct": 52.6
+     "hitPct": 82.1,
+     "meanRetPct": 0.882,
+     "breakEvenHitPct": 67.9
     },
-    "short": {
+    "scoredShort": {
      "calls": 191,
-     "meanNetPct": 0.499,
-     "winPct": 52.4
+     "hitPct": 82.7,
+     "meanRetPct": 0.9,
+     "breakEvenHitPct": 68.0
     }
    },
    {
@@ -842,15 +904,17 @@
     "minSupport": 1,
     "maxAgainst": 1,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 207,
-     "meanNetPct": 0.406,
-     "winPct": 51.7
+     "hitPct": 80.7,
+     "meanRetPct": 0.791,
+     "breakEvenHitPct": 67.9
     },
-    "short": {
+    "scoredShort": {
      "calls": 202,
-     "meanNetPct": 0.406,
-     "winPct": 51.5
+     "hitPct": 81.2,
+     "meanRetPct": 0.806,
+     "breakEvenHitPct": 68.0
     }
    },
    {
@@ -858,15 +922,17 @@
     "minSupport": 1,
     "maxAgainst": 2,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 263,
-     "meanNetPct": 0.294,
-     "winPct": 50.6
+     "hitPct": 78.7,
+     "meanRetPct": 0.701,
+     "breakEvenHitPct": 67.6
     },
-    "short": {
+    "scoredShort": {
      "calls": 253,
-     "meanNetPct": 0.305,
-     "winPct": 50.6
+     "hitPct": 79.8,
+     "meanRetPct": 0.742,
+     "breakEvenHitPct": 67.9
     }
    },
    {
@@ -874,15 +940,17 @@
     "minSupport": 1,
     "maxAgainst": 2,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 280,
-     "meanNetPct": 0.212,
-     "winPct": 49.6
+     "hitPct": 77.5,
+     "meanRetPct": 0.624,
+     "breakEvenHitPct": 67.5
     },
-    "short": {
+    "scoredShort": {
      "calls": 268,
-     "meanNetPct": 0.223,
-     "winPct": 49.6
+     "hitPct": 78.4,
+     "meanRetPct": 0.65,
+     "breakEvenHitPct": 67.9
     }
    },
    {
@@ -890,15 +958,17 @@
     "minSupport": 1,
     "maxAgainst": 9,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 300,
-     "meanNetPct": 0.237,
-     "winPct": 49.7
+     "hitPct": 75.3,
+     "meanRetPct": 0.62,
+     "breakEvenHitPct": 66.1
     },
-    "short": {
+    "scoredShort": {
      "calls": 272,
-     "meanNetPct": 0.281,
-     "winPct": 50.7
+     "hitPct": 79.8,
+     "meanRetPct": 0.745,
+     "breakEvenHitPct": 67.7
     }
    },
    {
@@ -906,15 +976,17 @@
     "minSupport": 1,
     "maxAgainst": 9,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 322,
-     "meanNetPct": 0.164,
-     "winPct": 48.8
+     "hitPct": 74.2,
+     "meanRetPct": 0.557,
+     "breakEvenHitPct": 66.0
     },
-    "short": {
+    "scoredShort": {
      "calls": 287,
-     "meanNetPct": 0.205,
-     "winPct": 49.8
+     "hitPct": 78.4,
+     "meanRetPct": 0.659,
+     "breakEvenHitPct": 67.7
     }
    },
    {
@@ -922,15 +994,17 @@
     "minSupport": 0,
     "maxAgainst": 1,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 209,
-     "meanNetPct": 0.384,
-     "winPct": 50.7
+     "hitPct": 79.4,
+     "meanRetPct": 0.751,
+     "breakEvenHitPct": 67.5
     },
-    "short": {
+    "scoredShort": {
      "calls": 204,
-     "meanNetPct": 0.383,
-     "winPct": 50.5
+     "hitPct": 79.9,
+     "meanRetPct": 0.765,
+     "breakEvenHitPct": 67.6
     }
    },
    {
@@ -938,15 +1012,17 @@
     "minSupport": 0,
     "maxAgainst": 1,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 220,
-     "meanNetPct": 0.304,
-     "winPct": 50.0
+     "hitPct": 78.2,
+     "meanRetPct": 0.672,
+     "breakEvenHitPct": 67.6
     },
-    "short": {
+    "scoredShort": {
      "calls": 215,
-     "meanNetPct": 0.302,
-     "winPct": 49.8
+     "hitPct": 78.6,
+     "meanRetPct": 0.683,
+     "breakEvenHitPct": 67.7
     }
    },
    {
@@ -954,15 +1030,17 @@
     "minSupport": 0,
     "maxAgainst": 2,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 287,
-     "meanNetPct": 0.193,
-     "winPct": 48.8
+     "hitPct": 75.6,
+     "meanRetPct": 0.555,
+     "breakEvenHitPct": 67.1
     },
-    "short": {
+    "scoredShort": {
      "calls": 277,
-     "meanNetPct": 0.2,
-     "winPct": 48.7
+     "hitPct": 76.5,
+     "meanRetPct": 0.587,
+     "breakEvenHitPct": 67.3
     }
    },
    {
@@ -970,15 +1048,17 @@
     "minSupport": 0,
     "maxAgainst": 2,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 305,
-     "meanNetPct": 0.115,
-     "winPct": 47.9
+     "hitPct": 74.4,
+     "meanRetPct": 0.482,
+     "breakEvenHitPct": 67.0
     },
-    "short": {
+    "scoredShort": {
      "calls": 293,
-     "meanNetPct": 0.121,
-     "winPct": 47.8
+     "hitPct": 75.1,
+     "meanRetPct": 0.5,
+     "breakEvenHitPct": 67.4
     }
    },
    {
@@ -986,15 +1066,17 @@
     "minSupport": 0,
     "maxAgainst": 9,
     "unfamiliarAllowed": false,
-    "all": {
+    "scored": {
      "calls": 337,
-     "meanNetPct": 0.16,
-     "winPct": 48.4
+     "hitPct": 72.4,
+     "meanRetPct": 0.489,
+     "breakEvenHitPct": 65.4
     },
-    "short": {
+    "scoredShort": {
      "calls": 308,
-     "meanNetPct": 0.197,
-     "winPct": 49.4
+     "hitPct": 76.3,
+     "meanRetPct": 0.595,
+     "breakEvenHitPct": 66.8
     }
    },
    {
@@ -1002,15 +1084,17 @@
     "minSupport": 0,
     "maxAgainst": 9,
     "unfamiliarAllowed": true,
-    "all": {
+    "scored": {
      "calls": 361,
-     "meanNetPct": 0.093,
-     "winPct": 47.6
+     "hitPct": 71.5,
+     "meanRetPct": 0.437,
+     "breakEvenHitPct": 65.3
     },
-    "short": {
+    "scoredShort": {
      "calls": 325,
-     "meanNetPct": 0.127,
-     "winPct": 48.6
+     "hitPct": 75.1,
+     "meanRetPct": 0.52,
+     "breakEvenHitPct": 66.8
     }
    }
   ]
