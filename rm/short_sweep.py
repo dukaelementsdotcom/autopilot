@@ -137,6 +137,16 @@ def main():
         tr = [r[k][kk] for k in train]
         return all(x["trades"] >= MIN_TRADES and x["monthly%"] is not None and x["monthly%"] > 0 and x["maxDrawdown%"] <= KILL_DD for x in tr)
 
+    def rule_counts(side):
+        c = {"trades": 0, "monthlyPositive": 0, "drawdownOk": 0, "all": 0}
+        for kk in (key(g) for g in GRID):
+            tr = [res[side][k][kk] for k in train]
+            a = all(x["trades"] >= MIN_TRADES for x in tr); b = all((x["monthly%"] or -1) > 0 for x in tr); d = all(x["maxDrawdown%"] <= KILL_DD for x in tr)
+            c["trades"] += a; c["monthlyPositive"] += b; c["drawdownOk"] += d; c["all"] += (a and b and d)
+        return c
+    out["trainRulePassCounts"] = {"short": rule_counts("short"), "long": rule_counts("long")}
+    out["perConfig"] = {side: {key(g): [{k2: res[side][f["k"]][key(g)][k2] for k2 in ("trades", "monthly%", "maxDrawdown%", "win%", "exits")} for f in folds] for g in GRID} for side in ("short", "long")}
+    out["foldOrder"] = [{"k": f["k"], "role": f["role"]} for f in folds]
     ok = [(float(np.median([res["short"][k][key(c)]["monthly%"] for k in train])), key(c), c) for c in GRID if ok_on_train(res["short"], key(c))]
     ok.sort(key=lambda z: -z[0])
     out["shortTrainQualified"] = len(ok)
