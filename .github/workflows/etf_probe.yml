@@ -1,0 +1,32 @@
+name: ETF page probe (diagnostic)
+
+# By hand: prints the column headers of every table on the ETF flow page, as GitHub's machines see it. Saves nothing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: print the table headers
+        run: |
+          python -W ignore - <<'PY'
+          import io, requests, pandas as pd
+          hdr = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"}
+          for asset in ("btc", "eth"):
+              r = requests.get(f"https://farside.co.uk/{asset}/", headers=hdr, timeout=40)
+              print(asset, "status", r.status_code, "bytes", len(r.text))
+              tabs = pd.read_html(io.StringIO(r.text))
+              for i, t in enumerate(tabs):
+                  print(f"table {i} shape {t.shape}")
+                  print("  headers:", [str(c)[:40] for c in t.columns][:20])
+                  print("  first row:", [str(x)[:20] for x in t.iloc[0].tolist()][:10] if len(t) else "-")
+          PY
