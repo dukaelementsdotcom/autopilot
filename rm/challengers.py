@@ -147,7 +147,11 @@ def sync(R, B, log=print, Hd=None):
         elif sum(1 for c in chal.values() if c.get("kind") == "policy") < 52 or kind == "odds":       # room for every idea (owner, Nov 17: all ideas race)
             chal[n] = {"change": change if kind != "full" else {k: v for k, v in change.items() if champ.get(k) != v}, "what": what,
                        "kind": "policy" if kind in ("policy", "full") and any(k != "odds" for k in change) else "odds", "born": time.strftime("%Y-%m-%d %H:%M", time.gmtime())}
-    for n in [n for n in chal if n not in reg]: chal.pop(n)
+    for n in [n for n in chal if n not in reg]:                       # owner, Nov 30: a parked duplicate keeps its record before it leaves the live list
+        c_ = chal.get(n) or {}
+        if n in PARKED and c_.get("acct"):
+            a_ = c_["acct"]; R.setdefault("parked", {})[f"{n}-duplicate-Nov30"] = {"parkedAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "why": PARKED[n], "start": a_.get("start"), "equity": a_.get("equity", a_.get("cash")), "closed": a_.get("closed", [])[-60:], "open": a_.get("open", [])}
+        chal.pop(n)
     return chal
 
 # ── trade-shape models ("heads"): odds for every rung of the ladder, from the same family opinions ─────────────────────
