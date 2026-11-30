@@ -49,7 +49,8 @@ def main():
         if w is None: continue
         hr = int((int(c["t"]) // HOUR) % 24)
         rows.append({"fav": w[0], "close": w[1], "stopped": w[2], "mom2": float(w[3]), "hour": hr, "reg": c.get("reg") or "unknown", "side": "long" if sd > 0 else "short",
-                     "grade": c.get("grade") or "none", "stop": float(stop)})
+                     "grade": c.get("grade") or "none", "stop": float(stop), "prob": c.get("prob"), "be": c.get("be"), "need": c.get("need"),
+                     "nfor": c.get("nfor", 0), "nag": c.get("nag", 0), "unf": bool(c.get("unf"))})
     n = len(rows)
     out = {"calls": n, "note": "hypothetical live calls scored on the hourly path; no fills; a hypothesis to test forward", "reach": {}, "hazard": {}, "timeClose": {}, "bySession": {}, "byRegime": {}, "bySide": {}}
     if n < 100:
@@ -78,6 +79,7 @@ def main():
     out["veto"] = veto_study(rows)
     out["capStopAware"] = cap_study(rows)
     out["grades"] = grade_study(rows)
+    out["gradeBars"] = bar_study(rows)
     for name, a, b in SESS:
         sub = [r for r in rows if a <= r["hour"] < b]
         if len(sub) >= 100: out["bySession"][name] = {"calls": len(sub), "timeClose_pct": block(sub)[1]}
@@ -134,6 +136,25 @@ def grade_study(rows):
                   "short": _summ([net_at(r, 12) for r in sub if r["side"] == "short"]),
                   "long": _summ([net_at(r, 12) for r in sub if r["side"] == "long"]),
                   "byRegime": {reg: _summ([net_at(r, 12) for r in sub if r["reg"] == reg]) for reg in sorted({r["reg"] for r in sub})}}
+    return out
+
+def bar_study(rows):
+    """descriptive: how many calls pass each relaxed version of the grade bars, and what they earned held 12 hours (net of stop and fee).
+    Bar = break-even + margin x k (k=1 is the current A bar; the current B bar is k=0.5), support = families for, against = families against."""
+    rs = [r for r in rows if r.get("prob") is not None and r.get("be") is not None and r.get("need") is not None]
+    out = {"calls": len(rs), "rows": []}
+    for k in (1.0, 0.5, 0.25, 0.0):
+        for sup in (2, 1, 0):
+            for agn in (1, 2, 9):
+                for unf_ok in (False, True):
+                    sel = []
+                    for r in rs:
+                        m = r["need"] - r["be"]
+                        if (not unf_ok) and r["unf"]: continue
+                        if r["prob"] >= r["be"] + m * k and r["nfor"] >= sup and r["nag"] <= agn: sel.append(r)
+                    if len(sel) < 30: continue
+                    sh = [r for r in sel if r["side"] == "short"]
+                    out["rows"].append({"barK": k, "minSupport": sup, "maxAgainst": agn, "unfamiliarAllowed": unf_ok, **{"all": _summ([net_at(r, 12) for r in sel]), "short": _summ([net_at(r, 12) for r in sh])}})
     return out
 
 def _save(out):
