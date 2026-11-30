@@ -268,7 +268,12 @@ def stale_after(name):
         t = np.sort(pd.read_parquet(AUTO[name]["path"], columns=["t"]).t.unique()); t = t // (1000 if t.max() > 1e11 else 1)
         step = float(np.median(np.diff(t))) if len(t) > 3 else H
     except Exception: step = H
-    return max(4 * H, 2.5 * step) if step >= 20 * H else 4 * H
+    allow = max(4 * H, 2.5 * step) if step >= 20 * H else 4 * H
+    try:                                                                  # owner, Nov 30: trading-day series (no weekend rows) get a weekend allowance
+        wd = pd.to_datetime(t, unit="s").dayofweek
+        if len(t) > 5 and (wd < 5).all() and step >= 20 * H: allow += 2 * 86400
+    except Exception: pass
+    return allow
 
 _first_t, _last_t = first_t, last_t
 def first_t(name):

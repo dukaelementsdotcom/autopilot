@@ -116,22 +116,37 @@ def cftc(log=print):
     path = KEEP("cftc.parquet"); res = out.drop_duplicates(["t", "market"]).sort_values(["t", "market"]); _save(res, path)   # full history every time: replaces the older file stamped by report date
     log(f"cftc: {len(out)} rows, markets {sorted(out.market.unique())[:4]}"); return {"rows": int(len(res)), "markets": int(res.market.nunique()), "newestPublic": str(pd.to_datetime(int(res.t.max()), unit="s"))[:16], **({"missingColumns": miss} if miss else {})}
 
+ETF_TICKER = re.compile(r"^[A-Z]{3,5}$")     # real spot ETF tickers (IBIT, FBTC, GBTC, ARKB, BITB, HODL, ETHA, ...); percentages and "Unnamed" headers are not
+
+def _etf_table(tabs):
+    """the flow table is the one with the most real ETF tickers as column headers (not simply the longest table, which picked a share table)"""
+    best = None
+    for tab in tabs:
+        cols = [str(c[-1] if isinstance(c, tuple) else c).strip() for c in tab.columns]
+        real = [c for c in cols if ETF_TICKER.match(c)]
+        if len(real) >= 3 and (best is None or len(real) > len(best[1])): best = (tab, real)
+    return best
+
 def etf(log=print):
     hdr = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"}; allrows = []
     for asset in ("btc", "eth"):
         r = get(f"https://farside.co.uk/{asset}/", headers=hdr, timeout=40)
-        tabs = pd.read_html(io.StringIO(r.text)); tab = max(tabs, key=lambda x: x.shape[0])
+        tabs = pd.read_html(io.StringIO(r.text)); picked = _etf_table(tabs)
+        if picked is None: return {"error": f"{asset}: no table with ETF tickers found; nothing written"}
+        tab, real = picked
         tab.columns = [str(c[-1] if isinstance(c, tuple) else c).strip() for c in tab.columns]; dc = tab.columns[0]
         for _, row in tab.iterrows():
             try: d = pd.to_datetime(str(row[dc]), format="%d %b %Y", utc=True)
             except Exception: continue
-            for c in tab.columns[1:]:
+            for c in real:
                 v = str(row[c]).replace(",", "").replace("(", "-").replace(")", "").strip()
                 try: allrows.append({"t": int((d - pd.Timestamp("1970-01-01", tz="UTC")) // pd.Timedelta("1s")), "asset": asset, "ticker": c, "flow_musd": float(v)})
                 except Exception: pass
-    if not allrows: return {"error": "page read but no flow numbers found"}
-    path = KEEP("etf_flows.parquet"); out = _merge(path, pd.DataFrame(allrows), ["t", "asset", "ticker"]); _save(out, path)
-    log(f"etf flows: {len(allrows)} points"); return {"rows": int(len(out)), "newest": str(pd.to_datetime(int(out.t.max()), unit="s").date())}
+    if not allrows: return {"error": "page read but no flow numbers found; nothing written"}
+    path = KEEP("etf_flows.parquet"); out = _merge(path, pd.DataFrame(allrows), ["t", "asset", "ticker"])
+    out = out[out.ticker.astype(str).str.match(ETF_TICKER)].reset_index(drop=True)      # also drops the junk rows already stored
+    _save(out, path)
+    log(f"etf flows: {len(allrows)} points"); return {"rows": int(len(out)), "tickers": int(out.ticker.nunique()), "newest": str(pd.to_datetime(int(out.t.max()), unit="s").date())}
 
 def update(log=print):
     info = {}
