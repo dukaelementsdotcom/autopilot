@@ -264,5 +264,43 @@
     "48": 4.651
    }
   }
+ },
+ "veto": {
+  "all": {
+   "vetoed": {
+    "calls": 168,
+    "meanFurther12hPct": -1.312,
+    "share2pctPlus": 0.107
+   },
+   "not_vetoed": {
+    "calls": 2220,
+    "meanFurther12hPct": 0.753,
+    "share2pctPlus": 0.223
+   }
+  },
+  "short": {
+   "vetoed": {
+    "calls": 74,
+    "meanFurther12hPct": -0.677,
+    "share2pctPlus": 0.176
+   },
+   "not_vetoed": {
+    "calls": 1194,
+    "meanFurther12hPct": 0.786,
+    "share2pctPlus": 0.223
+   }
+  },
+  "long": {
+   "vetoed": {
+    "calls": 94,
+    "meanFurther12hPct": -1.813,
+    "share2pctPlus": 0.053
+   },
+   "not_vetoed": {
+    "calls": 1026,
+    "meanFurther12hPct": 0.715,
+    "share2pctPlus": 0.224
+   }
+  }
  }
 }
