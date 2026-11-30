@@ -1,0 +1,28 @@
+"""Pattern mining over every closed trade (archive kind "tradefeatures"): which entry conditions, regimes, grades, rules and exits
+earn money after costs. Buckets are reported with their sample size so a thin bucket is never read as a finding."""
+from collections import defaultdict
+
+def _stats(xs):
+    n = len(xs)
+    if not n: return None
+    nets = [x["net"] for x in xs]
+    return {"n": n, "meanNet": round(sum(nets) / n, 2), "winShare": round(sum(v > 0 for v in nets) / n * 100, 1),
+            "hitTarget": round(sum(bool(x.get("hitTarget")) for x in xs) / n * 100, 1), "meanHours": round(sum(x.get("hours") or 0 for x in xs) / n, 1),
+            "meanMFE": round(sum(x.get("mfe") or 0 for x in xs) / n, 2), "meanMAE": round(sum(x.get("mae") or 0 for x in xs) / n, 2)}
+
+def summary(rows, min_n=20):
+    """rows: the archived trade records. Returns bucket statistics per dimension; buckets under min_n are dropped."""
+    rows = [r for r in rows if r.get("net") is not None]
+    dims = {"side": lambda r: r.get("side"), "grade": lambda r: r.get("grade"), "regime": lambda r: r.get("regime") or "unknown",
+            "exit": lambda r: (r.get("how") or "").split(" (")[0].split(" +")[0], "witnesses": lambda r: f"for {min(r.get('nFor') or 0, 5)}",
+            "fill": lambda r: r.get("fill"), "lev": lambda r: f"{r.get('lev')}x"}
+    out = {"n": len(rows), "net": _stats(rows), "by": {}, "rules": {}}
+    for d, f in dims.items():
+        g = defaultdict(list)
+        for r in rows: g[str(f(r))].append(r)
+        out["by"][d] = {k: _stats(v) for k, v in g.items() if len(v) >= min_n}
+    g = defaultdict(list)
+    for r in rows:
+        for name in set(r.get("rules") or []): g[str(name)].append(r)
+    out["rules"] = {k: _stats(v) for k, v in sorted(g.items(), key=lambda kv: -len(kv[1])) if len(v) >= min_n}
+    return out

@@ -232,7 +232,11 @@ def step(mem, J, now_iso, log=print, problems=None):
             a["equity"] = eq; a["cash"] = eq; a["closed"] = list(rec.get("closed") or []); a["open"] = list(rec.get("open") or []); a["restoredFrom"] = rec_key
             c["acct"] = a; log(f"review: {n} restored (its duplicate park came from the old rule); record kept in {rec_key}")
         except Exception as e: log(f"review: could not restore {n}: {str(e)[:120]}")
-    R["review"] = CH.review(R, chal, newest, now_iso, log)                # owner, Nov 30: automatic duplicate / stalled / losing review
+    R["contestantReview"] = CH.review(R, chal, newest, now_iso, log)     # owner, Nov 30: automatic duplicate / stalled / losing review (own key; R["review"] is the report stat)
+    try:
+        from . import archive, tradepatterns as TP
+        R["tradePatterns"] = TP.summary(archive.read("tradefeatures"))  # every closed trade, by regime / grade / side / witnesses / exit / rule
+    except Exception as e: log(f"tradePatterns: {e}")
     for n, c in chal.items():
         if c["kind"] == "policy" and "acct" not in c and not c.get("parked"):
             c["acct"] = new_acct(J, now_iso); c["acct"].update(champAtBirth=A.get("equity", A["cash"]), bornT=newest)
@@ -538,6 +542,20 @@ def margin_cap(A):
     g = A["cash"] / A["start"]
     return MAX_MARGIN if g <= 2 else max(0.10, MAX_MARGIN - 0.10 * (g - 2) / 2)
 
+def _entry_feat(J, i, R, p, card, prob, be, stp, lev, margin, notional, via):
+    """per-trade learning record, written at entry: the market snapshot at that hour (every causal feature column; the L_/S_ outcome labels are never included), regime, grade, rules and fills"""
+    snap = {}
+    try:
+        cols = getattr(J, "_featcols", None)
+        if cols is None:
+            cols = J._featcols = [c for c in J.P.columns if not str(c).startswith(("L_", "S_")) and c not in ("coin", "t")]
+        for c, v in zip(cols, J.P.iloc[i][cols].tolist()):
+            if isinstance(v, (int, float, np.floating, np.integer)) and np.isfinite(v): snap[c] = round(float(v), 5)
+    except Exception: pass
+    return {"coin": p["coin"], "side": p["side"], "t": p["t"], "grade": p["grade"], "prob": round(prob, 3), "be": round(be, 3), "edge": round(prob - be, 3),
+            "stopPct": round(stp, 4), "lev": lev, "margin": round(margin, 2), "notional": round(notional, 2), "fill": via, "regime": (R or {}).get("regimeNow"),
+            "fams": p["fams"], "rules": card.get("rules", []), "nFor": len(card.get("for", [])), "nAgainst": len(card.get("against", [])), "cfg": p["cfg"], "snap": snap}
+
 def _open(J, B, A, i, best, stp, be, S, pos, votes_, now_iso, R=None, cfg=None, T=TARGET, Hz=HORIZON, ctx=None):
     name, g, prob, _ev = best; sd = 1 if name == "long" else -1; e = float(J.O[i]); eq = A["cash"]; cfg = cfg or {}
     via = "hour open"
@@ -578,6 +596,7 @@ def _open(J, B, A, i, best, stp, be, S, pos, votes_, now_iso, R=None, cfg=None, 
         from . import integrity as IG
         IG.audit(R, "risk_tier", f"{p['coin']}, {p['side']}, edge {prob - be:+.3f}, tier {tier or ('bold' if cfg.get('size') == 'bold' else 'grade ' + str(g))}, risk_pct {p['riskPct']}, "
                  f"witnesses {len(card['for'])}, regime {R.get('regimeNow')}, portfolio_risk_after {round(sum(q.get('notional', 0) * q.get('stopPct', 0) for q in A['open'] + [p]) / max(1e-9, eq) * 100, 2)}")
+    p["entryFeat"] = _entry_feat(J, i, R, p, card, prob, be, stp, lev, margin, notional, via)
     A["open"].append(p); A["decisions"].append({"at": now_iso, "t": p["t"], "coin": p["coin"], "side": p["side"], "grade": g, "prob": p["prob"], "card": card,
                                                 "target": T, "fill": via})
 
@@ -663,13 +682,21 @@ def trust_tables(R):
     for x in L: base.setdefault((x["side"], x.get("reg")), []).append(x["y"])
     rt = {}
     for x in L:
-        for no in x.get("rules") or []: rt.setdefault(no, {}).setdefault(x.get("reg"), []).append((x["y"], x["side"], x.get("reg")))
-    trust = {}
+        for no in x.get("rules") or []: rt.setdefault(no, {}).setdefault(x.get("reg"), []).append((x["y"], x["side"], x.get("reg"), int(x["t"])))
+    newest_t = max((int(x["t"]) for x in L), default=0); recent_from = newest_t - 30 * 86400
+    prev = R.get("ruleTrust") or {}; trust = {}; log_ = R.setdefault("ruleLog", [])
     for no, regs in rt.items():
         for reg, ys in regs.items():
-            n = len(ys); hit = float(np.mean([y for y, _, _ in ys])); b = float(np.mean(base.get((ys[0][1], reg), [0.5])))
+            n = len(ys); hit = float(np.mean([y for y, _, _, _ in ys])); b = float(np.mean(base.get((ys[0][1], reg), [0.5])))
             state = "trusted" if n >= 20 and hit >= b + 0.08 else "warning" if n >= 20 and hit <= b - 0.08 else "learning"
-            trust.setdefault(no, {})[str(reg)] = {"n": n, "hit": round(hit, 3), "base": round(b, 3), "state": state}
+            rec = [y for y, _, _, tt in ys if tt >= recent_from]
+            r30 = {"n": len(rec), "hit": round(float(np.mean(rec)), 3) if rec else None}
+            r30["trend"] = round(r30["hit"] - round(hit, 3), 3) if rec and len(rec) >= 10 else None   # last 30 days vs the whole record (+ = strengthening)
+            trust.setdefault(no, {})[str(reg)] = {"n": n, "hit": round(hit, 3), "base": round(b, 3), "state": state, "last30": r30}
+            was = ((prev.get(no) or {}).get(str(reg)) or {}).get("state")
+            if was is not None and was != state:                       # the why/when record: every change of state, with the numbers at that moment
+                log_.append({"t": newest_t, "rule": no, "regime": str(reg), "from": was, "to": state, "n": n, "hit": round(hit, 3), "base": round(b, 3), "last30hit": r30["hit"], "last30n": r30["n"]})
+    del log_[:max(0, len(log_) - 500)]
     R["ruleTrust"] = trust
     ct = {}
     for g in set(SECTOR_OF.values()) | {"other"}:
@@ -692,7 +719,13 @@ def _close(A, p, px, how, t, part=1.0):
     pnl = n * r - n * C.FEE; A["cash"] = round(A["cash"] + pnl, 2); p["realized"] = round(p["realized"] + pnl, 2)
     if part < 1: p["units"] = [[a, b * (1 - part)] for a, b in p["units"]]; return
     A["open"] = [x for x in A["open"] if x is not p]
-    A["closed"].append({k: v for k, v in p.items() if k not in ("units", "sd", "row", "fams")} | {"exit": px, "exitT": t, "how": how, "usd": p["realized"], "after": A["cash"],
+    ex = {"exit": px, "exitT": t, "how": how, "usd": p["realized"], "hitTarget": bool(p["half"]) or str(how).startswith("target"), "net": round(p["realized"] / max(1e-9, p["margin"]) * 100, 2),
+          "pct": round(p["sd"] * (px / p["entry"] - 1) * 100, 2), "hours": round((t - p["t"]) / 3600, 2), "mfe": round(p.get("mfe", 0) * 100, 2),
+          "mae": round(max(p.get("mae", 0), max(0.0, -p["sd"] * (px / p["entry"] - 1))) * 100, 2)}
+    try:
+        from . import archive; archive.keep("tradefeatures", [{**(p.get("entryFeat") or {}), **ex}])
+    except Exception as e: print("tradefeatures write failed:", e)
+    A["closed"].append({k: v for k, v in p.items() if k not in ("units", "sd", "row", "fams", "entryFeat")} | {"exit": px, "exitT": t, "how": how, "usd": p["realized"], "after": A["cash"],
                         "hitTarget": bool(p["half"]), "exitPx": px, "roe": round(p["realized"] / max(1e-9, p["margin"]) * 100, 1), "pct": round(p["sd"] * (px / p["entry"] - 1) * 100, 2)})
     A["curve"].append([t, A["cash"]])
 
@@ -715,6 +748,8 @@ def _manage(J, B, p, A, newest):
                 s1 = p["entry"] * (1 + sd * p.get("sl3", 0.01)); p["stop"] = max(p["stop"], s1) if sd > 0 else min(p["stop"], s1)
             if k == 1 and fav >= lv[1]:
                 _close(A, p, p["entry"] * (1 + sd * lv[1]), f"third target +{lv[1]*100:.1f}% (last 25%)", t + H); return
+        fv = (hi / p["entry"] - 1) if sd > 0 else (1 - lo / p["entry"]); av = (1 - lo / p["entry"]) if sd > 0 else (hi / p["entry"] - 1)
+        p["mfe"] = max(p.get("mfe", 0), fv); p["mae"] = max(p.get("mae", 0), av)
         p["best"] = max(p["best"], hi) if sd > 0 else min(p["best"], lo); p["lastBar"] = t
         if p.get("timestop") and not p["half"] and (t + H - p["t"]) / H >= 24 and p["sd"] * (float(Cc[j]) / p["entry"] - 1) < 0.005:
             _close(A, p, float(Cc[j]), "time stop (no progress in 24h)", t + H); return
