@@ -21,13 +21,14 @@ def walk(bars, t, px, sd, stop):
     T, O, Hh, Ll, Cc = bars; j = int(np.searchsorted(T, t))
     if j + MAXH >= len(T) or T[j] != t: return None
     fav = np.full(MAXH, np.nan); close = np.full(MAXH, np.nan); stopped = np.zeros(MAXH, bool); dead = False
+    mom2 = sd * (Cc[j + 2] / Cc[j] - 1)                                   # favourable move over the first 2 hours (the veto signal)
     for k in range(1, MAXH + 1):
         if dead: break
         hi, lo, cl = Hh[j + k], Ll[j + k], Cc[j + k]
         adverse = (lo / px - 1) if sd > 0 else (1 - hi / px)
         if adverse <= -stop: stopped[k - 1:] = True; dead = True; break        # stop before target inside the bar (conservative)
         fav[k - 1] = (hi / px - 1) if sd > 0 else (1 - lo / px); close[k - 1] = sd * (cl / px - 1)
-    return fav, close, stopped
+    return fav, close, stopped, mom2
 
 def main():
     blocks = []
@@ -47,7 +48,7 @@ def main():
         w = walk(cache[coin], int(c["t"]), float(px), sd, float(stop))
         if w is None: continue
         hr = int((int(c["t"]) // HOUR) % 24)
-        rows.append({"fav": w[0], "close": w[1], "stopped": w[2], "hour": hr, "reg": c.get("reg") or "unknown", "side": "long" if sd > 0 else "short"})
+        rows.append({"fav": w[0], "close": w[1], "stopped": w[2], "mom2": float(w[3]), "hour": hr, "reg": c.get("reg") or "unknown", "side": "long" if sd > 0 else "short"})
     n = len(rows)
     out = {"calls": n, "note": "hypothetical live calls scored on the hourly path; no fills; a hypothesis to test forward", "reach": {}, "hazard": {}, "timeClose": {}, "bySession": {}, "byRegime": {}, "bySide": {}}
     if n < 100:
@@ -73,6 +74,7 @@ def main():
             tc.append(round(float(np.mean(v)) * 100, 3) if v else None)
         return R, {str(h + 1): tc[h] for h in SHOW}
     out["reach"], out["timeClose"] = block(rows)
+    out["veto"] = veto_study(rows)
     for name, a, b in SESS:
         sub = [r for r in rows if a <= r["hour"] < b]
         if len(sub) >= 100: out["bySession"][name] = {"calls": len(sub), "timeClose_pct": block(sub)[1]}
@@ -83,6 +85,23 @@ def main():
         sub = [r for r in rows if r["side"] == side]
         if len(sub) >= 100: out["bySide"][side] = {"calls": len(sub), "timeClose_pct": block(sub)[1]}
     _save(out)
+
+def veto_study(rows):
+    """Does a strong 2-hour favourable move predict more gain later? Calls still open and not stopped at hour 2.
+    veto = favourable move over the first 2 hours >= 2% (the high bar used in rm/short_sweep.py).
+    For each group: how many, mean further favourable move from hour 2 to hour 12 (close to close, stops first), and share that gain 2% or more."""
+    out = {}
+    for name, sub in (("all", rows), ("short", [r for r in rows if r["side"] == "short"]), ("long", [r for r in rows if r["side"] == "long"])):
+        g = {"vetoed": [], "not_vetoed": []}
+        for r in sub:
+            if r["stopped"][:2].any() or np.isnan(r["close"][1]) or np.isnan(r["close"][11]): continue
+            if np.isnan(r["mom2"]): continue
+            if r["stopped"][11]: continue
+            further = (r["close"][11] - r["close"][1]) * 100                  # % favourable price move from hour 2 close to hour 12 close
+            g["vetoed" if r["mom2"] >= 0.02 else "not_vetoed"].append(further)
+        out[name] = {k: {"calls": len(v), "meanFurther12hPct": round(float(np.mean(v)), 3) if v else None,
+                         "share2pctPlus": round(float(np.mean([x >= 2 for x in v])), 3) if v else None} for k, v in g.items()}
+    return out
 
 def _save(out):
     os.makedirs("rm/studies", exist_ok=True); json.dump(out, open("rm/studies/exit_curve.json", "w"), indent=1)
