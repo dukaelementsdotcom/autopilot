@@ -1,6 +1,6 @@
 # Forward test: 12-hour cap on shorts (frozen rules)
 
-Written Nov 30 (owner approved). These rules are fixed before the first trade. Do not change them after the start date; if one must change, write a new dated spec and say why.
+Written Nov 30 (owner approved); revised the same day before the first trade. These rules are fixed before the first trade. Do not change them after the start date; if one must change, write a new dated spec and say why.
 
 ## The question
 Does holding short trades to at most 12 hours beat holding them with no cap, on the same entries, in fresh live data?
@@ -10,8 +10,9 @@ Does holding short trades to at most 12 hours beat holding them with no cap, on 
 - The sweep found no short setup that holds across all training windows. So this test checks one narrow change, not a new strategy.
 
 ## The two arms (paper, $500 shadow accounts each)
-- **Control:** `shorts-only` (existing). Shorts from the Arbiter's own graded calls, no duration cap beyond its usual hold.
-- **Test:** `shorts-12h` (new, `rm/challengers.py`). Identical entries and exits, except every trade closes by 12 hours at the latest (`cap12` in `rm/referee.py`).
+- **Pace:** both arms run at the active pace (no one-trade-a-day cap, 30% margin budget). Revised Nov 30, before the first trade: the earlier `shorts-only` arm closed only 2 trades in its whole life because its daily cap and grade rules block most entries. It is no longer the control.
+- **Control:** `shorts-active` (new). Shorts from the Arbiter's graded calls, no duration cap beyond its usual hold.
+- **Test:** `shorts-12h` (new). Identical entries and pace, except every trade closes by 12 hours at the latest (`cap12` in `rm/referee.py`).
 - Both arms take the same entries on the same bar. Any difference comes only from the cap.
 
 ## Measures (decided now)
@@ -20,7 +21,7 @@ Does holding short trades to at most 12 hours beat holding them with no cap, on 
 - Every trade is logged with its regime, so a market shift shows up in the data.
 
 ## Stopping and verdict
-- **Verdict point:** 100 closed trades in each arm, or 6 months from the start date, whichever comes first. No early verdict, except the kill rules below.
+- **Verdict point:** 50 closed trades in each arm, or 8 weeks from the start date, whichever comes first. No early verdict, except the kill rules below. At 50 trades per arm the interval will be wide, so a clear result needs a large effect. A "no evidence" result is a valid answer. The 3,200-call exit study is the faster, larger-sample check and it is hypothetical.
 - **Graduate the 12-hour cap** only if, at the verdict point, all three hold:
   1. Its mean net return per trade is higher than the control's.
   2. A bootstrap 95% interval on the difference (1,000 resamples of trades) is above zero.
