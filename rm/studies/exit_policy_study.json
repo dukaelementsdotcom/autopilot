@@ -1,0 +1,48 @@
+{
+ "calls": 3520,
+ "features": [
+  "hours open",
+  "return now",
+  "peak",
+  "give-back from peak",
+  "worst move",
+  "last-hour move",
+  "volatility",
+  "hours to session change",
+  "edge",
+  "witnesses for",
+  "witnesses against",
+  "grade",
+  "regime at entry",
+  "hour at entry",
+  "side"
+ ],
+ "note": "hypothetical replay of scored live calls on blitz's rules; no fills; the live probability is not re-scored each hour in this study",
+ "baseline_test": {
+  "n": 1764,
+  "meanRoe": -2.24,
+  "median": 5.48,
+  "p5": -59.73,
+  "winShare": 55.5,
+  "reach20": 44.5,
+  "meanOfWinners": 17.65
+ },
+ "margins_train_mean": {
+  "5.0": 1.16,
+  "2.0": 1.14,
+  "3.0": 1.13,
+  "1.0": 1.09,
+  "0.0": 0.88
+ },
+ "chosen_margin": 5.0,
+ "policy_test": {
+  "n": 1764,
+  "meanRoe": -2.89,
+  "median": 0.52,
+  "p5": -51.4,
+  "winShare": 50.6,
+  "reach20": 32.9,
+  "meanOfWinners": 15.49
+ },
+ "verdict": "the learned exit does not beat the clock out of sample on both mean return and the 5th percentile: no change"
+}
