@@ -1,0 +1,569 @@
+{
+ "calls": 4000,
+ "note": "hypothetical replay of scored live calls on blitz's rules (30% margin, 20x, +22.5% full target fixed); only profit-taking and stop vary; no fills",
+ "grid": [
+  {
+   "stopX": 0.6,
+   "breakevenAt%": null,
+   "takeHalfAt%": null,
+   "train": {
+    "growth": 0.274,
+    "maxDrawdown": 72.6,
+    "trades": 25
+   },
+   "test": {
+    "growth": 0.393,
+    "maxDrawdown": 60.7,
+    "trades": 20
+   }
+  },
+  {
+   "stopX": 0.6,
+   "breakevenAt%": null,
+   "takeHalfAt%": 8.0,
+   "train": {
+    "growth": 0.377,
+    "maxDrawdown": 62.8,
+    "trades": 25
+   },
+   "test": {
+    "growth": 0.635,
+    "maxDrawdown": 36.9,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 0.6,
+   "breakevenAt%": null,
+   "takeHalfAt%": 12.0,
+   "train": {
+    "growth": 0.345,
+    "maxDrawdown": 66.0,
+    "trades": 25
+   },
+   "test": {
+    "growth": 0.634,
+    "maxDrawdown": 37.7,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 0.6,
+   "breakevenAt%": 5.0,
+   "takeHalfAt%": null,
+   "train": {
+    "growth": 0.34,
+    "maxDrawdown": 66.0,
+    "trades": 25
+   },
+   "test": {
+    "growth": 0.557,
+    "maxDrawdown": 44.3,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 0.6,
+   "breakevenAt%": 5.0,
+   "takeHalfAt%": 8.0,
+   "train": {
+    "growth": 0.365,
+    "maxDrawdown": 64.0,
+    "trades": 25
+   },
+   "test": {
+    "growth": 0.626,
+    "maxDrawdown": 37.9,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 0.6,
+   "breakevenAt%": 5.0,
+   "takeHalfAt%": 12.0,
+   "train": {
+    "growth": 0.365,
+    "maxDrawdown": 64.0,
+    "trades": 25
+   },
+   "test": {
+    "growth": 0.641,
+    "maxDrawdown": 37.1,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 0.6,
+   "breakevenAt%": 10.0,
+   "takeHalfAt%": null,
+   "train": {
+    "growth": 0.322,
+    "maxDrawdown": 67.8,
+    "trades": 25
+   },
+   "test": {
+    "growth": 0.547,
+    "maxDrawdown": 45.3,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 0.6,
+   "breakevenAt%": 10.0,
+   "takeHalfAt%": 8.0,
+   "train": {
+    "growth": 0.377,
+    "maxDrawdown": 62.8,
+    "trades": 25
+   },
+   "test": {
+    "growth": 0.635,
+    "maxDrawdown": 36.9,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 0.6,
+   "breakevenAt%": 10.0,
+   "takeHalfAt%": 12.0,
+   "train": {
+    "growth": 0.345,
+    "maxDrawdown": 66.0,
+    "trades": 25
+   },
+   "test": {
+    "growth": 0.64,
+    "maxDrawdown": 37.2,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 0.8,
+   "breakevenAt%": null,
+   "takeHalfAt%": null,
+   "train": {
+    "growth": 0.319,
+    "maxDrawdown": 68.1,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.328,
+    "maxDrawdown": 67.2,
+    "trades": 20
+   }
+  },
+  {
+   "stopX": 0.8,
+   "breakevenAt%": null,
+   "takeHalfAt%": 8.0,
+   "train": {
+    "growth": 0.45,
+    "maxDrawdown": 55.9,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.534,
+    "maxDrawdown": 47.0,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 0.8,
+   "breakevenAt%": null,
+   "takeHalfAt%": 12.0,
+   "train": {
+    "growth": 0.415,
+    "maxDrawdown": 59.6,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.533,
+    "maxDrawdown": 47.7,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 0.8,
+   "breakevenAt%": 5.0,
+   "takeHalfAt%": null,
+   "train": {
+    "growth": 0.401,
+    "maxDrawdown": 59.9,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.468,
+    "maxDrawdown": 53.2,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 0.8,
+   "breakevenAt%": 5.0,
+   "takeHalfAt%": 8.0,
+   "train": {
+    "growth": 0.436,
+    "maxDrawdown": 57.3,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.525,
+    "maxDrawdown": 47.8,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 0.8,
+   "breakevenAt%": 5.0,
+   "takeHalfAt%": 12.0,
+   "train": {
+    "growth": 0.438,
+    "maxDrawdown": 57.3,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.538,
+    "maxDrawdown": 47.2,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 0.8,
+   "breakevenAt%": 10.0,
+   "takeHalfAt%": null,
+   "train": {
+    "growth": 0.38,
+    "maxDrawdown": 62.0,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.459,
+    "maxDrawdown": 54.1,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 0.8,
+   "breakevenAt%": 10.0,
+   "takeHalfAt%": 8.0,
+   "train": {
+    "growth": 0.45,
+    "maxDrawdown": 55.9,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.534,
+    "maxDrawdown": 47.0,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 0.8,
+   "breakevenAt%": 10.0,
+   "takeHalfAt%": 12.0,
+   "train": {
+    "growth": 0.415,
+    "maxDrawdown": 59.6,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.538,
+    "maxDrawdown": 47.2,
+    "trades": 21
+   }
+  },
+  {
+   "stopX": 1.0,
+   "breakevenAt%": null,
+   "takeHalfAt%": null,
+   "train": {
+    "growth": 0.265,
+    "maxDrawdown": 73.5,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.31,
+    "maxDrawdown": 69.0,
+    "trades": 19
+   }
+  },
+  {
+   "stopX": 1.0,
+   "breakevenAt%": null,
+   "takeHalfAt%": 8.0,
+   "train": {
+    "growth": 0.374,
+    "maxDrawdown": 63.3,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.526,
+    "maxDrawdown": 47.7,
+    "trades": 20
+   }
+  },
+  {
+   "stopX": 1.0,
+   "breakevenAt%": null,
+   "takeHalfAt%": 12.0,
+   "train": {
+    "growth": 0.345,
+    "maxDrawdown": 66.4,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.537,
+    "maxDrawdown": 47.3,
+    "trades": 20
+   }
+  },
+  {
+   "stopX": 1.0,
+   "breakevenAt%": 5.0,
+   "takeHalfAt%": null,
+   "train": {
+    "growth": 0.333,
+    "maxDrawdown": 66.7,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.467,
+    "maxDrawdown": 53.3,
+    "trades": 20
+   }
+  },
+  {
+   "stopX": 1.0,
+   "breakevenAt%": 5.0,
+   "takeHalfAt%": 8.0,
+   "train": {
+    "growth": 0.362,
+    "maxDrawdown": 64.5,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.518,
+    "maxDrawdown": 48.5,
+    "trades": 20
+   }
+  },
+  {
+   "stopX": 1.0,
+   "breakevenAt%": 5.0,
+   "takeHalfAt%": 12.0,
+   "train": {
+    "growth": 0.364,
+    "maxDrawdown": 64.5,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.537,
+    "maxDrawdown": 47.3,
+    "trades": 20
+   }
+  },
+  {
+   "stopX": 1.0,
+   "breakevenAt%": 10.0,
+   "takeHalfAt%": null,
+   "train": {
+    "growth": 0.316,
+    "maxDrawdown": 68.4,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.458,
+    "maxDrawdown": 54.2,
+    "trades": 20
+   }
+  },
+  {
+   "stopX": 1.0,
+   "breakevenAt%": 10.0,
+   "takeHalfAt%": 8.0,
+   "train": {
+    "growth": 0.374,
+    "maxDrawdown": 63.3,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.526,
+    "maxDrawdown": 47.7,
+    "trades": 20
+   }
+  },
+  {
+   "stopX": 1.0,
+   "breakevenAt%": 10.0,
+   "takeHalfAt%": 12.0,
+   "train": {
+    "growth": 0.345,
+    "maxDrawdown": 66.4,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.537,
+    "maxDrawdown": 47.3,
+    "trades": 20
+   }
+  },
+  {
+   "stopX": 1.2,
+   "breakevenAt%": null,
+   "takeHalfAt%": null,
+   "train": {
+    "growth": 0.252,
+    "maxDrawdown": 74.8,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.284,
+    "maxDrawdown": 71.6,
+    "trades": 18
+   }
+  },
+  {
+   "stopX": 1.2,
+   "breakevenAt%": null,
+   "takeHalfAt%": 8.0,
+   "train": {
+    "growth": 0.355,
+    "maxDrawdown": 65.2,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.499,
+    "maxDrawdown": 50.4,
+    "trades": 18
+   }
+  },
+  {
+   "stopX": 1.2,
+   "breakevenAt%": null,
+   "takeHalfAt%": 12.0,
+   "train": {
+    "growth": 0.327,
+    "maxDrawdown": 68.1,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.503,
+    "maxDrawdown": 50.6,
+    "trades": 18
+   }
+  },
+  {
+   "stopX": 1.2,
+   "breakevenAt%": 5.0,
+   "takeHalfAt%": null,
+   "train": {
+    "growth": 0.317,
+    "maxDrawdown": 68.3,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.454,
+    "maxDrawdown": 54.6,
+    "trades": 18
+   }
+  },
+  {
+   "stopX": 1.2,
+   "breakevenAt%": 5.0,
+   "takeHalfAt%": 8.0,
+   "train": {
+    "growth": 0.344,
+    "maxDrawdown": 66.3,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.492,
+    "maxDrawdown": 51.2,
+    "trades": 18
+   }
+  },
+  {
+   "stopX": 1.2,
+   "breakevenAt%": 5.0,
+   "takeHalfAt%": 12.0,
+   "train": {
+    "growth": 0.346,
+    "maxDrawdown": 66.3,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.504,
+    "maxDrawdown": 50.6,
+    "trades": 18
+   }
+  },
+  {
+   "stopX": 1.2,
+   "breakevenAt%": 10.0,
+   "takeHalfAt%": null,
+   "train": {
+    "growth": 0.3,
+    "maxDrawdown": 70.0,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.445,
+    "maxDrawdown": 55.5,
+    "trades": 18
+   }
+  },
+  {
+   "stopX": 1.2,
+   "breakevenAt%": 10.0,
+   "takeHalfAt%": 8.0,
+   "train": {
+    "growth": 0.355,
+    "maxDrawdown": 65.2,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.499,
+    "maxDrawdown": 50.4,
+    "trades": 18
+   }
+  },
+  {
+   "stopX": 1.2,
+   "breakevenAt%": 10.0,
+   "takeHalfAt%": 12.0,
+   "train": {
+    "growth": 0.327,
+    "maxDrawdown": 68.1,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.503,
+    "maxDrawdown": 50.6,
+    "trades": 18
+   }
+  }
+ ],
+ "baseline_blitz_rules": {
+  "train": {
+   "growth": 0.265,
+   "maxDrawdown": 73.5,
+   "trades": 24
+  },
+  "test": {
+   "growth": 0.31,
+   "maxDrawdown": 69.0,
+   "trades": 19
+  }
+ },
+ "verdict": "no setting kept train drawdown under 30%",
+ "shorts_by_regime_all": {
+  "down-calm": {
+   "n": 402,
+   "meanRoe": -20.37
+  },
+  "down-wild": {
+   "n": 1358,
+   "meanRoe": -10.65
+  }
+ }
+}
