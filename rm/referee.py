@@ -751,6 +751,10 @@ def _manage(J, B, p, A, newest):
         fv = (hi / p["entry"] - 1) if sd > 0 else (1 - lo / p["entry"]); av = (1 - lo / p["entry"]) if sd > 0 else (hi / p["entry"] - 1)
         p["mfe"] = max(p.get("mfe", 0), fv); p["mae"] = max(p.get("mae", 0), av)
         p["best"] = max(p["best"], hi) if sd > 0 else min(p["best"], lo); p["lastBar"] = t
+        if p.get("smart") and not p["half"]:                                      # blitz-smart: exits decided by the trade's own state, checked every hour
+            from . import shorts as SH
+            why = SH.smart_reason(p, Cc, j)
+            if why: _close(A, p, float(Cc[j]), why, t + H); return
         if p.get("timestop") and not p["half"] and (t + H - p["t"]) / H >= 24 and p["sd"] * (float(Cc[j]) / p["entry"] - 1) < 0.005:
             _close(A, p, float(Cc[j]), "time stop (no progress in 24h)", t + H); return
         mh = p.get("maxHold", MAX_HOLD)

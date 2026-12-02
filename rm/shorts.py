@@ -17,7 +17,7 @@ from . import config as C
 from .longs import _daily, _row, _hist
 
 H = 3600; DAY = 86400
-KINDS = ("exhaust-short", "exhaust-short-wide", "sniper", "blitz", "blitz-rotate")
+KINDS = ("exhaust-short", "exhaust-short-wide", "sniper", "blitz", "blitz-rotate", "blitz-smart")
 
 def _resistances(d):
     """key levels above: daily swing highs of the last 60 days, yesterday's high, the 20-day high"""
@@ -44,10 +44,10 @@ def _stream(J, B, R, rows, S, pos_new, newest, REG):
     R["blitzStream"] = {"t": int(newest), "regime": REG.get(newest), "calls": out[:15]}
 
 def trade(kind, J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx):
-    if kind in ("blitz", "blitz-rotate"):
+    if kind in ("blitz", "blitz-rotate", "blitz-smart"):
         try: _stream(J, B, R, rows, S, pos_new, newest, REG)
         except Exception as e: R["blitzStream"] = {"t": int(newest), "calls": [], "error": f"{type(e).__name__}: {str(e)[:100]}"}
-    if kind in ("blitz", "blitz-rotate"): return _blitz(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx, kind)
+    if kind in ("blitz", "blitz-rotate", "blitz-smart"): return _blitz(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx, kind)
     if kind == "sniper": return _sniper(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx)
     return _exhaust(kind, J, B, R, A, rows, S, pos_new, now_iso, newest, ctx)
 
@@ -136,6 +136,8 @@ def _supports_below(d, px):
 
 BLITZ_MARGIN, BLITZ_LEV, BLITZ_ROE = 0.30, 20, 0.225          # owner's design (Nov 22, margin cap 30% from Nov 25): 30% of the account as margin, 20x, exit fully at +22.5% on the margin (= +1.125% price)
 
+SMART_BANK_ROE = 15.0      # blitz-smart: a trade at +15% on margin or more is a candidate to bank
+SMART_NEW_P = 0.55         # ...and the new trade must have at least a 55% chance of reaching its target
 ROTATE_MIN_ROE = 5.0        # blitz-rotate only considers rotating once the open trade shows at least +5% on margin
 ROTATE_EDGE = 3.0           # ...and only if the new trade beats staying by at least 3 points of margin (a swap is not free)
 
@@ -145,13 +147,36 @@ def _session_cap(t):
     hr = (t // 3600) % 24; nxt = next(b for b in (7, 13, 21, 24) if b > hr)
     return int(min(12, max(4, nxt - hr)))
 
+def smart_reason(p, Cc, j):
+    """per-hour exits for blitz-smart while a trade is open (owner, Dec 2). Returns the reason to close now, or None.
+    Uses only closes up to bar j (known at that hour)."""
+    sd = p["sd"]; lev = p.get("lev") or BLITZ_LEV; roe = sd * (float(Cc[j]) / p["entry"] - 1) * lev * 100
+    peak = float(p.get("mfe", 0)) * lev * 100
+    if peak > p.get("peakSeen", 0): p["peakSeen"] = peak; p["peakJ"] = j
+    if peak >= SMART_BANK_ROE and roe <= peak / 2 and roe > 0:                       # (3) do not give back more than half of a good peak
+        return f"smart exit: gave back half the peak (+{roe:.1f}% now, peak +{peak:.1f}% on margin)"
+    if peak >= SMART_BANK_ROE and j - p.get("peakJ", j) >= 3:                       # (4) the move has stalled: no new high for 3 hours
+        return f"smart exit: stalled, no new high for 3 hours (+{roe:.1f}% now, peak +{peak:.1f}%)"
+    lo = max(0, j - 400); cl = pd.Series(np.asarray(Cc[lo:j + 1], dtype=float))
+    if len(cl) < 60: return None
+    e6, e24, e48 = cl.ewm(span=6).mean(), cl.ewm(span=24).mean(), cl.ewm(span=48).mean()
+    c = float(cl.iloc[-1])
+    big_against = (sd < 0 and c > e48.iloc[-1] and e48.iloc[-1] > e48.iloc[-7]) or (sd > 0 and c < e48.iloc[-1] and e48.iloc[-1] < e48.iloc[-7])
+    small_against = (sd < 0 and e6.iloc[-1] > e24.iloc[-1] and c > e6.iloc[-1]) or (sd > 0 and e6.iloc[-1] < e24.iloc[-1] and c < e6.iloc[-1])
+    # (2) a SHIFT: the trend has to turn against the trade after it was opened (shorts usually open after a run-up, so "already above the EMA" is not a shift)
+    turn_big = big_against and p.get("prevBig") is False; turn_small = small_against and p.get("prevSmall") is False
+    p["prevBig"], p["prevSmall"] = big_against, small_against
+    if turn_big: return f"smart exit: bigger trend turned against the trade (2-day EMA, +{roe:.1f}% on margin)"
+    if turn_small and roe >= 8: return f"smart exit: lower trend turned against the trade at +{roe:.1f}% on margin"
+    return None
+
 def _blitz(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx, kind="blitz"):
     """hardcoded: ONE trade at a time with 30% of the account as margin at 20x, the Arbiter's stop distance, a FULL exit at +22.5% on the margin
     (+1.125% price), no trailing, no add-on, no half exit; the moment it closes, look for the next one (no daily limit). Entry = the Arbiter's own
     best call among the sides it trusts right now. Only the 8% per-trade risk ceiling is lifted, and only for this paper shadow account."""
     from . import referee as RF
     held = A["open"][0] if A["open"] else None
-    if held and kind != "blitz-rotate": return
+    if held and kind not in ("blitz-rotate", "blitz-smart"): return
     reg = REG.get(newest) or ""; best = None
     K = RF._cands(J, B, R, None, {**RF.CHAMP_DEFAULT, "active": True}, rows, S, REG)       # v2 (Nov 25): entries are the ACTIVE Arbiter's graded calls (A/B/S), best expected value first - no more "any call above break-even"
     for side in ("long", "short"):
@@ -168,7 +193,17 @@ def _blitz(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx, kind="blitz"
         # (its odds are for a +2% target, we aim for +1.125%, so pn is a little pessimistic). A swap must beat staying by ROTATE_EDGE points. No candidate -> stay.
         roe = float(held.get("roe") or 0.0); q = held.get("cont"); tgt_roe = BLITZ_ROE * 100
         note["held"] = {"coin": held["coin"], "roe": roe, "cont": q}
-        if best and q is not None and roe >= ROTATE_MIN_ROE:
+        if kind == "blitz-smart" and best and q is not None and roe >= SMART_BANK_ROE and best[3] >= SMART_NEW_P:
+            # smart exit 1 (owner): a good profit is in hand and a new graded trade has a high chance of beating what staying can still make
+            i2 = int(rows[best[2]]); stp2 = float(RF.stop_pct(J.dvol[i2])); cost = C.FEE * BLITZ_LEV * 100
+            ev_stay = q * (BLITZ_ROE * 100 - roe) - (1 - q) * (roe + held["stopPct"] * BLITZ_LEV * 100)
+            ev_new = best[3] * BLITZ_ROE * 100 - (1 - best[3]) * stp2 * BLITZ_LEV * 100 - cost
+            note["evStay"], note["evNew"] = round(ev_stay, 1), round(ev_new, 1)
+            if ev_new - ev_stay >= ROTATE_EDGE:
+                px = float(ctx.get("live", {}).get(held["coin"]) or held.get("mark") or held["entry"])
+                RF._close(A, held, px, f"smart exit: banked +{roe:.0f}% on margin, a better trade was available (new {ev_new:+.1f} vs staying {ev_stay:+.1f} points)", int(time.time()))
+                A.setdefault("rotations", []).append({"at": now_iso, "from": held["coin"], "roe": roe, "evStay": round(ev_stay, 1), "evNew": round(ev_new, 1)}); note["rotated"] = True; held = None
+        if kind == "blitz-rotate" and best and q is not None and roe >= ROTATE_MIN_ROE:
             i2 = int(rows[best[2]]); stp2 = float(RF.stop_pct(J.dvol[i2])); cost = C.FEE * BLITZ_LEV * 100
             ev_stay = q * (tgt_roe - roe) - (1 - q) * (roe + held["stopPct"] * BLITZ_LEV * 100)
             ev_new = best[3] * tgt_roe - (1 - best[3]) * stp2 * BLITZ_LEV * 100 - cost
@@ -184,4 +219,5 @@ def _blitz(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx, kind="blitz"
     be = float((stp + C.FEE) / (T_ + stp))
     RF._open(J, B, A, i, (side, "A", pr, 0.0), stp, be, S, pos, [], now_iso, R, {"spec": kind, "_risk": 10.0, "_nocap": True, "_lev": BLITZ_LEV, "_budget": BLITZ_MARGIN}, T=T_, Hz=48, ctx=ctx)
     if A["open"] and A["open"][-1]["t"] == int(J.t[i]):
-        A["open"][-1].update(why=f"blitz: {BLITZ_MARGIN:.0%} margin at {BLITZ_LEV}x, full exit at +{BLITZ_ROE:.1%} on the margin", fullExit=True, noadd=True, maxHold=_session_cap(int(J.t[i])))
+        A["open"][-1].update(why=f"{kind}: {BLITZ_MARGIN:.0%} margin at {BLITZ_LEV}x, full exit at +{BLITZ_ROE:.1%} on the margin" + (", smart exits" if kind == "blitz-smart" else ""),
+                             fullExit=True, noadd=True, maxHold=_session_cap(int(J.t[i])), **({"smart": True} if kind == "blitz-smart" else {}))
