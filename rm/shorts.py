@@ -164,9 +164,9 @@ def smart_reason(p, Cc, j, P=None):
     c = float(cl.iloc[-1])
     c4 = cl.iloc[::-1].iloc[::4].iloc[::-1]                                             # real 4-hour closes ending now
     e4 = c4.ewm(span=20).mean()
-    big_against = (sd < 0 and c > e4.iloc[-1] and e4.iloc[-1] > e4.iloc[-2]) or (sd > 0 and c < e4.iloc[-1] and e4.iloc[-1] < e4.iloc[-2])
+    big_against = bool((sd < 0 and c > e4.iloc[-1] and e4.iloc[-1] > e4.iloc[-2]) or (sd > 0 and c < e4.iloc[-1] and e4.iloc[-1] < e4.iloc[-2]))  # plain bool: numpy bools cannot be saved to memory.json
     e6, e24 = cl.ewm(span=6).mean(), cl.ewm(span=24).mean()
-    small_against = (sd < 0 and e6.iloc[-1] > e24.iloc[-1] and c > e6.iloc[-1]) or (sd > 0 and e6.iloc[-1] < e24.iloc[-1] and c < e6.iloc[-1])
+    small_against = bool((sd < 0 and e6.iloc[-1] > e24.iloc[-1] and c > e6.iloc[-1]) or (sd > 0 and e6.iloc[-1] < e24.iloc[-1] and c < e6.iloc[-1]))
     # (2) a SHIFT: the trend has to turn against the trade after it was opened (shorts usually open after a run-up, so "already above the EMA" is not a shift)
     turn_big = big_against and p.get("prevBig") is False; turn_small = small_against and p.get("prevSmall") is False
     p["prevBig"], p["prevSmall"] = big_against, small_against
