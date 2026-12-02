@@ -147,27 +147,31 @@ def _session_cap(t):
     hr = (t // 3600) % 24; nxt = next(b for b in (7, 13, 21, 24) if b > hr)
     return int(min(12, max(4, nxt - hr)))
 
-def smart_reason(p, Cc, j):
+SMART_P = {"bank": 15.0, "giveback": 0.5, "stall_h": 3, "small_roe": 8.0}   # thresholds; walk-forward tested by rm/smart_study.py before any change
+
+def smart_reason(p, Cc, j, P=None):
     """per-hour exits for blitz-smart while a trade is open (owner, Dec 2). Returns the reason to close now, or None.
-    Uses only closes up to bar j (known at that hour)."""
-    sd = p["sd"]; lev = p.get("lev") or BLITZ_LEV; roe = sd * (float(Cc[j]) / p["entry"] - 1) * lev * 100
+    Uses only closes up to bar j (known at that hour). The bigger trend is built from real 4-hour closes (every 4th hourly close back from now)."""
+    P = P or SMART_P; sd = p["sd"]; lev = p.get("lev") or BLITZ_LEV; roe = sd * (float(Cc[j]) / p["entry"] - 1) * lev * 100
     peak = float(p.get("mfe", 0)) * lev * 100
     if peak > p.get("peakSeen", 0): p["peakSeen"] = peak; p["peakJ"] = j
-    if peak >= SMART_BANK_ROE and roe <= peak / 2 and roe > 0:                       # (3) do not give back more than half of a good peak
-        return f"smart exit: gave back half the peak (+{roe:.1f}% now, peak +{peak:.1f}% on margin)"
-    if peak >= SMART_BANK_ROE and j - p.get("peakJ", j) >= 3:                       # (4) the move has stalled: no new high for 3 hours
-        return f"smart exit: stalled, no new high for 3 hours (+{roe:.1f}% now, peak +{peak:.1f}%)"
-    lo = max(0, j - 400); cl = pd.Series(np.asarray(Cc[lo:j + 1], dtype=float))
-    if len(cl) < 60: return None
-    e6, e24, e48 = cl.ewm(span=6).mean(), cl.ewm(span=24).mean(), cl.ewm(span=48).mean()
+    if peak >= P["bank"] and roe <= peak * P["giveback"] and roe > 0:                 # (3) do not give back more than the set share of a good peak
+        return f"smart exit: gave back {P['giveback']:.0%} of the peak (+{roe:.1f}% now, peak +{peak:.1f}% on margin)"
+    if peak >= P["bank"] and j - p.get("peakJ", j) >= P["stall_h"]:                    # (4) the move has stalled: no new high for N hours
+        return f"smart exit: stalled, no new high for {P['stall_h']} hours (+{roe:.1f}% now, peak +{peak:.1f}%)"
+    lo = max(0, j - 500); cl = pd.Series(np.asarray(Cc[lo:j + 1], dtype=float))
+    if len(cl) < 200: return None
     c = float(cl.iloc[-1])
-    big_against = (sd < 0 and c > e48.iloc[-1] and e48.iloc[-1] > e48.iloc[-7]) or (sd > 0 and c < e48.iloc[-1] and e48.iloc[-1] < e48.iloc[-7])
+    c4 = cl.iloc[::-1].iloc[::4].iloc[::-1]                                             # real 4-hour closes ending now
+    e4 = c4.ewm(span=20).mean()
+    big_against = (sd < 0 and c > e4.iloc[-1] and e4.iloc[-1] > e4.iloc[-2]) or (sd > 0 and c < e4.iloc[-1] and e4.iloc[-1] < e4.iloc[-2])
+    e6, e24 = cl.ewm(span=6).mean(), cl.ewm(span=24).mean()
     small_against = (sd < 0 and e6.iloc[-1] > e24.iloc[-1] and c > e6.iloc[-1]) or (sd > 0 and e6.iloc[-1] < e24.iloc[-1] and c < e6.iloc[-1])
     # (2) a SHIFT: the trend has to turn against the trade after it was opened (shorts usually open after a run-up, so "already above the EMA" is not a shift)
     turn_big = big_against and p.get("prevBig") is False; turn_small = small_against and p.get("prevSmall") is False
     p["prevBig"], p["prevSmall"] = big_against, small_against
-    if turn_big: return f"smart exit: bigger trend turned against the trade (2-day EMA, +{roe:.1f}% on margin)"
-    if turn_small and roe >= 8: return f"smart exit: lower trend turned against the trade at +{roe:.1f}% on margin"
+    if turn_big: return f"smart exit: bigger trend turned against the trade (4h trend, +{roe:.1f}% on margin)"
+    if turn_small and roe >= P["small_roe"]: return f"smart exit: lower trend turned against the trade at +{roe:.1f}% on margin"
     return None
 
 def _blitz(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx, kind="blitz"):
@@ -193,7 +197,13 @@ def _blitz(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx, kind="blitz"
         # (its odds are for a +2% target, we aim for +1.125%, so pn is a little pessimistic). A swap must beat staying by ROTATE_EDGE points. No candidate -> stay.
         roe = float(held.get("roe") or 0.0); q = held.get("cont"); tgt_roe = BLITZ_ROE * 100
         note["held"] = {"coin": held["coin"], "roe": roe, "cont": q}
-        if kind == "blitz-smart" and best and q is not None and roe >= SMART_BANK_ROE and best[3] >= SMART_NEW_P:
+        if kind == "blitz-smart":                                                  # (2b) the Arbiter's regime label flips against the trade
+            reg_now = str(REG.get(newest) or ""); against = reg_now.startswith("up") if held["sd"] < 0 else reg_now.startswith("down")
+            was = held.get("regAgainst", False); held["regAgainst"] = against
+            if against and not was and roe >= SMART_P["small_roe"]:
+                px = float(ctx.get("live", {}).get(held["coin"]) or held.get("mark") or held["entry"])
+                RF._close(A, held, px, f"smart exit: market regime turned to {reg_now} against the trade (+{roe:.1f}% on margin)", int(time.time())); held = None; note["regime"] = reg_now
+        if held and kind == "blitz-smart" and best and q is not None and roe >= SMART_BANK_ROE and best[3] >= SMART_NEW_P:
             # smart exit 1 (owner): a good profit is in hand and a new graded trade has a high chance of beating what staying can still make
             i2 = int(rows[best[2]]); stp2 = float(RF.stop_pct(J.dvol[i2])); cost = C.FEE * BLITZ_LEV * 100
             ev_stay = q * (BLITZ_ROE * 100 - roe) - (1 - q) * (roe + held["stopPct"] * BLITZ_LEV * 100)
