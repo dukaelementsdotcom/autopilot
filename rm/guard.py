@@ -70,8 +70,9 @@ def apply(R, log=print):
             if te <= p.get("evT", 0) or (te < p.get("lastBar", p["t"] - H) + H and p.get("evBar") != bar): continue      # the hourly replay already covered that minute
             sd = p["sd"]; did = None
             if e["kind"] == "shock": RF._close(A, p, px, "shock exit (server guard)", te); n_ += 1; did = "shock exit"
-            elif e["kind"] == "target" and not p.get("half") and ((sd > 0 and px >= p["target"]) or (sd < 0 and px <= p["target"])):
-                if p.get("fullExit"): RF._close(A, p, p["target"], f"target +{p.get('tgtPct', RF.TARGET)*100:.1f}% (full exit, to the minute)", te); did = "full exit at target"      # fullExit contestants (blitz, exhaustion, flush) never take the half-and-trail path
+            elif e["kind"] == "target" and not p.get("half") and ((sd > 0 and px >= RF.target_at(p, te)) or (sd < 0 and px <= RF.target_at(p, te))):
+                if p.get("decay"): RF._close(A, p, RF.target_at(p, te), f"decay target (to the minute)", te); did = "decay exit at target"
+                elif p.get("fullExit"): RF._close(A, p, p["target"], f"target +{p.get('tgtPct', RF.TARGET)*100:.1f}% (full exit, to the minute)", te); did = "full exit at target"      # fullExit contestants (blitz, exhaustion, flush) never take the half-and-trail path
                 else:
                     RF._close(A, p, p["target"], f"half at +{p.get('tgtPct', RF.TARGET)*100:.0f}% (to the minute)", te, part=0.5); p["half"] = True
                     p["stop"] = p["entry"] * (1 + sd * C.FEE * 2); did = "half at target"

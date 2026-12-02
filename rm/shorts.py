@@ -17,7 +17,7 @@ from . import config as C
 from .longs import _daily, _row, _hist
 
 H = 3600; DAY = 86400
-KINDS = ("exhaust-short", "exhaust-short-wide", "sniper", "blitz", "blitz-rotate")
+KINDS = ("exhaust-short", "exhaust-short-wide", "sniper", "blitz", "blitz-rotate", "blitz-decay")
 
 def _resistances(d):
     """key levels above: daily swing highs of the last 60 days, yesterday's high, the 20-day high"""
@@ -44,10 +44,10 @@ def _stream(J, B, R, rows, S, pos_new, newest, REG):
     R["blitzStream"] = {"t": int(newest), "regime": REG.get(newest), "calls": out[:15]}
 
 def trade(kind, J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx):
-    if kind in ("blitz", "blitz-rotate"):
+    if kind in ("blitz", "blitz-rotate", "blitz-decay"):
         try: _stream(J, B, R, rows, S, pos_new, newest, REG)
         except Exception as e: R["blitzStream"] = {"t": int(newest), "calls": [], "error": f"{type(e).__name__}: {str(e)[:100]}"}
-    if kind in ("blitz", "blitz-rotate"): return _blitz(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx, kind)
+    if kind in ("blitz", "blitz-rotate", "blitz-decay"): return _blitz(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx, kind)
     if kind == "sniper": return _sniper(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx)
     return _exhaust(kind, J, B, R, A, rows, S, pos_new, now_iso, newest, ctx)
 
@@ -136,6 +136,7 @@ def _supports_below(d, px):
 
 BLITZ_MARGIN, BLITZ_LEV, BLITZ_ROE = 0.30, 20, 0.225          # owner's design (Nov 22, margin cap 30% from Nov 25): 30% of the account as margin, 20x, exit fully at +22.5% on the margin (= +1.125% price)
 
+DECAY_BANK_ROE = 15.0       # blitz-decay banks a trade that shows +15% on margin when another graded trade is available
 ROTATE_MIN_ROE = 5.0        # blitz-rotate only considers rotating once the open trade shows at least +5% on margin
 ROTATE_EDGE = 3.0           # ...and only if the new trade beats staying by at least 3 points of margin (a swap is not free)
 
@@ -151,7 +152,7 @@ def _blitz(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx, kind="blitz"
     best call among the sides it trusts right now. Only the 8% per-trade risk ceiling is lifted, and only for this paper shadow account."""
     from . import referee as RF
     held = A["open"][0] if A["open"] else None
-    if held and kind != "blitz-rotate": return
+    if held and kind not in ("blitz-rotate", "blitz-decay"): return
     reg = REG.get(newest) or ""; best = None
     K = RF._cands(J, B, R, None, {**RF.CHAMP_DEFAULT, "active": True}, rows, S, REG)       # v2 (Nov 25): entries are the ACTIVE Arbiter's graded calls (A/B/S), best expected value first - no more "any call above break-even"
     for side in ("long", "short"):
@@ -168,7 +169,11 @@ def _blitz(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx, kind="blitz"
         # (its odds are for a +2% target, we aim for +1.125%, so pn is a little pessimistic). A swap must beat staying by ROTATE_EDGE points. No candidate -> stay.
         roe = float(held.get("roe") or 0.0); q = held.get("cont"); tgt_roe = BLITZ_ROE * 100
         note["held"] = {"coin": held["coin"], "roe": roe, "cont": q}
-        if best and q is not None and roe >= ROTATE_MIN_ROE:
+        if kind == "blitz-decay" and best and roe >= DECAY_BANK_ROE:          # owner (Dec 2): once the trade shows +15% on margin, bank it the moment another graded trade is available
+            px = float(ctx.get("live", {}).get(held["coin"]) or held.get("mark") or held["entry"])
+            RF._close(A, held, px, f"banked at +{roe:.0f}% on margin: another graded trade was available (decay exit)", int(time.time()))
+            A.setdefault("rotations", []).append({"at": now_iso, "from": held["coin"], "roe": roe, "kind": "decay"}); note["rotated"] = True; held = None
+        if kind == "blitz-rotate" and best and q is not None and roe >= ROTATE_MIN_ROE:
             i2 = int(rows[best[2]]); stp2 = float(RF.stop_pct(J.dvol[i2])); cost = C.FEE * BLITZ_LEV * 100
             ev_stay = q * (tgt_roe - roe) - (1 - q) * (roe + held["stopPct"] * BLITZ_LEV * 100)
             ev_new = best[3] * tgt_roe - (1 - best[3]) * stp2 * BLITZ_LEV * 100 - cost
@@ -184,4 +189,7 @@ def _blitz(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx, kind="blitz"
     be = float((stp + C.FEE) / (T_ + stp))
     RF._open(J, B, A, i, (side, "A", pr, 0.0), stp, be, S, pos, [], now_iso, R, {"spec": kind, "_risk": 10.0, "_nocap": True, "_lev": BLITZ_LEV, "_budget": BLITZ_MARGIN}, T=T_, Hz=48, ctx=ctx)
     if A["open"] and A["open"][-1]["t"] == int(J.t[i]):
-        A["open"][-1].update(why=f"blitz: {BLITZ_MARGIN:.0%} margin at {BLITZ_LEV}x, full exit at +{BLITZ_ROE:.1%} on the margin", fullExit=True, noadd=True, maxHold=_session_cap(int(J.t[i])))
+        if kind == "blitz-decay":
+            A["open"][-1].update(why=f"blitz-decay: {BLITZ_MARGIN:.0%} margin at {BLITZ_LEV}x, target decays from +{BLITZ_ROE:.1%} (hour 1) to +5% (hour 12), banked at +{DECAY_BANK_ROE:.0f}% if another graded trade is available", fullExit=True, noadd=True, decay=True, maxHold=12)
+        else:
+            A["open"][-1].update(why=f"blitz: {BLITZ_MARGIN:.0%} margin at {BLITZ_LEV}x, full exit at +{BLITZ_ROE:.1%} on the margin", fullExit=True, noadd=True, maxHold=_session_cap(int(J.t[i])))

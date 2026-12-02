@@ -729,6 +729,19 @@ def _close(A, p, px, how, t, part=1.0):
                         "hitTarget": bool(p["half"]), "exitPx": px, "roe": round(p["realized"] / max(1e-9, p["margin"]) * 100, 1), "pct": round(p["sd"] * (px / p["entry"] - 1) * 100, 2)})
     A["curve"].append([t, A["cash"]])
 
+DECAY = {"full": 0.225, "flat_h": 1.0, "end": 0.05, "end_h": 12.0}   # blitz-decay (owner, Dec 2): full +22.5% on margin until hour 1, then straight down to +5% at hour 12
+
+def decay_roe(p, t):
+    """the margin return (fraction) at which a decay trade is banked at time t: full until hour 1, then falling in a straight line to +5% at hour 12"""
+    h = max(0.0, (t - p["t"]) / H)
+    if h <= DECAY["flat_h"]: return DECAY["full"]
+    return max(DECAY["end"], DECAY["full"] - (h - DECAY["flat_h"]) * (DECAY["full"] - DECAY["end"]) / (DECAY["end_h"] - DECAY["flat_h"]))
+
+def target_at(p, t):
+    """the price at which a full-exit trade is banked at time t: the fixed target for ordinary trades, the decaying one for decay trades"""
+    if not p.get("decay"): return p["target"]
+    return p["entry"] * (1 + p["sd"] * decay_roe(p, t) / p["lev"])
+
 def _manage(J, B, p, A, newest):
     """replay the new hours of an open trade: stop, half at target + break-even, evidence-based hold/close, one add, max hold"""
     T, O, Hh, Ll, Cc = J._bars(p["coin"]); sd = p["sd"]
@@ -737,7 +750,9 @@ def _manage(J, B, p, A, newest):
         t = int(T[j]); hi, lo = Hh[j], Ll[j]
         if (sd > 0 and lo <= p["stop"]) or (sd < 0 and hi >= p["stop"]):
             _close(A, p, p["stop"], "stop" if not p["half"] else "break-even / trailing stop", t + H); return
-        if not p["half"] and ((sd > 0 and hi >= p["target"]) or (sd < 0 and lo <= p["target"])):
+        tgt = target_at(p, t + H)
+        if not p["half"] and ((sd > 0 and hi >= tgt) or (sd < 0 and lo <= tgt)):
+            if p.get("decay"): _close(A, p, tgt, f"decay target at hour {(t + H - p['t']) / H:.0f} (+{decay_roe(p, t + H) * 100:.1f}% on margin)", t + H); return
             if p.get("fullExit"): _close(A, p, p["target"], f"target +{p.get('tgtPct', TARGET)*100:.1f}% (full exit)", t + H); return
             _close(A, p, p["target"], f"half at +{p.get('tgtPct', TARGET)*100:.0f}%", t + H, part=0.5); p["half"] = True
             p["stop"] = p["entry"] * (1 + sd * C.FEE * 2)                          # rest is now risk-free (break-even)
