@@ -1,0 +1,277 @@
+{
+ "calls": 4000,
+ "note": "hypothetical replay of scored live calls on blitz's rules; no fills",
+ "grid": [
+  {
+   "cap": null,
+   "margin": 0.1,
+   "train": {
+    "growth": 0.923,
+    "maxDrawdown": 19.2,
+    "worstTradeOfAccount": -8.0,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.888,
+    "maxDrawdown": 18.2,
+    "worstTradeOfAccount": -8.0,
+    "trades": 19
+   }
+  },
+  {
+   "cap": null,
+   "margin": 0.2,
+   "train": {
+    "growth": 0.822,
+    "maxDrawdown": 36.5,
+    "worstTradeOfAccount": -16.0,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.764,
+    "maxDrawdown": 34.3,
+    "worstTradeOfAccount": -16.0,
+    "trades": 19
+   }
+  },
+  {
+   "cap": null,
+   "margin": 0.3,
+   "train": {
+    "growth": 0.703,
+    "maxDrawdown": 51.7,
+    "worstTradeOfAccount": -24.0,
+    "trades": 24
+   },
+   "test": {
+    "growth": 0.634,
+    "maxDrawdown": 48.5,
+    "worstTradeOfAccount": -24.0,
+    "trades": 19
+   }
+  },
+  {
+   "cap": 20.0,
+   "margin": 0.1,
+   "train": {
+    "growth": 1.027,
+    "maxDrawdown": 7.2,
+    "worstTradeOfAccount": -2.0,
+    "trades": 26
+   },
+   "test": {
+    "growth": 0.877,
+    "maxDrawdown": 14.1,
+    "worstTradeOfAccount": -2.0,
+    "trades": 20
+   }
+  },
+  {
+   "cap": 20.0,
+   "margin": 0.2,
+   "train": {
+    "growth": 1.043,
+    "maxDrawdown": 14.2,
+    "worstTradeOfAccount": -4.0,
+    "trades": 26
+   },
+   "test": {
+    "growth": 0.762,
+    "maxDrawdown": 26.8,
+    "worstTradeOfAccount": -4.0,
+    "trades": 20
+   }
+  },
+  {
+   "cap": 20.0,
+   "margin": 0.3,
+   "train": {
+    "growth": 1.048,
+    "maxDrawdown": 20.9,
+    "worstTradeOfAccount": -6.0,
+    "trades": 26
+   },
+   "test": {
+    "growth": 0.657,
+    "maxDrawdown": 38.2,
+    "worstTradeOfAccount": -6.0,
+    "trades": 20
+   }
+  },
+  {
+   "cap": 30.0,
+   "margin": 0.1,
+   "train": {
+    "growth": 1.019,
+    "maxDrawdown": 10.8,
+    "worstTradeOfAccount": -3.0,
+    "trades": 26
+   },
+   "test": {
+    "growth": 0.987,
+    "maxDrawdown": 9.0,
+    "worstTradeOfAccount": -3.0,
+    "trades": 20
+   }
+  },
+  {
+   "cap": 30.0,
+   "margin": 0.2,
+   "train": {
+    "growth": 1.022,
+    "maxDrawdown": 20.7,
+    "worstTradeOfAccount": -6.0,
+    "trades": 26
+   },
+   "test": {
+    "growth": 0.964,
+    "maxDrawdown": 17.7,
+    "worstTradeOfAccount": -6.0,
+    "trades": 20
+   }
+  },
+  {
+   "cap": 30.0,
+   "margin": 0.3,
+   "train": {
+    "growth": 1.009,
+    "maxDrawdown": 30.0,
+    "worstTradeOfAccount": -9.0,
+    "trades": 26
+   },
+   "test": {
+    "growth": 0.932,
+    "maxDrawdown": 25.9,
+    "worstTradeOfAccount": -9.0,
+    "trades": 20
+   }
+  },
+  {
+   "cap": 40.0,
+   "margin": 0.1,
+   "train": {
+    "growth": 0.969,
+    "maxDrawdown": 12.4,
+    "worstTradeOfAccount": -4.0,
+    "trades": 25
+   },
+   "test": {
+    "growth": 0.988,
+    "maxDrawdown": 12.7,
+    "worstTradeOfAccount": -4.0,
+    "trades": 20
+   }
+  },
+  {
+   "cap": 40.0,
+   "margin": 0.2,
+   "train": {
+    "growth": 0.919,
+    "maxDrawdown": 24.8,
+    "worstTradeOfAccount": -8.0,
+    "trades": 25
+   },
+   "test": {
+    "growth": 0.963,
+    "maxDrawdown": 24.5,
+    "worstTradeOfAccount": -8.0,
+    "trades": 20
+   }
+  },
+  {
+   "cap": 40.0,
+   "margin": 0.3,
+   "train": {
+    "growth": 0.852,
+    "maxDrawdown": 36.8,
+    "worstTradeOfAccount": -12.0,
+    "trades": 25
+   },
+   "test": {
+    "growth": 0.924,
+    "maxDrawdown": 35.2,
+    "worstTradeOfAccount": -12.0,
+    "trades": 20
+   }
+  },
+  {
+   "cap": 60.0,
+   "margin": 0.1,
+   "train": {
+    "growth": 0.955,
+    "maxDrawdown": 14.5,
+    "worstTradeOfAccount": -6.0,
+    "trades": 25
+   },
+   "test": {
+    "growth": 0.914,
+    "maxDrawdown": 17.5,
+    "worstTradeOfAccount": -6.0,
+    "trades": 20
+   }
+  },
+  {
+   "cap": 60.0,
+   "margin": 0.2,
+   "train": {
+    "growth": 0.885,
+    "maxDrawdown": 27.7,
+    "worstTradeOfAccount": -12.0,
+    "trades": 25
+   },
+   "test": {
+    "growth": 0.817,
+    "maxDrawdown": 33.0,
+    "worstTradeOfAccount": -12.0,
+    "trades": 20
+   }
+  },
+  {
+   "cap": 60.0,
+   "margin": 0.3,
+   "train": {
+    "growth": 0.795,
+    "maxDrawdown": 41.0,
+    "worstTradeOfAccount": -18.0,
+    "trades": 25
+   },
+   "test": {
+    "growth": 0.711,
+    "maxDrawdown": 46.5,
+    "worstTradeOfAccount": -18.0,
+    "trades": 20
+   }
+  }
+ ],
+ "baseline_blitz_rules": {
+  "train": {
+   "growth": 0.703,
+   "maxDrawdown": 51.7,
+   "worstTradeOfAccount": -24.0,
+   "trades": 24
+  },
+  "test": {
+   "growth": 0.634,
+   "maxDrawdown": 48.5,
+   "worstTradeOfAccount": -24.0,
+   "trades": 19
+  }
+ },
+ "chosen_on_train": {
+  "cap": 20.0,
+  "margin": 0.3,
+  "train": {
+   "growth": 1.048,
+   "maxDrawdown": 20.9,
+   "worstTradeOfAccount": -6.0,
+   "trades": 26
+  },
+  "test": {
+   "growth": 0.657,
+   "maxDrawdown": 38.2,
+   "worstTradeOfAccount": -6.0,
+   "trades": 20
+  }
+ },
+ "verdict": "the chosen loss cap and margin give more growth AND less drawdown out of sample"
+}
