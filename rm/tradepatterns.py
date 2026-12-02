@@ -10,10 +10,20 @@ def _stats(xs):
             "hitTarget": round(sum(bool(x.get("hitTarget")) for x in xs) / n * 100, 1), "meanHours": round(sum(x.get("hours") or 0 for x in xs) / n, 1),
             "meanMFE": round(sum(x.get("mfe") or 0 for x in xs) / n, 2), "meanMAE": round(sum(x.get("mae") or 0 for x in xs) / n, 2)}
 
+def _hold_bucket(h):
+    h = float(h or 0)
+    return "under 2h" if h < 2 else "2-4h" if h < 4 else "4-8h" if h < 8 else "8-12h" if h < 12 else "12h or more"
+
+def _mfe_bucket(m):
+    m = float(m or 0)   # % of margin, the best it got to
+    return "never +5%" if m < 5 else "+5 to +10%" if m < 10 else "+10 to +15%" if m < 15 else "+15% or more"
+
 def summary(rows, min_n=20):
     """rows: the archived trade records. Returns bucket statistics per dimension; buckets under min_n are dropped."""
     rows = [r for r in rows if r.get("net") is not None]
     dims = {"side": lambda r: r.get("side"), "grade": lambda r: r.get("grade"), "regime": lambda r: r.get("regime") or "unknown",
+            "session": lambda r: r.get("session") or "unknown", "entry hour UTC": lambda r: f"{int(r.get('hourUTC') or 0):02d}:00",
+            "time held": lambda r: _hold_bucket(r.get("hours")), "best move reached": lambda r: _mfe_bucket(r.get("mfe")),
             "exit": lambda r: (r.get("how") or "").split(" (")[0].split(" +")[0], "witnesses": lambda r: f"for {min(r.get('nFor') or 0, 5)}",
             "fill": lambda r: r.get("fill"), "lev": lambda r: f"{r.get('lev')}x"}
     out = {"n": len(rows), "net": _stats(rows), "by": {}, "rules": {}}

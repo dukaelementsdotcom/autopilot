@@ -542,6 +542,11 @@ def margin_cap(A):
     g = A["cash"] / A["start"]
     return MAX_MARGIN if g <= 2 else max(0.10, MAX_MARGIN - 0.10 * (g - 2) / 2)
 
+def _session_name(t):
+    """the market session a trade opened in (UTC): Asia 00-07, London 07-13, New York 13-21, late 21-24"""
+    hr = (int(t) // 3600) % 24
+    return "Asia" if hr < 7 else "London" if hr < 13 else "New York" if hr < 21 else "Late"
+
 def _entry_feat(J, i, R, p, card, prob, be, stp, lev, margin, notional, via):
     """per-trade learning record, written at entry: the market snapshot at that hour (every causal feature column; the L_/S_ outcome labels are never included), regime, grade, rules and fills"""
     snap = {}
@@ -554,7 +559,8 @@ def _entry_feat(J, i, R, p, card, prob, be, stp, lev, margin, notional, via):
     except Exception: pass
     return {"coin": p["coin"], "side": p["side"], "t": p["t"], "grade": p["grade"], "prob": round(prob, 3), "be": round(be, 3), "edge": round(prob - be, 3),
             "stopPct": round(stp, 4), "lev": lev, "margin": round(margin, 2), "notional": round(notional, 2), "fill": via, "regime": (R or {}).get("regimeNow"),
-            "fams": p["fams"], "rules": card.get("rules", []), "nFor": len(card.get("for", [])), "nAgainst": len(card.get("against", [])), "cfg": p["cfg"], "snap": snap}
+            "fams": p["fams"], "rules": card.get("rules", []), "nFor": len(card.get("for", [])), "nAgainst": len(card.get("against", [])), "cfg": p["cfg"],
+            "hourUTC": int((p["t"] // 3600) % 24), "session": _session_name(p["t"]), "snap": snap}
 
 def _open(J, B, A, i, best, stp, be, S, pos, votes_, now_iso, R=None, cfg=None, T=TARGET, Hz=HORIZON, ctx=None):
     name, g, prob, _ev = best; sd = 1 if name == "long" else -1; e = float(J.O[i]); eq = A["cash"]; cfg = cfg or {}
