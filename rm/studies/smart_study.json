@@ -1,0 +1,92 @@
+{
+ "calls": 4000,
+ "note": "hypothetical replay of scored live calls on blitz's rules; no fills; the better-trade swap and the regime flip are not in this study",
+ "baseline_fixed": {
+  "train": {
+   "n": 1996,
+   "meanRoe": -5.88,
+   "winShare": 56.9,
+   "sumRoe": -11734.0
+  },
+  "test": {
+   "n": 1604,
+   "meanRoe": -2.57,
+   "winShare": 55.7,
+   "sumRoe": -4116.1
+  }
+ },
+ "grid_size": 108,
+ "train_top5": [
+  {
+   "params": {
+    "bank": 12.0,
+    "giveback": 0.6,
+    "stall_h": 4,
+    "small_roe": 4.0
+   },
+   "trainMeanRoe": -5.92
+  },
+  {
+   "params": {
+    "bank": 12.0,
+    "giveback": 0.6,
+    "stall_h": 4,
+    "small_roe": 8.0
+   },
+   "trainMeanRoe": -5.92
+  },
+  {
+   "params": {
+    "bank": 12.0,
+    "giveback": 0.6,
+    "stall_h": 4,
+    "small_roe": 12.0
+   },
+   "trainMeanRoe": -5.92
+  },
+  {
+   "params": {
+    "bank": 20.0,
+    "giveback": 0.5,
+    "stall_h": 4,
+    "small_roe": 8.0
+   },
+   "trainMeanRoe": -5.96
+  },
+  {
+   "params": {
+    "bank": 20.0,
+    "giveback": 0.5,
+    "stall_h": 4,
+    "small_roe": 12.0
+   },
+   "trainMeanRoe": -5.96
+  }
+ ],
+ "chosen_on_train": {
+  "params": {
+   "bank": 12.0,
+   "giveback": 0.6,
+   "stall_h": 4,
+   "small_roe": 4.0
+  },
+  "test": {
+   "n": 1604,
+   "meanRoe": -1.66,
+   "winShare": 62.2,
+   "sumRoe": -2669.4
+  },
+  "exitReasons": {
+   "target": 603,
+   "stop": 127,
+   "time": 465,
+   "smart": 0,
+   "gave": 365,
+   "stalled": 13,
+   "bigger": 31,
+   "lower": 0
+  },
+  "gate_pass": true
+ },
+ "verdict": "the smart exit beat the fixed exit on the untouched second half with thresholds chosen on the first half"
+}
