@@ -88,5 +88,5 @@
   },
   "gate_pass": true
  },
- "verdict": "the smart exit beat the fixed exit on the untouched second half with thresholds chosen on the first half"
+ "verdict": "the smart exit is better than the fixed exit out of sample, but still loses money there: the exit does not make these calls profitable"
 }

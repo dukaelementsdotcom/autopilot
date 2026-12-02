@@ -72,8 +72,13 @@ def main():
         P = table[0][1]; te = run(P, True, "test")
         out["chosen_on_train"] = {"params": P, "test": stats([r[0] for r in te]), "exitReasons": {k: sum(1 for r in te if r[1].startswith(k)) for k in ("target", "stop", "time", "smart", "gave", "stalled", "bigger", "lower")}}
         out["chosen_on_train"]["gate_pass"] = bool(out["chosen_on_train"]["test"] and out["baseline_fixed"]["test"] and out["chosen_on_train"]["test"]["meanRoe"] > out["baseline_fixed"]["test"]["meanRoe"])
-    out["verdict"] = ("the smart exit beat the fixed exit on the untouched second half with thresholds chosen on the first half" if out.get("chosen_on_train", {}).get("gate_pass")
-                      else "no evidence the smart exit beats the fixed exit out of sample")
+    ch = out.get("chosen_on_train", {}); te_ = (ch.get("test") or {}).get("meanRoe")
+    if ch.get("gate_pass") and te_ is not None and te_ > 0:
+        out["verdict"] = "the smart exit beat the fixed exit out of sample and is positive there (thresholds chosen on the first half)"
+    elif ch.get("gate_pass"):
+        out["verdict"] = "the smart exit is better than the fixed exit out of sample, but still loses money there: the exit does not make these calls profitable"
+    else:
+        out["verdict"] = "no evidence the smart exit beats the fixed exit out of sample"
     _save(out)
 
 def _save(out):
