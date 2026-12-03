@@ -6,9 +6,16 @@ Status: PLAN ONLY. Nothing here is built or changed by writing this file. It is 
 - No live trading change without the owner's go, a passing test, the three-window check, and a shadow period.
 - Every claim in the review is checked against code, live state, or a run, and says which.
 - Each model tier follows docs_audit/ORCHESTRATION.md. Tier 3 only for live-code review.
-- Stack in use: GitHub (Actions, Pages, a state branch). No AWS or other cloud is in use; adding one is out of scope unless a measured need appears.
+- Stack, as the code shows it (checked Dec 3, correcting earlier notes):
+  - GitHub: Actions (hourly research at :17; fast lane every 5 minutes; daily vault; weekly agent team; many manual studies), Pages (the dashboard), and a state branch holding the memory and records.
+  - An always-on server for the guard, reached through the RM_OWN_RELAY secret. The code only sees its address; the November audit calls it an AWS server. Owner to confirm the host and who holds its access.
+  - Price relays: Render (main, Frankfurt) and Vercel (backup). Both free tiers.
+  - Data APIs: Binance (archive, futures, demo), Deribit, OKX, Hyperliquid, DefiLlama, CFTC, FRED, Yahoo, Polymarket, alternative.me, news feeds, Coinalyze (key), NewHedge (key pending).
+  - Model APIs: Groq and Gemini. The hourly research run calls them to generate ideas and analyst notes (rm/ideas.py), and rm/compass.py and rm/agent_team.py use them too. Their cost and free-tier limits are not recorded in the repo; owner to confirm.
+  - Telegram bot for alerts.
 
 ## 1. Week 1: safety and baseline (no behaviour change)
+0. Confirm the guard server's host, the Groq and Gemini plans and their limits, and the Render and Vercel accounts. Record them in the repo (names and places only, never keys).
 1. Snapshot the state branch and the current docs, so every later comparison has a fixed starting point.
 2. Confirm every workflow in .github/workflows is green or has a known reason. List each schedule: research (hourly, :17), fast lane (every 5 min, guard only), vault (daily 03:23 UTC), agent team (weekly). Record each one's runtime against its timeout (research: 100 min).
 3. Check secrets by name only: COINALYZE_KEY, NEWHEDGE_KEY (pending), and the rest. Never print values.
