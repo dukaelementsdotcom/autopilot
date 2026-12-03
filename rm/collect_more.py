@@ -163,9 +163,13 @@ def etf(log=print):
     _save(out, path)
     log(f"etf flows: {len(daily)} days from {len(got)} issuers"); return {"rows": int(len(out)), "issuers": got, "newest": str(pd.to_datetime(int(out.t.max()), unit="s").date())}
 
+def _aggflow_run(log=print):
+    from .aggflow import run
+    return run(log=log)
+
 def update(log=print):
     info = {}
-    jobs = [("dominance", dominance, 0), ("venues", venues, 0), ("polymarket", polymarket, 0), ("defillama", defillama, 20 * H), ("cftc", cftc, 20 * H), ("etf", etf, 20 * H)]
+    jobs = [("dominance", dominance, 0), ("venues", venues, 0), ("polymarket", polymarket, 0), ("defillama", defillama, 20 * H), ("cftc", cftc, 20 * H), ("etf", etf, 20 * H), ("aggflow", _aggflow_run, H)]
     for name, fn, every in jobs:
         if every and not _due("more_" + name, every): continue
         t0 = time.time()
