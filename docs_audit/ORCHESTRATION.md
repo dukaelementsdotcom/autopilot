@@ -36,3 +36,14 @@ Goal: the most useful work per unit of plan usage, with the strongest model rese
 ## Limits of this playbook
 - It cannot see plan quotas. The owner checks usage in the account and adjusts the caps.
 - It cannot start itself when a plan is bought. It applies from the next session that follows it.
+
+## Activation (when the owner texts that Pro is bought)
+Start the workflow in this order, in the first reply of that session:
+1. Apply the tier rules above for every task from here on.
+2. Check the open items and report them in one short message:
+   - aggflow backfill progress (rm/studies and the state's aggflow.parquet coverage)
+   - the shadow test of dropping the real-money family from the short side (propose it; do not make it live without the owner's go)
+   - pattern lab and arbiter_windows results (latest runs in Actions)
+3. Queue the next development items as tier-2 tasks: new hypotheses for the long side (the stop study shows longs lose in every regime), and the trade-flow witness once it has enough history.
+4. Start the escalation log entry for any tier-3 review before it is run.
+Nothing changes live without the owner's go.
