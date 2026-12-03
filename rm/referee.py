@@ -69,13 +69,19 @@ def _X(P, rows, cols):
     rows = np.asarray(rows)
     return np.column_stack([P[c].values[rows].astype(np.float32, copy=False) for c in cols]) if len(cols) else np.empty((len(rows), 0), np.float32)
 
-def train(J, log=print):
-    """fit families (discovery) -> combiner (validation) -> final exam (newest months). Returns a model bundle."""
+REGIME_OF = {}      # study hook: hour -> regime label, filled by the study before diag training (empty = all "?")
+
+def train(J, log=print, drop=None, only=None, diag=False):
+    """fit families (discovery) -> combiner (validation) -> final exam (newest months). Returns a model bundle.
+    Study options (defaults change nothing live): drop = one family or "similar" left out; only = a function(J, rows) -> mask
+    that keeps only some rows (e.g. one regime); diag = add the final exam split by regime."""
     from sklearn.ensemble import HistGradientBoostingClassifier as HGB
     from sklearn.linear_model import LogisticRegression
     from sklearn.neighbors import NearestNeighbors
     t0 = time.time(); P = J.P; fams = fam_cols(P); tmin = int(J.t.min())
+    if drop in fams: fams = {f: c for f, c in fams.items() if f != drop}
     D, V, X_ = _rows(J, tmin, J.val0), _rows(J, J.val0, J.hold0), _rows(J, J.hold0, J.t_end - HORIZON * H)
+    if only is not None: D, V, X_ = (r[only(J, r)] for r in (D, V, X_))
     bundle = {"fams": fams, "sides": {}, "trainedAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "split": [int(J.val0), int(J.hold0), int(J.t_end)]}
     kcols = [c for c in KNN_FEATS if c in P.columns]
     for side, name in ((1, "long"), (-1, "short")):
@@ -94,7 +100,9 @@ def train(J, log=print):
         sd.update({"models": models, "knn": nn, "knnY": Dy.astype(np.float32), "knnCols": kcols, "unfamiliar": float(np.percentile(dist.mean(1), 97)), "base": base})
         def fam_probs(rows):
             out = {f: models[f].predict_proba(_X(P, rows, cols))[:, 1] for f, cols in fams.items()}
-            Q = np.nan_to_num(_X(P, rows, kcols), nan=0.5); d, ix = nn.kneighbors(Q); out["similar"] = Dy[ix].mean(1); return out, d.mean(1)
+            Q = np.nan_to_num(_X(P, rows, kcols), nan=0.5); d, ix = nn.kneighbors(Q)
+            if drop != "similar": out["similar"] = Dy[ix].mean(1)
+            return out, d.mean(1)
         lg = lambda p: np.log(np.clip(p, 1e-3, 1 - 1e-3) / (1 - np.clip(p, 1e-3, 1 - 1e-3)))
         Vr, Vy = lab["V"][0], lab["V"][1]; Vp, _ = fam_probs(Vr); order = list(Vp)
         comb = LogisticRegression(C=0.5, max_iter=500).fit(np.column_stack([lg(Vp[f]) for f in order]), Vy)
@@ -116,6 +124,15 @@ def train(J, log=print):
         pick = (Xprob >= breakeven(Xstp) + best_m) & (Xd <= sd["unfamiliar"])
         sd["exam"] = _policy(J, Xr[pick], Xret[pick], Xprob[pick], Xstp[pick])
         sd["exam"]["base"] = round(float(Xy.mean()), 3); sd["exam"]["n_candidates"] = int(len(Xr))
+        if diag and len(Xr):
+            rg = np.array([REGIME_OF.get(int(t), "?") for t in J.t[Xr]]); byr = {}
+            for g in sorted(set(rg)):
+                m = pick & (rg == g)
+                e = _policy(J, Xr[m], Xret[m], Xprob[m], Xstp[m]) if m.sum() else {"trades": 0, "monthly": None}
+                cb = pd.cut(pd.Series(Xprob[rg == g]), [0, .5, .55, .6, .65, 1.0])
+                cal = pd.DataFrame({"p": Xprob[rg == g], "y": Xy[rg == g], "b": cb.values})
+                byr[g] = {"n": int((rg == g).sum()), "exam": e, "bins": [[str(b), int(len(x)), round(float(x.p.mean()), 3) if len(x) else None, round(float(x.y.mean()), 3) if len(x) else None] for b, x in cal.groupby("b", observed=False)]}
+            sd["byRegime"] = byr
         # go / no-go: a side trades with paper money only if it ALSO made money on the final exam with enough trades.
         # Otherwise it only "shadows" (decisions are logged, not traded) until a weekly retrain passes.
         ex = sd["exam"]; sd["live"] = (not sd["off"]) and (ex.get("trades") or 0) >= 15 and (ex.get("monthly") or -1) > 0

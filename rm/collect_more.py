@@ -151,10 +151,15 @@ def etf(log=print):
                 try: allrows.append({"t": int((d - pd.Timestamp("1970-01-01", tz="UTC")) // pd.Timedelta("1s")), "asset": asset, "ticker": c, "flow_musd": float(v)})
                 except Exception: pass
     if not allrows: return {"error": "page read but no flow numbers found; nothing written"}
-    path = KEEP("etf_flows.parquet"); out = _merge(path, pd.DataFrame(allrows), ["t", "asset", "ticker"])
-    out = out[out.ticker.astype(str).str.match(ETF_TICKER)].reset_index(drop=True)      # also drops the junk rows already stored
+    # only real fund tickers count (percent cells and "Unnamed" headers are not funds), then one row per day and asset:
+    # the total flow of all spot ETFs for that asset (coin = BTC or ETH), so the witness measures what it says
+    df = pd.DataFrame(allrows); df = df[df.ticker.astype(str).str.match(ETF_TICKER)]
+    if df.empty: return {"error": "no ETF ticker rows on the page; nothing written"}
+    daily = df.groupby(["t", "asset"], as_index=False).flow_musd.sum().rename(columns={"asset": "coin"})
+    daily["coin"] = daily.coin.str.upper()
+    path = KEEP("etf_flows.parquet"); out = _merge(path, daily, ["t", "coin"]).sort_values(["coin", "t"]).reset_index(drop=True)
     _save(out, path)
-    log(f"etf flows: {len(allrows)} points"); return {"rows": int(len(out)), "tickers": int(out.ticker.nunique()), "newest": str(pd.to_datetime(int(out.t.max()), unit="s").date())}
+    log(f"etf flows: {len(daily)} asset-days"); return {"rows": int(len(out)), "coins": sorted(out.coin.unique().tolist()), "newest": str(pd.to_datetime(int(out.t.max()), unit="s").date())}
 
 def update(log=print):
     info = {}
