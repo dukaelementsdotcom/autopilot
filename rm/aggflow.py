@@ -11,7 +11,7 @@ from .collect import KEEP, _save, _merge
 
 ARCH = "https://data.binance.vision/data/futures/um/daily/aggTrades"
 BIG_USD = {"BTC": 100_000, "ETH": 50_000}      # a 'big' trade, in dollars, per coin
-TARGET_DAYS, MAX_PER_RUN = 60, 12
+TARGET_DAYS, MAX_PER_RUN = 60, 4      # 4 days per hourly run keeps the research run inside its time limit
 NAMES = ["agg_id", "price", "qty", "first", "last", "time", "buyer_maker"]
 
 def day_url(coin, day): return f"{ARCH}/{coin}USDT/{coin}USDT-aggTrades-{day}.zip"
