@@ -1,0 +1,1038 @@
+{
+ "protocol": "walk-forward (discovery, validation, final exam); one change per variant; nothing saved live",
+ "bar": {
+  "min_trades": 15,
+  "gain_pct_per_month": 0.5
+ },
+ "variants": {
+  "base": {
+   "secs": 373,
+   "long": {
+    "monthly": -3.98,
+    "trades": 21,
+    "win": 42.9,
+    "avg": -0.418,
+    "base": 0.549,
+    "margin": 0.08,
+    "off": false,
+    "live": false,
+    "weights": {
+     "positioning": -0.03,
+     "flow": 0.131,
+     "trend": 0.272,
+     "volatility": 0.774,
+     "leverage": 0.007,
+     "realmoney": 0.087,
+     "mood": 0.074,
+     "invented": -0.215,
+     "similar": -0.088
+    },
+    "byRegime": {
+     "down-calm": {
+      "n": 7950,
+      "exam": {
+       "trades": 3,
+       "win": 66.7,
+       "avg": 0.156,
+       "perMonth": 1.2,
+       "monthly": 0.32
+      },
+      "bins": [
+       [
+        "(0.0, 0.5]",
+        1326,
+        0.452,
+        0.239
+       ],
+       [
+        "(0.5, 0.55]",
+        1933,
+        0.528,
+        0.346
+       ],
+       [
+        "(0.55, 0.6]",
+        3076,
+        0.575,
+        0.429
+       ],
+       [
+        "(0.6, 0.65]",
+        1511,
+        0.618,
+        0.504
+       ],
+       [
+        "(0.65, 1.0]",
+        104,
+        0.659,
+        0.433
+       ]
+      ]
+     },
+     "down-wild": {
+      "n": 8400,
+      "exam": {
+       "trades": 2,
+       "win": 50.0,
+       "avg": 0.035,
+       "perMonth": 20.3,
+       "monthly": 0.02
+      },
+      "bins": [
+       [
+        "(0.0, 0.5]",
+        173,
+        0.45,
+        0.272
+       ],
+       [
+        "(0.5, 0.55]",
+        481,
+        0.532,
+        0.403
+       ],
+       [
+        "(0.55, 0.6]",
+        2597,
+        0.581,
+        0.491
+       ],
+       [
+        "(0.6, 0.65]",
+        4352,
+        0.624,
+        0.546
+       ],
+       [
+        "(0.65, 1.0]",
+        797,
+        0.661,
+        0.58
+       ]
+      ]
+     },
+     "up-calm": {
+      "n": 22300,
+      "exam": {
+       "trades": 12,
+       "win": 41.7,
+       "avg": -0.153,
+       "perMonth": 7.8,
+       "monthly": -2.72
+      },
+      "bins": [
+       [
+        "(0.0, 0.5]",
+        2192,
+        0.45,
+        0.341
+       ],
+       [
+        "(0.5, 0.55]",
+        3329,
+        0.528,
+        0.466
+       ],
+       [
+        "(0.55, 0.6]",
+        6923,
+        0.577,
+        0.558
+       ],
+       [
+        "(0.6, 0.65]",
+        8007,
+        0.624,
+        0.652
+       ],
+       [
+        "(0.65, 1.0]",
+        1849,
+        0.661,
+        0.674
+       ]
+      ]
+     },
+     "up-wild": {
+      "n": 8150,
+      "exam": {
+       "trades": 4,
+       "win": 25.0,
+       "avg": -1.868,
+       "perMonth": 3.5,
+       "monthly": -9.18
+      },
+      "bins": [
+       [
+        "(0.0, 0.5]",
+        181,
+        0.439,
+        0.32
+       ],
+       [
+        "(0.5, 0.55]",
+        347,
+        0.53,
+        0.565
+       ],
+       [
+        "(0.55, 0.6]",
+        1501,
+        0.58,
+        0.656
+       ],
+       [
+        "(0.6, 0.65]",
+        4134,
+        0.628,
+        0.692
+       ],
+       [
+        "(0.65, 1.0]",
+        1987,
+        0.666,
+        0.746
+       ]
+      ]
+     }
+    }
+   },
+   "short": {
+    "monthly": 8.46,
+    "trades": 25,
+    "win": 72.0,
+    "avg": 0.691,
+    "base": 0.636,
+    "margin": 0.12,
+    "off": false,
+    "live": true,
+    "weights": {
+     "positioning": 0.031,
+     "flow": 0.119,
+     "trend": 0.444,
+     "volatility": 0.807,
+     "leverage": 0.048,
+     "realmoney": -0.087,
+     "mood": 0.342,
+     "invented": 0.068,
+     "similar": -0.025
+    },
+    "byRegime": {
+     "down-calm": {
+      "n": 7950,
+      "exam": {
+       "trades": 11,
+       "win": 90.9,
+       "avg": 1.395,
+       "perMonth": 3.7,
+       "monthly": 9.15
+      },
+      "bins": [
+       [
+        "(0.0, 0.5]",
+        505,
+        0.428,
+        0.311
+       ],
+       [
+        "(0.5, 0.55]",
+        498,
+        0.527,
+        0.512
+       ],
+       [
+        "(0.55, 0.6]",
+        1072,
+        0.579,
+        0.643
+       ],
+       [
+        "(0.6, 0.65]",
+        1906,
+        0.628,
+        0.72
+       ],
+       [
+        "(0.65, 1.0]",
+        3969,
+        0.686,
+        0.754
+       ]
+      ]
+     },
+     "down-wild": {
+      "n": 8400,
+      "exam": {
+       "trades": 0,
+       "monthly": null
+      },
+      "bins": [
+       [
+        "(0.0, 0.5]",
+        250,
+        0.42,
+        0.428
+       ],
+       [
+        "(0.5, 0.55]",
+        332,
+        0.53,
+        0.723
+       ],
+       [
+        "(0.55, 0.6]",
+        1046,
+        0.58,
+        0.749
+       ],
+       [
+        "(0.6, 0.65]",
+        2890,
+        0.628,
+        0.728
+       ],
+       [
+        "(0.65, 1.0]",
+        3882,
+        0.677,
+        0.745
+       ]
+      ]
+     },
+     "up-calm": {
+      "n": 22300,
+      "exam": {
+       "trades": 14,
+       "win": 57.1,
+       "avg": 0.138,
+       "perMonth": 6.4,
+       "monthly": 0.37
+      },
+      "bins": [
+       [
+        "(0.0, 0.5]",
+        1401,
+        0.43,
+        0.278
+       ],
+       [
+        "(0.5, 0.55]",
+        1308,
+        0.527,
+        0.445
+       ],
+       [
+        "(0.55, 0.6]",
+        2490,
+        0.578,
+        0.537
+       ],
+       [
+        "(0.6, 0.65]",
+        6106,
+        0.629,
+        0.605
+       ],
+       [
+        "(0.65, 1.0]",
+        10995,
+        0.68,
+        0.669
+       ]
+      ]
+     },
+     "up-wild": {
+      "n": 8150,
+      "exam": {
+       "trades": 0,
+       "monthly": null
+      },
+      "bins": [
+       [
+        "(0.0, 0.5]",
+        375,
+        0.422,
+        0.24
+       ],
+       [
+        "(0.5, 0.55]",
+        378,
+        0.529,
+        0.492
+       ],
+       [
+        "(0.55, 0.6]",
+        1142,
+        0.58,
+        0.539
+       ],
+       [
+        "(0.6, 0.65]",
+        2891,
+        0.627,
+        0.595
+       ],
+       [
+        "(0.65, 1.0]",
+        3364,
+        0.678,
+        0.654
+       ]
+      ]
+     }
+    }
+   }
+  },
+  "drop_positioning": {
+   "secs": 386,
+   "long": {
+    "monthly": -3.98,
+    "trades": 21,
+    "win": 42.9,
+    "avg": -0.418,
+    "base": 0.549,
+    "margin": 0.08,
+    "off": false,
+    "live": false,
+    "weights": {
+     "flow": 0.13,
+     "trend": 0.268,
+     "volatility": 0.773,
+     "leverage": 0.006,
+     "realmoney": 0.087,
+     "mood": 0.074,
+     "invented": -0.226,
+     "similar": -0.092
+    },
+    "byRegime": null
+   },
+   "short": {
+    "monthly": 9.69,
+    "trades": 38,
+    "win": 71.1,
+    "avg": 0.687,
+    "base": 0.636,
+    "margin": 0.1,
+    "off": false,
+    "live": true,
+    "weights": {
+     "flow": 0.122,
+     "trend": 0.446,
+     "volatility": 0.809,
+     "leverage": 0.051,
+     "realmoney": -0.085,
+     "mood": 0.342,
+     "invented": 0.073,
+     "similar": -0.026
+    },
+    "byRegime": null
+   }
+  },
+  "drop_flow": {
+   "secs": 372,
+   "long": {
+    "monthly": -3.28,
+    "trades": 17,
+    "win": 41.2,
+    "avg": -0.443,
+    "base": 0.549,
+    "margin": 0.08,
+    "off": false,
+    "live": false,
+    "weights": {
+     "positioning": -0.023,
+     "trend": 0.288,
+     "volatility": 0.788,
+     "leverage": 0.011,
+     "realmoney": 0.102,
+     "mood": 0.087,
+     "invented": -0.199,
+     "similar": -0.087
+    },
+    "byRegime": null
+   },
+   "short": {
+    "monthly": 8.22,
+    "trades": 28,
+    "win": 71.4,
+    "avg": 0.685,
+    "base": 0.636,
+    "margin": 0.12,
+    "off": false,
+    "live": true,
+    "weights": {
+     "positioning": 0.034,
+     "trend": 0.449,
+     "volatility": 0.81,
+     "leverage": 0.049,
+     "realmoney": -0.078,
+     "mood": 0.341,
+     "invented": 0.081,
+     "similar": -0.024
+    },
+    "byRegime": null
+   }
+  },
+  "drop_trend": {
+   "secs": 435,
+   "long": {
+    "monthly": -1.09,
+    "trades": 28,
+    "win": 46.4,
+    "avg": -0.121,
+    "base": 0.549,
+    "margin": 0.08,
+    "off": false,
+    "live": false,
+    "weights": {
+     "positioning": 0.02,
+     "flow": 0.188,
+     "volatility": 0.896,
+     "leverage": 0.041,
+     "realmoney": 0.093,
+     "mood": 0.097,
+     "invented": -0.199,
+     "similar": -0.072
+    },
+    "byRegime": null
+   },
+   "short": {
+    "monthly": 8.46,
+    "trades": 57,
+    "win": 64.9,
+    "avg": 0.419,
+    "base": 0.636,
+    "margin": 0.08,
+    "off": false,
+    "live": true,
+    "weights": {
+     "positioning": 0.034,
+     "flow": 0.23,
+     "volatility": 1.006,
+     "leverage": 0.112,
+     "realmoney": -0.108,
+     "mood": 0.338,
+     "invented": 0.129,
+     "similar": -0.0
+    },
+    "byRegime": null
+   }
+  },
+  "drop_volatility": {
+   "secs": 357,
+   "long": {
+    "monthly": -17.68,
+    "trades": 116,
+    "win": 42.2,
+    "avg": -0.322,
+    "base": 0.549,
+    "margin": 0.02,
+    "off": false,
+    "live": false,
+    "weights": {
+     "positioning": 0.038,
+     "flow": 0.253,
+     "trend": 0.585,
+     "leverage": 0.006,
+     "realmoney": 0.166,
+     "mood": 0.086,
+     "invented": -0.183,
+     "similar": -0.023
+    },
+    "byRegime": null
+   },
+   "short": {
+    "monthly": 5.1,
+    "trades": 69,
+    "win": 55.1,
+    "avg": 0.171,
+    "base": 0.636,
+    "margin": 0.12,
+    "off": false,
+    "live": true,
+    "weights": {
+     "positioning": 0.22,
+     "flow": 0.188,
+     "trend": 0.889,
+     "leverage": 0.046,
+     "realmoney": -0.026,
+     "mood": 0.343,
+     "invented": 0.11,
+     "similar": -0.007
+    },
+    "byRegime": null
+   }
+  },
+  "drop_leverage": {
+   "secs": 348,
+   "long": {
+    "monthly": -3.98,
+    "trades": 21,
+    "win": 42.9,
+    "avg": -0.418,
+    "base": 0.549,
+    "margin": 0.08,
+    "off": false,
+    "live": false,
+    "weights": {
+     "positioning": -0.028,
+     "flow": 0.132,
+     "trend": 0.273,
+     "volatility": 0.777,
+     "realmoney": 0.095,
+     "mood": 0.073,
+     "invented": -0.221,
+     "similar": -0.091
+    },
+    "byRegime": null
+   },
+   "short": {
+    "monthly": 9.62,
+    "trades": 38,
+    "win": 71.1,
+    "avg": 0.687,
+    "base": 0.636,
+    "margin": 0.1,
+    "off": false,
+    "live": true,
+    "weights": {
+     "positioning": 0.032,
+     "flow": 0.117,
+     "trend": 0.446,
+     "volatility": 0.807,
+     "realmoney": -0.087,
+     "mood": 0.343,
+     "invented": 0.068,
+     "similar": -0.023
+    },
+    "byRegime": null
+   }
+  },
+  "drop_realmoney": {
+   "secs": 353,
+   "long": {
+    "monthly": -3.98,
+    "trades": 21,
+    "win": 42.9,
+    "avg": -0.418,
+    "base": 0.549,
+    "margin": 0.08,
+    "off": false,
+    "live": false,
+    "weights": {
+     "positioning": -0.03,
+     "flow": 0.134,
+     "trend": 0.273,
+     "volatility": 0.778,
+     "leverage": 0.022,
+     "mood": 0.075,
+     "invented": -0.213,
+     "similar": -0.09
+    },
+    "byRegime": null
+   },
+   "short": {
+    "monthly": 10.29,
+    "trades": 39,
+    "win": 71.8,
+    "avg": 0.718,
+    "base": 0.636,
+    "margin": 0.1,
+    "off": false,
+    "live": true,
+    "weights": {
+     "positioning": 0.031,
+     "flow": 0.116,
+     "trend": 0.446,
+     "volatility": 0.808,
+     "leverage": 0.021,
+     "mood": 0.341,
+     "invented": 0.07,
+     "similar": -0.026
+    },
+    "byRegime": null
+   }
+  },
+  "drop_mood": {
+   "secs": 338,
+   "long": {
+    "monthly": -0.78,
+    "trades": 22,
+    "win": 50.0,
+    "avg": -0.044,
+    "base": 0.549,
+    "margin": 0.08,
+    "off": false,
+    "live": false,
+    "weights": {
+     "positioning": -0.023,
+     "flow": 0.142,
+     "trend": 0.277,
+     "volatility": 0.778,
+     "leverage": 0.006,
+     "realmoney": 0.095,
+     "invented": -0.215,
+     "similar": -0.088
+    },
+    "byRegime": null
+   },
+   "short": {
+    "monthly": 6.98,
+    "trades": 36,
+    "win": 69.4,
+    "avg": 0.54,
+    "base": 0.636,
+    "margin": 0.1,
+    "off": false,
+    "live": true,
+    "weights": {
+     "positioning": 0.027,
+     "flow": 0.136,
+     "trend": 0.447,
+     "volatility": 0.805,
+     "leverage": 0.041,
+     "realmoney": -0.066,
+     "invented": 0.073,
+     "similar": -0.026
+    },
+    "byRegime": null
+   }
+  },
+  "drop_invented": {
+   "secs": 419,
+   "long": {
+    "monthly": 2.19,
+    "trades": 39,
+    "win": 51.3,
+    "avg": 0.168,
+    "base": 0.549,
+    "margin": 0.06,
+    "off": false,
+    "live": true,
+    "weights": {
+     "positioning": -0.065,
+     "flow": 0.106,
+     "trend": 0.269,
+     "volatility": 0.778,
+     "leverage": 0.011,
+     "realmoney": 0.122,
+     "mood": 0.064,
+     "similar": -0.094
+    },
+    "byRegime": null
+   },
+   "short": {
+    "monthly": 8.46,
+    "trades": 25,
+    "win": 72.0,
+    "avg": 0.691,
+    "base": 0.636,
+    "margin": 0.12,
+    "off": false,
+    "live": true,
+    "weights": {
+     "positioning": 0.042,
+     "flow": 0.136,
+     "trend": 0.448,
+     "volatility": 0.808,
+     "leverage": 0.06,
+     "realmoney": -0.081,
+     "mood": 0.342,
+     "similar": -0.025
+    },
+    "byRegime": null
+   }
+  },
+  "drop_similar": {
+   "secs": 364,
+   "long": {
+    "monthly": -2.96,
+    "trades": 20,
+    "win": 45.0,
+    "avg": -0.34,
+    "base": 0.549,
+    "margin": 0.08,
+    "off": false,
+    "live": false,
+    "weights": {
+     "positioning": -0.056,
+     "flow": 0.116,
+     "trend": 0.254,
+     "volatility": 0.752,
+     "leverage": -0.002,
+     "realmoney": 0.078,
+     "mood": 0.056,
+     "invented": -0.223
+    },
+    "byRegime": null
+   },
+   "short": {
+    "monthly": 7.0,
+    "trades": 28,
+    "win": 67.9,
+    "avg": 0.54,
+    "base": 0.636,
+    "margin": 0.12,
+    "off": false,
+    "live": true,
+    "weights": {
+     "positioning": 0.027,
+     "flow": 0.114,
+     "trend": 0.44,
+     "volatility": 0.806,
+     "leverage": 0.044,
+     "realmoney": -0.092,
+     "mood": 0.344,
+     "invented": 0.065
+    },
+    "byRegime": null
+   }
+  },
+  "regime_up": {
+   "secs": 122,
+   "long": {
+    "monthly": -9.18,
+    "trades": 23,
+    "win": 30.4,
+    "avg": -0.594,
+    "base": 0.598,
+    "margin": 0.06,
+    "off": false,
+    "live": false,
+    "weights": {
+     "positioning": -0.201,
+     "flow": 0.151,
+     "trend": 0.265,
+     "volatility": 0.985,
+     "leverage": -0.268,
+     "realmoney": -0.241,
+     "mood": -0.052,
+     "invented": -0.041,
+     "similar": -0.078
+    },
+    "byRegime": null
+   },
+   "short": {
+    "monthly": -2.01,
+    "trades": 32,
+    "win": 53.1,
+    "avg": -0.038,
+    "base": 0.596,
+    "margin": 0.08,
+    "off": false,
+    "live": false,
+    "weights": {
+     "positioning": 0.267,
+     "flow": -0.043,
+     "trend": 0.394,
+     "volatility": 0.769,
+     "leverage": -0.068,
+     "realmoney": 0.239,
+     "mood": 0.239,
+     "invented": 0.229,
+     "similar": -0.054
+    },
+    "byRegime": null
+   }
+  },
+  "regime_down": {
+   "secs": 102,
+   "long": {
+    "monthly": -2.0,
+    "trades": 24,
+    "win": 45.8,
+    "avg": -0.138,
+    "base": 0.457,
+    "margin": 0.08,
+    "off": true,
+    "live": false,
+    "weights": {
+     "positioning": 0.013,
+     "flow": 0.178,
+     "trend": 0.403,
+     "volatility": 0.331,
+     "leverage": 0.062,
+     "realmoney": 0.335,
+     "mood": 0.163,
+     "invented": -0.222,
+     "similar": -0.088
+    },
+    "byRegime": null
+   },
+   "short": {
+    "monthly": 7.67,
+    "trades": 32,
+    "win": 68.8,
+    "avg": 0.621,
+    "base": 0.709,
+    "margin": 0.08,
+    "off": false,
+    "live": true,
+    "weights": {
+     "positioning": -0.056,
+     "flow": 0.372,
+     "trend": 0.47,
+     "volatility": 0.662,
+     "leverage": -0.041,
+     "realmoney": -0.091,
+     "mood": 0.061,
+     "invented": -0.235,
+     "similar": -0.008
+    },
+    "byRegime": null
+   }
+  },
+  "cost_stress": {
+   "secs": 422,
+   "long": {
+    "monthly": -5.77,
+    "trades": 28,
+    "win": 42.9,
+    "avg": -0.286,
+    "base": 0.549,
+    "margin": 0.02,
+    "off": false,
+    "live": false,
+    "weights": {
+     "positioning": -0.03,
+     "flow": 0.131,
+     "trend": 0.272,
+     "volatility": 0.774,
+     "leverage": 0.007,
+     "realmoney": 0.087,
+     "mood": 0.074,
+     "invented": -0.215,
+     "similar": -0.088
+    },
+    "byRegime": null
+   },
+   "short": {
+    "monthly": 7.66,
+    "trades": 35,
+    "win": 74.3,
+    "avg": 0.535,
+    "base": 0.636,
+    "margin": 0.06,
+    "off": true,
+    "live": false,
+    "weights": {
+     "positioning": 0.031,
+     "flow": 0.119,
+     "trend": 0.444,
+     "volatility": 0.807,
+     "leverage": 0.048,
+     "realmoney": -0.087,
+     "mood": 0.342,
+     "invented": 0.068,
+     "similar": -0.025
+    },
+    "byRegime": null
+   }
+  }
+ },
+ "verdicts": {
+  "drop_positioning": {
+   "long": "no clear change (+0.0%/month)",
+   "short": "sharper on the exam (+1.23%/month)"
+  },
+  "drop_flow": {
+   "long": "no clear change (+0.7%/month)",
+   "short": "no clear change (-0.24%/month)"
+  },
+  "drop_trend": {
+   "long": "no clear change (+2.89%/month)",
+   "short": "no clear change (+0.0%/month)"
+  },
+  "drop_volatility": {
+   "long": "worse on the exam (-13.7%/month)",
+   "short": "worse on the exam (-3.36%/month)"
+  },
+  "drop_leverage": {
+   "long": "no clear change (+0.0%/month)",
+   "short": "sharper on the exam (+1.16%/month)"
+  },
+  "drop_realmoney": {
+   "long": "no clear change (+0.0%/month)",
+   "short": "sharper on the exam (+1.83%/month)"
+  },
+  "drop_mood": {
+   "long": "no clear change (+3.2%/month)",
+   "short": "worse on the exam (-1.48%/month)"
+  },
+  "drop_invented": {
+   "long": "sharper on the exam (+6.17%/month)",
+   "short": "no clear change (+0.0%/month)"
+  },
+  "drop_similar": {
+   "long": "no clear change (+1.02%/month)",
+   "short": "worse on the exam (-1.46%/month)"
+  },
+  "regime_up": {
+   "long": "worse on the exam (-5.2%/month)",
+   "short": "worse on the exam (-10.47%/month)"
+  },
+  "regime_down": {
+   "long": "no clear change (+1.98%/month)",
+   "short": "worse on the exam (-0.79%/month)"
+  },
+  "cost_stress": {
+   "long": "worse on the exam (-1.79%/month)",
+   "short": "worse on the exam (-0.8%/month)"
+  }
+ },
+ "summary": {
+  "base": {
+   "long": -3.98,
+   "short": 8.46
+  },
+  "drop_positioning": {
+   "long": -3.98,
+   "short": 9.69
+  },
+  "drop_flow": {
+   "long": -3.28,
+   "short": 8.22
+  },
+  "drop_trend": {
+   "long": -1.09,
+   "short": 8.46
+  },
+  "drop_volatility": {
+   "long": -17.68,
+   "short": 5.1
+  },
+  "drop_leverage": {
+   "long": -3.98,
+   "short": 9.62
+  },
+  "drop_realmoney": {
+   "long": -3.98,
+   "short": 10.29
+  },
+  "drop_mood": {
+   "long": -0.78,
+   "short": 6.98
+  },
+  "drop_invented": {
+   "long": 2.19,
+   "short": 8.46
+  },
+  "drop_similar": {
+   "long": -2.96,
+   "short": 7.0
+  },
+  "regime_up": {
+   "long": -9.18,
+   "short": -2.01
+  },
+  "regime_down": {
+   "long": -2.0,
+   "short": 7.67
+  },
+  "cost_stress": {
+   "long": -5.77,
+   "short": 7.66
+  }
+ }
+}
