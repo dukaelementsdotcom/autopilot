@@ -109,10 +109,8 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <div id="glance" style="margin-top:12px"></div>
 <div id="arb" style="margin-top:12px"></div>
 <div id="obs"></div>
-<div class="card story" id="story" style="margin-top:12px"></div>
 <div id="hcheck"></div>
 <div id="oversee"></div>
-<h2>Signals now</h2><div id="signals"></div>
 <div class="grid" style="margin-top:12px" id="kpi"></div>
 <h2>The paper accounts</h2>
 <div class="mini" id="minis"></div>
@@ -134,6 +132,7 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 </section>
 
 <section data-tab="rules">
+<h2>Signals now</h2><p class="help">Entries fired by the champion rules. These are the rules' signals, not the Arbiter's decisions.</p><div id="signals"></div>
 <h2>Champions</h2><p class="help">Rules that passed every exam. They are paper-traded and must keep earning to stay.</p><div id="champs"></div>
 <h2>Waiting for the final exam</h2><p class="help">Passed the first two exams; they still need to pass the newest ⟦HOLDM⟧ months.</p><div id="val"></div>
 <details><summary>Near misses (looked good on old data, not yet on newer data)</summary><div id="near"></div></details>
@@ -183,14 +182,18 @@ $("sub").textContent=(()=>{const de=D.runs[0]?.dataEnd;if(!de)return`Paper tradi
 const A1=D.referee&&D.referee.demoAcct,A2=D.referee&&D.referee.acct,fmtUsd=x=>"$"+(x??0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const pct=A=>A?100*(A.equity/A.start-1):0, sgn=x=>(x>=0?"+":"")+x.toFixed(1)+"%";
 const SS=(D.referee&&D.referee.shadow&&D.referee.shadow.short)||{},CR=(D.referee&&D.referee.callRate)||{};
-const k=[["Referee account",A2?fmtUsd(A2.equity):"–",A2?sgn(pct(A2))+" since start":""],["Live calls (shorts)",SS.n?Math.round(SS.hit*100)+"% hit":"–",SS.n?`${SS.n} scored · predicted ${Math.round(SS.pred*100)}%`:""],
- ["Grade A per day",CR.A!=null?CR.A:"–","last 7 days"],["Upgrades under test",Object.keys((D.referee&&D.referee.chal)||{}).length,"challengers being scored live"]];
+const AA=(D.referee&&D.referee.acct)||null, BA=((D.referee||{}).focus||{}).blitz||null, bc=(BA&&BA.nClosed)||0, bw=(BA&&BA.nWon)||0;
+ const deT=D.runs&&D.runs[0]&&D.runs[0].dataEnd?Date.parse(D.runs[0].dataEnd.replace(" ","T")+"Z"):NaN, ageH=isNaN(deT)?null:Math.round((Date.now()-deT)/36e5);
+ const k=[["Arbiter (cautious champion)",AA?fmtUsd(AA.equity):"–",AA?`${sgn(pct(AA))} since start · ${(AA.closed||[]).length} closed trades`:""],
+  ["Blitz v2 (graded, one at a time)",BA?fmtUsd(BA.equity):"–",BA?`${sgn(100*(BA.equity/BA.start-1))} since start · ${bc} closed · ${bc?Math.round(100*bw/bc):0}% won`:"not started yet"],
+  ["Research pipeline",`${(D.champions||[]).length} champion rule${(D.champions||[]).length==1?"":"s"}`,`${(D.total||0).toLocaleString()} ideas tested · ${Object.keys((D.referee&&D.referee.chal)||{}).length} contestants`],
+  ["Data freshness",ageH!=null?`${ageH} h old`:"–","the newest complete hour the Arbiter has used"]];
 $("kpi").innerHTML=k.map(([a,b,c])=>`<div class="card"><div class="mute">${a}</div><div class="big">${b}</div><div class="mute" style="font-size:13px">${c}</div></div>`).join("");
 (()=>{const c1=A1?A1.closed.length:0,w1=A1?A1.closed.filter(r=>r.usd>0).length:0,o1=A1?A1.open.length:0;
  const lead=A1&&A1.leaderNo?`It is currently trading <b>Rule #${A1.leaderNo}</b>: ${esc(A1.leaderText||"")}`:"It is waiting for a rule with enough of a track record.";
  const lastRun=D.runs[0];
  const RG_={"up-calm":"rising, calm","up-wild":"rising, wild","down-calm":"falling, calm","down-wild":"falling, wild"},rc=A2?A2.closed||[]:[];
- $("story").innerHTML=`The Arbiter is at <b>${A2?fmtUsd(A2.equity):"$500"}</b> (${sgn(pct(A2))}) after <b>${rc.length}</b> closed trade${rc.length==1?"":"s"} (${rc.filter(r=>r.usd>0).length} won)${A2&&A2.open.length?`, ${A2.open.length} open now`:""}. Market now: <b>${esc(RG_[D.referee&&D.referee.regimeNow]||"–")}</b>.
+ void `The Arbiter is at <b>${A2?fmtUsd(A2.equity):"$500"}</b> (${sgn(pct(A2))}) after <b>${rc.length}</b> closed trade${rc.length==1?"":"s"} (${rc.filter(r=>r.usd>0).length} won)${A2&&A2.open.length?`, ${A2.open.length} open now`:""}. Market now: <b>${esc(RG_[D.referee&&D.referee.regimeNow]||"–")}</b>.
  <br><span style="font-size:15px">Research (Drosophila) has tested <b>${D.total.toLocaleString()}</b> ideas; <b>${D.champions.length}</b> passed every exam. The Binance demo copy (real orders) is at ${A1?fmtUsd(A1.equity):"–"}${A1?` (started with ${fmtUsd(A1.start)})`:""}.</span>
  <div class="mute" style="font-size:13px;margin-top:8px">Last run tested ${lastRun?lastRun.tested.toLocaleString():0} ideas${lastRun&&lastRun.validated?`, ${lastRun.validated} passed validation`:""}. ${c1<30?"Judge the accounts only after 30+ closed trades; early results are mostly luck.":""}</div>`;
  const mini=(A,title)=>{if(!A)return`<div class="card"><b>${title}</b><p class="mute">Starts on the next run.</p></div>`;
@@ -201,7 +204,7 @@ $("kpi").innerHTML=k.map(([a,b,c])=>`<div class="card"><div class="mute">${a}</d
   <div class="big">${fmtUsd(A.equity)}</div><div class="mute" style="font-size:13px">${cl.length} closed · average ${cl.length?(x=>(x>=0?"+$":"−$")+Math.abs(x).toFixed(2))(cl.reduce((a,r)=>a+r.usd,0)/cl.length):"–"} per trade · ${A.open.length} open</div>
   ${path?`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:60px;margin-top:6px"><path d="${path}" fill="none" stroke="var(--${p[p.length-1][1]>=A.start?"good":"bad"})" stroke-width="2"/></svg><div class="mute" style="font-size:12px">closed trades only${A.open.length?"; open trades are counted in the value above":""}</div>`:'<div class="mute" style="font-size:13px;margin-top:6px">Chart appears after the first closed trade.</div>'}
   <a href="#accounts" data-go="accounts" style="font-size:13px;color:var(--acc)">See trades →</a></div>`};
- $("minis").innerHTML=mini(D.referee&&D.referee.acct,"Arbiter (10x)")+mini(A1,"Binance demo: real orders (1:1 copy)")})();
+ $("minis").innerHTML=mini(D.referee&&D.referee.acct,"Arbiter (cautious champion, 10x)")+mini(A1,"Binance demo: real orders (1:1 copy)")})();
 (()=>{const fmt=x=>x==null?"–":(x>=100?x.toLocaleString(undefined,{maximumFractionDigits:2}):Number(x.toPrecision(5)));const when=s=>s?new Date(s*1000).toLocaleString("en-GB", {timeZone:"UTC",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})+" UTC":"–";
  const S=D.signals||[],L=D.live||{};const age=D.newest?Math.round((Date.now()/1000-D.newest-3600)/60):null;
  const fresh=L.coins?`Live data from Binance (via our own relay server), newest complete hour closed ${age!=null?Math.max(0,age-60)+" min ago":"?"}. These are signals from the research rules that the best-rule account trades, <b>not</b> the referee's decisions (those are on the Accounts tab).`:`<span style="color:var(--warn)">The live relay is not connected yet: data is about a day behind, so these signals are too late to trade.</span>`;
@@ -220,7 +223,7 @@ const tick=()=>{const now=Date.now(),ago=(now-builtMs)/6e4;const n=new Date(now)
  $("stext").innerHTML=late?`<b style="color:var(--bad)">Late</b>: last run ${Math.round(ago/60*10)/10} h ago`:`Healthy · last run ${ago<1?"just now":Math.round(ago)+" min ago"}`;
  $("sdot").style.background=`var(--${ago>240?"bad":late?"warn":"good"})`};tick();setInterval(tick,1000);
 const EV={promoted:["became a champion","champion"],demoted:["dropped: lost money live","dead"],"failed re-exam":["dropped: failed a re-exam on newer data","dead"],proven:["proven with live trades","champion"],certified:["passed the undeniable-edge checklist","champion"]};
-$("events").innerHTML=D.events.length?D.events.map(e=>`<div class="rule"><span class="tag ${(EV[e[0]]||["",""])[1]}">${esc((EV[e[0]]||[e[0]])[0])}</span>${e[2]?`<b>Rule #${e[2]}</b> · `:""}${esc(e[1])}</div>`).join(""):'<p class="mute">Nothing promoted or dropped yet. Early on this is normal: the bar is high on purpose.</p>';
+$("events").innerHTML=D.events.length?D.events.map(e=>`<div class="rule"><span class="tag ${(EV[e[0]]||["",""])[1]}">${esc((EV[e[0]]||[e[0]])[0])}</span>${e[2]?`<b>Rule #${e[2]}</b> · `:""}${esc(e[1])}</div>`).join(""):'<p class="mute">Nothing promoted or dropped in the record yet. Count of events: 0. Changes appear here when a rule or contestant is promoted or dropped. Earlier note: the bar is high on purpose.</p>';
 const vline=t=>{const x=(t.live&&t.live.n)?["live",t.live]:(t.hold&&t.hold.n)?["final exam",t.hold]:(t.val&&t.val.n)?["validation",t.val]:null;if(!x)return"";const s=x[1];return `<div style="margin-top:4px;font-size:14px"><b style="color:var(--${s.mean>=0?"good":"bad"})">${x[0]}: ${s.n} trades, average ${s.mean>0?"+":""}${s.mean}% per trade</b><div class="mute" style="font-size:13px">${s.hit}% of trades positive (not a target hit) · average win ${s.avgWin>0?"+":""}${s.avgWin}% · average loss ${s.avgLoss}% · win/loss ratio ${s.payoff}</div></div>`};
 const lst=(a,n=5)=>a.length<=n?a.map(rule).join(""):a.slice(0,n).map(rule).join("")+`<details style="margin-top:8px"><summary class="mute" style="cursor:pointer">Show ${a.length-n} more</summary>${a.slice(n).map(rule).join("")}</details>`;
 const rule=t=>`<div class="rule">${t.no?`<span class="tag champion">Rule #${t.no}</span>`:""}<span class="tag ${t.status.startsWith("dead")?"dead":t.status}">${esc(t.status)}</span><span class="tag">${esc(t.src)}${t.gen?" · gen "+t.gen:""}</span>${t.proven?'<span class="tag champion">proven live</span>':""}${t.certified?'<span class="tag champion">★ CERTIFIED</span>':""}${t.haircut?`<span class="tag ${t.haircut.admissible?"champion":"dead"}" title="its discovery score is ${t.haircut.rawT}; ${t.haircut.ideasTried} ideas were tried to find rules like it; on ${t.haircut.unseenN} unseen trades its score is ${t.haircut.unseenT}">${t.haircut.admissible?"holds after the luck check":"fails the luck check: study only"}</span>`:""}
@@ -514,7 +517,7 @@ function demoLive(){const box=document.getElementById("demolive");if(!box)return
   <div><div class="mute" style="font-size:13px">Version in charge</div><div style="font-size:17px;font-weight:650;margin-top:4px">${esc(champName)}</div><div class="mute" style="font-size:13px">${Object.keys(R.chal||{}).length} upgrades competing to replace it</div></div></div>
  <div style="margin-top:12px">${now}</div><div class="mute" style="margin-top:4px;font-size:14px">${sharp}</div>
  <div class="mute" style="margin-top:6px;font-size:14px">Compass trend reader (many views): <b>${esc(R.trend2Now||"–")}</b>${R.trendAcc&&R.trendAcc[(R.trend2Now||"").replace(" wild","")]?` · historically the next week averaged ${R.trendAcc[(R.trend2Now||"").replace(" wild","")]["7d"].avg}% for Bitcoin`:""}</div>${R.readerContest?`<div class="mute" style="margin-top:8px;font-size:13px"><b>Market-type contest</b> (each reader's up/down call, graded 48h later on what the average coin did):${Object.entries(R.readerContest).filter(([k])=>k!="note").map(([k,v])=>`<br>${esc(k)}: ${v.calls?`now <b>${v.now>0?"up":v.now<0?"down":"neutral"}</b> · right ${v.right}% · wrong way ${v.wrongWay}% · ${v.calls} calls`:"no graded calls yet"}`).join("")}</div>`:""}
- ${R.brief?`<h3 style="margin-top:14px">Market brief (Compass, written by the AI from today's headlines)</h3><div style="font-size:14.5px">${esc(R.brief.brief)}</div><div class="mute" style="font-size:12.5px;margin-top:3px">Risk mood: <b>${["very fearful","fearful","neutral","confident","very confident"][(R.brief.risk||0)+2]}</b> · ${esc(new Date(R.brief.t*1000).toISOString().slice(0,16).replace("T"," "))} UTC${(R.brief.events||[]).length?" · watching: "+R.brief.events.slice(0,3).map(e=>esc(String(e.title).slice(0,70))).join("; "):""}</div>`:""}
+ ${R.brief?`<h3 style="margin-top:14px">Market brief (Compass: the AI reads the newest headlines up to 8 times a day) · ${(()=>{const m=Math.round((Date.now()/1000-R.brief.t)/60);return m>480?`<span style="color:var(--warn)">written ${Math.round(m/60)} h ago: stale</span>`:(m<60?m+" min":Math.round(m/60)+" h")+" ago"})()}</h3><div style="font-size:14.5px">${esc(R.brief.brief)}</div><div class="mute" style="font-size:12.5px;margin-top:3px">Risk mood: <b>${["very fearful","fearful","neutral","confident","very confident"][(R.brief.risk||0)+2]}</b> · ${esc(new Date(R.brief.t*1000).toISOString().slice(0,16).replace("T"," "))} UTC${(R.brief.events||[]).length?" · watching: "+R.brief.events.slice(0,3).map(e=>esc(String(e.title).slice(0,70))).join("; "):""}</div>`:""}
  ${(R.upcoming||[]).filter(e=>{const d=new Date(String(e.when).slice(0,10));return isNaN(d)||d>=new Date(Date.now()-864e5)}).length?`<h3 style="margin-top:14px">Coming up (Compass calendar)</h3>${R.upcoming.filter(e=>{const d=new Date(String(e.when).slice(0,10));return isNaN(d)||d>=new Date(Date.now()-864e5)}).slice(0,6).map(e=>`<div class="mute" style="font-size:13px">${esc(e.when)} · ${esc(e.what)}</div>`).join("")}`:""}
  <h3 style="margin-top:14px">Who is in charge, and why</h3>${promo}
  <h3>Closest challengers (bar = how much of the sample is in, not performance)</h3>${raceH}
@@ -925,6 +928,7 @@ def write(mem, J=None, log=print):
                          "chalOpen": {n: [{k: v for k, v in p.items() if k not in ("units", "fams", "row", "sd")} for p in (c.get("acct") or {}).get("open", [])]
                                       for n, c in (R.get("chal") or {}).items() if (c.get("acct") or {}).get("open")},
                          "focus": {n: {"cash": c["acct"].get("cash"), "equity": c["acct"].get("equity"), "start": c["acct"].get("start"), "born": c.get("born"),
+                                     "nClosed": len(c["acct"].get("closed", [])), "nWon": sum(1 for x in c["acct"].get("closed", []) if (x.get("usd") or 0) > 0),
                                      "open": [{k: v for k, v in p.items() if k not in ("units", "fams", "row", "sd")} for p in c["acct"].get("open", [])],
                                      "closed": [{k: x.get(k) for k in ("coin", "side", "t", "exitT", "how", "usd", "roe", "pct", "regime", "grade", "margin")} for x in c["acct"].get("closed", [])[-15:]][::-1]}
                                    for n, c in (R.get("chal") or {}).items() if n in ("active", "blitz", "blitz-rotate", "blitz-smart") and c.get("acct")},
