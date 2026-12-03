@@ -31,3 +31,18 @@ The same account is called "Referee account" (KPI), "Arbiter (10x)" (mini), "Arb
 2. Observed stats (measured results).
 3. Recent events.
 4. Collapsed: self-check, overseer, Binance demo check.
+
+## Static text: what should change
+
+Rule for the dashboard: a fixed sentence may define a thing (what a rule is). It may not state a fact the data can change. Facts come from the data at render time, with their age.
+
+| Text | Where | Problem | Fix |
+|---|---|---|---|
+| Market brief heading "written from today's headlines" | Overview, market brief | Refreshed up to 8 times a day, but the heading claims "today" whatever the age | Show the age, and mark it stale past a set time |
+| Coming-up calendar | Overview, market brief | Shows the next events, but nothing marks an event as passed | Mark an event as passed when its time is past |
+| "What the machine does" paragraph | How it thinks | Numbers ("6 years", "50 coins") written as fixed text | Render from the data (history length, coin count) |
+| "Target is always +2%", "stop sits 1.25× its daily move" | Rules explanation | Fixed copy generated at build from constants | Render from the live configuration |
+| Empty-state text ("Nothing promoted yet… this is normal") | Recent events | Fixed claim about the future | Show the count and the date of the last change |
+| "What it means" lines on the Arbiter card | Overview | Fixed explanation of a live number | Keep the definition; render the number beside it, not inside the sentence |
+
+Placeholders (⟦TARGET⟧, ⟦TOPN⟧, ⟦HOLDM⟧, ⟦NFAM⟧, ⟦RISKA⟧) are filled at build time. They stay correct only until the config changes without a rebuild, so they should be filled at render time instead.
