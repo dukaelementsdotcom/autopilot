@@ -1,0 +1,425 @@
+{
+ "main_exit": "b2_2_48",
+ "events": 722949,
+ "span": [
+  1601510400,
+  1796072400
+ ],
+ "rule": "edge >= 5% in the same direction, n >= 100, in all 3 windows",
+ "hypotheses": {
+  "H1 avoid Asia shorts in high volatility": {
+   "side": "short",
+   "windows": [
+    {
+     "n": 51733,
+     "hit_in": 0.488,
+     "hit_rest": 0.517
+    },
+    {
+     "n": 46706,
+     "hit_in": 0.516,
+     "hit_rest": 0.514
+    },
+    {
+     "n": 37179,
+     "hit_in": 0.515,
+     "hit_rest": 0.521
+    }
+   ],
+   "edge_per_window": [
+    -0.029,
+    0.002,
+    -0.006
+   ],
+   "verdict": "not stable"
+  },
+  "H2 uptrend pullback longs": {
+   "side": "long",
+   "windows": [
+    {
+     "n": 51671,
+     "hit_in": 0.484,
+     "hit_rest": 0.472
+    },
+    {
+     "n": 51844,
+     "hit_in": 0.49,
+     "hit_rest": 0.473
+    },
+    {
+     "n": 48056,
+     "hit_in": 0.459,
+     "hit_rest": 0.478
+    }
+   ],
+   "edge_per_window": [
+    0.012,
+    0.017,
+    -0.019
+   ],
+   "verdict": "not stable"
+  },
+  "H3 exhaustion shorts after a 24h run-up with sellers": {
+   "side": "short",
+   "windows": [
+    {
+     "n": 22762,
+     "hit_in": 0.503,
+     "hit_rest": 0.512
+    },
+    {
+     "n": 20302,
+     "hit_in": 0.504,
+     "hit_rest": 0.515
+    },
+    {
+     "n": 11040,
+     "hit_in": 0.489,
+     "hit_rest": 0.521
+    }
+   ],
+   "edge_per_window": [
+    -0.009,
+    -0.011,
+    -0.032
+   ],
+   "verdict": "not stable"
+  },
+  "H4 shorts when longs are crowded (open interest z-score high)": {
+   "side": "short",
+   "windows": [
+    {
+     "n": 25920,
+     "hit_in": 0.524,
+     "hit_rest": 0.509
+    },
+    {
+     "n": 52333,
+     "hit_in": 0.504,
+     "hit_rest": 0.517
+    },
+    {
+     "n": 52975,
+     "hit_in": 0.502,
+     "hit_rest": 0.525
+    }
+   ],
+   "edge_per_window": [
+    0.015,
+    -0.013,
+    -0.023
+   ],
+   "verdict": "not stable"
+  },
+  "H5 longs when takers buy (taker imbalance top fifth)": {
+   "side": "long",
+   "windows": [
+    {
+     "n": 44579,
+     "hit_in": 0.482,
+     "hit_rest": 0.473
+    },
+    {
+     "n": 40783,
+     "hit_in": 0.495,
+     "hit_rest": 0.473
+    },
+    {
+     "n": 59141,
+     "hit_in": 0.48,
+     "hit_rest": 0.473
+    }
+   ],
+   "edge_per_window": [
+    0.009,
+    0.022,
+    0.007
+   ],
+   "verdict": "not stable"
+  }
+ },
+ "stops_by_regime": {
+  "b1_1_24": {
+   "tp": 0.01,
+   "sl": 0.01,
+   "hold_h": 24,
+   "by": {
+    "long down-calm": {
+     "n": 214414,
+     "hit": 0.459,
+     "avg": -0.18
+    },
+    "long down-wild": {
+     "n": 117774,
+     "hit": 0.451,
+     "avg": -0.2
+    },
+    "long up-calm": {
+     "n": 280425,
+     "hit": 0.463,
+     "avg": -0.17
+    },
+    "long up-wild": {
+     "n": 106721,
+     "hit": 0.454,
+     "avg": -0.19
+    },
+    "short down-calm": {
+     "n": 214414,
+     "hit": 0.509,
+     "avg": -0.08
+    },
+    "short down-wild": {
+     "n": 117774,
+     "hit": 0.463,
+     "avg": -0.17
+    },
+    "short up-calm": {
+     "n": 280425,
+     "hit": 0.494,
+     "avg": -0.11
+    },
+    "short up-wild": {
+     "n": 106721,
+     "hit": 0.465,
+     "avg": -0.17
+    }
+   }
+  },
+  "b2_2_48": {
+   "tp": 0.02,
+   "sl": 0.02,
+   "hold_h": 48,
+   "by": {
+    "long down-calm": {
+     "n": 214414,
+     "hit": 0.457,
+     "avg": -0.26
+    },
+    "long down-wild": {
+     "n": 117374,
+     "hit": 0.483,
+     "avg": -0.17
+    },
+    "long up-calm": {
+     "n": 280425,
+     "hit": 0.48,
+     "avg": -0.18
+    },
+    "long up-wild": {
+     "n": 106721,
+     "hit": 0.491,
+     "avg": -0.13
+    },
+    "short down-calm": {
+     "n": 214414,
+     "hit": 0.536,
+     "avg": 0.05
+    },
+    "short down-wild": {
+     "n": 117374,
+     "hit": 0.502,
+     "avg": -0.09
+    },
+    "short up-calm": {
+     "n": 280425,
+     "hit": 0.513,
+     "avg": -0.04
+    },
+    "short up-wild": {
+     "n": 106721,
+     "hit": 0.494,
+     "avg": -0.12
+    }
+   }
+  },
+  "b1_2_24": {
+   "tp": 0.01,
+   "sl": 0.02,
+   "hold_h": 24,
+   "by": {
+    "long down-calm": {
+     "n": 214414,
+     "hit": 0.617,
+     "avg": -0.21
+    },
+    "long down-wild": {
+     "n": 117774,
+     "hit": 0.635,
+     "avg": -0.18
+    },
+    "long up-calm": {
+     "n": 280425,
+     "hit": 0.631,
+     "avg": -0.17
+    },
+    "long up-wild": {
+     "n": 106721,
+     "hit": 0.639,
+     "avg": -0.17
+    },
+    "short down-calm": {
+     "n": 214414,
+     "hit": 0.673,
+     "avg": -0.04
+    },
+    "short down-wild": {
+     "n": 117774,
+     "hit": 0.647,
+     "avg": -0.14
+    },
+    "short up-calm": {
+     "n": 280425,
+     "hit": 0.66,
+     "avg": -0.09
+    },
+    "short up-wild": {
+     "n": 106721,
+     "hit": 0.644,
+     "avg": -0.15
+    }
+   }
+  },
+  "b2_1_24": {
+   "tp": 0.02,
+   "sl": 0.01,
+   "hold_h": 24,
+   "by": {
+    "long down-calm": {
+     "n": 214414,
+     "hit": 0.313,
+     "avg": -0.19
+    },
+    "long down-wild": {
+     "n": 117774,
+     "hit": 0.318,
+     "avg": -0.16
+    },
+    "long up-calm": {
+     "n": 280425,
+     "hit": 0.323,
+     "avg": -0.15
+    },
+    "long up-wild": {
+     "n": 106721,
+     "hit": 0.323,
+     "avg": -0.14
+    },
+    "short down-calm": {
+     "n": 214414,
+     "hit": 0.369,
+     "avg": -0.02
+    },
+    "short down-wild": {
+     "n": 117774,
+     "hit": 0.33,
+     "avg": -0.12
+    },
+    "short up-calm": {
+     "n": 280425,
+     "hit": 0.351,
+     "avg": -0.07
+    },
+    "short up-wild": {
+     "n": 106721,
+     "hit": 0.329,
+     "avg": -0.12
+    }
+   }
+  },
+  "b05_15_24": {
+   "tp": 0.005,
+   "sl": 0.015,
+   "hold_h": 24,
+   "by": {
+    "long down-calm": {
+     "n": 214414,
+     "hit": 0.703,
+     "avg": -0.19
+    },
+    "long down-wild": {
+     "n": 117774,
+     "hit": 0.678,
+     "avg": -0.24
+    },
+    "long up-calm": {
+     "n": 280425,
+     "hit": 0.701,
+     "avg": -0.19
+    },
+    "long up-wild": {
+     "n": 106721,
+     "hit": 0.678,
+     "avg": -0.24
+    },
+    "short down-calm": {
+     "n": 214414,
+     "hit": 0.735,
+     "avg": -0.12
+    },
+    "short down-wild": {
+     "n": 117774,
+     "hit": 0.688,
+     "avg": -0.22
+    },
+    "short up-calm": {
+     "n": 280425,
+     "hit": 0.724,
+     "avg": -0.14
+    },
+    "short up-wild": {
+     "n": 106721,
+     "hit": 0.69,
+     "avg": -0.22
+    }
+   }
+  },
+  "b3_3_72": {
+   "tp": 0.03,
+   "sl": 0.03,
+   "hold_h": 72,
+   "by": {
+    "long down-calm": {
+     "n": 214064,
+     "hit": 0.452,
+     "avg": -0.38
+    },
+    "long down-wild": {
+     "n": 117324,
+     "hit": 0.48,
+     "avg": -0.21
+    },
+    "long up-calm": {
+     "n": 280425,
+     "hit": 0.485,
+     "avg": -0.19
+    },
+    "long up-wild": {
+     "n": 106721,
+     "hit": 0.501,
+     "avg": -0.09
+    },
+    "short down-calm": {
+     "n": 214064,
+     "hit": 0.544,
+     "avg": 0.17
+    },
+    "short down-wild": {
+     "n": 117324,
+     "hit": 0.513,
+     "avg": -0.02
+    },
+    "short up-calm": {
+     "n": 280425,
+     "hit": 0.511,
+     "avg": -0.02
+    },
+    "short up-wild": {
+     "n": 106721,
+     "hit": 0.494,
+     "avg": -0.13
+    }
+   }
+  }
+ }
+}
