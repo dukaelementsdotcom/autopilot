@@ -1,0 +1,279 @@
+{
+ "protocol": "walk-forward; exam windows of 120 days, moved back 120 days per step; nothing saved live",
+ "bar": {
+  "min_trades": 15,
+  "gain_pct_per_month": 0.5
+ },
+ "windows": {
+  "window_0": {
+   "exam_from": "2026-08-02",
+   "exam_to": "2026-11-30",
+   "base": {
+    "long": {
+     "monthly": -3.98,
+     "trades": 21,
+     "win": 42.9,
+     "off": false,
+     "margin": 0.08
+    },
+    "short": {
+     "monthly": 8.46,
+     "trades": 25,
+     "win": 72.0,
+     "off": false,
+     "margin": 0.12
+    }
+   },
+   "drop_invented": {
+    "long": {
+     "monthly": 2.19,
+     "trades": 39,
+     "win": 51.3,
+     "off": false,
+     "margin": 0.06
+    },
+    "short": {
+     "monthly": 8.46,
+     "trades": 25,
+     "win": 72.0,
+     "off": false,
+     "margin": 0.12
+    }
+   },
+   "drop_positioning": {
+    "long": {
+     "monthly": -3.98,
+     "trades": 21,
+     "win": 42.9,
+     "off": false,
+     "margin": 0.08
+    },
+    "short": {
+     "monthly": 9.69,
+     "trades": 38,
+     "win": 71.1,
+     "off": false,
+     "margin": 0.1
+    }
+   },
+   "drop_leverage": {
+    "long": {
+     "monthly": -3.98,
+     "trades": 21,
+     "win": 42.9,
+     "off": false,
+     "margin": 0.08
+    },
+    "short": {
+     "monthly": 9.62,
+     "trades": 38,
+     "win": 71.1,
+     "off": false,
+     "margin": 0.1
+    }
+   },
+   "drop_realmoney": {
+    "long": {
+     "monthly": -3.98,
+     "trades": 21,
+     "win": 42.9,
+     "off": false,
+     "margin": 0.08
+    },
+    "short": {
+     "monthly": 10.29,
+     "trades": 39,
+     "win": 71.8,
+     "off": false,
+     "margin": 0.1
+    }
+   }
+  },
+  "window_1": {
+   "exam_from": "2026-04-04",
+   "exam_to": "2026-08-02",
+   "base": {
+    "long": {
+     "monthly": -0.8,
+     "trades": 38,
+     "win": 50.0,
+     "off": false,
+     "margin": 0.08
+    },
+    "short": {
+     "monthly": -1.86,
+     "trades": 37,
+     "win": 51.4,
+     "off": false,
+     "margin": 0.12
+    }
+   },
+   "drop_invented": {
+    "long": {
+     "monthly": -0.85,
+     "trades": 38,
+     "win": 50.0,
+     "off": false,
+     "margin": 0.08
+    },
+    "short": {
+     "monthly": 1.17,
+     "trades": 118,
+     "win": 68.6,
+     "off": false,
+     "margin": 0.02
+    }
+   },
+   "drop_positioning": {
+    "long": {
+     "monthly": -1.85,
+     "trades": 39,
+     "win": 48.7,
+     "off": false,
+     "margin": 0.08
+    },
+    "short": {
+     "monthly": -1.86,
+     "trades": 37,
+     "win": 51.4,
+     "off": false,
+     "margin": 0.12
+    }
+   },
+   "drop_leverage": {
+    "long": {
+     "monthly": -2.32,
+     "trades": 41,
+     "win": 48.8,
+     "off": false,
+     "margin": 0.08
+    },
+    "short": {
+     "monthly": 0.44,
+     "trades": 23,
+     "win": 52.2,
+     "off": false,
+     "margin": 0.15
+    }
+   },
+   "drop_realmoney": {
+    "long": {
+     "monthly": -1.85,
+     "trades": 39,
+     "win": 48.7,
+     "off": false,
+     "margin": 0.08
+    },
+    "short": {
+     "monthly": -0.84,
+     "trades": 38,
+     "win": 52.6,
+     "off": false,
+     "margin": 0.12
+    }
+   }
+  },
+  "window_2": {
+   "exam_from": "2025-12-05",
+   "exam_to": "2026-04-04",
+   "base": {
+    "long": {
+     "monthly": 1.18,
+     "trades": 41,
+     "win": 46.3,
+     "off": false,
+     "margin": 0.1
+    },
+    "short": {
+     "monthly": 1.89,
+     "trades": 60,
+     "win": 61.7,
+     "off": false,
+     "margin": 0.08
+    }
+   },
+   "drop_invented": {
+    "long": {
+     "monthly": -0.77,
+     "trades": 39,
+     "win": 43.6,
+     "off": false,
+     "margin": 0.1
+    },
+    "short": {
+     "monthly": 1.12,
+     "trades": 57,
+     "win": 61.4,
+     "off": false,
+     "margin": 0.08
+    }
+   },
+   "drop_positioning": {
+    "long": {
+     "monthly": 0.93,
+     "trades": 37,
+     "win": 45.9,
+     "off": false,
+     "margin": 0.1
+    },
+    "short": {
+     "monthly": 3.5,
+     "trades": 97,
+     "win": 68.0,
+     "off": false,
+     "margin": 0.04
+    }
+   },
+   "drop_leverage": {
+    "long": {
+     "monthly": -3.42,
+     "trades": 39,
+     "win": 38.5,
+     "off": false,
+     "margin": 0.1
+    },
+    "short": {
+     "monthly": -1.41,
+     "trades": 58,
+     "win": 60.3,
+     "off": false,
+     "margin": 0.08
+    }
+   },
+   "drop_realmoney": {
+    "long": {
+     "monthly": -0.97,
+     "trades": 37,
+     "win": 40.5,
+     "off": false,
+     "margin": 0.1
+    },
+    "short": {
+     "monthly": 5.03,
+     "trades": 59,
+     "win": 64.4,
+     "off": false,
+     "margin": 0.08
+    }
+   }
+  }
+ },
+ "verdicts": {
+  "drop_invented": {
+   "long": "mixed or too few trades [6.17, -0.05, -1.95]",
+   "short": "mixed or too few trades [0.0, 3.03, -0.77]"
+  },
+  "drop_positioning": {
+   "long": "mixed or too few trades [0.0, -1.05, -0.25]",
+   "short": "mixed or too few trades [1.23, 0.0, 1.61]"
+  },
+  "drop_leverage": {
+   "long": "mixed or too few trades [0.0, -1.52, -4.6]",
+   "short": "mixed or too few trades [1.16, 2.3, -3.3]"
+  },
+  "drop_realmoney": {
+   "long": "mixed or too few trades [0.0, -1.05, -2.15]",
+   "short": "sharper in every window [1.83, 1.02, 3.14]"
+  }
+ }
+}
