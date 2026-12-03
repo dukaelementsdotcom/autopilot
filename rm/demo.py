@@ -44,6 +44,17 @@ def _fill(sym, o):
 def _fl(x, step): return math.floor(x / step + 1e-9) * step
 def _fmt(x, step): d = max(0, -int(math.floor(math.log10(step)))) if step < 1 else 0; return f"{x:.{d}f}"
 
+def _clear_close_orders(sym, side):
+    """cancel this symbol's open close-all orders on one side (the old stop being replaced). Returns how many were cancelled."""
+    try: rows = req("GET", "/fapi/v1/openOrders", symbol=sym)
+    except IOError: return 0
+    n = 0
+    for o in (rows if isinstance(rows, list) else []):
+        if str(o.get("closePosition")).lower() == "true" and o.get("side") == side:
+            try: req("DELETE", "/fapi/v1/order", symbol=sym, orderId=o["orderId"]); n += 1
+            except IOError: pass
+    return n
+
 def cond(sym, side, typ, trigger, tick, qty=None, step=None):
     """a stop / take-profit order that waits on the exchange. Returns (kind, id)."""
     base = dict(symbol=sym, side=side, type=typ, workingType="MARK_PRICE")
@@ -52,6 +63,13 @@ def cond(sym, side, typ, trigger, tick, qty=None, step=None):
     try:
         o = req("POST", "/fapi/v1/order", stopPrice=_fmt(trigger, tick), **base); return "o", o.get("orderId")
     except IOError as e:
+        if "-4130" in str(e) and qty is None:
+            # the exchange keeps ONE close-all order per direction. A stop being replaced still had its old close-all order live
+            # (the cancel before it can fail silently), so clear this side's old close-all orders and place the new one once more
+            if _clear_close_orders(sym, side):
+                try:
+                    o = req("POST", "/fapi/v1/order", stopPrice=_fmt(trigger, tick), **base); return "o", o.get("orderId")
+                except IOError as e2: e = e2
         if "-4130" in str(e) and qty is None:                 # Nov 30: the exchange allows ONE close-all stop/take-profit per direction; the second one (the target) is sized to the position instead
             try:
                 pos = req("GET", "/fapi/v2/positionRisk", symbol=sym)

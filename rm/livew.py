@@ -315,7 +315,7 @@ def old_orphans(recent_days=14):
 def _all_orphans():
     out = []
     for f in (os.listdir(KEEP("")) if os.path.isdir(KEEP("")) else []):
-        if f in COLLECT_KNOWN or (f.endswith(".parquet") and "auto-" + _slug(f) in AUTO) or f.endswith(".tmp"): continue
+        if f in COLLECT_KNOWN or f in ("aggflow_tried.json",) or (f.endswith(".parquet") and "auto-" + _slug(f) in AUTO) or f.endswith(".tmp"): continue     # aggflow_tried.json is the trade-flow collector's own bookkeeping, not data
         out.append(f"state/collect/{f}")
     rd = f"{C.DATA_DIR}/raw"
     for f in (os.listdir(rd) if os.path.isdir(rd) else []):

@@ -233,30 +233,34 @@ def _ll(y, p): p = np.clip(p, 1e-4, 1 - 1e-4); return float(-np.mean(y * np.log(
 def _rows_of(J, coins, ts):
     idx = pd.MultiIndex.from_arrays([J.coin, J.t]); return idx.get_indexer(pd.MultiIndex.from_arrays([np.asarray(coins), np.asarray(ts)]))
 
+MAX_PER_RUN = 3          # a brain retrain makes every witness untrained again; one per run queued them for days (shock waited 179h)
+
 def maybe_fit(J, mem, log=print, time_left=1e9):
-    """one witness per run (staggered): the first one without a model for the current brain"""
+    """up to MAX_PER_RUN untrained witnesses per run (list order), as long as the run has time left"""
     from . import referee as RF
+    import joblib
     B = RF.load(); Hd = CH.load_heads(B) if B else None
     if B is None or Hd is None or "V" not in next(iter(Hd["sides"].values())): return False
+    t0 = time.time(); done = 0
+    def save(n, m):
+        os.makedirs(os.path.dirname(MODEL(n)), exist_ok=True)
+        joblib.dump(m, MODEL(n) + ".tmp", compress=3); os.replace(MODEL(n) + ".tmp", MODEL(n)); _MC.pop(n, None)
     for n in WITNESSES:
+        if done >= MAX_PER_RUN: break
         if _tried(n, B): continue
+        left = time_left - (time.time() - t0)
         if WITNESSES[n].get("live"):
             if LW.warm_left(n) > 0: continue                                             # still recording its warm-up
-            if time_left < 3 * 60: log("witnesses: postponed (not enough time this run)"); return False
-            import joblib
+            if left < 3 * 60: log("witnesses: postponed (not enough time this run)"); break
             m = LW.fit(n, J, B, mem.get("referee") or {}, log); m["want"] = list(WITNESSES[n]["cols"])
-            os.makedirs(os.path.dirname(MODEL(n)), exist_ok=True)
-            joblib.dump(m, MODEL(n) + ".tmp", compress=3); os.replace(MODEL(n) + ".tmp", MODEL(n)); _MC.pop(n, None)
-            return True
+            save(n, m); done += 1
+            continue
         if not any(c in J.P.columns for c in WITNESSES[n]["cols"]): continue        # its measurements are not in the panel yet (history still arriving)
-        if time_left < 8 * 60: log("witnesses: postponed (not enough time this run)"); return False
+        if left < 8 * 60: log("witnesses: postponed (not enough time this run)"); break
         m = fit(n, J, B, Hd, log)
-        import joblib
-        os.makedirs(os.path.dirname(MODEL(n)), exist_ok=True)
         m = m or {"bundle": B["trainedAt"], "failed": True, "sides": {}}; m["want"] = list(WITNESSES[n]["cols"])
-        joblib.dump(m, MODEL(n) + ".tmp", compress=3); os.replace(MODEL(n) + ".tmp", MODEL(n)); _MC.pop(n, None)
-        return True
-    return False
+        save(n, m); done += 1
+    return done > 0
 
 def prob_rows(name, side, J, rows, fams, B, base=None):
     """the referee's odds WITH this witness, for candidate rows"""
