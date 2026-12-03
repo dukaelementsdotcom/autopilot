@@ -6,7 +6,7 @@ and NOTHING is invented in its place.
   weekly, history downloaded on the first run          CFTC Commitments of Traders (Bitcoin and Ether futures, who holds what), with the date it became public
   daily, best effort                                   Spot ETF flows (Farside page; may refuse automated readers: then it simply records the refusal)
 Saved in state/collect (kept by the memory) as parquet files."""
-import re, io, json, time, datetime as dt
+import os, re, io, json, time, datetime as dt
 import numpy as np, pandas as pd, requests
 from .collect import KEEP, S, H, _save, _merge
 
@@ -135,31 +135,33 @@ def _etf_table(tabs):
         if len(real) >= 3 and (best is None or len(real) > len(best[1])): best = (tab, real)
     return best
 
+# NewHedge spot BTC ETF flows (owner, Dec 3: paper trading; the paid plan follows once it earns money). Terms on the provider's page
+# say "informational, research, and non-commercial use only": this is recorded here so the use stays visible. One request per issuer
+# metric; a US trading day is stamped 00:00 UTC and can be revised for 7 days (the merge keeps the newest value). The table is daily
+# totals per coin, so the witness reads one value per day, known the day after (the witness lags one day plus one hour).
+NH_BASE = "https://newhedge.io/api/v2/metrics/spot-bitcoin-etf-flows"
+NH_ISSUERS = ["ibit", "gbtc", "fbtc", "arkb", "bitb", "ezbc", "btcw", "btco", "brrr", "hodl", "msbt"]   # the btc_ metric is left out: it may already be the total
 def etf(log=print):
-    hdr = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"}; allrows = []
-    for asset in ("btc", "eth"):
-        r = get(f"https://farside.co.uk/{asset}/", headers=hdr, timeout=40)
-        tabs = pd.read_html(io.StringIO(r.text)); picked = _etf_table(tabs)
-        if picked is None: return {"error": f"{asset}: no table with ETF tickers found; nothing written"}
-        tab, real = picked
-        tab.columns = [_ticker_of(c) for c in tab.columns]; dc = tab.columns[0]
-        for _, row in tab.iterrows():
-            try: d = pd.to_datetime(str(row[dc]), format="%d %b %Y", utc=True)
-            except Exception: continue
-            for c in real:
-                v = str(row[c]).replace(",", "").replace("(", "-").replace(")", "").strip()
-                try: allrows.append({"t": int((d - pd.Timestamp("1970-01-01", tz="UTC")) // pd.Timedelta("1s")), "asset": asset, "ticker": c, "flow_musd": float(v)})
-                except Exception: pass
-    if not allrows: return {"error": "page read but no flow numbers found; nothing written"}
-    # only real fund tickers count (percent cells and "Unnamed" headers are not funds), then one row per day and asset:
-    # the total flow of all spot ETFs for that asset (coin = BTC or ETH), so the witness measures what it says
-    df = pd.DataFrame(allrows); df = df[df.ticker.astype(str).str.match(ETF_TICKER)]
-    if df.empty: return {"error": "no ETF ticker rows on the page; nothing written"}
-    daily = df.groupby(["t", "asset"], as_index=False).flow_musd.sum().rename(columns={"asset": "coin"})
-    daily["coin"] = daily.coin.str.upper()
+    key = os.environ.get("NEWHEDGE_KEY", "")
+    if not key: return {"error": "NEWHEDGE_KEY is not set; nothing written"}
+    import requests
+    hdr = {"Authorization": f"Bearer {key}", "Accept": "application/json"}; rows = []; got = []
+    for iss in NH_ISSUERS:
+        try:
+            r = requests.get(f"{NH_BASE}/{iss}_etf_spot_flows_usd", params={"resolution": "1d"}, headers=hdr, timeout=40)
+            if r.status_code != 200: log(f"   ! etf/{iss}: HTTP {r.status_code}"); continue
+            data = r.json(); data = data.get("data", data) if isinstance(data, dict) else data
+            for ts, v in data:
+                if v is None: continue
+                rows.append({"t": int(ts) // 1000, "iss": iss, "flow_usd": float(v)})
+            got.append(iss)
+        except Exception as e: log(f"   ! etf/{iss}: {type(e).__name__}: {str(e)[:120]}")
+    if not rows: return {"error": "NewHedge returned no ETF rows; nothing written"}
+    df = pd.DataFrame(rows); daily = df.groupby("t", as_index=False).flow_usd.sum()
+    daily["flow_musd"] = daily.flow_usd / 1e6; daily["coin"] = "BTC"; daily = daily[["t", "coin", "flow_musd"]]
     path = KEEP("etf_flows.parquet"); out = _merge(path, daily, ["t", "coin"]).sort_values(["coin", "t"]).reset_index(drop=True)
     _save(out, path)
-    log(f"etf flows: {len(daily)} asset-days"); return {"rows": int(len(out)), "coins": sorted(out.coin.unique().tolist()), "newest": str(pd.to_datetime(int(out.t.max()), unit="s").date())}
+    log(f"etf flows: {len(daily)} days from {len(got)} issuers"); return {"rows": int(len(out)), "issuers": got, "newest": str(pd.to_datetime(int(out.t.max()), unit="s").date())}
 
 def update(log=print):
     info = {}

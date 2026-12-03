@@ -16,7 +16,7 @@ Status key: **FEEDS** = changes trades · **TRADES** = a trading account · **ST
 | Liquidations | liq.py | FEEDS via witnesses | witnesses.py; also judge.py, referee.py |
 | Options (Deribit) | deribit.py | FEEDS | compass.py, livew.py, fetch_ext.py |
 | Exchange-flow / open interest series | xoi.py | FEEDS via witnesses | witnesses.py |
-| **ETF flows (Farside)** | collect_more.py | **LIVE CHALLENGER, NOT ADMITTED** | auto-etfflows is scored live as a witness challenger; no trade uses it. regime_vote.py displays it |
+| **ETF flows (NewHedge)** | collect_more.py etf | FEEDS once the NEWHEDGE_KEY secret is set (witness auto-etfflows, lagged one day). **Licence note:** NewHedge terms say "informational, research, and non-commercial use only… not intended for trading or decision-making". Owner decision, Dec 3: paper trading only; the paid plan follows once the system earns money. Confirm the terms before any real-money use |
 
 ## 2. Feature families and the Arbiter's brain
 
