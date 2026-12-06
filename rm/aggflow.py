@@ -49,6 +49,10 @@ def run(log=print):
     path = KEEP("aggflow.parquet"); tried_path = KEEP("aggflow_tried.json")
     import json, os
     tried = set(json.load(open(tried_path))) if os.path.exists(tried_path) else set()
+    # a day Binance has not published yet returns 404: only days older than the archive lag are final. The recent ones are
+    # forgotten here, so they are asked for again (before this fix, Dec 3-5 were marked "not in the archive" for good)
+    recent = {(dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=i)).isoformat() for i in range(4)}
+    tried = {x for x in tried if x.split(":")[1] not in recent}
     have = set()
     if os.path.exists(path):
         old = pd.read_parquet(path); have = set(zip(old.coin, (old.t // 86400).map(lambda d: (dt.date(1970, 1, 1) + dt.timedelta(days=int(d))).isoformat())))
@@ -58,7 +62,9 @@ def run(log=print):
     for coin, day in todo:
         try:
             r = requests.get(day_url(coin, day), timeout=120)
-            if r.status_code == 404: tried.add(f"{coin}:{day}"); miss += 1; continue
+            if r.status_code == 404:
+                if day not in recent: tried.add(f"{coin}:{day}")          # final: the archive has no such day
+                miss += 1; continue
             if r.status_code != 200: log(f"   ! aggflow {coin} {day}: HTTP {r.status_code}"); continue
             frames.append(hourly(parse_zip(r.content), coin)); done += 1; tried.add(f"{coin}:{day}")
         except Exception as e: log(f"   ! aggflow {coin} {day}: {type(e).__name__}: {str(e)[:120]}")
