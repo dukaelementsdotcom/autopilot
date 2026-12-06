@@ -1,38 +1,38 @@
 {
  "model": "openai/gpt-oss-120b",
- "headline": "Shorts are still the only live edge, we need focused tests on when each edge works and a first credible long signal",
+ "headline": "Focus this week on confirming when the short edge works and finally testing a simple long breakout",
  "items": [
   {
-   "title": "Previous\u2011day high/low sweep and reclaim",
-   "why": "Seen in down markets; a short entry after price sweeps the prior\u2011day low and then reclaims could capture the exhaustion phase",
-   "how": "Run a back\u2011test on the last 6\u202fmonths of hourly data, filtering for down\u2011calm regimes, flagging bars that breach the prior\u2011day low and then move back above it within the next two bars",
+   "title": "Regime\u2011conditioned short",
+   "why": "The short edge has only appeared in falling markets; testing only in the down\u2011wild regime will show if regime matters",
+   "how": "Add a shadow contestant that opens shorts only when the live regime detector reports \"down\u2011wild\" and price momentum is negative, using existing price and regime data",
    "cost": "free"
   },
   {
-   "title": "Opening\u2011range breakout by session",
-   "why": "A classic long entry that may reveal a usable edge in rising markets where we currently have none",
-   "how": "Compute the first 30\u2011minute range for each UTC session, then test long entries on a breakout above that range, evaluating performance per regime",
+   "title": "Opening\u2011range breakout long",
+   "why": "Longs have no live edge yet; breaking the first hour range in an up\u2011trend may capture early moves",
+   "how": "Create a contestant that goes long when price exceeds the high of the first 60\u2011minute bar of a session during an up\u2011regime, using current price data",
    "cost": "free"
   },
   {
-   "title": "20\u2011bar Donchian channel breakout",
-   "why": "Breakouts from a 20\u2011hour channel could work on both sides; testing will show which regime and side is favorable",
-   "how": "Back\u2011test both long and short entries when price exceeds the upper or lower Donchian band, adding a simple volatility filter, using existing price data",
+   "title": "Post\u2011rally pullback short",
+   "why": "A short after a rapid rally may work even when the market is not strongly down; tests the edge on exhaustion rather than trend",
+   "how": "Implement a contestant that shorts when a short\u2011term volatility squeeze collapses and price fails to hold a recent rally high, based on hourly bars",
    "cost": "free"
   },
   {
-   "title": "Volatility\u2011squeeze breakout (short focus)",
-   "why": "A compressed volatility period followed by an expansion often precedes sharp moves; shorting the breakout may work in down\u2011wild regimes",
-   "how": "Identify periods where Bollinger\u2011Band width falls below the 10th percentile for three consecutive bars and then price breaks lower; back\u2011test on hourly data",
-   "cost": "free"
+   "title": "Tick\u2011level order\u2011book sample (paid)",
+   "why": "Hourly depth cannot reveal spoofing or execution slippage; finer granularity will validate safety of short entries",
+   "how": "Purchase one week of tick\u2011level order\u2011book data for the top\u2011volume coin (e.g., BTC) and feed it into a sandbox to compare execution quality",
+   "cost": "paid"
   },
   {
-   "title": "Funding\u2011rate extreme with price stretch (short)",
-   "why": "High positive funding rates indicate strong long bias; pairing that with price stretched far above recent VWAP may signal a short reversal",
-   "how": "Combine collected funding data with price VWAP calculations; back\u2011test short entries when funding >90th percentile and price is >2\u202f% above VWAP, segmented by regime",
+   "title": "Donchian\u2011channel breakout long (20\u2011bar)",
+   "why": "A simple trend\u2011following rule may provide a verifiable long edge if it works after the market turns up",
+   "how": "Run a contestant that goes long when price breaks above the 20\u2011hour high in an up\u2011regime, using existing price series",
    "cost": "free"
   }
  ],
- "at": "2026-11-29 05:10 UTC",
+ "at": "2026-12-06 05:27 UTC",
  "note": "A suggestion list only. Nothing here changes a setting or places a trade; the live race decides."
 }
