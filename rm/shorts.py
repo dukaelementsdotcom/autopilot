@@ -19,6 +19,11 @@ from .longs import _daily, _row, _hist
 H = 3600; DAY = 86400
 KINDS = ("exhaust-short", "exhaust-short-wide", "sniper", "blitz", "blitz-rotate", "blitz-smart")
 
+def _entry_cfg(R):
+    """the Arbiter whose graded calls Blitz takes: the main (champion) Arbiter with its upgrades, as the owner asked (Dec 6)"""
+    from . import challengers as CH
+    return {**CH.cfg_of(R, "champion"), "active": True}
+
 def _resistances(d):
     """key levels above: daily swing highs of the last 60 days, yesterday's high, the 20-day high"""
     lv = [float(d.h.iloc[-1]), float(d.h.iloc[-20:].max())]
@@ -31,7 +36,7 @@ def _stream(J, B, R, rows, S, pos_new, newest, REG):
     """once an hour: publish the active Arbiter's graded calls (A/B/S, best expected value first) as R['blitzStream'] - the single entry stream every Blitz Lab arm shares"""
     from . import referee as RF
     if (R.get("blitzStream") or {}).get("t") == int(newest): return
-    K = RF._cands(J, B, R, None, {**RF.CHAMP_DEFAULT, "active": True}, rows, S, REG); calls = []
+    K = RF._cands(J, B, R, None, _entry_cfg(R), rows, S, REG); calls = []
     for side in ("long", "short"):
         if side not in K: continue
         for pos in pos_new:
@@ -182,7 +187,7 @@ def _blitz(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx, kind="blitz"
     held = A["open"][0] if A["open"] else None
     if held and kind not in ("blitz-rotate", "blitz-smart"): return
     reg = REG.get(newest) or ""; best = None
-    K = RF._cands(J, B, R, None, {**RF.CHAMP_DEFAULT, "active": True}, rows, S, REG)       # v2 (Nov 25): entries are the ACTIVE Arbiter's graded calls (A/B/S), best expected value first - no more "any call above break-even"
+    K = RF._cands(J, B, R, None, _entry_cfg(R), rows, S, REG)       # v2 (Nov 25): entries are the ACTIVE Arbiter's graded calls (A/B/S), best expected value first - no more "any call above break-even"
     for side in ("long", "short"):
         if side not in K: continue
         for pos in pos_new:
