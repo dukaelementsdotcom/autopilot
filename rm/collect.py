@@ -28,14 +28,52 @@ def _merge(path, new, keys):
     return new.drop_duplicates(keys, keep="last").sort_values(keys).reset_index(drop=True)
 
 # ── own server recorder ───────────────────────────────────────────────────────────────────────────
+# owner, Dec 8: the recorder now also keeps Binance depth at 0.2/0.5/1/2(/5)% for 73 coins, Bybit and OKX books for the top 20 ("depth_x")
+# and Bybit / OKX liquidations ("liq_x"). A band is only "covered" when the fetched levels reach that far (row field cov, basis points).
+BANDS = (("02", 20), ("05", 50), ("1", 100), ("2", 200), ("5", 500))          # tag, width in basis points
+
+def agg_depth(df, keys):
+    """minute rows -> hourly: mean book near the price, spread, how lopsided it is. Covered-only imbalances (imb02c ... imb5c) use only the
+    minutes where the book reached the band, so a book cut short by the depth limit never passes for a thin one. Hours without rows are absent (NaN later)."""
+    df = df.copy()
+    for c in ("spr", "mid", "b02", "a02", "b05", "a05", "b1", "a1", "b2", "a2", "b5", "a5", "cov"):
+        if c not in df: df[c] = np.nan
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+    ok = lambda thr: df["cov"] >= thr                                             # NaN cov (older rows) -> not covered
+    for tag, thr in BANDS:
+        for side in "ba": df[f"{side}{tag}c"] = df[f"{side}{tag}"].where(ok(thr))
+    df["d05c"] = (df.b05 + df.a05).where(ok(50)); df["front"] = np.log(((df.b02 + df.a02) / (df.b05 + df.a05)).replace(0, np.nan).where(ok(50)))   # money within 0.5%: size, and how much of it sits within 0.2%
+    cols = {c: (c, "mean") for c in ("d05c", "front")}; cols.update({c: (c, "mean") for c in ["spr", "b02", "a02", "b05", "a05", "b1", "a1", "b2", "a2", "b5", "a5", "cov"] + [f"{s}{t}c" for t, _ in BANDS for s in "ba"]})
+    g = df.groupby(keys + ["h"]).agg(**cols, n=("mid", "size")).reset_index()
+    g["imb1"] = (g.b1 - g.a1) / (g.b1 + g.a1).replace(0, np.nan)
+    for tag, _ in BANDS:
+        g[f"imb{tag}c"] = (g[f"b{tag}c"] - g[f"a{tag}c"]) / (g[f"b{tag}c"] + g[f"a{tag}c"]).replace(0, np.nan)
+        g = g.drop(columns=[f"b{tag}c", f"a{tag}c"])
+    return g
+
+def agg_liq(df, keys):
+    return df.groupby(keys + ["h"]).agg(liqL=("long", "sum"), liqS=("short", "sum"), liqN=("n", "sum")).reset_index()
+
+def _rec_get(url, params, key, tries=3):
+    """one recorder request with retries and backoff (the own server may be busy or restarting)"""
+    for i in range(tries):
+        try:
+            r = S.get(url, params=params, headers={"x-relay-key": key}, timeout=60)
+            if r.status_code in (200, 404, 400): return r        # 404 = no file that day, 400 = an older server that does not know this kind
+        except Exception:
+            if i == tries - 1: raise
+        time.sleep(1.5 * (i + 1))
+    return r
+
 def rec(log=print):
     url = os.environ.get("RM_OWN_RELAY", ""); key = os.environ.get("RM_RELAY_KEY", "")
     if not url or not key: return {"skipped": "no own server configured"}
     base = url.split("/api/")[0]; out = {}
     st = S.get(base + "/rec/status", headers={"x-relay-key": key}, timeout=20).json()
-    out["status"] = {k: st.get(k) for k in ("writes", "errors", "lastError", "ws", "liqMsgs", "uptimeMin", "node", "sys")}
+    out["status"] = {k: st.get(k) for k in ("writes", "errors", "lastError", "ws", "liqMsgs", "uptimeMin", "node", "sys", "venues")}
     today = dt.datetime.utcnow().date(); os.makedirs(KEEP(""), exist_ok=True)
-    for kind in ("depth", "funding", "liq"):
+    for kind in ("depth", "funding", "liq", "depth_x", "liq_x"):
+      try:                                                          # one kind failing never stops the others
         rows = []; path = KEEP(f"rec_{kind}.parquet")
         since = 0                                                   # only download what we do not have yet (the last stored hour is rebuilt whole)
         if os.path.exists(path):
@@ -43,21 +81,24 @@ def rec(log=print):
             except Exception: since = 0
         days = [d for d in (today - dt.timedelta(days=1), today) if since == 0 or d >= dt.datetime.utcfromtimestamp(since).date()]
         for d in days:
-            r = S.get(base + "/rec/get", params={"day": d.isoformat(), "kind": kind, "since": since}, headers={"x-relay-key": key}, timeout=60)
+            r = _rec_get(base + "/rec/get", {"day": d.isoformat(), "kind": kind, "since": since}, key)
             if r.status_code == 200 and r.text.strip():
-                rows += [json.loads(l) for l in r.text.splitlines() if l.strip()]
+                for l in r.text.splitlines():
+                    if l.strip():
+                        try: rows.append(json.loads(l))
+                        except Exception: pass                      # a half-written last line
         if not rows: out[kind] = 0; continue
         df = pd.DataFrame(rows); df["h"] = (df.t // H * H).astype("int64")
-        if kind == "depth":       # hourly: average book near the price, spread, and how lopsided it is
-            g = df.groupby(["c", "h"]).agg(spr=("spr", "mean"), b02=("b02", "mean"), a02=("a02", "mean"), b1=("b1", "mean"), a1=("a1", "mean"), n=("mid", "size")).reset_index()
-            g["imb1"] = (g.b1 - g.a1) / (g.b1 + g.a1).replace(0, np.nan)
+        if kind == "depth": g = agg_depth(df, ["c"])                # hourly: average book near the price, spread, and how lopsided it is
+        elif kind == "depth_x": g = agg_depth(df, ["c", "venue"])
         elif kind == "funding":
             g = df.groupby(["c", "h"]).agg(fr=("fr", "last"), prem=("mark", "last"), idx=("index", "last")).reset_index()
             g["prem"] = (g.prem / g.idx - 1) * 1e4; g = g.drop(columns="idx")          # mark vs index, basis points
-        else:
-            g = df.groupby(["c", "h"]).agg(liqL=("long", "sum"), liqS=("short", "sum"), liqN=("n", "sum")).reset_index()
+        elif kind == "liq": g = agg_liq(df, ["c"])
+        else: g = agg_liq(df, ["c", "venue"])
         g = g.rename(columns={"c": "coin", "h": "t"})
-        _save(_merge(path, g, ["coin", "t"]), path); out[kind] = int(len(g))
+        _save(_merge(path, g, ["coin", "venue", "t"] if kind.endswith("_x") else ["coin", "t"]), path); out[kind] = int(len(g))
+      except Exception as e: out[kind] = {"error": f"{type(e).__name__}: {str(e)[:100]}"}; log(f"   recorder {kind}: {e}")
     log(f"recorder: {out}"); return out
 
 # ── outside world (daily) ─────────────────────────────────────────────────────────────────────────

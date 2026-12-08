@@ -19,9 +19,14 @@ from . import config as C
 H = 3600; DAY = 86400
 KEEP = lambda n: f"{C.STATE_DIR}/collect/{n}"
 LIVE = {
-    "recorder": {"cols": ["w_r_imb", "w_r_imb6", "w_r_dep", "w_r_fr", "w_r_fr24", "w_r_frx", "w_r_prem", "w_r_lnet24", "w_r_lsz24", "w_r_mlnet24"],
-                 "what": "Recorder witness (own server, live): order-book lean and thickness near the price, Binance live funding and who is paying it, mark premium, and liquidations per coin and market-wide",
+    "recorder": {"cols": ["w_r_imb", "w_r_imb6", "w_r_dep", "w_r_fr", "w_r_fr24", "w_r_frx", "w_r_prem", "w_r_lnet24", "w_r_lsz24", "w_r_mlnet24",
+                          # owner, Dec 8: wider bands, spread, and the other venues (Bybit, OKX): do the books agree, and where are liquidations happening
+                          "w_r_imb2c", "w_r_spr", "w_r_ximb", "w_r_xagree", "w_r_xdiv", "w_r_xlnet24", "w_r_xliq24", "w_r_mxlnet24", "w_r_xlshare"],
+                 "what": "Recorder witness (own server, live): order-book lean and thickness near the price (Binance, and whether Bybit and OKX agree), Binance live funding and who is paying it, mark premium, and liquidations per coin and market-wide on three venues",
                  "warm": 21},
+    "bookfresh": {"cols": ["w_b_h_imb02", "w_b_h_imb05", "w_b_h_imb1", "w_b_h_imb2", "w_b_h_imb6", "w_b_h_dep", "w_b_h_dep24", "w_b_h_front", "w_b_h_rel", "w_b_h_mkt"],
+                  "what": "Fresh order-book witness (own server): the same question as the order-book witness (money waiting to buy vs sell near the price, thickness) but measured hourly from our own minute recordings, so it is known the same day, not a day later",
+                  "warm": 21},
     "whales":   {"cols": ["w_h_net", "w_h_net24", "w_h_cnt", "w_h_mkt", "w_h_mkt24"],
                  "what": "Whale witness: how the 50 largest Hyperliquid accounts are positioned per coin (net long/short), how fast it is changing, and their market-wide lean",
                  "warm": 21},
@@ -39,6 +44,9 @@ RETRY_DAYS = 3
 def first_t(name):
     try:
         if name == "recorder": return int(pd.read_parquet(KEEP("rec_depth.parquet"), columns=["t"]).t.min())
+        if name == "bookfresh":                      # its bands exist only from the upgraded recorder (rows carry cov); older rows are not comparable
+            d = pd.read_parquet(KEEP("rec_depth.parquet"), columns=["t", "cov"]); d = d[d["cov"].notna()]
+            return int(d.t.min()) if len(d) else None
         if name == "whales": return int(pd.read_parquet(KEEP("hl_whales.parquet"), columns=["t"]).t.min())
         if name == "poly": return int(pd.read_parquet(KEEP("poly.parquet"), columns=["t"]).t.min())
         fs = sorted(glob.glob(KEEP("news/*.jsonl.gz")))
@@ -47,7 +55,7 @@ def first_t(name):
 
 def last_t(name):
     try:
-        if name == "recorder": return int(pd.read_parquet(KEEP("rec_depth.parquet"), columns=["t"]).t.max())
+        if name in ("recorder", "bookfresh"): return int(pd.read_parquet(KEEP("rec_depth.parquet"), columns=["t"]).t.max())
         if name == "whales": return int(pd.read_parquet(KEEP("hl_whales.parquet"), columns=["t"]).t.max())
         if name == "poly": return int(pd.read_parquet(KEEP("poly.parquet"), columns=["t"]).t.max())
         return int(max(_news().t)) if len(_news()) else None
@@ -105,6 +113,76 @@ def recorder_features(P):
     lt = pd.concat([net, szr], axis=1).reset_index().rename(columns={"level_0": "t"})
     lt.columns = ["t", "coin", "w_r_lnet24", "w_r_lsz24"]
     out.update(_per_coin(P, lt, ["w_r_lnet24", "w_r_lsz24"]))
+    for fn in (_recorder_bands, _recorder_cross):                    # owner, Dec 8: each extra block stands alone: if one fails the others (and everything above) still count
+        try: out.update(fn(P, d))
+        except Exception as e: print(f"   recorder extra {fn.__name__} skipped: {e}")
+    return out
+
+def _col(d, c): return d[c] if c in d else pd.Series(np.nan, index=d.index)
+
+def _recorder_bands(P, d):
+    """Binance: the 2% band lean (only minutes where the book reached 2%), and the spread against its own normal"""
+    x = d[["coin", "t"]].copy(); x["w_r_imb2c"] = _col(d, "imb2c").values
+    sp = np.log(_col(d, "spr").replace(0, np.nan)); x["w_r_spr"] = (sp - sp.groupby(d.coin).transform(lambda s: s.rolling(72, min_periods=12).median())).values
+    return _per_coin(P, x, ["w_r_imb2c", "w_r_spr"])
+
+def _venue_imb(d):
+    """hourly book lean of one venue: 0.2% band if the book reached it, else the lean of what was fetched (never mixes a cut-short wide band)"""
+    raw = (_col(d, "b02") - _col(d, "a02")) / (_col(d, "b02") + _col(d, "a02")).replace(0, np.nan)
+    return _col(d, "imb02c").fillna(raw)
+
+def _recorder_cross(P, d):
+    """Cross-venue: do Binance, Bybit and OKX books lean the same way (top ~20 coins only; other coins stay NaN), and how much was liquidated on all three"""
+    out = {}
+    bn = d.assign(v="binance"); parts = [bn[["coin", "t", "v"]].assign(imb=_venue_imb(bn).values)]
+    try:
+        x = pd.read_parquet(KEEP("rec_depth_x.parquet")); parts.append(x[["coin", "t", "venue"]].rename(columns={"venue": "v"}).assign(imb=_venue_imb(x).values))
+    except Exception: x = None
+    if x is not None and len(x):
+        M = pd.concat(parts).drop_duplicates(["coin", "t", "v"]).pivot(index=["coin", "t"], columns="v", values="imb")
+        cnt = M.notna().sum(axis=1); sg = np.sign(M)
+        pr = [(sg[a] * sg[b]) for i, a in enumerate(M.columns) for b in M.columns[i + 1:]]
+        t = pd.DataFrame(index=M.index)
+        t["w_r_ximb"] = M.mean(axis=1).where(cnt >= 2)                                     # the books' consensus lean
+        t["w_r_xagree"] = (pd.concat(pr, axis=1).mean(axis=1) if pr else np.nan)           # +1 all lean the same way, -1 they disagree
+        t["w_r_xagree"] = t["w_r_xagree"].where(cnt >= 2)
+        oth = M.drop(columns="binance", errors="ignore").mean(axis=1) if "binance" in M else np.nan
+        t["w_r_xdiv"] = (M["binance"] - oth) if "binance" in M else np.nan                  # Binance against the others: crowd on one venue only
+        out.update(_per_coin(P, t.reset_index(), ["w_r_ximb", "w_r_xagree", "w_r_xdiv"]))
+    try:
+        lx = pd.read_parquet(KEEP("rec_liq_x.parquet")); l = pd.read_parquet(KEEP("rec_liq.parquet"))
+    except Exception: return out
+    if not len(lx): return out
+    t0, t1 = int(lx.t.min()), int(max(lx.t.max(), l.t.max())); grid = np.arange(t0, t1 + H, H)              # before the other venues were recorded nothing is known: NaN
+    piv = lambda df, c: df.groupby(["coin", "t"])[c].sum().unstack("coin").reindex(grid).fillna(0)           # an hour with no events inside the recorded span = 0
+    L = piv(l, "liqL").add(piv(lx, "liqL"), fill_value=0); Sd = piv(l, "liqS").add(piv(lx, "liqS"), fill_value=0)
+    L24, S24 = L.rolling(24, min_periods=6).sum(), Sd.rolling(24, min_periods=6).sum()
+    net = ((S24 - L24) / (S24 + L24).replace(0, np.nan)).stack(); sz = np.log1p(L24 + S24); szr = (sz - sz.rolling(168, min_periods=48).median()).stack()
+    ct = pd.concat([net.rename("w_r_xlnet24"), szr.rename("w_r_xliq24")], axis=1).reset_index(); ct.columns = ["t", "coin", "w_r_xlnet24", "w_r_xliq24"]
+    out.update(_per_coin(P, ct, ["w_r_xlnet24", "w_r_xliq24"]))
+    mL, mS = L24.sum(axis=1), S24.sum(axis=1)
+    out.update(_market(P, ((mS - mL) / (mS + mL).replace(0, np.nan)).where(mS + mL > 0), "w_r_mxlnet24"))
+    ox = piv(lx, "liqL").add(piv(lx, "liqS"), fill_value=0).rolling(24, min_periods=6).sum().sum(axis=1)
+    out.update(_market(P, (ox / (mS + mL).replace(0, np.nan)).where(mS + mL > 0), "w_r_xlshare"))             # how much of the day's liquidation money was on Bybit / OKX
+    return out
+
+def book_fresh_features(P):
+    """Hourly order-book state from our own recordings (Binance depth, 73 coins), used from the next hour: the order-book witness's question, answered the same day.
+    Only minutes where the book reached the band count (a book cut short by the depth limit is not a thin book); older rows without cov are ignored."""
+    d = pd.read_parquet(KEEP("rec_depth.parquet"))
+    if "cov" not in d: return {}
+    d = d[d["cov"].notna()]
+    if d.empty: return {}
+    grid = np.arange(int(d.t.min()), int(d.t.max()) + H, H)                       # a full hourly grid, so rolling / shifts count real hours (a missing hour stays NaN)
+    W = lambda c: (d.pivot_table(index="t", columns="coin", values=c, aggfunc="last") if c in d else pd.DataFrame(columns=d.coin.unique())).reindex(grid)
+    imb05 = W("imb05c"); dep = np.log(W("d05c").replace(0, np.nan))
+    T = {"w_b_h_imb02": W("imb02c"), "w_b_h_imb05": imb05, "w_b_h_imb1": W("imb1c"), "w_b_h_imb2": W("imb2c"),
+         "w_b_h_imb6": imb05.rolling(6, min_periods=3).mean(),
+         "w_b_h_dep": dep - dep.rolling(72, min_periods=12).median(),               # thickness near the price against its own normal
+         "w_b_h_dep24": dep - dep.shift(24), "w_b_h_front": W("front")}
+    mk = imb05.mean(axis=1).where(imb05.notna().sum(axis=1) >= 10); T["w_b_h_rel"] = imb05.sub(mk, axis=0)
+    long = pd.concat([v.rename_axis(index="t", columns="coin").unstack().rename(k) for k, v in T.items()], axis=1).reset_index()      # (coin, t) rows, any pandas version
+    out = _per_coin(P, long, list(T)); out.update(_market(P, mk, "w_b_h_mkt"))
     return out
 
 def poly_features(P):
@@ -171,7 +249,7 @@ def news_features(P):
 
 def features(P, log=print):
     out = {}
-    for name, fn in (("recorder", recorder_features), ("whales", whale_features), ("poly", poly_features), ("news", news_features)):
+    for name, fn in (("recorder", recorder_features), ("bookfresh", book_fresh_features), ("whales", whale_features), ("poly", poly_features), ("news", news_features)):
         try: out.update(fn(P))
         except Exception as e: log(f"   live witness {name} features skipped: {e}")
     return out
@@ -229,7 +307,7 @@ def prob_rows(m, side, J, rows, base):
 # its z-score against its own recent past, shifted one hour later - or one day + one hour for daily tables - so nothing is known
 # early), recorded until its warm-up is over, then trained and entered exactly like the recorder / whales / news witnesses.
 import re
-KNOWN_COLLECT = {"rec_depth.parquet", "rec_funding.parquet", "rec_liq.parquet", "hl_whales.parquet", "poly.parquet",     # owner, Dec 8: poly has its own witness (poly_features), not a blind auto average
+KNOWN_COLLECT = {"rec_depth.parquet", "rec_funding.parquet", "rec_liq.parquet", "rec_depth_x.parquet", "rec_liq_x.parquet", "hl_whales.parquet", "poly.parquet",     # owner, Dec 8: poly has its own witness (poly_features); the recorder's cross-venue tables belong to the recorder witness
                  "deribit_opt.parquet"}         # Deribit options: recorded for the January bull-market build, deliberately NOT auto-wired
 EXT = lambda: [os.path.join(KEEP(""), f) for f in os.listdir(KEEP(""))] if os.path.isdir(KEEP("")) else []
 
