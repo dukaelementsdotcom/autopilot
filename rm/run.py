@@ -1,7 +1,7 @@
 """One research day. Run by GitHub Actions every day (or by hand):  python -m rm.run"""
 import os, json, time, random, datetime as dt
 import numpy as np, pandas as pd
-from . import witnesses, config as C, collect, fetch, fetch_more, fetch_ext, features, ideas, report, account, referee, health
+from . import witnesses, fulldata, config as C, collect, fetch, fetch_more, fetch_ext, features, ideas, report, account, referee, health
 from .judge import Judge, hid, valid, family, describe
 from .features import DESC
 
@@ -183,6 +183,7 @@ def run(budget=None, log=print):
     if time.time() - t0 < 25 * 60: safe("referee training", referee.maybe_train, J, mem, log=log, time_left=50 * 60 - (time.time() - t0))
     if time.time() - t0 < 30 * 60: safe("shape models", referee.maybe_fit_heads, J, mem, log=log, time_left=50 * 60 - (time.time() - t0))
     if time.time() - t0 < 30 * 60: safe("new witnesses", witnesses.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))
+    if time.time() - t0 < 32 * 60: safe("full-data Arbiter", fulldata.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))     # owner, Dec 8: one shadow contestant on every collected source
     log("── 3/6 promotions"); safe("promotions", promote); safe("twin check", dedupe, mem, J, log)
 
     log("── 4/6 new ideas"); rng = random.Random(int(time.time())); queue = []
