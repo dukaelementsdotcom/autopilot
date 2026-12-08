@@ -23,3 +23,19 @@ def test_retired_not_in_registry():
     reg = CH.registry(None)
     for n in ("runner", "pairs", "online-slow", "without-trend", "lowbar"): assert n not in reg
     for n in ("recal", "online-fast", "kelly", "guard", "alloc", "blitz", "trend2"): assert n in reg or n in ("blitz",)
+
+def test_recal_no_cliff_beyond_data():
+    import numpy as np
+    from rm import integrity as IG
+    H = 3600; rng = np.random.default_rng(1); L = []
+    for i in range(3000):
+        p = float(rng.uniform(0.45, 0.70)); L.append({"side": "long", "t": i * 6 * H, "prob": p, "y": int(rng.random() < p - 0.05)})
+    L += [{"side": "long", "t": (3000 + i) * 6 * H, "prob": 0.74, "y": 1} for i in range(3)]          # a few lucky high-odds wins
+    R = {}; IG._scored = lambda R_: L
+    IG.fit_recal(R, lambda *a: None)
+    assert abs(IG.recal_prob(R, "long", 0.80) - 0.80) < 1e-9 and IG.recal_prob(R, "long", 0.75) <= 0.76
+
+def test_previous_is_old_arbiter_with_upgrades():
+    R = _R(); CH.promote(R, lambda *a: None)
+    assert CH.cfg_of(R, "previous") == {**CH.CHAMP, **CH.UPGRADES}
+    assert R["chal"]["blitz"]["acct"]["switches"][-1]["what"].startswith("entries now graded by recal")

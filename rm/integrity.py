@@ -74,7 +74,12 @@ def fit_recal(R, log=print):
         if moves >= 20:              # predictions are recorded before the outcome, so the judge still sees only out-of-sample odds
             iso = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip").fit(p, y, sample_weight=w)
             xs = np.linspace(0.30, 0.90, 25); s = moves / (moves + 40.0)       # trust 1/3 at 20 moves, 2/3 at 80 (was 1/6 at 30: too slow to ever matter)
-            e.update(xs=[round(float(v), 3) for v in xs], ys=[round(float(s * a + (1 - s) * b), 4) for a, b in zip(iso.predict(xs), xs)], trust=round(s, 2))
+            # owner, Dec 8 (review): the correction is used only where the ledger has real weight (>= 5 effective bets in that
+            # 5-point bucket); outside that range the odds stay as they are -- no isotonic end block stretched out to 0.97
+            sup = [lo for lo in np.arange(0.30, 0.90, 0.05) if w[(p >= lo) & (p < lo + 0.05)].sum() >= 5]
+            lo_ok, hi_ok = (min(sup), max(sup) + 0.05) if sup else (1.0, 0.0)
+            ys = [float(s * a + (1 - s) * b) if lo_ok <= b <= hi_ok else float(b) for a, b in zip(iso.predict(xs), xs)]
+            e.update(xs=[round(float(v), 3) for v in xs], ys=[round(v, 4) for v in ys], trust=round(s, 2), supported=[round(float(lo_ok), 2), round(float(hi_ok), 2)])
         else: e["waiting"] = f"needs 20 separate market moves ({moves} so far): until then the calibrated odds are the raw odds"
         out[side] = e
         for b in table: audit(R, "calibration", f"version {e['version']}, bucket {b['bucket']}, predicted {b['predicted']}, actual {b['actual']}, n_eff {b['n_eff']}")

@@ -48,6 +48,7 @@ def _recent_cp(R, hours=8):
     return seen
 
 def promises(mem, J):
+    from .challengers import PARKED as _CHP                     # owner, Dec 8: witnesses retired from the race by the owner's review are not "broken"
     from . import witnesses as W, livew as LW
     R = mem.get("referee") or {}; st = R.get("witnesses") or {}; chal = R.get("chal") or {}; sc = R.get("chalScores") or {}
     cp = _recent_cp(R); out = []
@@ -56,6 +57,7 @@ def promises(mem, J):
         return k in chal and k in cp, (f"racing: {s.get('bets', 0)} separate market moves scored, lead {s.get('lead', 0):+.2f} (needs +{s.get('zNeeded', 4)})" if s else "racing: first scores in ~2 days")
     wait = mem.setdefault("overseer", {}).setdefault("waitingSince", {})
     for name, w in CLASSIC:
+        if f"witness-{w}" in _CHP: out.append({"source": name, "user": "the full-data Arbiter (owner's review, Dec 8)", "status": "parked", "detail": _CHP[f"witness-{w}"]}); continue
         s = (st.get(w) or {}).get("state", "")
         ok, txt = racing(w)
         if ok: wait.pop(w, None); out.append({"source": name, "user": f"witness-{w}", "status": "in use", "detail": txt}); continue
@@ -65,6 +67,7 @@ def promises(mem, J):
             out.append({"source": name, "user": f"witness-{w}", "status": "on track", "detail": f"{s or 'waiting to be trained'}: training and entering the race within the next runs ({hrs:.0f}h so far, allowed 48h)"})
         else: out.append({"source": name, "user": f"witness-{w}", "status": "BROKEN", "detail": f"should be racing but is not after {hrs:.0f}h ({s or 'no status'})"})
     for name, w in LIVE + [(v["what"].split(":")[0], k) for k, v in LW.AUTO.items()]:
+        if f"witness-{w}" in _CHP: out.append({"source": name, "user": "the full-data Arbiter (owner's review, Dec 8)", "status": "parked", "detail": _CHP[f"witness-{w}"]}); continue
         s = st.get(w) or {}; left = LW.warm_left(w); lt = LW.last_t(w)
         stale = lt is None or time.time() - lt > (LW.stale_after(w) if w in LW.AUTO else (4 if w != "news" else 6) * H)
         ok, txt = racing(w)

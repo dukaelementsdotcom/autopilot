@@ -133,7 +133,7 @@ PARKED.update({
 def cfg_of(R, name):
     base = dict((R.get("champ") or {}).get("cfg") or CHAMP)
     if name == "champion": return {**base, **UPGRADES}
-    if name == "previous": return dict((R.get("champ") or {}).get("prev") or CHAMP)
+    if name == "previous": return {**dict((R.get("champ") or {}).get("prev") or CHAMP), **UPGRADES}      # owner, Dec 8 (review): the old Arbiter exactly
     ch = (R.get("chal") or {}).get(name, {}).get("change") or (registry().get(name, ({},))[0])
     return {**base, **ch}
 
@@ -173,7 +173,7 @@ def sync(R, B, log=print, Hd=None):
     for n, (change, what, kind) in reg.items():
         full = dict(change) if kind == "full" else {**champ, **change}
         if full == champ: chal.pop(n, None); continue
-        if n in chal: chal[n].update(what=what, kind=("policy" if any(k != "odds" for k in change if change.get(k) != champ.get(k)) else "odds"))
+        if n in chal: chal[n].update(what=what, kind=("policy" if kind == "full" or any(k != "odds" for k in change if change.get(k) != champ.get(k)) else "odds"))
         elif sum(1 for c in chal.values() if c.get("kind") == "policy") < 52 or kind == "odds":       # room for every idea (owner, Nov 17: all ideas race)
             chal[n] = {"change": change if kind != "full" else {k: v for k, v in change.items() if champ.get(k) != v}, "what": what,
                        "kind": "policy" if kind in ("policy", "full") and any(k != "odds" for k in change) else "odds", "born": time.strftime("%Y-%m-%d %H:%M", time.gmtime())}
@@ -482,7 +482,9 @@ def _restart_accounts(R, promoted):
     (it used to be deleted); the owner's experiments in KEEP_ON_PROMOTION keep running untouched."""
     day = time.strftime("%b%d", time.gmtime())
     for k, c in list((R.get("chal") or {}).items()):
-        if k in KEEP_ON_PROMOTION or not c.get("acct"): continue
+        if k in KEEP_ON_PROMOTION and c.get("acct"):
+            c["acct"].setdefault("switches", []).append({"at": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "what": f"entries now graded by {promoted} (the new Arbiter)"}); continue
+        if not c.get("acct"): continue
         a = c.pop("acct")
         R.setdefault("parked", {})[f"{k}-before-{promoted}-{day}"] = {"parkedAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "why": f"account restarted when {promoted} became the Arbiter",
                                                                     "start": a.get("start"), "equity": a.get("equity", a.get("cash")), "closed": a.get("closed", [])[-60:], "open": a.get("open", [])}
