@@ -411,6 +411,11 @@ def _cands(J, B, R, Hd, cfg, rows, S, REG):
             from . import witnesses
             pw = witnesses.prob_rows(cfg["odds"][8:], name, J, rows, fams, B, base=prob)
             if pw is not None: prob = np.asarray(pw, float)
+        elif cfg.get("odds", "weekly") == "fulldata":              # owner, Dec 8: the full-data Arbiter's odds (every collected source); no model for this brain = the Arbiter's odds
+            from . import fulldata
+            pf = fulldata.prob_rows(name, J, rows, fams, B, base=prob)
+            if pf is not None: prob = np.asarray(pf, float)
+            if fulldata.LIVE_GRADE_AT_MEASURED_COST and pf is not None: be = fulldata.breakeven(stp, fulldata.fee_of(R))
         elif cfg.get("odds", "weekly") != "weekly":
             prob = np.array([CH.odds(R, B, None if not Hd else Hd, cfg, name, {f: float(v[k]) for f, v in fams.items()}, REG.get(int(J.t[rows[k]])), prob[k]) for k in range(n)])
         sup, ag = CH._support(fams, sd["base"]); unf = np.asarray(S[name]["unfamiliar"])

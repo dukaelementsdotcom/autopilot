@@ -86,6 +86,9 @@ def registry(B=None):
         from . import witnesses
         for w in witnesses.ready(B):
             reg[f"witness-{w}"] = ({"odds": f"witness:{w}"}, witnesses.WITNESSES[w]["what"], "odds")
+    if B is not None:                                              # owner, Dec 8: ONE contestant that sees every collected source (rm/fulldata.py); odds only, never changes the champion
+        from . import fulldata
+        if fulldata.ready(B): reg[fulldata.NAME] = ({"odds": "fulldata"}, fulldata.WHAT, "odds")
     for n_ in PARKED: reg.pop(n_, None)
     return reg
 
