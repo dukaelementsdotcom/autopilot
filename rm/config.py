@@ -9,7 +9,10 @@ DATA_DIR = os.environ.get("RM_DATA", "data")       # raw + panel (GitHub cache; 
 STATE_DIR = os.environ.get("RM_STATE", "state")    # the machine's memory (saved to the 'state' branch, overwritten each run)
 DOCS_DIR = os.environ.get("RM_DOCS", "docs")       # the public report page (GitHub Pages)
 ARCHIVE = "https://data.binance.vision/data/futures/um"
-FEE = 0.001                     # 0.1% of the position per round trip (taker + slippage)
+FEE = 0.0025                    # owner, Dec 8: 0.25% of the position per round trip = 0.10% Binance taker fees (0.05% each side)
+                                # + ~0.15% slippage. Was 0.1% (fees only, no slippage). The 3 demo fills so far filled 0.20-0.35% worse
+                                # than the paper price on entry; rm/costs.py re-measures every hour and health warns if reality is worse.
+COST_FEES = 0.001               # the exchange-fee part of FEE (taker both sides)
 # judging windows (they roll forward as data grows)
 HOLDOUT_DAYS = 120              # the newest months: hidden final exam, used once per idea
 VALID_DAYS = 365                # the year before that: validation

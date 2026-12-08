@@ -118,6 +118,10 @@ def write(mem, J, timings, problems, live, t0, log=print):
         from . import archive
         chk("saved memory size", big[1] < 80 and tot < 800, warn=big[1] < 95, detail=f"total {tot:.1f} MB, largest file {big[0]} {big[1]:.1f} MB (GitHub limit 100 MB per file); permanent archive {archive.sizes()}")
     except Exception as e: chk("saved memory size", False, warn=True, detail=str(e))
+    cs = (mem.get("referee") or {}).get("costs") or {}           # owner, Dec 8: is the cost every exam assumes still realistic?
+    if cs.get("assumed"):
+        chk("trading cost assumption realistic", not cs.get("warn"), warn=True,
+            detail=f"assumed {cs['assumed']:.2%} per round trip; measured {cs.get('measuredFills', 0)} demo fills (median entry slippage {cs.get('medianEntrySlipPct')}%), blended estimate {cs.get('estimate', 0):.2%}" + (" -- reality is clearly worse: raise config.FEE" if cs.get("warn") else ""))
     cal = (mem.get("referee") or {}).get("calibration") or {}
     chk("calibration ledger", cal.get("recorded", 0) > 0, warn=True, detail=f"{cal.get('recorded', 0)} candidates recorded, {cal.get('scored', 0)} scored")
     try:                                                   # the new evidence must keep arriving, or its challengers judge on stale data
