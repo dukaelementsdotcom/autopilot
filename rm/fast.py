@@ -31,9 +31,8 @@ def main():
     json.dump(mem, open(mp + ".tmp", "w"), separators=(",", ":")); os.replace(mp + ".tmp", mp)
     try:                                                      # dashboard: the hourly page's data with the accounts refreshed
         from . import report
-        sp = f"{C.STATE_DIR}/docs/summary.json"; d = json.load(open(sp)); A = R["acct"]; rf = d.get("referee") or {}
-        rf["acct"] = {**{k: A.get(k) for k in ("born", "start", "cash", "equity", "paused", "curve")}, "open": [{k: v for k, v in p.items() if k not in ("units", "fams", "row")} for p in A["open"]],
-                      "closed": A["closed"][-300:], "decisions": A.get("decisions", [])[-30:]}
+        sp = f"{C.STATE_DIR}/docs/summary.json"; d = json.load(open(sp)); rf = d.get("referee") or {}
+        rf.update(report.acct_views(R))          # main account AND every contestant's open trades, closes and balance (was: balances only)
         rf["obs"] = R.get("obs"); rf["demoAcct"] = (R.get("demo") or {}).get("acct"); rf["demoSync"] = (R.get("demo") or {}).get("sync"); d["referee"] = rf; d["fastAt"] = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
         for n, c in (R.get("chal") or {}).items():
             if c.get("acct") and n in (rf.get("chal") or {}): rf["chal"][n]["acct"] = {k: c["acct"].get(k) for k in ("cash", "equity", "start")}

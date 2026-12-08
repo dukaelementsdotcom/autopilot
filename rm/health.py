@@ -99,12 +99,12 @@ def write(mem, J, timings, problems, live, t0, log=print):
         from . import compass; b = compass.latest_brief() or {}; ag = (time.time() - b.get("t", 0)) / 3600
         chk("AI market brief is fresh", ag < 8, warn=True, detail=f"last written {ag:.1f}h ago (refreshed every 3h from the newest headlines)")
     except Exception: pass
-    # saved memory must stay far below GitHub's 100 MB per-file limit (a bigger file could not be saved at all)
+    # saved memory must stay below GitHub's 100 MB per-file limit (a bigger file could not be saved at all); owner, Dec 8: warn at 80 MB, shown on the Overview
     try:
         sizes = {f: os.path.getsize(os.path.join(dp, f)) / 1e6 for dp, _, fs in os.walk(C.STATE_DIR) for f in fs}
         big = max(sizes.items(), key=lambda kv: kv[1]) if sizes else ("-", 0); tot = sum(sizes.values())
         from . import archive
-        chk("saved memory size", big[1] < 40 and tot < 400, warn=big[1] < 70, detail=f"total {tot:.1f} MB, largest file {big[0]} {big[1]:.1f} MB (GitHub limit 100 MB per file); permanent archive {archive.sizes()}")
+        chk("saved memory size", big[1] < 80 and tot < 800, warn=big[1] < 95, detail=f"total {tot:.1f} MB, largest file {big[0]} {big[1]:.1f} MB (GitHub limit 100 MB per file); permanent archive {archive.sizes()}")
     except Exception as e: chk("saved memory size", False, warn=True, detail=str(e))
     cal = (mem.get("referee") or {}).get("calibration") or {}
     chk("calibration ledger", cal.get("recorded", 0) > 0, warn=True, detail=f"{cal.get('recorded', 0)} candidates recorded, {cal.get('scored', 0)} scored")

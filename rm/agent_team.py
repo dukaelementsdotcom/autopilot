@@ -9,43 +9,19 @@ HEALTH_DIR = "autopilot"
 
 
 def call_llm(prompt, json_mode=True):
-    """Calls Gemini (gemini-2.5-flash) or falls back to Groq (llama-3.3-70b-versatile)."""
-    gemini_key = os.environ.get("GEMINI_API_KEY")
-    if gemini_key:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}"
-        payload = {"contents": [{"parts": [{"text": prompt}]}]}
+    """Owner, Dec 8: the hard-coded models (gemini-2.5-flash, llama-3.3-70b-versatile) were retired by the providers, so every
+    weekly run skipped. Now uses the shared picker in ideas.py, which asks Groq and Google which models exist today (free tiers
+    only: Groq first, then Gemini Flash; the API keys travel in headers, never in a URL that could be logged)."""
+    from .ideas import _groq_call
+    msg = prompt + ("\n\nAnswer with one JSON object only." if json_mode else "")
+    txt, model = _groq_call([{"role": "user", "content": msg}], 2500)
+    if txt:
+        print(f"Agent team: answered by {model}")
         if json_mode:
-            payload["generationConfig"] = {"response_mime_type": "application/json"}
-        try:
-            r = requests.post(url, headers={"Content-Type": "application/json"}, json=payload, timeout=60)
-            data = r.json()
-            if "candidates" in data:
-                return data["candidates"][0]["content"]["parts"][0]["text"]
-            print(f"Gemini API warning: {data.get('error', data)}")
-        except Exception as e:
-            print(f"Gemini request failed: {e}")
-
-    groq_key = os.environ.get("GROQ_API_KEY")
-    if groq_key:
-        try:
-            r = requests.post(
-                "https://api.groq.com/openai/v1/chat/completions",
-                headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
-                json={
-                    "model": "llama-3.3-70b-versatile",
-                    "messages": [{"role": "user", "content": prompt}],
-                    **({"response_format": {"type": "json_object"}} if json_mode else {}),
-                },
-                timeout=60,
-            )
-            data = r.json()
-            if "choices" in data:
-                return data["choices"][0]["message"]["content"]
-            print(f"Groq API warning: {data}")
-        except Exception as e:
-            print(f"Groq request failed: {e}")
-
-    return json.dumps({"error": "No working GEMINI_API_KEY or GROQ_API_KEY available"})
+            m = re.search(r"\{.*\}", txt, re.S)
+            return m.group(0) if m else txt
+        return txt
+    return json.dumps({"error": f"no free AI model answered: {str(model)[:200]}"})
 
 
 def get_latest_health():

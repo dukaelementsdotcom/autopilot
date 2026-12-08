@@ -98,7 +98,7 @@ def main(budget_min=100.0, seed=None, log=print):
     seen = set(); rej = {"error": 0, "too little data": 0, "no gain": 0, "shy (fails ranking / profit / volume)": 0, "correlated with the Arbiter": 0, "twin": 0, "worse than its niche": 0}; new = 0; evals = 0
     try:
         from ..ideas import _groq_call
-        ask = lambda msgs, max_tokens=2500: _groq_call(msgs, max_tokens, prefer="gemini-pro")    # deeper prompts: Gemini 2.5 Pro first, then Flash, then Groq
+        ask = lambda msgs, max_tokens=2500: _groq_call(msgs, max_tokens)    # owner, Dec 8: free tiers only (Groq, then Gemini Flash); Gemini Pro removed
     except Exception: ask = None
     if not (os.environ.get("GROQ_API_KEY") or os.environ.get("GEMINI_API_KEY")): ask = None
     llm_calls = 0; origins = {}

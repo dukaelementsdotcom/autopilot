@@ -15,10 +15,10 @@ def check(name, fn):
 res = {"gemini key present": bool(os.environ.get("GEMINI_API_KEY")), "groq key present": bool(os.environ.get("GROQ_API_KEY"))}; print(res)
 print("gemini models found:", ideas._gemini_models(os.environ.get("GEMINI_API_KEY", ""), "flash"), ideas._gemini_models(os.environ.get("GEMINI_API_KEY", ""), "pro"), flush=True)
 res["gemini flash"] = check("gemini flash", lambda: ideas._gemini(P, 400, kind="flash"))
-res["gemini pro"] = check("gemini pro", lambda: ideas._gemini(P, 400, kind="pro"))
+# owner, Dec 8: free tiers only -- the Gemini Pro test was removed
 res["normal route (Groq first)"] = check("normal route", lambda: ideas._groq_call(P, 400))
 g = os.environ.pop("GROQ_API_KEY", None)
 res["fallback when Groq fails"] = check("fallback when Groq fails", lambda: ideas._groq_call(P, 400))
 if g: os.environ["GROQ_API_KEY"] = g
-res["evolution route (Gemini Pro first)"] = check("evolution route", lambda: ideas._groq_call(P, 400, prefer="gemini-pro"))
+res["evolution route (free models)"] = check("evolution route", lambda: ideas._groq_call(P, 400, prefer="gemini-pro"))
 json.dump(res, open("labtest.json", "w"), indent=1)

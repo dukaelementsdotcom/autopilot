@@ -221,8 +221,9 @@ const builtMs=Date.parse(D.built.replace(" UTC","Z").replace(" ","T"));
 const tick=()=>{const now=Date.now(),ago=(now-builtMs)/6e4;const n=new Date(now);const nx=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),n.getUTCHours(),17,0));if(nx<=n)nx.setUTCHours(nx.getUTCHours()+1);
  const sec=Math.round((nx-n)/1000),late=ago>70;
  $("cd").textContent=sec>3300&&ago>8?"running now…":`${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`;
- $("stext").innerHTML=late?`<b style="color:var(--bad)">Late</b>: last run ${Math.round(ago/60*10)/10} h ago`:`Healthy · last run ${ago<1?"just now":Math.round(ago)+" min ago"}`;
- $("sdot").style.background=`var(--${ago>240?"bad":late?"warn":"good"})`};tick();setInterval(tick,1000);
+ const hc=((D.healthSummary||{}).checks||[]),nF=hc.filter(c=>c[1]=="FAIL").length,nW=hc.filter(c=>c[1]=="WARN").length,st=nF?`<b style="color:var(--bad)">${nF} check${nF>1?"s":""} failing</b>`:nW?`<b style="color:var(--warn)">${nW} warning${nW>1?"s":""}</b>`:"Healthy";
+ $("stext").innerHTML=late?`<b style="color:var(--bad)">Late</b>: last run ${Math.round(ago/60*10)/10} h ago`:`${st} · last run ${ago<1?"just now":Math.round(ago)+" min ago"}`;
+ $("sdot").style.background=`var(--${ago>240||nF?"bad":late||nW?"warn":"good"})`};tick();setInterval(tick,1000);
 const EV={promoted:["became a champion","champion"],demoted:["dropped: lost money live","dead"],"failed re-exam":["dropped: failed a re-exam on newer data","dead"],proven:["proven with live trades","champion"],certified:["passed the undeniable-edge checklist","champion"]};
 $("events").innerHTML=D.events.length?D.events.map(e=>`<div class="rule"><span class="tag ${(EV[e[0]]||["",""])[1]}">${esc((EV[e[0]]||[e[0]])[0])}</span>${e[2]?`<b>Rule #${e[2]}</b> · `:""}${esc(e[1])}</div>`).join(""):'<p class="mute">No promotions or drops are recorded yet. Changes appear here when a rule or contestant is promoted or dropped.</p>';
 const vline=t=>{const x=(t.live&&t.live.n)?["live",t.live]:(t.hold&&t.hold.n)?["final exam",t.hold]:(t.val&&t.val.n)?["validation",t.val]:null;if(!x)return"";const s=x[1];return `<div style="margin-top:4px;font-size:14px"><b style="color:var(--${s.mean>=0?"good":"bad"})">${x[0]}: ${s.n} trades, average ${s.mean>0?"+":""}${s.mean}% per trade</b><div class="mute" style="font-size:13px">${s.hit}% of trades positive (not a target hit) · average win ${s.avgWin>0?"+":""}${s.avgWin}% · average loss ${s.avgLoss}% · win/loss ratio ${s.payoff}</div></div>`};
@@ -498,6 +499,7 @@ function demoLive(){const box=document.getElementById("demolive");if(!box)return
  try{const G0=((R.obs||{}).regime||{}).sides||{},K0=(R.obs||{}).risk||{},needs=[];
   if(K0.killed)needs.push("Kill switch tripped: "+esc(K0.killed.reason));
   if(R.demoSync&&R.demoSync.ok===false)needs.push("The Binance demo is out of sync with the Arbiter");
+  {const mc=((D.healthSummary||{}).checks||[]).find(c=>c[0]=="saved memory size");if(mc&&mc[1]!="OK")needs.push("Saved memory is getting big ("+esc(String(mc[2]||"").slice(0,90))+"). GitHub refuses files over 100 MB: ask Claude to slim it down");}
   const watch=[];((D.runs||[])[0]||{}).problems&&D.runs[0].problems.forEach(x=>watch.push("Last run: "+esc(x)));
   const tile=(lab,val,sub,col)=>`<div class="card" style="padding:12px 14px;margin:0"><div class="mute" style="font-size:12.5px">${lab}</div><div style="font-size:19px;font-weight:700;margin-top:2px${col?`;color:var(--${col})`:""}">${val}</div><div class="mute" style="font-size:13px;margin-top:3px">${sub}</div></div>`;
   const sd=["short","long"].filter(k=>G0[k]).map(k=>{const on=G0[k].allowed&&!(waitWhy&&offRows.some(x=>x.side.toLowerCase()==k));return `${k}s <b style="color:var(--${on?"good":"bad"})">${on?"ON":"OFF"}</b>`}).join(" · ");
@@ -896,6 +898,25 @@ def _tokens(page, mem):
     for k, v in {"⟦TARGET⟧": fm(RF.TARGET * 100), "⟦HOLDM⟧": fm(C.HOLDOUT_DAYS / 30), "⟦TOPN⟧": str(RF.TOP_LIQUID), "⟦RISKA⟧": fm(RF.RISK["A"] * 100), "⟦NFAM⟧": str(nfam)}.items(): page = page.replace(k, v)
     return page
 
+def acct_views(R):
+    """the dashboard's view of every account: the main account plus each contestant's balance, open trades and recent closes.
+    Shared by the hourly rebuild and the 5-minute fast lane (owner, Dec 8: a trade closed at its target must leave the page within
+    minutes, not wait for the next hourly run)."""
+    A = R.get("acct") or {}
+    chal = R.get("chal") or {}
+    return {
+        "acct": {**{k: A.get(k) for k in ("born", "start", "cash", "equity", "paused", "curve")}, "open": [{k: v for k, v in p.items() if k not in ("units", "fams", "row")} for p in A.get("open", [])],
+                 "closed": A.get("closed", [])[-300:], "decisions": A.get("decisions", [])[-30:]},
+        "chal": {n: {"what": c.get("what"), "kind": c.get("kind"), "born": c.get("born"), **({"acct": {k: c["acct"].get(k) for k in ("cash", "equity", "start")}} if c.get("acct") else {})} for n, c in chal.items()},
+        "chalOpen": {n: [{k: v for k, v in p.items() if k not in ("units", "fams", "row", "sd")} for p in (c.get("acct") or {}).get("open", [])]
+                     for n, c in chal.items() if (c.get("acct") or {}).get("open")},
+        "focus": {n: {"cash": c["acct"].get("cash"), "equity": c["acct"].get("equity"), "start": c["acct"].get("start"), "born": c.get("born"),
+                      "nClosed": len(c["acct"].get("closed", [])), "nWon": sum(1 for x in c["acct"].get("closed", []) if (x.get("usd") or 0) > 0),
+                      "open": [{k: v for k, v in p.items() if k not in ("units", "fams", "row", "sd")} for p in c["acct"].get("open", [])],
+                      "closed": [{k: x.get(k) for k in ("coin", "side", "t", "exitT", "how", "usd", "roe", "pct", "regime", "grade", "margin")} for x in c["acct"].get("closed", [])[-15:]][::-1]}
+                  for n, c in chal.items() if n in ("active", "blitz", "blitz-rotate", "blitz-smart") and c.get("acct")},
+    }
+
 def write(mem, J=None, log=print):
     os.makedirs(C.DOCS_DIR, exist_ok=True)
     d = _summary(mem); d["built"] = dt.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
@@ -928,14 +949,7 @@ def write(mem, J=None, log=print):
         d["referee"] = {"acct": {**{k: A.get(k) for k in ("born", "start", "cash", "equity", "paused", "curve")}, "open": [{k: v for k, v in p.items() if k not in ("units", "fams", "row")} for p in A["open"]],
                                  "closed": A["closed"][-300:], "decisions": A.get("decisions", [])[-30:]}, "model": R.get("model"), "look": R.get("look"), "trainNote": R.get("trainNote"),
                          "shadow": R.get("shadowStats"), "override": R.get("override"), "adapt": R.get("adapt"), "regimeOverride": R.get("regimeOverride"), "regimeNow": R.get("regimeNow"), "callRate": R.get("callRate"), "callRateBySide": R.get("callRateBySide"), "shadowRecent": [x for x in (R.get("shadow") or []) if x.get("y") is not None][-15:][::-1],
-                         "chal": {n: {"what": c.get("what"), "kind": c.get("kind"), "born": c.get("born"), **({"acct": {k: c["acct"].get(k) for k in ("cash", "equity", "start")}} if c.get("acct") else {})} for n, c in (R.get("chal") or {}).items()},
-                         "chalOpen": {n: [{k: v for k, v in p.items() if k not in ("units", "fams", "row", "sd")} for p in (c.get("acct") or {}).get("open", [])]
-                                      for n, c in (R.get("chal") or {}).items() if (c.get("acct") or {}).get("open")},
-                         "focus": {n: {"cash": c["acct"].get("cash"), "equity": c["acct"].get("equity"), "start": c["acct"].get("start"), "born": c.get("born"),
-                                     "nClosed": len(c["acct"].get("closed", [])), "nWon": sum(1 for x in c["acct"].get("closed", []) if (x.get("usd") or 0) > 0),
-                                     "open": [{k: v for k, v in p.items() if k not in ("units", "fams", "row", "sd")} for p in c["acct"].get("open", [])],
-                                     "closed": [{k: x.get(k) for k in ("coin", "side", "t", "exitT", "how", "usd", "roe", "pct", "regime", "grade", "margin")} for x in c["acct"].get("closed", [])[-15:]][::-1]}
-                                   for n, c in (R.get("chal") or {}).items() if n in ("active", "blitz", "blitz-rotate", "blitz-smart") and c.get("acct")},
+                         **acct_views(R),
                          "parked": R.get("parked"),
                          "chalScores": R.get("chalScores"), "chalStats": R.get("chalStats"), "chalRejected": R.get("chalRejected"), "champ": {k: (R.get("champ") or {}).get(k) for k in ("cfg", "since", "history")},
                          "calibration": R.get("calibration"), "review": R.get("review"), "shapeExam": R.get("shapeExam"), "witnesses": R.get("witnesses"), "journal": (R.get("journal") or [])[-60:], "trend2Now": R.get("trend2Now"), "readerContest": R.get("readerContest"), "tideNow": R.get("tideNow"), "brief": R.get("brief"), "obs": R.get("obs"), "demoAcct": (R.get("demo") or {}).get("acct"), "demoSync": (R.get("demo") or {}).get("sync"), "wide": {k: (R.get("wide") or {}).get(k) for k in ("vs", "coins", "look")} | {"acct": {k: ((R.get("wide") or {}).get("acct") or {}).get(k) for k in ("equity", "cash", "start", "born", "open", "closed")}} if R.get("wide") else None, "evo": _evo_summary(), "demo": {k: (R.get("demo") or {}).get(k) for k in ("wallet", "holding", "at", "log", "error", "pos", "start", "startedAt", "arbiterCash", "gap")}, "drift": R.get("drift"), "stateBar": R.get("stateBar"), "trendAcc": R.get("trendAcc"), "upcoming": R.get("upcoming"), "crash": R.get("crash"), "attrib": R.get("attrib"), "coinTrust": R.get("coinTrust"),

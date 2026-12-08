@@ -175,7 +175,7 @@ UNION / TEAM ("X OR Y", 2-3 event rules traded as one; a regime switch = rule A 
 MARKET-WIDE features (same for all coins, use p_ versions): p_fg (Fear&Greed), p_fg7, p_cbp/p_cbp24 (Coinbase premium), p_dvol/p_dvol24/p_dvole (options fear gauge), p_stab7/p_stab30 (stablecoin inflow); per coin: streak (+n/-n hours in a row up/down).
 EXITS: """ + ", ".join(f"{k}={'hold %dh' % v[1] if v[0] == 'ret' else 'target +%g%%, stop -%g%%, max %dh' % (v[0] * 100, v[1] * 100, v[2])}" for k, v in C.EXITS.items()) + "\nCOINS: " + " ".join(C.COINS)
 
-PREFER = ("gpt-oss-120b", "qwen", "llama-3.3-70b", "kimi", "deepseek", "llama-4", "gpt-oss-20b")
+PREFER = ("gpt-oss-120b", "qwen", "llama-3.3-70b", "kimi", "gpt-oss-20b")      # owner, Dec 8: deepseek and llama-4 are no longer on Groq
 def _groq_models(key):
     """ask Groq which models exist today (they change), best first; fall back to a fixed list"""
     try:
@@ -239,10 +239,9 @@ def _gemini(messages, max_tokens=2500, models=None, kind="flash"):
 
 def _groq_call(messages, max_tokens=2500, prefer=None):
     """Groq first (fast); if every Groq model fails (rate limit 429, timeout, error, or no key), Google AI Studio takes over.
-    prefer='gemini-pro': the deeper nightly-evolution prompts go to Gemini 2.5 Pro first, with Gemini Flash and Groq behind it."""
-    if prefer == "gemini-pro":
-        txt, m = _gemini(messages, max_tokens, kind="pro")
-        if not txt: txt, m = _gemini(messages, max_tokens, kind="flash")
+    prefer='gemini-pro' is kept for old callers but maps to Gemini Flash (owner, Dec 8: free tiers only, Pro is never called)."""
+    if prefer == "gemini-pro":       # owner, Dec 8: stay on free tiers -- Gemini Pro is never called; the old 'pro' request gets Flash
+        txt, m = _gemini(messages, max_tokens, kind="flash")
         if txt: return txt, m
         g = _groq_only(messages, max_tokens)
         return g if g[0] else (None, f"gemini: {m} || groq: {g[1]}")
