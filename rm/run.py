@@ -120,6 +120,8 @@ def run(budget=None, log=print):
     # Render answers instantly with "cooling down", so trying it first costs nothing when it is out
     live = safe("live data (relay)", fetch.update_live, log=log) or {}
     mem["collect"] = safe("collectors (recorder, macro, on-chain, whales, news)", collect.run, log=log) or {}
+    from . import stables
+    mem["collect"]["stables"] = safe("stablecoin supply + mints (DefiLlama, Etherscan, TronGrid)", stables.update, log=log) or {"error": "stablecoin collector failed"}     # owner, Dec 8: <= 25 s budget
     mem["live"] = {"at": now_iso(), **{k: v for k, v in live.items() if k != "errors"}, "errors": len(live.get("errors", {}))}
     blocks = mem.setdefault("blocks", [])
     for b in blocks: DESC[b["id"]] = f"invented measurement '{b.get('name') or b['id']}' = {b['expr']}"
