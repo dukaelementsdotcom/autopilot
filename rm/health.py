@@ -95,6 +95,18 @@ def write(mem, J, timings, problems, live, t0, log=print):
                            f"memory free {sy.get('memFreeMB')}/{sy.get('memTotalMB')} MB, load {sy.get('load15')} on {sy.get('cpus')} CPUs")
         else:
             chk(f"collector: {nm}", "error" not in x, warn=True, detail=json.dumps(x)[:200])
+    try:                                                    # owner, Dec 8: stablecoin supply (DefiLlama, keyless: FAIL if it stops) and mints / burns (keys optional: WARN only)
+        sx = (co.get("stables") or {}); dpath = f"{C.STATE_DIR}/collect/stables_daily.parquet"; mpath = f"{C.STATE_DIR}/collect/stables_mints.parquet"
+        dn = pd.read_parquet(dpath, columns=["t"]).t.max() if os.path.exists(dpath) else None; dage = (now - dn) / 86400 if dn else None
+        chk("stablecoin supply table fresh (DefiLlama)", dage is not None and dage < 3, warn=False,
+            detail=f"newest day {dage:.1f} days old; last run {json.dumps(sx.get('daily'))[:150]}" if dage is not None else f"stables_daily.parquet missing; {json.dumps(sx.get('daily'))[:150]}")
+        if not os.environ.get("ETHERSCAN_KEY"): chk("stablecoin mints / burns (Etherscan, TronGrid)", False, warn=True, detail="ETHERSCAN_KEY not set: Ethereum mints/burns not collected (optional; see docs_audit/STABLECOINS.md)")
+        else:
+            mt = pd.read_parquet(mpath, columns=["t"]).t.max() if os.path.exists(mpath) else None
+            cov = [v.get("covered", 0) for v in (json.load(open(f"{C.STATE_DIR}/collect/stables_meta.json")).get("streams") or {}).values()] if os.path.exists(f"{C.STATE_DIR}/collect/stables_meta.json") else []
+            lag = (now - min(cov)) / 3600 if cov else None
+            chk("stablecoin mints / burns (Etherscan, TronGrid)", lag is not None and lag < 6, warn=True, detail=f"covered up to {lag:.1f} h ago; last run {json.dumps(sx.get('mints'))[:200]}" if lag is not None else f"no coverage yet; {json.dumps(sx.get('mints'))[:200]}")
+    except Exception as e: chk("stablecoin supply table fresh (DefiLlama)", False, warn=True, detail=str(e)[:150])
     try:                                                    # the AI market brief must not silently go stale again
         from . import compass; b = compass.latest_brief() or {}; ag = (time.time() - b.get("t", 0)) / 3600
         chk("AI market brief is fresh", ag < 8, warn=True, detail=f"last written {ag:.1f}h ago (refreshed every 3h from the newest headlines)")

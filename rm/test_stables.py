@@ -1,0 +1,123 @@
+"""Tests for rm/stables.py with mocked HTTP (the sandbox cannot reach the real APIs). Run: python -m pytest rm/test_stables.py -q"""
+import os, tempfile, json, numpy as np, pandas as pd
+from . import config as C, stables as ST
+
+H = 3600; DAY = 86400; T0 = 1_700_000_000 // DAY * DAY
+
+def _setup(tmp):
+    C.STATE_DIR = tmp; os.makedirs(f"{tmp}/collect", exist_ok=True); ST._deadline[0] = 1e18
+    for k in ("ETHERSCAN_KEY", "TRONSCAN_KEY"): os.environ.pop(k, None)
+
+def _rows(n=300, start=100.0, step=0.5, drop=()):
+    return [{"date": str(T0 + i * DAY), "totalCirculatingUSD": {"peggedUSD": start + step * i}} for i in range(n) if i not in drop]
+
+def test_keccak_topics():
+    assert "0x" + ST.keccak256(b"Transfer(address,address,uint256)").hex() == "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+    assert ST.TOPIC_ISSUE.startswith("0xcb8241adb0c3fdb3")
+
+def test_series_skips_bad_rows():
+    s = ST._series([{"date": "86400", "totalCirculatingUSD": {"peggedUSD": 0}}, {"date": "172800", "totalCirculatingUSD": {"peggedUSD": None}},
+                    {"date": "259200", "totalCirculatingUSD": {"peggedUSD": 5.0}}, {"date": "x"}])
+    assert list(s.index) == [259200] and s.iloc[0] == 5.0
+
+def test_merge_daily_never_shrinks_and_rejects_jumps():
+    t = T0 + np.arange(10) * DAY; old = pd.DataFrame({"t": t, "usdt_all": np.linspace(100, 109, 10)})
+    fresh = pd.DataFrame({"t": t[5:].tolist() + [T0 + 10 * DAY, T0 + 11 * DAY], "usdt_all": [np.nan, 106, 107, 108, 109, 110, 900.0]})   # NaN, then a 8x jump on the newest day
+    m = ST.merge_daily(old, fresh)
+    assert len(m) == 11 and m.t.is_monotonic_increasing
+    assert m.usdt_all.iloc[5] == 105.0 or m.usdt_all.iloc[5] == 105          # NaN did not overwrite
+    assert m.usdt_all.iloc[-1] == 110 and not (m.usdt_all > 500).any()
+    m2 = ST.merge_daily(old, pd.DataFrame({"t": [t[0]], "usdt_all": [np.nan]}))      # an empty answer leaves history intact
+    assert len(m2) == 10 and m2.usdt_all.notna().all()
+
+def test_update_daily_writes_validates_and_fills_gap():
+    with tempfile.TemporaryDirectory() as tmp:
+        _setup(tmp); calls = []
+        def fake(url, params=None, headers=None, timeout=15, tries=3):
+            calls.append(url)
+            if url.endswith("/stablecoins"): return {"peggedAssets": [{"id": 1, "symbol": "USDT", "name": "Tether"}, {"id": 2, "symbol": "USDC", "name": "USD Coin"}]}
+            return _rows(drop=(50, 51))                                  # the source has a hole at first
+        ST._http_json = fake
+        r = ST.update_daily(log=lambda *a: None)
+        assert r["series"] == 12 and r["gapDays"] == 2
+        d = pd.read_parquet(f"{tmp}/collect/stables_daily.parquet"); assert len(d) == 298 and (d.drop(columns="t") > 0).all().all()
+        ST._http_json = lambda *a, **k: _rows(300); m = ST._meta(); m["daily_at"] = 0; ST._save_meta(m)       # the hole is filled on the next download
+        r = ST.update_daily(log=lambda *a: None); assert r["gapDays"] == 0 and len(pd.read_parquet(f"{tmp}/collect/stables_daily.parquet")) == 300
+        n = len(calls); assert ST.update_daily(log=lambda *a: None) == {"fresh": True} and len(calls) == n    # throttled
+        ST._http_json = lambda *a, **k: [{"date": "x"}]; m = ST._meta(); m["daily_at"] = 0; ST._save_meta(m)   # a garbage answer cannot damage or be stored
+        assert "error" in ST.update_daily(log=lambda *a: None) and len(pd.read_parquet(f"{tmp}/collect/stables_daily.parquet")) == 300
+
+NOW = T0 + 40 * DAY + 5 * H + 600
+def _fake_mints(url, params=None, headers=None, timeout=15, tries=3):
+    p = params or {}
+    if "etherscan" in url:
+        if p.get("action") == "getblocknobytime": return {"status": "1", "result": "1000"}
+        if p.get("action") == "tokentx":
+            if p["contractaddress"] == ST.USDC_ETH:
+                return {"result": [{"timeStamp": str(NOW - 2 * H), "from": ST.ZERO, "to": "0xabc", "value": str(5_000_000 * 10**6)},
+                                   {"timeStamp": str(NOW - 2 * H + 60), "from": "0xabc", "to": ST.ZERO, "value": str(1_000_000 * 10**6)}]}
+            return {"result": "No transactions found"}
+        if p.get("action") == "getLogs":
+            if p["topic0"] == ST.TOPIC_ISSUE: return {"result": [{"timeStamp": hex(NOW - 3 * H), "data": hex(20_000_000 * 10**6)}]}
+            return {"result": "No records found"}
+    if "trongrid" in url:
+        if p["event_name"] == "Issue": return {"success": True, "data": [{"block_timestamp": (NOW - H) * 1000, "result": {"amount": str(10_000_000 * 10**6)}}], "meta": {}}
+        return {"success": True, "data": [], "meta": {}}
+    raise AssertionError(url)
+
+def test_mints_no_key_skips_eth_and_runs_tron_keyless():
+    with tempfile.TemporaryDirectory() as tmp:
+        _setup(tmp); ST._http_json = _fake_mints; r = ST.update_mints(log=lambda *a: None, now=NOW)
+        assert r["eth"] == {"skipped": "no ETHERSCAN_KEY"} and "usdt_tron" in r["tron"]
+        t = pd.read_parquet(f"{tmp}/collect/stables_mints.parquet"); assert set(t.chain) == {"tron"} and t.minted_usd.sum() == 10_000_000
+
+def test_mints_with_keys_aggregate_and_are_incremental():
+    with tempfile.TemporaryDirectory() as tmp:
+        _setup(tmp); os.environ["ETHERSCAN_KEY"] = "k"; ST._http_json = _fake_mints
+        ST.update_mints(log=lambda *a: None, now=NOW); t = pd.read_parquet(f"{tmp}/collect/stables_mints.parquet")
+        c = t[(t.coin == "usdc") & (t.chain == "eth")].iloc[0]; assert c.minted_usd == 5e6 and c.burned_usd == 1e6 and c.net_usd == 4e6 and c.n_mint == 1 and c.n_burn == 1
+        u = t[(t.coin == "usdt") & (t.chain == "eth")].iloc[0]; assert u.minted_usd == 20e6 and u.t == (NOW - 3 * H) // H * H
+        m = ST._meta(); assert m["streams"]["usdc_eth"]["covered"] == NOW // H * H and m["streams"]["usdc_eth"]["since"] == (NOW - ST.BACKFILL) // H * H
+        ST.update_mints(log=lambda *a: None, now=NOW + H)                       # re-run: same events must not be counted twice
+        t2 = pd.read_parquet(f"{tmp}/collect/stables_mints.parquet"); assert len(t2) == len(t) and t2.minted_usd.sum() == t.minted_usd.sum()
+        os.environ.pop("ETHERSCAN_KEY")
+
+def test_mints_error_does_not_raise_or_damage():
+    with tempfile.TemporaryDirectory() as tmp:
+        _setup(tmp); os.environ["ETHERSCAN_KEY"] = "k"; ST._http_json = _fake_mints; ST.update_mints(log=lambda *a: None, now=NOW)
+        def boom(*a, **k): raise RuntimeError("down")
+        ST._http_json = boom; r = ST.update_mints(log=lambda *a: None, now=NOW + 3 * H)
+        assert "error" in r["eth"] and len(pd.read_parquet(f"{tmp}/collect/stables_mints.parquet")) >= 3; os.environ.pop("ETHERSCAN_KEY")
+
+def test_build_columns_lagged_and_unknown_outside_coverage():
+    n = 200; t = T0 + np.arange(n) * DAY; rng = np.random.default_rng(1)
+    d = pd.DataFrame({"t": t}); 
+    for k in ST.DAILY_COLS: d[k] = 100 * np.cumprod(1 + rng.normal(0.001, 0.01, n))
+    d.loc[d.t == t[150], "usdt_all"] = 1e6                                      # a spike on day 150 must not show before day 151 starts
+    h0 = t[-1] + DAY; ts = np.arange(t[100], h0 + 8 * DAY, H)
+    mt = pd.DataFrame({"t": [h0 - 30 * H, h0 - 5 * H], "coin": ["usdc", "usdt"], "chain": ["eth", "eth"], "minted_usd": [9e6, 7e6], "burned_usd": [0.0, 0.0], "net_usd": [9e6, 7e6], "n_mint": [1, 1], "n_burn": [0, 0]})
+    mt = pd.concat([mt, pd.DataFrame({"t": np.arange(h0 - 24 * 40 * H, h0 - 40 * H, 7 * H), "coin": "usdc", "chain": "eth", "minted_usd": 1e6, "burned_usd": 0.0, "net_usd": 1e6, "n_mint": 1, "n_burn": 0})])
+    meta = {"streams": {"usdt_eth": {"since": int(h0 - 24 * 40 * H), "covered": int(h0)}, "usdc_eth": {"since": int(h0 - 24 * 40 * H), "covered": int(h0)}}}
+    out = ST.build(d, mt, meta, ts)
+    for c in ("w_f_usdt1", "w_f_usdt7", "w_f_usdt30", "w_f_usdc7", "w_f_usdc30", "w_f_sheth7", "w_f_shtron7", "w_f_shsol7", "w_f_emint1", "w_f_emint6", "w_f_emint24"): assert c in out and len(out[c]) == len(ts), c
+    i149 = np.searchsorted(ts, t[150] + DAY - H); i150 = np.searchsorted(ts, t[150] + DAY)
+    assert abs(out["w_f_usdt1"][i149]) < 6 and out["w_f_usdt1"][i150] > 6                  # day-150 spike appears exactly one day later
+    assert np.isnan(out["w_f_usdt1"][-1])                                          # supply stale for > 5 days -> missing, not frozen
+    assert np.isnan(out["w_f_emint1"][np.searchsorted(ts, h0 + 2 * H)])                # beyond the covered range: unknown, not zero
+    i5, i4 = np.searchsorted(ts, h0 - 5 * H), np.searchsorted(ts, h0 - 4 * H)
+    assert out["w_f_emint1"][i5] < 1 and out["w_f_emint1"][i4] > 3                     # the 7e6 mint of bucket h0-5h shows only from h0-4h (when that hour has ended)
+    assert "w_f_tmint6" not in out                                                  # no Tron stream known -> no column, never zeros
+
+def test_witness_group_and_panel_wiring():
+    from . import witnesses as W
+    cols = W.WITNESSES["flows"]["cols"]; assert "w_f_stab7" in cols and "w_f_emint24" in cols and "w_f_usdt7" in cols and all(c.startswith("w_") for c in cols)
+    P = pd.DataFrame({"t": np.repeat(np.arange(T0, T0 + 5 * H, H), 2), "coin": ["A", "B"] * 5}); got = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        _setup(tmp); ST.features(P, np.sort(P.t.unique()), lambda k, v: got.__setitem__(k, v))      # no files -> nothing, no crash
+    assert got == {}
+
+def test_update_never_raises():
+    with tempfile.TemporaryDirectory() as tmp:
+        _setup(tmp)
+        def boom(*a, **k): raise RuntimeError("down")
+        ST._http_json = boom; r = ST.update(log=lambda *a: None); assert "error" in r["daily"] and "secs" in r["mints"]

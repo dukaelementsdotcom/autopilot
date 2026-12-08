@@ -27,7 +27,9 @@ WITNESSES = {
     "global":  {"cols": [f"w_g_{x}{n}" for x in ("spx", "ndx", "dax", "nikkei", "hsi", "dxy", "gold", "oil", "nvda", "chips", "coin") for n in (5, 20)] + ["w_g_link"],
                 "what": "Compass global-markets witness: US, European and Asian stocks, the dollar, gold, oil, NVIDIA and chips, Coinbase, and how tightly Bitcoin follows stocks right now"},
     "mood":    {"cols": ["w_g_fng", "w_g_fng7", "w_g_dvol", "w_g_dvol7", "w_g_edvol", "w_g_edvol7"], "what": "Compass mood witness: the crypto Fear & Greed index and the options market's fear gauge (implied volatility), and how fast they are changing"},
-    "flows":   {"cols": ["w_f_stab7", "w_f_stab30", "w_f_stab90"], "what": "Compass money-flow witness: dollar stablecoin supply growing or shrinking (new money arriving in / leaving crypto)"},
+    "flows":   {"cols": ["w_f_stab7", "w_f_stab30", "w_f_stab90"] + [f"w_f_{c}{n}" for c in ("usdt", "usdc") for n in (1, 7, 30)] + [f"w_f_sh{k}7" for k in ("eth", "tron", "sol")]
+                        + [f"w_f_emint{n}" for n in (1, 6, 24)] + [f"w_f_tmint{n}" for n in (6, 24)],      # owner, Dec 8: USDT / USDC growth, chain shares, and near-live treasury mints / burns (rm/stables.py)
+                "what": "Compass money-flow witness: dollar stablecoin supply growing or shrinking (new money arriving in / leaving crypto), USDT and USDC separately, which chains it moves to, and the issuers' latest mints and burns"},
     "book":    {"cols": ["w_b_imb1", "w_b_imb5", "w_b_imb02", "w_b_imb1w", "w_b_late", "w_b_dep", "w_b_dep7", "w_b_ofi", "w_b_ofi3", "w_b_front", "w_b_rel", "w_b_mkt"],
                 "what": "Order-book witness: how much money has been waiting to buy versus to sell near the price over the last days, and whether the book is getting thinner (Binance's own archive since 2023, one day behind)"},
     "liq":     {"cols": ["w_l_net1", "w_l_size1", "w_l_net7", "w_l_size7", "w_l_long1", "w_l_short1", "w_l_mnet1", "w_l_msize1", "w_l_msize7", "w_l_rel"],
@@ -75,6 +77,9 @@ def panel_extras(P, log=print):
     try:
         from . import compass; compass.features(P, ts, put, log)
     except Exception as e: log(f"   compass features skipped: {e}")
+    try:
+        from . import stables; stables.features(P, ts, put, log)         # owner, Dec 8: richer stablecoin flow columns (w_f_*)
+    except Exception as e: log(f"   stablecoin features skipped: {e}")
     try:
         o = pd.read_parquet(f"{C.DATA_DIR}/raw/onchain.parquet")
         for a in ("btc", "eth"):
