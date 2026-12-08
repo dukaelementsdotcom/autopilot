@@ -203,8 +203,11 @@ KNOWN_COLLECT = {"rec_depth.parquet", "rec_funding.parquet", "rec_liq.parquet", 
                  "deribit_opt.parquet"}         # Deribit options: recorded for the January bull-market build, deliberately NOT auto-wired
 EXT = lambda: [os.path.join(KEEP(""), f) for f in os.listdir(KEEP(""))] if os.path.isdir(KEEP("")) else []
 
+# owner, Dec 8: data the owner has PARKED (kept on disk, not collected, not raced, shown as "parked" rather than broken)
+PARKED_DATA = {"etf_flows.parquet": "US spot Bitcoin ETF flows: parked by the owner (no free API source; daily BTC-only data, not worth paying for yet)"}
+
 def _ext_files():
-    fs = [f for f in EXT() if f.endswith(".parquet") and os.path.basename(f) not in KNOWN_COLLECT]
+    fs = [f for f in EXT() if f.endswith(".parquet") and os.path.basename(f) not in KNOWN_COLLECT and os.path.basename(f) not in PARKED_DATA]
     d = f"{C.DATA_DIR}/raw/ext"
     if os.path.isdir(d): fs += [os.path.join(d, f) for f in os.listdir(d) if f.endswith(".parquet")]
     return sorted(fs)

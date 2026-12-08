@@ -77,6 +77,8 @@ def promises(mem, J):
         else:
             late = LW.days(w) - LW.LIVE[w]["warm"] > 1.5
             out.append({"source": name, "user": f"witness-{w}", "status": "BROKEN" if late else "on track", "detail": "warm-up finished but it has not trained" if late else "warm-up finished: training in the next runs"})
+    for f_, why_ in getattr(LW, "PARKED_DATA", {}).items():      # owner, Dec 8: parked by decision, not broken
+        out.append({"source": why_.split(":")[0], "user": "nobody (parked)", "status": "parked", "detail": why_})
     try:                                    # recorded now, used from January (the owner's plan): the promise is that it keeps recording
         import pandas as pd
         d = pd.read_parquet(os.path.join(C.STATE_DIR, "collect", "deribit_opt.parquet"), columns=["t"]); lt = int(d.t.max()); days_ = (lt - int(d.t.min())) / DAY
