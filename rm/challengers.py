@@ -104,6 +104,31 @@ PARKED = {"blitz-decay": "removed Dec 2 (owner): its time-decay exit was not wha
           "pace": "same trades as lock (identical account, equity 523.66)",
           "cointrust": "same trades as shorts-only (identical account, equity 511.45)",
           "blitz-rotate": "identical to blitz (rotation never swapped the two; same 11 trades)"}
+# owner, Dec 8: contestant review (docs_audit/CONTESTANTS_2026-12-08.md) -- retire clear losers and twins, merge what the full-data
+# Arbiter answers better, park long-only ideas until the market climate turns. Every account record is kept in R["parked"].
+_REV = "owner's contestant review, Dec 8"
+PARKED.update({
+    "lowbar": f"{_REV}: a lower bar makes no better odds and costs more at realistic costs", "bestofday": f"{_REV}: no better odds, less profit",
+    "tide-mix": f"{_REV}: losing (-1.7%); 'tide' covers it", "noregime": f"{_REV}: losing (-1.9%); confirms the market-state switch helps",
+    "shorts-only": f"{_REV}: losing (-4.0%); the side gate already does this", "tiers": f"{_REV}: losing (-7.4%)", "timestop": f"{_REV}: losing (-6.1%)",
+    "exhaust-short": f"{_REV}: losing (-6.3%)", "exhaust-short-wide": f"{_REV}: losing (-7.3%)", "shorts-12h": f"{_REV}: losing (-7.9%)",
+    "shorts-active": f"{_REV}: losing (-4.0%)", "pairs": f"{_REV}: losing (-24.2%, drawdown 27.5%)", "runner": f"{_REV}: losing (-26.8%)",
+    "online-slow": f"{_REV}: near-identical twin of online-fast",
+    "without-trend": f"{_REV}: answered (trend matters); the full-data Arbiter's learned weights answer it for every input",
+    "without-volatility": f"{_REV}: answered (volatility matters most); see full-data weights", "without-mood": f"{_REV}: merged into the full-data Arbiter",
+    "without-similar": f"{_REV}: merged into the full-data Arbiter", "without-flow": f"{_REV}: merged into the full-data Arbiter",
+    "witness-sectors": f"{_REV}: merged into the full-data Arbiter (its data keeps a learned vote there)", "witness-onchain": f"{_REV}: merged into the full-data Arbiter",
+    "witness-global": f"{_REV}: merged into the full-data Arbiter", "witness-mood": f"{_REV}: merged into the full-data Arbiter",
+    "witness-cvd": f"{_REV}: merged into the full-data Arbiter", "witness-xoi": f"{_REV}: merged into the full-data Arbiter", "witness-shock": f"{_REV}: merged into the full-data Arbiter",
+    "witness-evo4f9d8652": f"{_REV}: merged (the full-data Arbiter includes evolved voters)", "witness-evo69be3c12": f"{_REV}: merged (the full-data Arbiter includes evolved voters)",
+    "witness-evo7a91d02f": f"{_REV}: merged (the full-data Arbiter includes evolved voters)",
+    "witness-whales": f"{_REV}: out of the race until fixed (absurd overconfident odds: 28 Grade-A calls/day, -50%/day)",
+    "witness-auto-cftc": f"{_REV}: out of the race until fixed (absurd overconfident odds)",
+    "confluence-long": f"{_REV}: long-only, parked until the market climate turns rising", "flushlong": f"{_REV}: long-only, parked until the market climate turns rising",
+    "leader": f"{_REV}: long-only, parked until the market climate turns rising", "pullback": f"{_REV}: long-only, parked until the market climate turns rising",
+    "spotled": f"{_REV}: long-only, parked until the market climate turns rising", "squeeze": f"{_REV}: long-only, parked until the market climate turns rising",
+    "bocpd-gate": f"{_REV}: identical trade history to 'tiers' (retired)", "bold": f"{_REV}: identical trade history to 'tiers' (retired)",
+    "steps": f"{_REV}: identical trade history to 'tiers' (retired)", "doubt": f"{_REV}: near futility (lead -1.6)"})
 
 def cfg_of(R, name):
     base = dict((R.get("champ") or {}).get("cfg") or CHAMP)
@@ -155,7 +180,7 @@ def sync(R, B, log=print, Hd=None):
     for n in [n for n in chal if n not in reg]:                       # owner, Nov 30: a parked duplicate keeps its record before it leaves the live list
         c_ = chal.get(n) or {}
         if n in PARKED and c_.get("acct"):
-            a_ = c_["acct"]; R.setdefault("parked", {})[f"{n}-duplicate-Nov30"] = {"parkedAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "why": PARKED[n], "start": a_.get("start"), "equity": a_.get("equity", a_.get("cash")), "closed": a_.get("closed", [])[-60:], "open": a_.get("open", [])}
+            a_ = c_["acct"]; R.setdefault("parked", {})[f"{n}-retired-{time.strftime('%b%d', time.gmtime())}"] = {"parkedAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "why": PARKED[n], "start": a_.get("start"), "equity": a_.get("equity", a_.get("cash")), "closed": a_.get("closed", [])[-60:], "open": a_.get("open", [])}
         chal.pop(n)
     return chal
 
@@ -447,7 +472,20 @@ def _maxdd(curve):
     if len(v) < 2: return 0.0
     v = np.array(v, float); return round(float(((np.maximum.accumulate(v) - v) / np.maximum.accumulate(v)).max() * 100), 2)
 
-OWNER_PROMOTIONS = []      # owner, Nov 17: no hand promotions - everything earns its place on live results ('steps-coin' races as a contestant)
+OWNER_PROMOTIONS = [("recal", "owner, Dec 8: graduate the clear winner of the contestant review (odds error 0.630 vs 0.643 over 80 independent bets, "
+                            "7.5 vs 0.8 Grade-A calls a day; lead +0.89, below the 4.1 family-wise bar: the owner's decision). Only the odds change: "
+                            "the one-trade-a-day pace, sizing and exits stay; the old Arbiter races as 'previous'")]
+KEEP_ON_PROMOTION = ("blitz", "blitz-smart")     # owner, Dec 8: the owner's own experiments keep their accounts through a promotion
+
+def _restart_accounts(R, promoted):
+    """owner, Dec 8: every shadow account restarts against the new champion, but its record is ARCHIVED in R["parked"] first
+    (it used to be deleted); the owner's experiments in KEEP_ON_PROMOTION keep running untouched."""
+    day = time.strftime("%b%d", time.gmtime())
+    for k, c in list((R.get("chal") or {}).items()):
+        if k in KEEP_ON_PROMOTION or not c.get("acct"): continue
+        a = c.pop("acct")
+        R.setdefault("parked", {})[f"{k}-before-{promoted}-{day}"] = {"parkedAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "why": f"account restarted when {promoted} became the Arbiter",
+                                                                    "start": a.get("start"), "equity": a.get("equity", a.get("cash")), "closed": a.get("closed", [])[-60:], "open": a.get("open", [])}
 
 def _owner_decisions():
     """owner, Dec 8: decisions made with the dashboard's Approve / Decline buttons (a GitHub issue the owner submits; the
@@ -477,7 +515,7 @@ def promote(R, log=print):
         champ.update(cfg=new, prev=prev, since=time.strftime("%Y-%m-%d %H:%M", time.gmtime()))
         champ.setdefault("history", []).append({"at": champ["since"], "promoted": n, "what": R["chal"][n].get("what", n), "owner": True, "evidence": why})
         log(f"challengers: PROMOTED {n} by the owner's decision ({why})")
-        for k in list((R.get("chal") or {})): R["chal"][k].pop("acct", None)
+        _restart_accounts(R, n)
         return n
     sc = R.get("chalScores") or {}
     for n, s in sorted(sc.items(), key=lambda kv: -kv[1]["bets"]):
@@ -496,7 +534,7 @@ def promote(R, log=print):
             champ.update(cfg=new, prev=prev, since=time.strftime("%Y-%m-%d %H:%M", time.gmtime()))
             champ.setdefault("history", []).append({"at": champ["since"], "promoted": n, "what": what, "owner": True, "evidence": {"approvedAt": ok_[n], **s}})
             pend.pop(n, None); log(f"challengers: PROMOTED {n} with the owner's approval ({what})")
-            for k in list((R.get("chal") or {})): R["chal"][k].pop("acct", None)          # every shadow account restarts against the new champion
+            _restart_accounts(R, n)                                                          # every shadow account restarts against the new champion (records archived)
             return n
         if n not in pend:
             pend[n] = {"since": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "what": what}

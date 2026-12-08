@@ -141,7 +141,9 @@ def test_contestant_cannot_alter_the_champion():
     rows = np.flatnonzero(J.t == J.t.max()); S = RF.score(J, B, rows)
     a = RF._cands(J, B, R_, None, CH.cfg_of(R_, "champion"), rows, S, {}); b = RF._cands(J, B, R_, None, cfg, rows, S, {})
     assert np.isfinite(b["long"]["prob"]).all() and not np.allclose(a["long"]["prob"], b["long"]["prob"]) and R_["champ"] == before
-    R_["chalScores"] = {FD.NAME: {"ready": True, "better": True, "bets": 50}}; CH.promote(R_, log=lambda *a: None)       # earns promotion: queued, never switched in
+    R_["chalScores"] = {FD.NAME: {"ready": True, "better": True, "bets": 50}}; _op = CH.OWNER_PROMOTIONS; CH.OWNER_PROMOTIONS = []
+    try: CH.promote(R_, log=lambda *a: None)          # the owner's one-time decisions (OWNER_PROMOTIONS) are left out: this tests the automatic path
+    finally: CH.OWNER_PROMOTIONS = _op       # earns promotion: queued, never switched in
     assert FD.NAME in R_["promotionPending"] and R_["champ"] == before
 
 if __name__ == "__main__":
