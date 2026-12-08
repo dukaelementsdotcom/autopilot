@@ -158,9 +158,9 @@ def run(budget=None, log=print):
         if t["status"] in ("champion", "paused_cost"): safe(f"review of rule #{t.get('no')}", review, k, t)
 
     def promote():
-        champs = sum(1 for t in mem["tests"].values() if t["status"] == "champion")
+        champs = sum(1 for t in mem["tests"].values() if t["status"] in ("champion", "paused_cost"))      # owner, Dec 8: paused champions keep their seat
         # near-copies of an existing champion (same building blocks) are not promoted again: they become its twin
-        seen = [(J.fingerprint(t["h"]), t.get("no")) for t in mem["tests"].values() if t["status"] == "champion"]
+        seen = [(J.fingerprint(t["h"]), t.get("no")) for t in mem["tests"].values() if t["status"] in ("champion", "paused_cost")]
         for k, t in sorted(((k, t) for k, t in mem["tests"].items() if t["status"] == "validated"), key=lambda kt: -((kt[1].get("disc") or {}).get("t", 0) or 0)):
             fp = J.fingerprint(t["h"])
             twin = next((no for f, no in seen if len(fp & f) / max(1, min(len(fp), len(f))) > 0.6), None)
