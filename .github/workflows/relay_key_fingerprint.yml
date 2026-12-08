@@ -1,0 +1,23 @@
+name: relay key fingerprint (lets the own server accept the rotated RM_RELAY_KEY)
+# Owner, Dec 8: writes the SHA-256 fingerprint of the RM_RELAY_KEY secret into relay-render/server.js.
+# The fingerprint cannot be turned back into the key. The server picks the new code up with its daily update.
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: write fingerprint
+        env:
+          RM_RELAY_KEY: ${{ secrets.RM_RELAY_KEY }}
+        run: |
+          [ ${#RM_RELAY_KEY} -ge 24 ] || { echo "RM_RELAY_KEY missing or shorter than 24 characters"; exit 1; }
+          h=$(printf '%s' "$RM_RELAY_KEY" | sha256sum | cut -d' ' -f1)
+          sed -i -E "s/^const KEY_SHA = \"[^\"]*\";/const KEY_SHA = \"$h\";/" relay-render/server.js
+          grep -q "const KEY_SHA = \"$h\";" relay-render/server.js
+          node --check relay-render/server.js
+          git config user.name "research-machine" && git config user.email "research-machine@users.noreply.github.com"
+          git add relay-render/server.js && git commit -m "Relay: accept the rotated relay key (fingerprint only)" && git push
