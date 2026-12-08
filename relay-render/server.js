@@ -176,6 +176,16 @@ http.createServer(async (req, res) => {
     return;
   }
   if (!okKey(req, u)) { res.statusCode = 403; res.end("forbidden"); return; }    // everything below needs the key (on our own server)
+  if (u.pathname === "/aws/identity") {    // owner, Dec 8: read-only; reports which AWS account and region this server runs in (for account recovery)
+    res.setHeader("content-type", "application/json");
+    try {
+      const md = "http://169.254.169.254/latest";
+      const tok = await fetch(md + "/api/token", { method: "PUT", headers: { "X-aws-ec2-metadata-token-ttl-seconds": "60" }, signal: AbortSignal.timeout(2000) }).then((x) => x.text());
+      const d = await fetch(md + "/dynamic/instance-identity/document", { headers: { "X-aws-ec2-metadata-token": tok }, signal: AbortSignal.timeout(2000) }).then((x) => x.json());
+      res.end(JSON.stringify({ accountId: d.accountId, region: d.region, zone: d.availabilityZone, instanceId: d.instanceId, instanceType: d.instanceType, launched: d.pendingTime, imageId: d.imageId }));
+    } catch (e) { res.end(JSON.stringify({ error: "not on EC2 or metadata unavailable: " + String(e).slice(0, 120) })); }
+    return;
+  }
   if (u.pathname === "/rec/status") {
     let days = []; try { days = fs.readdirSync(REC.dir).sort(); } catch (e) {}
     res.setHeader("content-type", "application/json");

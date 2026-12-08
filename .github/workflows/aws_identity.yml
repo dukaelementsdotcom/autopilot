@@ -1,0 +1,18 @@
+name: aws identity (which AWS account runs the guard server)
+# Owner, Dec 8: read-only. Asks the own server which AWS account, region and instance it runs on, for root-account recovery.
+# Needs the relay code with /aws/identity, which the server pulls from main once a day (cron.daily relay-update).
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: ask the server
+        env:
+          RM_OWN_RELAY: ${{ secrets.RM_OWN_RELAY }}
+          RM_RELAY_KEY: ${{ secrets.RM_RELAY_KEY }}
+        run: |
+          base=$(python3 -c 'import os,urllib.parse as u;p=u.urlparse(os.environ["RM_OWN_RELAY"]);print(f"{p.scheme}://{p.netloc}")')
+          curl -s --max-time 20 -H "x-relay-key: $RM_RELAY_KEY" "$base/aws/identity" | python3 -m json.tool
