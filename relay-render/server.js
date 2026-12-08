@@ -11,7 +11,7 @@ const handler = require("./live.js");
 const KEY = process.env.RELAY_KEY || "";
 // owner, Dec 8: the relay key was rotated while the server could not be reached; the server also accepts the new key,
 // known here only by its SHA-256 fingerprint (set by the "relay key fingerprint" workflow from the RM_RELAY_KEY secret)
-const KEY_SHA = "__KEY_SHA__";
+const KEY_SHA = "11f5388ca6e8ea5fcd65a250c9874ef14eb3693a331a00e08ebea949e3df2daa";
 const sha = (x) => require("crypto").createHash("sha256").update(String(x)).digest("hex");
 const keyOk = (k) => !!k && (k === KEY || (/^[0-9a-f]{64}$/.test(KEY_SHA) && sha(k) === KEY_SHA));
 const okKey = (req, u) => !KEY || keyOk(req.headers["x-relay-key"]) || keyOk(u.searchParams.get("key"));
