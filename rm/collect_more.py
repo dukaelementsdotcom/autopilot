@@ -54,6 +54,23 @@ def venues(log=print):
     log("venues:", json.dumps(info)); return info
 
 POLY_RE = re.compile(r"\b(fed|fomc|rate cut|rate hike|interest rate|inflation|cpi|recession|bitcoin|btc|ethereum|crypto|etf|tariff|trump|treasury|government shutdown|sec )\b", re.I)
+def poly_category(q):
+    """question -> kind of market (owner, Dec 8): the groups are built from POLY_RE's keywords so unrelated markets are never averaged together"""
+    q = (q or "").lower()
+    if "recession" in q: return "recession"
+    if re.search(r"inflation|\bcpi\b", q): return "inflation"
+    if re.search(r"\b(fed|fomc|interest rates?|rate cuts?|rate hikes?)\b", q):
+        if re.search(r"no change|unchanged|\bhold", q): return "fed_hold"
+        if re.search(r"decrease|\bcuts?\b|lower|reduc", q): return "fed_cut"
+        if re.search(r"increase|hike|raise", q): return "fed_hike"
+        return "fed_other"
+    if re.search(r"\b(bitcoin|btc)\b", q):
+        if re.search(r"\b(dip|fall|drop|below|under|crash)\b", q): return "btc_dn"
+        if re.search(r"\b(reach|hit|above|exceed|ath|all[- ]time high)\b", q): return "btc_up"
+        return "btc_other"
+    if re.search(r"\b(ethereum|eth)\b", q): return "eth"
+    return "other"
+
 def polymarket(log=print):
     t = int(time.time()) // H * H
     L = get("https://gamma-api.polymarket.com/markets", {"active": "true", "closed": "false", "limit": 300, "order": "volume24hr", "ascending": "false"}).json()
@@ -64,7 +81,7 @@ def polymarket(log=print):
         try: px = json.loads(m["outcomePrices"]) if isinstance(m.get("outcomePrices"), str) else m.get("outcomePrices")
         except Exception: continue
         if not px: continue
-        rows.append({"t": t, "id": str(m.get("id")), "question": q[:200], "yes": float(px[0]), "vol24": float(m.get("volume24hr") or 0), "liq": float(m.get("liquidityNum") or m.get("liquidity") or 0), "end": str(m.get("endDate") or "")[:10]})
+        rows.append({"t": t, "id": str(m.get("id")), "cat": poly_category(q), "question": q[:200], "yes": float(px[0]), "vol24": float(m.get("volume24hr") or 0), "liq": float(m.get("liquidityNum") or m.get("liquidity") or 0), "end": str(m.get("endDate") or "")[:10]})
     if not rows: return {"error": "no matching markets in the response", "markets_seen": len(L)}
     df = pd.DataFrame(rows).sort_values("vol24", ascending=False).head(60); path = KEEP("poly.parquet"); out = _merge(path, df, ["id", "t"]); _save(out, path)
     log(f"polymarket: {len(df)} markets"); return {"markets": int(len(df)), "rows": int(len(out))}

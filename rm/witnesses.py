@@ -32,6 +32,8 @@ WITNESSES = {
                 "what": "Order-book witness: how much money has been waiting to buy versus to sell near the price over the last days, and whether the book is getting thinner (Binance's own archive since 2023, one day behind)"},
     "liq":     {"cols": ["w_l_net1", "w_l_size1", "w_l_net7", "w_l_size7", "w_l_long1", "w_l_short1", "w_l_mnet1", "w_l_msize1", "w_l_msize7", "w_l_rel"],
                 "what": "Liquidation witness: how many longs and shorts were forcibly closed yesterday and over the last week, per coin and market-wide (Binance, Bybit and OKX, history since 2020)"},
+    "liqh":    {"cols": ["w_l_hnet6", "w_l_hnet24", "w_l_hsz6", "w_l_hsp1", "w_l_hmnet24", "w_l_hmsz6", "w_l_hrel"],
+                "what": "Hourly liquidation witness (owner, Dec 8): longs vs shorts forcibly closed over the last 6 and 24 hours, how big the last hours were against the past week, and whether the last hour was a spike, per coin and market-wide (Coinalyze hourly, about 90 days kept; one hour behind)"},
     "cvd":     {"cols": ["w_c_div24", "w_c_div72", "w_c_div168", "w_c_dz", "w_c_dchg", "w_c_spot72", "w_c_perp72", "w_c_mkt", "w_c_rel"],
                 "what": "Spot-vs-perp CVD witness: is a move bought with real money (spot) or with leverage (perps)? The gap between spot's and perps' net aggressive buying over 1, 3 and 7 days, how unusual it is for this coin, and whether it is opening or closing (Binance archive since 2020)"},
     "xoi":     {"cols": ["w_x_oi1", "w_x_oi7", "w_x_oiz", "w_x_bn7", "w_x_fr", "w_x_frz", "w_x_fr7", "w_x_frsp", "w_x_moi7", "w_x_mfr", "w_x_frrel"],

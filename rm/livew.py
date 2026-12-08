@@ -25,6 +25,9 @@ LIVE = {
     "whales":   {"cols": ["w_h_net", "w_h_net24", "w_h_cnt", "w_h_mkt", "w_h_mkt24"],
                  "what": "Whale witness: how the 50 largest Hyperliquid accounts are positioned per coin (net long/short), how fast it is changing, and their market-wide lean",
                  "warm": 21},
+    "poly":     {"cols": ["w_p_fedcut", "w_p_fedcut24", "w_p_fedhike", "w_p_recess", "w_p_infl", "w_p_btcup24", "w_p_btcdn24"],
+                 "what": "Prediction-market witness (Polymarket): the crowd's odds of a Fed cut, a Fed hike, a recession and higher inflation (volume-weighted over the markets of each kind), and how fast the odds on Bitcoin reaching or dipping to a price level are moving over 24h",
+                 "warm": 21},
     "news":     {"cols": ["w_n_crypto", "w_n_macro", "w_n_geo", "w_n_reg", "w_n_burst", "w_n_risk"],
                  "what": "News witness: headline flow by topic (crypto, macro, geopolitics, regulation) against its normal level, sudden bursts, and the AI brief's risk mood",
                  "warm": 21},
@@ -37,6 +40,7 @@ def first_t(name):
     try:
         if name == "recorder": return int(pd.read_parquet(KEEP("rec_depth.parquet"), columns=["t"]).t.min())
         if name == "whales": return int(pd.read_parquet(KEEP("hl_whales.parquet"), columns=["t"]).t.min())
+        if name == "poly": return int(pd.read_parquet(KEEP("poly.parquet"), columns=["t"]).t.min())
         fs = sorted(glob.glob(KEEP("news/*.jsonl.gz")))
         return int(pd.Timestamp(os.path.basename(fs[0])[:10], tz="UTC").timestamp()) if fs else None
     except Exception: return None
@@ -45,6 +49,7 @@ def last_t(name):
     try:
         if name == "recorder": return int(pd.read_parquet(KEEP("rec_depth.parquet"), columns=["t"]).t.max())
         if name == "whales": return int(pd.read_parquet(KEEP("hl_whales.parquet"), columns=["t"]).t.max())
+        if name == "poly": return int(pd.read_parquet(KEEP("poly.parquet"), columns=["t"]).t.max())
         return int(max(_news().t)) if len(_news()) else None
     except Exception: return None
 
@@ -84,16 +89,41 @@ def recorder_features(P):
     out.update(_per_coin(P, f, ["w_r_fr", "w_r_fr24", "w_r_frx", "w_r_prem"]))
     l = pd.read_parquet(KEEP("rec_liq.parquet"))
     grid_t = np.arange(int(l.t.min()), int(l.t.max()) + H, H)
-    mk = l.groupby("t")[["liqL", "liqS"]].sum().reindex(grid_t, fill_value=0).rolling(24, min_periods=6).sum()
+    # owner, Dec 8: the recorder stores a liquidation row only for hours WITH events. An hour with no row is a true zero only if the recorder
+    # was running (it has depth rows for that hour); otherwise it is unknown = NaN, not "no liquidations".
+    dp = pd.read_parquet(KEEP("rec_depth.parquet"), columns=["coin", "t"]).drop_duplicates()
+    alive = dp.assign(a=1).pivot_table(index="t", columns="coin", values="a", aggfunc="max").reindex(grid_t).fillna(False).astype(bool)
+    mk = l.groupby("t")[["liqL", "liqS"]].sum().reindex(grid_t); up = alive.any(axis=1).values | mk.liqL.notna().values
+    mk = mk.fillna(0); mk.loc[~up, :] = np.nan; mk = mk.rolling(24, min_periods=6).sum()
     out.update(_market(P, (mk.liqS - mk.liqL) / (mk.liqS + mk.liqL).replace(0, np.nan), "w_r_mlnet24"))
     coins = set(P.coin.unique()); l = l[l.coin.isin(coins)]
-    g = (l.set_index(["coin", "t"])[["liqL", "liqS"]].unstack("coin").reindex(grid_t).fillna(0))      # missing hour = no liquidations
-    L24, S24 = g["liqL"].rolling(24, min_periods=6).sum(), g["liqS"].rolling(24, min_periods=6).sum()
+    g = (l.set_index(["coin", "t"])[["liqL", "liqS"]].unstack("coin").reindex(grid_t))
+    zero = lambda x: x.fillna(0).where(x.notna() | alive.reindex(columns=x.columns, fill_value=False))      # NaN only where the recorder was down for that coin-hour
+    L24, S24 = zero(g["liqL"]).rolling(24, min_periods=6).sum(), zero(g["liqS"]).rolling(24, min_periods=6).sum()
     net = ((S24 - L24) / (S24 + L24).replace(0, np.nan)).stack().rename("w_r_lnet24")
     sz = np.log1p(L24 + S24); szr = (sz - sz.rolling(168, min_periods=48).median()).stack().rename("w_r_lsz24")
     lt = pd.concat([net, szr], axis=1).reset_index().rename(columns={"level_0": "t"})
     lt.columns = ["t", "coin", "w_r_lnet24", "w_r_lsz24"]
     out.update(_per_coin(P, lt, ["w_r_lnet24", "w_r_lsz24"]))
+    return out
+
+def poly_features(P):
+    """Polymarket odds by KIND of market (never one blind mean): volume-weighted 'yes' for Fed cut / hike, recession, inflation; and the volume-weighted 24h
+    change in the odds of the SAME market ids for Bitcoin 'reach' vs 'dip' questions (strike-independent). Recorded hour h counts from h+1h and for 3h at most."""
+    from .collect_more import poly_category
+    d = pd.read_parquet(KEEP("poly.parquet")); d = d[d.yes.between(0, 1)].copy()
+    d["cat"] = d.question.map(poly_category) if "question" in d else d.get("cat")
+    d = d.sort_values("t"); old = d[["id", "t", "yes"]].rename(columns={"yes": "yes0"}).assign(t=lambda x: x.t + DAY)
+    d = pd.merge_asof(d, old, on="t", by="id", tolerance=2 * H, direction="backward"); d["d24"] = d.yes - d.yes0
+    def agg(cat, col):
+        x = d[(d.cat == cat) & d[col].notna()]; w = x.vol24.clip(lower=0).fillna(0) + 1
+        return (x[col] * w).groupby(x.t).sum() / w.groupby(x.t).sum()
+    grid = np.sort(P.t.unique()); out = {}
+    for name, cat, col in (("w_p_fedcut", "fed_cut", "yes"), ("w_p_fedcut24", "fed_cut", "d24"), ("w_p_fedhike", "fed_hike", "yes"), ("w_p_recess", "recession", "yes"),
+                           ("w_p_infl", "inflation", "yes"), ("w_p_btcup24", "btc_up", "d24"), ("w_p_btcdn24", "btc_dn", "d24")):
+        s = agg(cat, col); s.index = s.index + LAG
+        s = s.reindex(np.union1d(s.index, grid)).ffill(limit=3).reindex(grid)
+        out[name] = pd.Series(s.values, index=grid).reindex(P.t.values).astype("float32").values
     return out
 
 def whale_features(P):
@@ -141,7 +171,7 @@ def news_features(P):
 
 def features(P, log=print):
     out = {}
-    for name, fn in (("recorder", recorder_features), ("whales", whale_features), ("news", news_features)):
+    for name, fn in (("recorder", recorder_features), ("whales", whale_features), ("poly", poly_features), ("news", news_features)):
         try: out.update(fn(P))
         except Exception as e: log(f"   live witness {name} features skipped: {e}")
     return out
@@ -199,7 +229,7 @@ def prob_rows(m, side, J, rows, base):
 # its z-score against its own recent past, shifted one hour later - or one day + one hour for daily tables - so nothing is known
 # early), recorded until its warm-up is over, then trained and entered exactly like the recorder / whales / news witnesses.
 import re
-KNOWN_COLLECT = {"rec_depth.parquet", "rec_funding.parquet", "rec_liq.parquet", "hl_whales.parquet",
+KNOWN_COLLECT = {"rec_depth.parquet", "rec_funding.parquet", "rec_liq.parquet", "hl_whales.parquet", "poly.parquet",     # owner, Dec 8: poly has its own witness (poly_features), not a blind auto average
                  "deribit_opt.parquet"}         # Deribit options: recorded for the January bull-market build, deliberately NOT auto-wired
 EXT = lambda: [os.path.join(KEEP(""), f) for f in os.listdir(KEEP(""))] if os.path.isdir(KEEP("")) else []
 
@@ -214,6 +244,22 @@ def _ext_files():
 
 def _slug(path): return re.sub(r"[^a-z0-9]+", "", os.path.basename(path)[:-8].lower())[:12]
 
+ADDITIVE = re.compile(r"(flow|volume|vol24|_vol|vol_|notional|usd|amount|count|mint|burn|supply|liq|openint|oi_|_oi)", re.I)
+AUTO_SKIPPED = {}        # table -> why it (or some of its columns) is not measured; logged every run (owner, Dec 8)
+
+def _entity_plan(p, names, sch, num):
+    """a table with an entity column (market / ticker / id / issuer ...) and several rows per time must not be averaged across entities:
+    sum the additive columns (flows, volumes, counts), skip the rest (their per-entity meaning is lost by any blind mean). -> (ent cols, {col: 'sum'}, kept num, reasons)"""
+    ent = [n for n in names if n not in ("t", "coin") and n not in num and "string" in str(sch.field(n).type).lower()]
+    if not ent: return [], {}, num, []
+    key = ["t"] + (["coin"] if "coin" in names else [])
+    k = pd.read_parquet(p, columns=key + ent[:1])
+    if k.t.max() > 1e11: k["t"] = k.t // 1000
+    if k.groupby(key).size().max() <= 1: return [], {}, num, []          # one entity per time: nothing to average
+    agg = {c: "sum" for c in num if ADDITIVE.search(c)}; skipped = [c for c in num if c not in agg]
+    why = [f"{c}: not additive across {'/'.join(ent)}; a blind average would mix unrelated entities" for c in skipped]
+    return ent, agg, [c for c in num if c in agg], why
+
 def discover():
     """new tables -> witness specs {name: {...}} (schema checked; anything unusable is skipped, never a crash)"""
     out = {}
@@ -225,14 +271,24 @@ def discover():
             num = [n for n in names if n not in ("t", "coin") and str(sch.field(n).type) in ("double", "float", "int64", "int32", "float32", "float64")][:8]
             if not num: continue
             nm = "auto-" + _slug(p)
+            ent, agg, num, why = _entity_plan(p, names, sch, num)
+            if why: AUTO_SKIPPED[nm] = why
+            if not num: continue
             cols = [f"w_a_{_slug(p)}_{re.sub(r'[^a-z0-9]', '', c.lower())[:10]}{suf}" for c in num for suf in ("", "_z")]
-            out[nm] = {"cols": cols, "what": f"Auto-discovered data '{os.path.basename(p)}' ({', '.join(num)}){' per coin' if 'coin' in names else ', market-wide'}: found by the overseer, measured automatically",
-                       "warm": 21, "path": p, "num": num, "perCoin": "coin" in names}
+            out[nm] = {"cols": cols, "what": f"Auto-discovered data '{os.path.basename(p)}' ({', '.join(num)}){' per coin' if 'coin' in names else ', market-wide'}{', summed over ' + '/'.join(ent) if ent else ''}: found by the overseer, measured automatically",
+                       "warm": 21, "path": p, "num": num, "perCoin": "coin" in names, "ent": ent, "agg": agg}
         except Exception: continue
     return out
 
 AUTO = discover()
 LIVE.update(AUTO)
+
+def _collapse(d, spec, keys):
+    """one row per `keys`. With an entity column the latest row per entity is taken first, then ADDITIVE columns are summed across entities (never averaged)"""
+    num, ent = spec["num"], spec.get("ent") or []
+    if not ent: return d.groupby(keys)[num].mean()
+    d = d.sort_values("t").groupby(keys + ent, as_index=False)[num].last()
+    return d.groupby(keys)[num].agg(lambda x: x.sum(min_count=1))
 
 def auto_features(P, name, spec):
     d = pd.read_parquet(spec["path"]); d = d[d.t.notna()].copy(); d["t"] = d.t.astype("int64")
@@ -243,7 +299,7 @@ def auto_features(P, name, spec):
     d["t"] = (d.t // (DAY if daily else H)) * (DAY if daily else H)
     out = {}; cols = iter(spec["cols"])
     if spec["perCoin"]:
-        d = d.groupby(["coin", "t"], as_index=False)[spec["num"]].mean().sort_values(["coin", "t"])
+        d = _collapse(d, spec, ["coin", "t"]).reset_index().sort_values(["coin", "t"])
         for c in spec["num"]:
             v, z = next(cols), next(cols)
             d[v] = d[c].astype(float); g = d.groupby("coin")[v]
@@ -255,7 +311,7 @@ def auto_features(P, name, spec):
                 idx = pd.MultiIndex.from_arrays([P.coin.values, P.t.values])
                 out[col] = s.drop_duplicates(["coin", "t"]).set_index(["coin", "t"])[col].reindex(idx).astype("float32").values
     else:
-        d = d.groupby("t")[spec["num"]].mean().sort_index()
+        d = _collapse(d, spec, ["t"]).sort_index()
         for c in spec["num"]:
             v, z = next(cols), next(cols)
             s = d[c].astype(float); zz = (s - s.rolling(win, min_periods=win // 3).mean()) / (s.rolling(win, min_periods=win // 3).std() + 1e-9)
@@ -296,6 +352,8 @@ def last_t(name):
 _features = features
 def features(P, log=print):
     out = _features(P, log)
+    for n, why in AUTO_SKIPPED.items():
+        log(f"   auto-discovered {n}: not averaged across entities: " + "; ".join(why))
     for n, spec in AUTO.items():
         try: out.update(auto_features(P, n, spec))
         except Exception as e: log(f"   auto-discovered {n} skipped: {e}")

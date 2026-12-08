@@ -8,6 +8,7 @@ from . import config as C
 
 BASE = "https://api.coinalyze.net/v1"; DAY = 86400; H = 3600
 EXCH = ("binance", "bybit", "okx")
+HCOLS = ["w_l_hnet6", "w_l_hnet24", "w_l_hsz6", "w_l_hsp1", "w_l_hmnet24", "w_l_hmsz6", "w_l_hrel"]      # owner, Dec 8: hourly detail, witness group "liqh"
 COLS = ["w_l_net1", "w_l_size1", "w_l_net7", "w_l_size7", "w_l_long1", "w_l_short1", "w_l_mnet1", "w_l_msize1", "w_l_msize7", "w_l_rel"]
 P_D = lambda: f"{C.DATA_DIR}/raw/cz_liq_d.parquet"; P_H = lambda: f"{C.DATA_DIR}/raw/cz_liq_h.parquet"; P_M = lambda: f"{C.DATA_DIR}/raw/cz_markets.json"
 S = requests.Session()
@@ -25,6 +26,10 @@ def _get(path, calls=1, **params):
         if r.ok: return r.json()
         time.sleep(3)
     raise IOError(f"coinalyze {path}: HTTP {r.status_code} {r.text[:120]}")
+
+def _num(x):
+    try: return float("nan") if x is None else float(x)
+    except Exception: return float("nan")
 
 def _base(x): x = str(x).upper(); return x[4:] if x.startswith("1000") else x
 
@@ -55,12 +60,12 @@ def _pull(mp, interval, t_from, t_to, budget, t0):
         for item in _get("/liquidation-history", calls=len(part), symbols=",".join(part), interval=interval, **{"from": int(t_from), "to": int(t_to)}, convert_to_usd="true"):
             c = sym2coin.get(item.get("symbol"))
             for h in item.get("history") or []:
-                rows.append((int(h["t"]), c, float(h.get("l") or 0), float(h.get("s") or 0)))
+                rows.append((int(h["t"]), c, _num(h.get("l")), _num(h.get("s"))))      # owner, Dec 8: absent = NaN; a reported 0 stays 0
         done += len(part)
     if not rows: return None, done, len(syms)
     df = pd.DataFrame(rows, columns=["t", "coin", "l", "s"])
     if df.t.max() > 1e11: df["t"] = df.t // 1000
-    return df.groupby(["t", "coin"], as_index=False)[["l", "s"]].sum(), done, len(syms)
+    return df.groupby(["t", "coin"], as_index=False)[["l", "s"]].sum(min_count=1), done, len(syms)
 
 def _merge(path, new):
     if os.path.exists(path):
@@ -97,26 +102,65 @@ def update(log=print, budget=600):
     info.update({"coins": len(mp), "complete": complete})
     log(f"liquidation history: {info}, {time.time() - t0:.0f}s"); return info
 
+def _hold(ts, d_t, vals, lag=DAY + H, hold=2 * DAY):
+    """a daily value usable from d + lag, held at most `hold` seconds; a NaN day stays NaN (never the previous value carried over it)"""
+    src = np.asarray(d_t, np.int64) + lag; v = np.asarray(vals, float); o = np.argsort(src, kind="stable"); src, v = src[o], v[o]
+    ts = np.asarray(ts, np.int64); pos = np.searchsorted(src, ts, side="right") - 1; out = np.full(len(ts), np.nan); ok = pos >= 0
+    out[ok] = np.where(ts[ok] - src[pos[ok]] <= hold, v[pos[ok]], np.nan); return out
+
 def features(P, log=print):
+    out = {}
+    for fn in (daily_features, hourly_features):
+        try: out.update(fn(P, log))
+        except Exception as e: log(f"   liquidation {fn.__name__} skipped: {e}")
+    return out
+
+def daily_features(P, log=print):
     if not os.path.exists(P_D()): return {}
-    from .witnesses import _daily_to_hourly
     d = pd.read_parquet(P_D()); d["t"] = d.t // DAY * DAY
     if d.t.nunique() < 400: return {}
-    L = d.pivot_table(index="t", columns="coin", values="l", aggfunc="sum").sort_index(); Sh = d.pivot_table(index="t", columns="coin", values="s", aggfunc="sum").sort_index()
-    L = L.where(L.notna() | Sh.notna()).fillna(0).where(L.notna() | Sh.notna()); Sh = Sh.fillna(0).where(L.notna())
+    days = np.arange(d.t.min(), d.t.max() + DAY, DAY)          # every calendar day is a row, so a missing day is NaN and rolling windows count real days
+    L = d.pivot_table(index="t", columns="coin", values="l", aggfunc="sum").reindex(days); Sh = d.pivot_table(index="t", columns="coin", values="s", aggfunc="sum").reindex(days)
+    ok = L.notna() & Sh.notna(); L = L.where(ok); Sh = Sh.where(ok)      # owner, Dec 8: a day the source did not report stays NaN (a reported 0 stays 0)
     tot = L + Sh; lz = np.log1p(tot)
     z = lambda x, n=60: (x - x.rolling(n, min_periods=20).median()) / (x.rolling(n, min_periods=20).std() + 1e-9)
     F = {"w_l_net1": (L - Sh) / tot.replace(0, np.nan), "w_l_size1": z(lz),
          "w_l_net7": (L.rolling(7, min_periods=3).sum() - Sh.rolling(7, min_periods=3).sum()) / tot.rolling(7, min_periods=3).sum().replace(0, np.nan),
          "w_l_size7": z(np.log1p(tot.rolling(7, min_periods=3).sum())), "w_l_long1": z(np.log1p(L)), "w_l_short1": z(np.log1p(Sh))}
-    mL = L.sum(axis=1); mS = Sh.sum(axis=1); mT = mL + mS
+    cover = ok.mean(axis=1) >= 0.5                                  # market-wide only when at least half the coins reported that day
+    mL = L.sum(axis=1, min_count=1).where(cover); mS = Sh.sum(axis=1, min_count=1).where(cover); mT = mL + mS
     M = {"w_l_mnet1": (mL - mS) / mT.replace(0, np.nan), "w_l_msize1": z(np.log1p(mT)), "w_l_msize7": z(np.log1p(mT.rolling(7, min_periods=3).sum()))}
-    ts = np.sort(P.t.unique()); tP = P.t.values; coin = P.coin.values; lag = 1 + 1 / 24
+    ts = np.sort(P.t.unique()); tP = P.t.values; coin = P.coin.values;
     out = {k: np.full(len(P), np.nan, "float32") for k in COLS}
-    for k, s in M.items(): out[k] = pd.Series(_daily_to_hourly(ts, s.index.values, s.values, lag), index=ts).reindex(tP).astype("float32").values
+    for k, s in M.items(): out[k] = pd.Series(_hold(ts, s.index.values, s.values), index=ts).reindex(tP).astype("float32").values
     for c in L.columns:
         m = coin == c
         if not m.any(): continue
-        for k, f in F.items(): out[k][m] = pd.Series(_daily_to_hourly(ts, f.index.values, f[c].values, lag), index=ts).reindex(tP[m]).values
+        for k, f in F.items(): out[k][m] = pd.Series(_hold(ts, f.index.values, f[c].values), index=ts).reindex(tP[m]).values
     out["w_l_rel"] = (out["w_l_net1"] - out["w_l_mnet1"]).astype("float32")
+    return out
+
+def hourly_features(P, log=print):
+    """HOURLY liquidations (cz_liq_h.parquet, ~90 days kept): net lean, size and spikes per coin and market-wide. Row t may use only hours <= t-1h
+    (every series is shifted one hour), a missing hour stays NaN and nothing is carried forward, so a dead feed goes NaN."""
+    if not os.path.exists(P_H()): return {}
+    h = pd.read_parquet(P_H()); h = h[h.coin.isin(set(P.coin.unique()))]
+    if h.t.nunique() < 24 * 14: return {}
+    grid = np.arange(int(h.t.min()) // H * H, int(h.t.max()) // H * H + H, H)
+    L = h.pivot_table(index="t", columns="coin", values="l", aggfunc="sum").reindex(grid); S_ = h.pivot_table(index="t", columns="coin", values="s", aggfunc="sum").reindex(grid)
+    ok = L.notna() & S_.notna(); L = L.where(ok); S_ = S_.where(ok)
+    L6, S6 = L.rolling(6, min_periods=4).sum(), S_.rolling(6, min_periods=4).sum(); L24, S24 = L.rolling(24, min_periods=12).sum(), S_.rolling(24, min_periods=12).sum()
+    lz = lambda x: np.log1p(x); base = lambda x: x - x.rolling(168, min_periods=48).median()
+    x1 = lz(L + S_)
+    F = {"w_l_hnet6": (L6 - S6) / (L6 + S6).replace(0, np.nan), "w_l_hnet24": (L24 - S24) / (L24 + S24).replace(0, np.nan), "w_l_hsz6": base(lz(L6 + S6)),
+         "w_l_hsp1": base(x1) / (x1.rolling(168, min_periods=48).std() + 1e-9)}
+    cover = ok.mean(axis=1) >= 0.5
+    mL = L.sum(axis=1, min_count=1).where(cover); mS = S_.sum(axis=1, min_count=1).where(cover)
+    m24 = (mL.rolling(24, min_periods=12).sum() - mS.rolling(24, min_periods=12).sum()) / (mL.rolling(24, min_periods=12).sum() + mS.rolling(24, min_periods=12).sum()).replace(0, np.nan)
+    m6 = base(lz((mL + mS).rolling(6, min_periods=4).sum()))
+    sh = lambda f: f.set_axis(f.index + H, axis=0)                    # known only after the hour is over: usable from the next hour
+    key = pd.MultiIndex.from_arrays([P.t.values, P.coin.values]); out = {}
+    for k, f in F.items(): out[k] = sh(f).stack().reindex(key).astype("float32").values
+    for k, s in (("w_l_hmnet24", m24), ("w_l_hmsz6", m6)): out[k] = pd.Series(s.values, index=s.index + H).reindex(P.t.values).astype("float32").values
+    out["w_l_hrel"] = (out["w_l_hnet24"] - out["w_l_hmnet24"]).astype("float32")
     return out
