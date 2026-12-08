@@ -133,7 +133,11 @@ def run(budget=None, log=print):
         re = J.evaluate(t["h"])                       # re-exam every run: newest data, all coins (incl. collapsed ones), today's bar
         t["disc"], t["val"] = re["disc"], re["val"]
         if re["status"] not in ("validated", "near") or (re["status"] == "near" and re["val"].get("t", 0) < 1.0):
+            if now_iso()[:10] < (dt.date.fromisoformat(C.COST_CHANGE_DAY) + dt.timedelta(days=7)).isoformat():     # owner, Dec 8: the week after the cost change
+                if t["status"] != "paused_cost": t["status"] = "paused_cost"; t["pausedAt"] = now_iso(); events.append(("paused: fails at the new realistic costs", k))
+                return
             t["status"] = "dead_reexam"; t["diedAt"] = now_iso(); events.append(("failed re-exam", k)); return
+        if t["status"] == "paused_cost": t["status"] = "champion"; t.pop("pausedAt", None); events.append(("back: passes at the new costs", k))
         L = J.live(t["h"], t["promotedAt"]); t["live"] = L
         from .judge import lev_returns, trade_lev
         tt_, rr_ = J.series(t["h"])
@@ -151,7 +155,7 @@ def run(budget=None, log=print):
                 t["certChecks"] = checks; t["certCheckedAt"] = J.t_end
                 if ok: t["certified"] = now_iso(); events.append(("certified", k)); certified_now.append(t)
     for k, t in list(mem["tests"].items()):
-        if t["status"] == "champion": safe(f"review of rule #{t.get('no')}", review, k, t)
+        if t["status"] in ("champion", "paused_cost"): safe(f"review of rule #{t.get('no')}", review, k, t)
 
     def promote():
         champs = sum(1 for t in mem["tests"].values() if t["status"] == "champion")

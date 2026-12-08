@@ -3,6 +3,7 @@ The paper books stay the record; this is the rehearsal of real-money trading (Bu
 Keys: BINANCE_DEMO_KEY / BINANCE_DEMO_SECRET (GitHub secrets). Only the demo address is ever used here."""
 import os, time, hmac, hashlib, json, math, urllib.parse, requests
 from .config import FEE
+from . import config as C
 
 BASE = "https://demo-fapi.binance.com"; REAL = "https://fapi.binance.com"
 S = requests.Session()
@@ -175,7 +176,7 @@ def mirror(R, log=print):
         # break-even on the paper entry can be a small loss on a real fill that came in worse
         sp = float(p["stop"]); f_ = float(st.get("fill") or 0)
         if p.get("half") and f_:
-            be2 = f_ * (1 - 2 * FEE) if side == "SELL" else f_ * (1 + 2 * FEE)
+            be2 = f_ * (1 - C.BE_PCT) if side == "SELL" else f_ * (1 + C.BE_PCT)      # owner, Dec 8: fixed break-even offset
             sp = min(sp, be2) if side == "SELL" else max(sp, be2)
         stp = float(_fmt(_fl(sp, I["tick"]) if side == "SELL" else math.ceil(sp / I["tick"] - 1e-9) * I["tick"], I["tick"]))   # rounded to the safe side
         if st.get("stop") != stp:

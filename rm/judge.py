@@ -273,7 +273,7 @@ class Judge:
             if (t_from is None or T[i] >= t_from) and not np.isnan(z[i]) and abs(z[i]) >= k and not np.isnan(a[i + H]) and not np.isnan(b[i + H]):
                 side = -np.sign(z[i]) if h["mode"] == "revert" else np.sign(z[i])        # +1 = long A / short B
                 if rand is not None: side = rand.choice([-1, 1])
-                ts.append(T[i]); rs.append(side * ((a[i + H] / a[i] - 1) - (b[i + H] / b[i] - 1)) - 4 * C.FEE); i += H
+                ts.append(T[i]); rs.append(side * ((a[i + H] / a[i] - 1) - (b[i + H] / b[i] - 1)) - 2 * C.FEE); i += H      # two positions = two round trips (was 4 x the old per-fill fee)
             else: i += 1
         return np.array(ts, dtype=np.int64), np.array(rs)
 
@@ -285,7 +285,7 @@ class Judge:
         return self._F[coin]
 
     def carry_returns(self, h, t_from=None, always=False):
-        """spot long + perp short: earns each funding payment while in the trade; 4 fills (0.1% each) per round trip.
+        """spot long + perp short: earns each funding payment while in the trade; two positions = 2 x FEE per round trip.
            decision uses only the trailing 7 days of funding (21 payments) known BEFORE each payment."""
         coins = UNI[h["uni"]] or C.COINS; ts, rs = [], []
         for c in coins:
@@ -297,10 +297,10 @@ class Judge:
             for i in range(len(fr)):
                 if np.isnan(trail[i]): continue
                 r = 0.0
-                if not inpos and (always or trail[i] > h["enter"]): inpos = True; r -= 2 * C.FEE
+                if not inpos and (always or trail[i] > h["enter"]): inpos = True; r -= C.FEE                 # owner, Dec 8: FEE is per position round trip; spot + perp = FEE in, FEE out
                 elif inpos and not always and trail[i] < h["leave"]:
                     inpos = False
-                    if t_from is None or T[i] >= t_from: ts.append(T[i]); rs.append(r - 2 * C.FEE)
+                    if t_from is None or T[i] >= t_from: ts.append(T[i]); rs.append(r - C.FEE)
                     continue
                 if inpos: r += fr[i]
                 if inpos and (t_from is None or T[i] >= t_from): ts.append(T[i]); rs.append(r)
@@ -319,7 +319,7 @@ class Judge:
         return {"n": int(n), "days": int(len(d)), "mean": round(float(r.mean()) * 100, 4), "hit": round(float((r > 0).mean()) * 100, 1), "t": round(tt, 2),
                 "avgWin": round(float(w.mean()) * 100, 3) if len(w) else 0.0, "avgLoss": round(float(l.mean()) * 100, 3) if len(l) else 0.0,
                 "payoff": round(float(w.mean() / -l.mean()), 2) if len(w) and len(l) and l.mean() < 0 else 99.0,
-                "lev": lev, "levMean": round(float(L.mean()) * 100, 2), "liq": int((L <= -1).sum()), "stress": round(float((r - C.FEE).mean()) * 100, 4)}
+                "lev": lev, "levMean": round(float(L.mean()) * 100, 2), "liq": int((L <= -1).sum()), "stress": round(float((r - C.COST_FEES).mean()) * 100, 4)}     # owner, Dec 8: "double costs" = FEE + one more round of fees (FEE now includes slippage)
 
     def _pool(self, h, lo, hi, n):
         """returns of RANDOM entries: same coins, same side rule, same exit, same period (dial exits: a random sample)"""

@@ -42,7 +42,7 @@ def sync(R, log=print):
         for p in A.get("open", []):
             x = (rule.get(p["side"].lower()) or {}).get("x") if cfg.get("shock") else None
             pos.append({"id": f"{n}|{p['coin']}|{p['t']}", "coin": p["coin"], "sd": p["sd"], "entry": p["entry"], "stop": p["stop"], "target": p["target"],
-                        "shockPct": round(x * p["stopPct"], 5) if x else 0, "half": bool(p.get("half")), "best": p.get("best"), "bePct": C.FEE * 2,
+                        "shockPct": round(x * p["stopPct"], 5) if x else 0, "half": bool(p.get("half")), "best": p.get("best"), "bePct": C.BE_PCT,
                         "trailPct": round(float(p.get("trailPct") or p.get("stopPct", 0.03) / 1.25), 5)})
     try:
         r = requests.post(base + "/guard/set", json={"positions": pos}, headers=hd, timeout=15); return {"watching": r.json().get("watching"), "sent": len(pos)}
@@ -74,7 +74,7 @@ def apply(R, log=print):
                 if p.get("fullExit"): RF._close(A, p, p["target"], f"target +{p.get('tgtPct', RF.TARGET)*100:.1f}% (full exit, to the minute)", te); did = "full exit at target"      # fullExit contestants (blitz, exhaustion, flush) never take the half-and-trail path
                 else:
                     RF._close(A, p, p["target"], f"half at +{p.get('tgtPct', RF.TARGET)*100:.0f}% (to the minute)", te, part=0.5); p["half"] = True
-                    p["stop"] = p["entry"] * (1 + sd * C.FEE * 2); did = "half at target"
+                    p["stop"] = p["entry"] * (1 + sd * C.BE_PCT); did = "half at target"
             elif e["kind"] == "stop" and e.get("stop") is not None and (bool(e.get("half")) == bool(p.get("half"))):      # the server managed the stop to the minute (break-even / trailing): its level is the fill
                 lvl = float(e["stop"]); lvl = max(lvl, p["stop"]) if (sd > 0 and p.get("half")) else min(lvl, p["stop"]) if (sd < 0 and p.get("half")) else p["stop"]
                 RF._close(A, p, lvl, ("break-even / trailing stop" if p.get("half") else "stop") + " (to the minute)", te); did = "stop"

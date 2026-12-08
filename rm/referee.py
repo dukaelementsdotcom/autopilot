@@ -768,7 +768,7 @@ def _manage(J, B, p, A, newest):
         if not p["half"] and ((sd > 0 and hi >= p["target"]) or (sd < 0 and lo <= p["target"])):
             if p.get("fullExit"): _close(A, p, p["target"], f"target +{p.get('tgtPct', TARGET)*100:.1f}% (full exit)", t + H); return
             _close(A, p, p["target"], f"half at +{p.get('tgtPct', TARGET)*100:.0f}%", t + H, part=0.5); p["half"] = True
-            p["stop"] = p["entry"] * (1 + sd * C.FEE * 2)                          # rest is now risk-free (break-even)
+            p["stop"] = p["entry"] * (1 + sd * C.BE_PCT)                         # rest is now risk-free (break-even; fixed offset, owner Dec 8)
         if p.get("steps") and p["half"]:          # three-step exit (lab test Nov 16): 25% more at +3% (stop to +1%), the last 25% at +4.5%
             fav = (hi / p["entry"] - 1) if sd > 0 else (1 - lo / p["entry"]); k = p.get("stepK", 0); lv = p["steps"]
             if k == 0 and fav >= lv[0]:
@@ -797,7 +797,7 @@ def _manage(J, B, p, A, newest):
                 dv = float(J.dvol[r]) if np.isfinite(J.dvol[r]) else p["stopPct"]
                 peak = sd * (p["best"] / p["entry"] - 1)
                 if p.get("lock") and not p["half"] and peak >= 0.6 * p.get("tgtPct", TARGET):          # a good start: never let it turn into a loss
-                    be_ = p["entry"] * (1 + sd * C.FEE * 2); p["stop"] = max(p["stop"], be_) if sd > 0 else min(p["stop"], be_)
+                    be_ = p["entry"] * (1 + sd * C.BE_PCT); p["stop"] = max(p["stop"], be_) if sd > 0 else min(p["stop"], be_)
                 if p["half"]:
                     if cont < 0.40: _close(A, p, px, "evidence: move fading, profit secured", t + H); return
                     p["trailPct"] = round((1.5 if cont >= 0.6 else 1.0) * dv, 5)                      # handed to the server, which trails every minute

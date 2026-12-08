@@ -19,7 +19,7 @@ How the weights are learned
 No look-ahead: validation starts 48h after discovery ends, the final exam starts 48h after validation ends and ends 48h before the newest
 labelled hour (the label horizon); macro and on-chain are shifted a further day, the trend reader (built on the same hour's close)
 one hour; a column that correlates with the same-hour or the next-24h return (a leak) is dropped before training.
-Costs: everything is graded at the measured round-trip cost R["costs"]["default"] (fallback 0.35%), not the 0.1% in config.FEE.
+Costs: everything is graded at R["costs"]["default"] (rm/costs.py: measured fills blended with config.FEE, never below FEE; fallback 0.35%).
 It never touches the champion: it only returns odds to the contestant path; promotion is queued for the owner (challengers.promote)."""
 import os, time, math, numpy as np, pandas as pd
 from . import config as C
