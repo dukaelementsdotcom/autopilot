@@ -473,12 +473,17 @@ def promote(R, log=print):
         if n == "champion" or not (s["ready"] and s["better"]): continue
         champ = R.setdefault("champ", {"cfg": dict(CHAMP)}); prev = dict(champ["cfg"]); new = cfg_of(R, n)
         if new == prev: continue
-        champ.update(cfg=new, prev=prev, since=time.strftime("%Y-%m-%d %H:%M", time.gmtime()))
+        # OWNER APPROVAL GATE (owner, Dec 8): a contestant that earns promotion is NOT switched in automatically. It is put up for the
+        # owner's decision (shown under "Needs you" on the dashboard); the owner approves by adding it to OWNER_PROMOTIONS.
         what = (R.get("chal") or {}).get(n, {}).get("what", n)
-        champ.setdefault("history", []).append({"at": champ["since"], "promoted": n, "what": what, "evidence": s})
-        log(f"challengers: PROMOTED {n} ({what})")
-        for k in list((R.get("chal") or {})): R["chal"][k].pop("acct", None)          # every shadow account restarts against the new champion
-        return n
+        pend = R.setdefault("promotionPending", {})
+        if n not in pend:
+            pend[n] = {"since": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "what": what}
+            log(f"challengers: {n} has EARNED promotion ({what}); waiting for the owner's approval")
+        pend[n].update(evidence=s, checked=time.strftime("%Y-%m-%d %H:%M", time.gmtime()))
+    for n in list(R.get("promotionPending") or {}):                        # no longer ahead: drop it from the queue
+        s = sc.get(n) or {}
+        if not (s.get("ready") and s.get("better")): R["promotionPending"].pop(n, None)
     return None
 
 # ── automatic review (owner, Nov 30: "do what you think is best") ──────────────────────────
