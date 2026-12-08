@@ -499,7 +499,9 @@ function demoLive(){const box=document.getElementById("demolive");if(!box)return
  try{const G0=((R.obs||{}).regime||{}).sides||{},K0=(R.obs||{}).risk||{},needs=[];
   if(K0.killed)needs.push("Kill switch tripped: "+esc(K0.killed.reason));
   if(R.demoSync&&R.demoSync.ok===false)needs.push("The Binance demo is out of sync with the Arbiter");
-  Object.entries(R.promotionPending||{}).forEach(([n,p])=>needs.push(`Contestant <b>${esc(n)}</b> has earned promotion to Arbiter (since ${esc(p.since||"")}): ${esc(String(p.what||"").slice(0,120))}. It waits for your approval; nothing changes until you say yes`));
+  {const iss=(k,n)=>`https://github.com/dukaelementsdotcom/autopilot/issues/new?title=${encodeURIComponent(k+": "+n)}&body=${encodeURIComponent("Owner decision from the dashboard. Press Submit; the 'owner decision' workflow records it and closes this issue. The next hourly run applies it.")}`,
+    btn=(href,lab,col)=>`<a href="${href}" target="_blank" rel="noopener" style="display:inline-block;margin:6px 8px 0 0;padding:5px 14px;border-radius:8px;font-weight:650;text-decoration:none;color:#fff;background:var(--${col})">${lab}</a>`;
+   Object.entries(R.promotionPending||{}).forEach(([n,p])=>needs.push(`Contestant <b>${esc(n)}</b> has earned promotion to Arbiter (since ${esc(p.since||"")}): ${esc(String(p.what||"").slice(0,120))}. Nothing changes until you decide.<br>${btn(iss("approve",n),"Approve","good")}${btn(iss("decline",n),"Decline","bad")}`));}
   {const mc=((D.healthSummary||{}).checks||[]).find(c=>c[0]=="saved memory size");if(mc&&mc[1]!="OK")needs.push("Saved memory is getting big ("+esc(String(mc[2]||"").slice(0,90))+"). GitHub refuses files over 100 MB: ask Claude to slim it down");}
   const watch=[];((D.runs||[])[0]||{}).problems&&D.runs[0].problems.forEach(x=>watch.push("Last run: "+esc(x)));
   const tile=(lab,val,sub,col)=>`<div class="card" style="padding:12px 14px;margin:0"><div class="mute" style="font-size:12.5px">${lab}</div><div style="font-size:19px;font-weight:700;margin-top:2px${col?`;color:var(--${col})`:""}">${val}</div><div class="mute" style="font-size:13px;margin-top:3px">${sub}</div></div>`;

@@ -448,6 +448,14 @@ def _maxdd(curve):
     v = np.array(v, float); return round(float(((np.maximum.accumulate(v) - v) / np.maximum.accumulate(v)).max() * 100), 2)
 
 OWNER_PROMOTIONS = []      # owner, Nov 17: no hand promotions - everything earns its place on live results ('steps-coin' races as a contestant)
+
+def _owner_decisions():
+    """owner, Dec 8: decisions made with the dashboard's Approve / Decline buttons (a GitHub issue the owner submits; the
+    'owner decision' workflow checks the author and records it in rm/approvals.json). Returns ({name: at}, {name: at})."""
+    try: d = json.load(open(os.path.join(os.path.dirname(__file__), "approvals.json")))
+    except Exception: return {}, {}
+    return ({x["name"]: x.get("at", "") for x in d.get("approve", []) if x.get("name")},
+            {x["name"]: x.get("at", "") for x in d.get("decline", []) if x.get("name")})
 OWNER_UNDO = ["steps-coin"]
 
 def promote(R, log=print):
@@ -480,6 +488,16 @@ def promote(R, log=print):
         # owner's decision (shown under "Needs you" on the dashboard); the owner approves by adding it to OWNER_PROMOTIONS.
         what = (R.get("chal") or {}).get(n, {}).get("what", n)
         pend = R.setdefault("promotionPending", {})
+        ok_, no_ = _owner_decisions()
+        if n in no_ and no_[n] >= (pend.get(n) or {}).get("since", ""):      # declined after it was put up: drop it; it is put up again only after 14 days
+            R.setdefault("promotionDeclined", {})[n] = no_[n]; pend.pop(n, None); continue
+        if n in (R.get("promotionDeclined") or {}) and time.time() - time.mktime(time.strptime(R["promotionDeclined"][n][:16], "%Y-%m-%d %H:%M")) < 14 * 86400: continue
+        if n in ok_ and n in pend and ok_[n] >= pend[n].get("since", ""):     # the owner pressed Approve: promote it (same mechanics as before)
+            champ.update(cfg=new, prev=prev, since=time.strftime("%Y-%m-%d %H:%M", time.gmtime()))
+            champ.setdefault("history", []).append({"at": champ["since"], "promoted": n, "what": what, "owner": True, "evidence": {"approvedAt": ok_[n], **s}})
+            pend.pop(n, None); log(f"challengers: PROMOTED {n} with the owner's approval ({what})")
+            for k in list((R.get("chal") or {})): R["chal"][k].pop("acct", None)          # every shadow account restarts against the new champion
+            return n
         if n not in pend:
             pend[n] = {"since": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "what": what}
             log(f"challengers: {n} has EARNED promotion ({what}); waiting for the owner's approval")

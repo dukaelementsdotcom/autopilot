@@ -1,0 +1,41 @@
+name: owner decision (Approve / Decline buttons on the dashboard)
+# Owner, Dec 8: the dashboard's Approve / Decline buttons open a pre-filled issue titled "approve: NAME" or "decline: NAME".
+# Only the repository owner's issues are acted on; anyone else's are closed untouched. The decision is written to rm/approvals.json
+# and the next hourly run applies it (challengers.promote). Free: GitHub issues + Actions on a public repo.
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+concurrency: { group: owner-decision, cancel-in-progress: false }
+jobs:
+  record:
+    if: startsWith(github.event.issue.title, 'approve:') || startsWith(github.event.issue.title, 'decline:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: record the decision (owner only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ github.event.issue.title }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          ASSOC: ${{ github.event.issue.author_association }}
+          OWNER: ${{ github.repository_owner }}
+          NUM: ${{ github.event.issue.number }}
+        run: |
+          if [ "$AUTHOR" != "$OWNER" ] || [ "$ASSOC" != "OWNER" ]; then
+            gh issue close "$NUM" -R "$GITHUB_REPOSITORY" -c "Ignored: only the repository owner can approve or decline promotions."; exit 0; fi
+          python3 - <<'PY'
+          import json, os, re, time
+          t = os.environ["TITLE"].strip(); kind, _, name = t.partition(":"); kind = kind.strip().lower(); name = name.strip()
+          if kind not in ("approve", "decline") or not re.fullmatch(r"[A-Za-z0-9_.:\-]{1,60}", name): raise SystemExit(f"bad title: {t!r}")
+          p = "rm/approvals.json"; d = json.load(open(p))
+          d.setdefault(kind, []).append({"name": name, "at": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "issue": int(os.environ["NUM"])})
+          json.dump(d, open(p, "w"), indent=1); print(kind, name)
+          PY
+          git config user.name "owner-decision" && git config user.email "owner-decision@users.noreply.github.com"
+          git add rm/approvals.json && git commit -qm "Owner decision: $TITLE (issue #$NUM)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q && break; sleep 5; done
+          gh issue close "$NUM" -R "$GITHUB_REPOSITORY" -c "Recorded: **$TITLE**. The next hourly run applies it (within about an hour)."
