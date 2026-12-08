@@ -264,7 +264,7 @@ def auto_features(P, name, spec):
 
 def stale_after(name):
     """seconds after which a table has 'stopped': 4h for hourly tables, 2.5x the update step for daily / weekly ones (so weekly CFTC is fine for 17 days)"""
-    if name == "aggflow":          # hourly rows, but Binance publishes each day about a day late (Dec 3): allow three days, not four hours
+    if name in ("aggflow", "auto-aggflow"):          # (owner, Dec 8: the table is registered as "auto-aggflow", so the exemption never applied) hourly rows, but Binance publishes each day about a day late (Dec 3): allow three days, not four hours
         return 3 * 86400
     try:
         t = np.sort(pd.read_parquet(AUTO[name]["path"], columns=["t"]).t.unique()); t = t // (1000 if t.max() > 1e11 else 1)
