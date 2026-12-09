@@ -31,9 +31,9 @@ jobs:
       BINANCE_REAL_SECRET: ${{ secrets.BINANCE_REAL_SECRET }}
       COINALYZE_KEY: ${{ secrets.COINALYZE_KEY }}
       NEWHEDGE_KEY: ${{ secrets.NEWHEDGE_KEY }}
-      ETHERSCAN_KEY: ${{ secrets.ETHERSCAN_KEY }}
+      ETHERSCAN_KEY: ${{ secrets.ETHERSCAN_KEY || secrets.ETH_API_KEY }}      # owner saved it as ETH_API_KEY (Dec 9)
       FRED_API_KEY: ${{ secrets.FRED_API_KEY }}       # optional, free (fred.stlouisfed.org): exact release times of CPI, jobs, PPI, GDP, PCE, retail sales, JOLTS, claims
-      TRONSCAN_KEY: ${{ secrets.TRONSCAN_KEY }}
+      TRONSCAN_KEY: ${{ secrets.TRONSCAN_KEY || secrets.TRX_API_KEY }}      # owner saved it as TRX_API_KEY (Dec 9)
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY || secrets.GROQ }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
