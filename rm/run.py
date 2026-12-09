@@ -196,10 +196,10 @@ def run(budget=None, log=print):
     if time.time() - t0 < 26 * 60: safe("risk search (sizing and exits)", risklab.maybe_run, J, mem, log=log, time_left=40 * 60 - (time.time() - t0))     # owner, Dec 9: weekly, after the brain's retrain
     if time.time() - t0 < 30 * 60: safe("shape models", referee.maybe_fit_heads, J, mem, log=log, time_left=50 * 60 - (time.time() - t0))
     if time.time() - t0 < 30 * 60: safe("new witnesses", witnesses.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))
-    from . import climate, events
-    ev_cols = safe("scheduled events for the models", events.add_features, J.P) or []
+    from . import climate                    # Dec 9: never `import events` here: it would replace this run's own `events` list and crash the run record
+    ev_cols = safe("scheduled events for the models", _ev.add_features, J.P) or []
     if ev_cols: log(f"   events: {len(ev_cols)} calendar columns (hours to / since the Fed, CPI, jobs, big-tech earnings ...)")
-    safe("event weights (learned)", events.maybe_study, J, mem, log=log)
+    safe("event weights (learned)", _ev.maybe_study, J, mem, log=log)
     from . import shocks
     sh_cols = safe("shock alarm (records and learns only; changes no exits)", shocks.run, J, mem, log=log) or []     # owner, Dec 9: step 2
     if sh_cols: log(f"   shocks: {len(sh_cols)} alarm columns for the full-data Arbiter (shadow only)")
