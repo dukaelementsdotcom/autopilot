@@ -71,7 +71,7 @@ def entries(J, B, R, log=print):
     rows = np.flatnonzero((J.t >= hold0) & (J.t <= t_end) & (J.t % (EVERY * H) == 0) & np.isin(J.coin, list(live)) & np.isfinite(J.dvol) & np.isfinite(J.Cl))
     if not len(rows): return None
     S = RF.score(J, B, rows); REG = RF.regimes(J, np.unique(J.t[rows]))
-    K = RF._cands(J, B, R, None, SH._entry_cfg(R), rows, S, REG)
+    K = RF._cands(J, B, R, None, SH._entry_cfg(R, history=True), rows, S, REG)      # past months: no live-state leakage (review, Dec 9)
     out = []
     for side, sdn in (("long", 1), ("short", -1)):
         if side not in K: continue

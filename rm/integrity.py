@@ -81,13 +81,42 @@ def fit_recal(R, log=print):
             ys = [float(s * a + (1 - s) * b) if lo_ok <= b <= hi_ok else float(b) for a, b in zip(iso.predict(xs), xs)]
             e.update(xs=[round(float(v), 3) for v in xs], ys=[round(v, 4) for v in ys], trust=round(s, 2), supported=[round(float(lo_ok), 2), round(float(hi_ok), 2)])
         else: e["waiting"] = f"needs 20 separate market moves ({moves} so far): until then the calibrated odds are the raw odds"
+        try: e.update(_fast_map(d, wt))                         # owner, Dec 9: Active Arbiter v2 uses a fresher map (last 30 days, trusted sooner)
+        except Exception as ex: e["fastError"] = str(ex)[:100]
         out[side] = e
         for b in table: audit(R, "calibration", f"version {e['version']}, bucket {b['bucket']}, predicted {b['predicted']}, actual {b['actual']}, n_eff {b['n_eff']}")
     R["recal"] = out; return out
 
-def recal_prob(R, side, p):
+def recal_prob(R, side, p, fast=False):
     e = (R.get("recal") or {}).get(side) or {}
+    if fast and e.get("ysFast"): return float(np.interp(p, e["xsFast"], e["ysFast"]))
     return float(np.interp(p, e["xs"], e["ys"])) if e.get("xs") else float(p)
+
+FAST_DAYS, FAST_K, FAST_MIN_MOVES = 30, 15.0, 15
+def _fast_map(d, wt):
+    """owner, Dec 9 (Active Arbiter v2): the same isotonic correction, but fitted on the last 30 days only and trusted sooner
+    (trust = moves / (moves + 15): 1/2 at 15 market moves, 2/3 at 30), so a lasting change in how often calls hit shows up within days.
+    Used only inside the range where the last 30 days have real weight (>= 5 effective bets per 5-point bucket). Also measures the
+    RANKING power of the raw odds (AUC: 0.5 = higher odds do not mean more wins; 1.0 = perfect ordering)."""
+    from sklearn.isotonic import IsotonicRegression
+    if not d: return {}
+    t_end = max(x["t"] for x in d); r = [x for x in d if x["t"] > t_end - FAST_DAYS * 86400]
+    if not r: return {}
+    w = np.array([wt[id(x)] for x in r]); p = np.array([x["prob"] for x in r], float); y = np.array([x["y"] for x in r], float)
+    moves = len({x["t"] // (6 * H) for x in r}); out = {"fastMoves": moves, "fastDays": FAST_DAYS}
+    pos, neg = p[y == 1], p[y == 0]
+    if len(pos) >= 10 and len(neg) >= 10:                     # AUC = chance a random winner had higher odds than a random loser
+        allp = np.concatenate([pos, neg]); rk = allp.argsort().argsort() + 1.0
+        for v in np.unique(allp): rk[allp == v] = rk[allp == v].mean()
+        out["auc30"] = round(float((rk[:len(pos)].sum() - len(pos) * (len(pos) + 1) / 2) / (len(pos) * len(neg))), 3)
+    if moves < FAST_MIN_MOVES: out["fastWaiting"] = f"needs {FAST_MIN_MOVES} separate market moves in the last {FAST_DAYS} days ({moves} so far)"; return out
+    iso = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip").fit(p, y, sample_weight=w)
+    xs = np.linspace(0.30, 0.90, 25); s = moves / (moves + FAST_K)
+    sup = [lo for lo in np.arange(0.30, 0.90, 0.05) if w[(p >= lo) & (p < lo + 0.05)].sum() >= 5]
+    lo_ok, hi_ok = (min(sup), max(sup) + 0.05) if sup else (1.0, 0.0)
+    ys = [float(s * a + (1 - s) * b) if lo_ok <= b <= hi_ok else float(b) for a, b in zip(iso.predict(xs), xs)]
+    out.update(xsFast=[round(float(v), 3) for v in xs], ysFast=[round(v, 4) for v in ys], fastTrust=round(s, 2), fastSupported=[round(float(lo_ok), 2), round(float(hi_ok), 2)])
+    return out
 
 # ── multiple-testing haircut for research rules ─────────────────────────────────────────────────────────────────────────
 def _pz(z): return 0.5 * math.erfc(z / math.sqrt(2))

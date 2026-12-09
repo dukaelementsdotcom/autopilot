@@ -147,6 +147,8 @@ def cfg_of(R, name):
     if name == "champion": return {**base, **UPGRADES}
     if name == "previous": return {**dict((R.get("champ") or {}).get("prev") or CHAMP), **UPGRADES}      # owner, Dec 8 (review): the old Arbiter exactly
     ch = (R.get("chal") or {}).get(name, {}).get("change") or (registry().get(name, ({},))[0])
+    if name == "active":                                      # owner, Dec 9: the Active Arbiter itself is changed to v2 (referee.V2_NOTE)
+        from .referee import V2_CFG; return {**base, **ch, **V2_CFG}
     return {**base, **ch}
 
 def exam_gate(Hd, B):

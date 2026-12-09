@@ -194,6 +194,9 @@ def run(budget=None, log=print):
     if time.time() - t0 < 25 * 60: safe("referee training", referee.maybe_train, J, mem, log=log, time_left=50 * 60 - (time.time() - t0))
     from . import risklab
     if time.time() - t0 < 26 * 60: safe("risk search (sizing and exits)", risklab.maybe_run, J, mem, log=log, time_left=40 * 60 - (time.time() - t0))     # owner, Dec 9: weekly, after the brain's retrain
+    if time.time() - t0 < 27 * 60:                          # owner, Dec 9: payoff shape + agreement rules tests (weekly, after the risk search)
+        from . import arbiter_tests
+        safe("arbiter tests (payoff shape, agreement rules)", arbiter_tests.maybe_run, J, mem, log=log, time_left=40 * 60 - (time.time() - t0))
     if time.time() - t0 < 30 * 60: safe("shape models", referee.maybe_fit_heads, J, mem, log=log, time_left=50 * 60 - (time.time() - t0))
     if time.time() - t0 < 30 * 60: safe("new witnesses", witnesses.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))
     from . import climate                    # Dec 9: never `import events` here: it would replace this run's own `events` list and crash the run record

@@ -329,6 +329,8 @@ def step(mem, J, now_iso, log=print, problems=None):
     for _, AA, _cfg in accts: AA["lastT"] = max(AA["lastT"], newest)
     newly = _ledger_resolve(J, R, newest, Hd)
     _shadow_resolve(J, R, newest); adapt(R)
+    try: adapt2(R)                                                # Active Arbiter v2's own two-way adjustment (owner, Dec 9)
+    except Exception as e: (problems.append(f"adapt2: {e}") if problems is not None else None)
     try: drift_damp(R, B)
     except Exception as e: (problems.append(f"drift damper: {e}") if problems is not None else None)
     try:
@@ -418,7 +420,14 @@ def _cands(J, B, R, Hd, cfg, rows, S, REG):
             if fulldata.LIVE_GRADE_AT_MEASURED_COST and pf is not None: be = fulldata.breakeven(stp, fulldata.fee_of(R))
         elif cfg.get("odds", "weekly") != "weekly":
             prob = np.array([CH.odds(R, B, None if not Hd else Hd, cfg, name, {f: float(v[k]) for f, v in fams.items()}, REG.get(int(J.t[rows[k]])), prob[k]) for k in range(n)])
+        v2 = None
+        if cfg.get("v2"):                                          # owner, Dec 9: ACTIVE ARBITER v2 (and Blitz's entries); see V2_NOTE
+            v2 = _v2_side(R, J, rows, name, sd, REG)
+            prob = np.array([IG_recal(R, name, float(v), fast=True) for v in np.array(S[name]["prob"], float)])
+            be = (stp + v2["fee"]) / (TARGET + stp)
+            mg = np.where(v2["proven"], np.maximum(V2_MIN_MARGIN, v2["mg"] * V2_PROVEN_FACTOR), np.maximum(V2_MIN_MARGIN, v2["mg"]))
         sup, ag = CH._support(fams, sd["base"]); unf = np.asarray(S[name]["unfamiliar"])
+        if cfg.get("nogates"): sup, ag = np.full(n, 9), np.zeros(n, int)      # study only (rm/arbiter_tests.py): the agreement rules switched off
         if cfg.get("curious"):                                     # an unfamiliar situation is allowed once its GROUP has a good live record
             UT = R.get("unfTrust") or {}
             ok = np.array([(UT.get(unf_key(name, {f: float(v[k]) for f, v in fams.items()}, sd["base"], REG.get(int(J.t[rows[k]])))) or {}).get("state") == "proven" for k in range(len(rows))])
@@ -437,7 +446,7 @@ def _cands(J, B, R, Hd, cfg, rows, S, REG):
         if cfg.get("lowbar"): mg = mg * 0.5                        # the "less cautious" challenger: half the safety margin
         if cfg.get("doubt"):                                       # split jury: when the witnesses disagree, demand more
             F = np.column_stack([np.asarray(v) for v in fams.values()]); mg = mg + np.std(F, 1)
-        T = np.full(n, TARGET); Hz = np.full(n, HORIZON); ev = prob * TARGET - (1 - prob) * stp - C.FEE; ptarget = prob
+        T = np.full(n, TARGET); Hz = np.full(n, HORIZON); ev = prob * TARGET - (1 - prob) * stp - (v2["fee"] if v2 else C.FEE); ptarget = prob
         if cfg.get("shape") == "vol" and Hd and Hd["sides"].get(name, {}).get("k"):
             bs = CH.best_shape(Hd, name, fams, sd["order"], stp); h = Hd["sides"][name]
             T = np.array([b[0] for b in bs]); Hz = np.array([b[1] for b in bs]); ptarget = np.array([b[2] for b in bs]); ev = np.array([b[3] for b in bs])
@@ -457,9 +466,78 @@ def _cands(J, B, R, Hd, cfg, rows, S, REG):
             from . import compass
             g = np.where(np.isin(compass.states_for(J, J.t[rows]), ("up", "strong up")), None, g)
         if cfg.get("relaxedBar"):                                  # owner, Nov 30: no safety margin; prob above break-even, 2+ families for, at most 1 against = grade B
-            rel = np.where(~unf & (prob >= be) & (sup >= 2) & (ag <= 1), "B", None)
+            bb = be + (max(0.0, v2["adj"]) if v2 else 0.0)              # v2: when live calls hit less often than predicted, the B bar (Blitz's entries) rises too
+            rel = np.where(~unf & (prob >= bb) & (sup >= 2) & (ag <= 1), "B", None)
             g = np.where(np.array([x is None for x in g]), rel, g)
+        if v2 is not None: g = np.where(v2["blocked"], None, g)     # side-first: a side switched off (live record / market state) gives no calls
         out[name] = {"prob": prob, "pt": ptarget, "T": T, "Hz": Hz, "ev": ev, "grade": g, "stop": stp, "be": be}
+    return out
+
+# ── ACTIVE ARBITER v2 (owner, Dec 9: "build all 6") ───────────────────────────────────────────────────────────────────────────
+V2_NOTE = ("Active Arbiter v2 (owner, Dec 9): (1) fresher odds: the calibration map of the last 30 days, trusted sooner; (2) side first: a side "
+           "switched off by its live record or the market state gives no calls, and a side with a proven live record needs only half the "
+           "safety margin; (3) two-way live adjustment fed by every familiar candidate near break-even, judged against the odds it really "
+           "trades on (bounded +/-8 points, 10 market moves); when calls hit less often than predicted the B bar (Blitz's entries) rises too; "
+           "(4) break-even at the measured trading cost, but never below the assumed 0.25% until exit slippage and funding are measured; "
+           "plus the relaxed bar (grade B at break-even) the cautious Arbiter and Blitz already use, and a quick brake: a side whose last "
+           "8 market moves hit 5+ points below break-even and lost money is blocked until it recovers. The A bar never drops below break-even + 2 points.")
+V2_MIN_MARGIN = 0.02          # grade A always needs at least 2 points above break-even
+V2_PROVEN_FACTOR = 0.5        # a side with a proven live record needs half the margin
+V2_ADAPT_MAX = 0.08           # the two-way live adjustment moves the margin by at most 8 points either way
+V2_FEE_HI = 0.006             # cost used: the assumed 0.25% or the measured one if higher (never lower: exit slippage and funding not yet measured)
+V2_BRAKE_MOVES, V2_BRAKE_GAP = 8, 0.05   # quick brake: the last 8 market moves of the calls v2 would take hit 5+ points below break-even and lost money -> side blocked
+V2_CFG = {"v2": True, "relaxedBar": True}
+
+def IG_recal(R, side, p, fast=False):
+    from . import integrity as IG
+    return IG.recal_prob(R, side, p, fast=fast)
+
+def v2_fee(R):
+    """the trading cost v2 grades at. Review (Dec 9): the measured figure covers ENTRY slippage on the demo only (no exit / stop
+    slippage, no funding over a 48-72 h hold), so it may only RAISE the cost: max(measured, config.FEE), at most 0.6%."""
+    c = R.get("costs") or {}
+    try: f = float(c.get("estimate")) if (c.get("measuredFills") or 0) >= 10 else float(C.FEE)
+    except Exception: f = float(C.FEE)
+    return float(np.clip(max(f, C.FEE), C.FEE, V2_FEE_HI))
+
+def _v2_side(R, J, rows, name, sd, REG):
+    """per candidate row: is this side blocked (its live record or the market state switched it off), is it proven (live record on),
+    and the margin after the two-way live adjustment"""
+    regs = [REG.get(int(t)) for t in J.t[rows]]
+    blocked = np.array([not side_live(R, name, sd, rg) for rg in regs], bool)
+    ov = ((R.get("override") or {}).get(name) or {}).get("live") is True
+    proven = np.array([bool(((((R.get("regimeOverride") or {}).get(name) or {}).get(rg) or {}).get("live")) or ov) for rg in regs], bool)
+    adj = float(((R.get("adapt2") or {}).get(name) or {}).get("marginAdj", 0.0))
+    brake = ((R.get("adapt2") or {}).get(name) or {}).get("brake")
+    if brake: blocked = np.ones(len(regs), bool)                # quick brake (review Dec 9): recent calls of this side are losing
+    return {"blocked": blocked, "proven": proven & ~blocked, "mg": max(0.0, float(sd["margin"]) + adj), "adj": adj, "fee": v2_fee(R)}
+
+def adapt2(R):
+    """two-way live adjustment for v2: every familiar scored candidate within 5 points below break-even or above (one per coin, side
+    and 6 hours), compared with the odds v2 really trades on (the 30-day calibration). Calls hitting more often than predicted lower
+    the margin, less often raise it; bounded +/-8 points; needs 10 separate market moves."""
+    seen = set(); d = {"long": [], "short": []}
+    for x in (R.get("ledger") or [])[-3000:]:
+        if x.get("y") is None or x.get("unf") or x["side"] not in d: continue
+        p = IG_recal(R, x["side"], float(x["prob"]), fast=True)
+        if p < x["be"] - 0.05: continue
+        k = (x["coin"], x["side"], x["t"] // (6 * H))
+        if k in seen: continue
+        seen.add(k); d[x["side"]].append({"t": x["t"], "y": x["y"], "prob": p, "ret": x["ret"], "be": x["be"]})
+    out = {}
+    for name, rows_ in d.items():
+        mv = _moves(sorted(rows_, key=lambda x: x["t"])[-300:])
+        if len(mv) < 10: out[name] = {"marginAdj": 0.0, "n": len(mv), "why": f"needs 10 separate market moves ({len(mv)} so far)"}; continue
+        hit = float(np.mean([m["y"] for m in mv])); pred = float(np.mean([m["prob"] for m in mv]))
+        adj = float(np.clip(pred - hit, -V2_ADAPT_MAX, V2_ADAPT_MAX))
+        out[name] = {"marginAdj": round(adj, 3), "n": len(mv), "hit": round(hit, 3), "pred": round(pred, 3),
+                     "why": f"{len(mv)} market moves: hit {hit:.0%} vs predicted {pred:.0%} -> margin {adj * 100:+.1f} pts"}
+        rec_ = _moves([x for x in sorted(rows_, key=lambda x: x["t"]) if x["prob"] >= x["be"]][-200:])[-V2_BRAKE_MOVES:]
+        if len(rec_) >= V2_BRAKE_MOVES:
+            h8 = float(np.mean([m["y"] for m in rec_])); b8 = float(np.mean([m["be"] for m in rec_])); a8 = float(np.mean([m["ret"] for m in rec_]))
+            if h8 < b8 - V2_BRAKE_GAP and a8 < 0:
+                out[name]["brake"] = True; out[name]["why"] += f"; QUICK BRAKE: last {V2_BRAKE_MOVES} market moves hit {h8:.0%} vs break-even {b8:.0%}, avg {a8 * 100:+.2f}%: side blocked"
+    R["adapt2"] = out
     return out
 
 def _allocate(J, B, R, Hd, A, cfg, rows, S, REG, V, now_iso, newest, ctx, K):

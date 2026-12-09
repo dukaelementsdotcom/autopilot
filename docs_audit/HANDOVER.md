@@ -1,6 +1,6 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-09 16:00 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-09 17:10 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 ## What Volvox is
@@ -31,7 +31,7 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 - The Arbiter should take calculated, informed risks: usually win, sometimes lose. Not shy.
 - Never print secrets. Plain English to the owner (he is not a programmer; Ethiopia, Nairobi time UTC+3).
 
-## Built Dec 8-9 (all pushed to main, 130 tests pass)
+## Built Dec 8-9 (all pushed to main, 150 tests pass)
 - Full audit (`docs_audit/FULL_AUDIT_2026-12-08.md`), AWS recovery, relay key fingerprint, server check workflow.
 - Realistic costs: `config.FEE` 0.25% round trip; measured slippage (`rm/costs.py`); 16 champion rules paused by the cost check.
 - Contestant reviews (Dec 8 and Dec 9): 59 retired (records kept, `challengers.PARKED`), 17 racing: active, alloc, blitz, kelly, guard,
@@ -90,6 +90,17 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   Kill floor $1.50 (in code) -> Needs you "Resume" (`approve: real:resume`). Signed in GitHub, sent via the server's `/real/fwd` (allow-list
   of 12 futures endpoints; key restricted to 13.48.108.50, no withdrawals). Secrets BINANCE_REAL_KEY / BINANCE_REAL_SECRET. Dashboard: Accounts
   tab top. Tier-3 review done (ESCALATIONS.md): 3 HIGH found and fixed. Owner overrode his own "no real money before pass rules" for this test.
+- **Active Arbiter v2 (owner, Dec 9 evening; also drives Blitz and the real copy)** (`referee.V2_NOTE`, `_v2_side`, `adapt2`, `v2_fee`,
+  `integrity._fast_map`): fresher odds (30-day calibration, faster trust, AUC "ranking power" on the dashboard); side first (side_live blocks
+  a side; proven side = half margin); two-way margin adjustment (+-8 pts) that also raises Blitz's B bar when calls underperform; cost
+  max(measured, 0.25%); relaxed bar for the Active Arbiter; QUICK BRAKE (last 8 market moves of v2-eligible calls 5+ pts below break-even
+  and losing -> side blocked). Audit facts (Dec 9): shorts' odds had no ranking power (AUC 0.50) and were ~15 pts under-confident; longs
+  over-confident and losing. At push time the brake was ON for shorts and longs were blocked -> no new Active/Blitz/real trades until
+  shorts recover (owner chose this). Weekly `rm/arbiter_tests.py`: payoff shape (24 shapes) + agreement rules, graded on unseen exam
+  months without live-state leakage; proven -> Needs you (`approve: arbiter:shape|gates`). Real-account loop fixes the same evening: closes
+  at Blitz's time limit on time, follows a moved stop/target, cross margin (owner), stop/target verified on Binance every run.
+  Owner decisions Dec 9: keep the session time limit (max 8 h in practice; revisit at ~150 Blitz trades); limit-order TARGET exit approved
+  in principle (not built yet: needs server allow-list + review); entries stay market orders.
 - Data fixes: Tron USDT address was mistyped, EOS delisted-coin error, ETF flows parked, AI weekly planner knows retired ideas + free-only.
 
 ## Open items (in priority order)
@@ -101,7 +112,11 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 2. One "Market climate" dashboard panel with three parts: Weather (climate model), Calendar (events), Alarms (shocks; the card now sits
    under the climate panel on the Regime tab).
 3. Owner action: add the free API keys as GitHub secrets: FRED_API_KEY, ETHERSCAN_KEY, TRONSCAN_KEY (optional). A reminder is scheduled.
-4. REAL $3 test: owner adds the API key (IP 13.48.108.50, Futures on, withdrawals off) + secrets, 3 USDT in the Futures wallet, One-way mode.
+4. Next build (owner said yes): resting LIMIT order at Blitz's target for the real copy (maker fee, exact price) + backup take-profit
+   just past it; exit-price display fix ("at None"). Needs server allow-list (DELETE /fapi/v1/order) -> owner runs
+   `sudo /etc/cron.daily/relay-update` (the server uses the OLD setup: daily auto-update from main; not /usr/local/bin/relay-update).
+   Watch v2: when does the short brake lift; Blitz/real copy idle until then. Latent: "events-aware" now differs from "active" by v2 too.
+4b. REAL test (running since Dec 9, $6.12 start; first trade HBAR -$0.27 at Blitz's time limit): owner adds the API key (IP 13.48.108.50, Futures on, withdrawals off) + secrets, 3 USDT in the Futures wallet, One-way mode.
    Server must run the new server.js (`/real/fwd`): run "server check" workflow (step 8: 404 = old code -> owner runs
    `sudo /usr/local/bin/relay-update` via EC2 Instance Connect in the AWS console). Follow-ups: HTTPS on the server; is 13.48.108.50 an Elastic IP
    (a stop/start changes it and breaks the key)? First live order: confirm -4130 handling and algo-order path on the real API.

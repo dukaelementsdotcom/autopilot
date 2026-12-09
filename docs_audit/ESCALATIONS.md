@@ -43,3 +43,20 @@
   again; Multi-Assets mode refused; stop distance capped at 10%; liquidations labelled and counted; texts corrected. Server allow-list +3 reads
   (needs relay-update; until then the checks fall back safely). Same session, owner's one-time request: copy Blitz's open HBAR short at the
   current price (only the 2-hour age rule waived, OWNER_FORCE). Tests 20/20 (135 total).
+
+## 2026-12-09 · ACTIVE ARBITER v2 (owner: "build all 6", "change the Active Arbiter now"); also Blitz's entries -> real money
+- Why: changes the grading of the Active Arbiter and Blitz (whose trades are copied to the owner's real Binance account).
+- Reviewer: Opus 5.5 (tier-3 substitute), read-only, diff + tests + 6 questions; ran its own simulations.
+- Found (important): (1) the "measured cost" is entry-only demo slippage (no exit slippage, no funding) and costs.py only ever lets a
+  measurement RAISE the cost; v2 used the unguarded estimate -> bar below the real break-even for real money; (2) Blitz takes any grade,
+  so the A-bar floor / two-way margin / proven-side halving never reached its entries; (3) the 30-day map needs ~9 losing days to turn
+  a side off; side_live lags too; (4) the weekly tests and the risk search graded past months with TODAY's live state (leakage).
+  Medium: v2 silently lost in shape=vol / statebar branches (not in use); a promotion of "active" would make the champion v2; adapt2
+  partly measured on the fast map's own data; events-aware contestant now confounded; 1-day bootstrap blocks too short; a decline
+  never re-asked; a crash in the study retried hourly. No look-ahead in live trading; champion and all other contestants unaffected.
+- Changed the change: yes. Cost = max(measured, 0.25%) (item 4 effectively waits for full cost measurement); a positive two-way
+  adjustment also raises the relaxed B bar (Blitz); QUICK BRAKE: a side whose last 8 market moves of v2-eligible calls hit 5+ points
+  below break-even and lost money is blocked until it recovers; studies and the risk search grade history without v2 (_entry_cfg
+  history=True); 3-day bootstrap blocks; re-ask after a decline only for a new brain; study failures recorded. Tests 150/150.
+- Effect at push time (owner informed and chose "push with the brake on"): longs blocked (live record), shorts' quick brake tripped
+  (last 8 moves 56% vs 68% break-even, -0.74%) -> the Active Arbiter, Blitz and the real copy open no new trades until shorts recover.

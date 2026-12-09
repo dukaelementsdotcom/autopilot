@@ -19,10 +19,14 @@ from .longs import _daily, _row, _hist
 H = 3600; DAY = 86400
 KINDS = ("exhaust-short", "exhaust-short-wide", "sniper", "blitz", "blitz-rotate", "blitz-smart")
 
-def _entry_cfg(R):
-    """the Arbiter whose graded calls Blitz takes: the main (champion) Arbiter with its upgrades, as the owner asked (Dec 6)"""
+def _entry_cfg(R, history=False):
+    """the Arbiter whose graded calls Blitz takes: the main (champion) Arbiter with its upgrades, as the owner asked (Dec 6).
+    Live: the Active Arbiter v2 (owner, Dec 9). history=True (studies on past months): without v2, whose odds and side records come from
+    TODAY's live ledger and would leak into the past (review, Dec 9); the relaxed bar is kept so the calls match Blitz's entry rule."""
     from . import challengers as CH
-    return {**CH.cfg_of(R, "champion"), "active": True}
+    from .referee import V2_CFG
+    if history: return {**CH.cfg_of(R, "champion"), "active": True, "relaxedBar": True}
+    return {**CH.cfg_of(R, "champion"), "active": True, **V2_CFG}
 
 def _resistances(d):
     """key levels above: daily swing highs of the last 60 days, yesterday's high, the 20-day high"""
