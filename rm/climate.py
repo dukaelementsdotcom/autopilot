@@ -207,15 +207,31 @@ def evaluate(t, fwd, W, h, days_of=None):
         if s.sum() and _ll(y[s], p[s]) < min(_ll(y[s], rows["climatology"][s]), _ll(y[s], rows[base_best][s])): wins += 1
     out["slicesWon"] = wins; out["bestBaseline"] = base_best
     beats = out["model"]["ll"] < out["climatology"]["ll"] and out["model"]["ll"] < out[base_best]["ll"]
-    tr_ok = (out["model"]["trade"].get("avgPct") or -1) > 0
-    out["verdict"] = "proven" if beats and wins >= 3 and tr_ok else "not proven yet"
+    ref = rows["climatology"] if out["climatology"]["ll"] < out[base_best]["ll"] else rows[base_best]
+    out["llGainLow95"] = round(boot_gain(tt, y, p, ref), 4)        # day-block bootstrap: the improvement must survive resampling whole days
+    sig = out["llGainLow95"] > 0
+    al = trade_test(tt, f, np.tile([0, 0, 1.0], (len(f), 1)), h); out["alwaysLong"] = al
+    mt = out["model"]["trade"].get("avgPct"); bt = [x.get("avgPct") for x in (out[base_best]["trade"], al) if x.get("avgPct") is not None]
+    tr_ok = mt is not None and mt > 0 and all(mt > b for b in bt)
+    out["verdict"] = "proven" if beats and sig and wins >= 3 and tr_ok else "not proven yet"
     why = []
     if not out["model"]["ll"] < out["climatology"]["ll"]: why.append("no better than simply knowing how often each outcome happens")
     if not out["model"]["ll"] < out[base_best]["ll"]: why.append(f"no better than the simple {base_best.replace('_', ' ')} rule")
+    if beats and not sig: why.append("its lead could be luck (it does not survive resampling whole days)")
     if wins < 3: why.append(f"better in only {wins} of 4 time slices")
-    if not tr_ok: why.append("its trading test loses money after costs")
+    if not tr_ok: why.append("its trading test does not make money after costs, or no more than always-long or the simple rule")
     out["why"] = "; ".join(why) or "beats every baseline on unseen days, in at least 3 of 4 slices, and trades profitably after costs"
     return out
+
+def boot_gain(t, y, p, ref, n=300, seed=0):
+    """5th percentile of the log-loss improvement (ref - model) when whole days are resampled (rows of one day stay together)"""
+    d = t // DAY; ud, inv = np.unique(d, return_inverse=True)
+    ip = np.clip(p, 1e-4, 1); ip = ip / ip.sum(1, keepdims=True); ir = np.clip(ref, 1e-4, 1); ir = ir / ir.sum(1, keepdims=True)
+    g = np.log(ip[np.arange(len(y)), y]) - np.log(ir[np.arange(len(y)), y])
+    s = np.bincount(inv, g, len(ud)); c = np.bincount(inv, None, len(ud)); rng = np.random.default_rng(seed); out = []
+    for _ in range(n):
+        k = rng.integers(0, len(ud), len(ud)); out.append(s[k].sum() / c[k].sum())
+    return float(np.quantile(out, 0.05))
 
 def trade_test(t, fwd, q, h):
     """long the basket when 'up' is most likely, short when 'down' is, hold h days, pay config.FEE per round trip.
@@ -233,7 +249,12 @@ def eval_wild(W, days_of):
     y = W["YW"][ok]; r = {"days": int(nd)}
     for k, q in (("model", W["PW"][ok]), ("climatology", W["BW"]["climatology"][ok]), ("persistence", W["BW"]["persistence"][ok])):
         r[k] = {"ll": round(_ll2(y, q), 4), "hit": round(float(((q > 0.5) == (y > 0.5)).mean()), 3)}
-    good = r["model"]["ll"] < min(r["climatology"]["ll"], r["persistence"]["ll"])
+    tt = days_of[ok]; edges = np.quantile(tt, [0, .25, .5, .75, 1]); wins = 0
+    for a, b in zip(edges[:-1], edges[1:]):
+        s_ = (tt >= a) & (tt <= b)
+        if s_.sum() and _ll2(y[s_], W["PW"][ok][s_]) < min(_ll2(y[s_], W["BW"]["climatology"][ok][s_]), _ll2(y[s_], W["BW"]["persistence"][ok][s_])): wins += 1
+    r["slicesWon"] = wins
+    good = r["model"]["ll"] < min(r["climatology"]["ll"], r["persistence"]["ll"]) and wins >= 3
     r["verdict"] = "proven" if good else "not proven yet"
     r["why"] = "better than both baselines on unseen days" if good else "no better than the last 7 days' volatility or the plain frequency"
     return r
@@ -277,6 +298,8 @@ def fit(J, log=print):
     return model
 
 def _now(): return time.strftime("%Y-%m-%d %H:%M", time.gmtime())
+def _ts(s):
+    import calendar; return calendar.timegm(time.strptime(s, "%Y-%m-%d %H:%M"))
 
 # ── storage, cadence, today's forecast ──────────────────────────────────────────────────────────────────────────────────
 _MC = {}
@@ -293,27 +316,51 @@ def _save(m):
     os.makedirs(os.path.dirname(PATH()), exist_ok=True); joblib.dump(m, PATH() + ".tmp", compress=3); os.replace(PATH() + ".tmp", PATH()); _MC.clear()
 
 def proven(m, kind="market"):
-    return [hn for hn, v in ((m or {}).get("horizons") or {}).items() if (v.get(kind) or {}).get("verdict") == "proven"]
+    """horizons that feed the Arbiter: proven in this fit AND the one before (hysteresis: one lucky refit cannot switch it on or off)"""
+    return [hn for hn, v in ((m or {}).get("horizons") or {}).items() if (v.get(kind) or {}).get("verdict") == "proven" and (v.get(kind) or {}).get("provenStreak", 0) >= 2]
 
 def maybe_fit(J, mem, log=print, time_left=1e9):
     """refit at most once a day (the walk-forward takes about a minute); today's forecast every run; summary in R['climate']"""
     R = mem.setdefault("referee", {}); m = cached(); due = m is None
     if m is not None:
-        try: due = time.time() - time.mktime(time.strptime(m["fitAt"], "%Y-%m-%d %H:%M")) > 20 * H
+        try: due = time.time() - _ts(m["fitAt"]) > 20 * H
         except Exception: due = True
     if due:
         if time_left < 4 * 60: log("climate: postponed (not enough time this run)")
         else:
-            try: m = fit(J, log)
+            old = m
+            try:
+                m = fit(J, log)
+                for hn, v in (m.get("horizons") or {}).items():                  # carry the run of consecutive 'proven' fits
+                    for kind in ("market", "coin"):
+                        prev = (((old or {}).get("horizons") or {}).get(hn) or {}).get(kind) or {}
+                        cur = v.get(kind) or {}; cur["provenStreak"] = (prev.get("provenStreak", 0) + 1) if cur.get("verdict") == "proven" else 0
             except Exception as e:
                 import traceback; log(traceback.format_exc()[-400:]); m = {"failed": True, "why": f"{type(e).__name__}: {str(e)[:120]}", "fitAt": _now()}
             _save(m)
     publish(J, R, m, log)
     return due
 
-def now_forecast(J, m):
-    """today's forecast at the newest hour, from the latest models (fitted on the past only)"""
-    newest = int(J.t.max()); hist = frame(J.P, np.arange(newest - 35 * DAY, newest + 1, DAY))
+def fill_recent(J, m):
+    """every day after the last stored unseen-day forecast, up to today, gets its 00:00 forecast from the latest models (fitted only on
+    earlier days), so live hours always carry a climate value (the daily refit time drifts through the day)"""
+    if m.get("oos") is None or not len(m["oos"]): return m
+    last = int(m["oos"].t.max()); today = int(J.t.max()) // DAY * DAY; add = []
+    for d in range(last + DAY, today + 1, DAY):
+        if not (J.P.t.values == d).any(): continue
+        fc = now_forecast(J, m, at=d); r = {"t": d, "coin": "_MKT"}
+        for hn, f in fc["market"].items(): h = HZ[hn]; r.update({f"dn{h}": f["down"], f"side{h}": f["side"], f"up{h}": f["up"], f"wild{h}": f["wild"]})
+        add.append(r)
+        for c, v in fc["coins"].items():
+            r = {"t": d, "coin": c}
+            for hn, f in v.items(): h = HZ[hn]; r.update({f"dn{h}": f["down"], f"side{h}": f["side"], f"up{h}": f["up"], f"wild{h}": f["wild"]})
+            add.append(r)
+    if add: m["oos"] = pd.concat([m["oos"], pd.DataFrame(add).astype({k: np.float32 for k in m["oos"].columns if k not in ("t", "coin")}, errors="ignore")], ignore_index=True)
+    return m
+
+def now_forecast(J, m, at=None):
+    """the forecast at one hour (default: the newest), from the latest models (fitted on the past only)"""
+    newest = int(J.t.max()) if at is None else int(at); hist = frame(J.P, np.arange(newest - 35 * DAY, newest + 1, DAY))
     M = market(hist); X = coin_extra(hist, M); Mn = M[M.t == newest]; Xn = X[X.t == newest]
     out = {"at": newest, "market": {}, "coins": {}}
     for hn, v in m["horizons"].items():
@@ -348,9 +395,11 @@ def publish(J, R, m, log=print):
         out["horizons"][hn]["oosFrom"] = time.strftime("%Y-%m-%d", time.gmtime(v["oosFrom"])) if v.get("oosFrom") else None
     try:
         fc = now_forecast(J, m); top = sorted(fc["coins"].items(), key=lambda kv: -abs(kv[1].get("3d", {}).get("up", 0) - kv[1].get("3d", {}).get("down", 0)))[:12]
-        out["now"] = {"at": fc["at"], "market": fc["market"], "coins": dict(top)}; out["side"] = side_now(m, fc)
+        out["now"] = {"at": fc["at"], "market": fc["market"], "coins": dict(top)}
+        today = int(J.t.max()) // DAY * DAY                     # the side switch uses the 00:00 forecast: the same hour the model is trained and judged on
+        out["side"] = side_now(m, fc if today == fc["at"] else now_forecast(J, m, at=today))
     except Exception as e: out["nowError"] = f"{type(e).__name__}: {str(e)[:120]}"
-    out["fed"] = bool(out["proven"] or out["provenCoin"])
+    out["fed"] = bool(out["proven"] or out["provenCoin"]); out["feePct"] = round(C.FEE * 100, 2)
     out["status"] = ("in use: its unseen-day forecasts feed the full-data Arbiter" if out["fed"] else
                      "not proven yet: it races and is shown here, but feeds nothing until it beats the simple baselines on unseen days")
     R["climate"] = out
@@ -363,13 +412,16 @@ def inject(J, R=None):
     if not m or m.get("failed") or m.get("oos") is None: return []
     hz_m = [HZ[h] for h in proven(m)]; hz_c = [HZ[h] for h in proven(m, "coin")]
     if not hz_m and not hz_c: return []
-    O = m["oos"]; P = J.P; day = (P.t.values // DAY) * DAY; added = []
+    try: fill_recent(J, m)
+    except Exception: pass
+    O = m["oos"]; P = J.P; day = (P.t.values // DAY) * DAY; new = {}
     Mk = O[O.coin == "_MKT"].set_index("t"); Ck = O[O.coin != "_MKT"].set_index(["coin", "t"])
     for h in hz_m:
         for c in (f"up{h}", f"dn{h}", f"wild{h}"):
-            if c in Mk: P[f"w_climm_{c}"] = Mk[c].reindex(day).to_numpy(np.float32); added.append(f"w_climm_{c}")
+            if c in Mk: new[f"w_climm_{c}"] = Mk[c].reindex(day).to_numpy(np.float32)
     for h in hz_c:
         idx = pd.MultiIndex.from_arrays([P.coin.values, day])
         for c in (f"up{h}", f"dn{h}", f"wild{h}"):
-            if c in Ck: P[f"w_clim_{c}"] = Ck[c].reindex(idx).to_numpy(np.float32); added.append(f"w_clim_{c}")
-    return added
+            if c in Ck: new[f"w_clim_{c}"] = Ck[c].reindex(idx).to_numpy(np.float32)
+    for k, v in new.items(): P[k] = v                       # assigned on the caller's frame (J.P is shared); at most 18 float32 columns
+    return list(new)

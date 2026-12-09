@@ -66,8 +66,13 @@ def test_inject_only_when_proven(tmp_path, monkeypatch):
     P = panel(seed=3); CL._save(CL.fit(J(P))); P0 = P.copy()
     assert CL.inject(J(P)) == [] and list(P.columns) == list(P0.columns)
     P = panel(seed=4, lead=3.0); m = CL.fit(J(P)); CL._save(m)
-    added = CL.inject(J(P)); assert "w_climm_up3" in added
-    oos = m["oos"]; mk = oos[oos.coin == "_MKT"].set_index("t")
+    assert CL.inject(J(P)) == []                                                    # proven once is not enough (hysteresis)
+    for v in m["horizons"].values():
+        for k in ("market", "coin"): v[k]["provenStreak"] = 2 if v[k].get("verdict") == "proven" else 0
+    CL._save(m); added = CL.inject(J(P)); assert "w_climm_up3" in added
+    today = int(P.t.max()) // DAY * DAY; assert P.loc[P.t >= today, "w_climm_up3"].notna().all()     # live hours of today always carry a value
+    oos = CL.cached()["oos"]; oos = oos[oos.t < today - 3 * DAY]; mk = oos[oos.coin == "_MKT"].set_index("t")
+    P = P[P.t < today - 3 * DAY]
     day = (P.t.values // DAY) * DAY; exp = mk["up3"].reindex(day).to_numpy(np.float32)
     assert np.allclose(P["w_climm_up3"].to_numpy(), exp, equal_nan=True)
     first = m["horizons"]["3d"]["oosFrom"]; assert P.loc[P.t < first, "w_climm_up3"].isna().all()     # nothing before the first unseen day
@@ -86,8 +91,15 @@ def test_champion_untouched_and_side_gate():
 def test_publish_and_forecast(tmp_path, monkeypatch):
     monkeypatch.setattr(C, "DATA_DIR", str(tmp_path))
     P = panel(seed=4, lead=3.0); mem = {}
+    CL.maybe_fit(J(P), mem); assert not mem["referee"]["climate"]["fed"]           # first proven fit: shown, not fed
+    m = CL.cached(); m["fitAt"] = "2020-01-01 00:00"; CL._save(m)
     CL.maybe_fit(J(P), mem); c = mem["referee"]["climate"]
     assert set(c["horizons"]) == {"1d", "3d", "7d"} and "3d" in c["proven"] and c["fed"]
     f = c["now"]["market"]["3d"]; assert abs(f["up"] + f["side"] + f["down"] - 1) < 0.01
     assert c["side"] is not None and set(c["side"]) >= {"long", "short"}
     import json; assert len(json.dumps(c)) < 20000                                         # memory stays small
+
+def test_bootstrap_rejects_noise():
+    rng = np.random.default_rng(5); n = 600; t = np.repeat(np.arange(200), 3) * DAY; y = rng.integers(0, 3, n)
+    ref = np.full((n, 3), 1 / 3); p = rng.dirichlet([20, 20, 20], n)
+    assert CL.boot_gain(t, y, p, ref) < 0

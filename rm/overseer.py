@@ -90,7 +90,8 @@ def promises(mem, J):
     except Exception: pass
     cl = R.get("climate") or {}                 # owner, Dec 9: the market climate model (next 1-7 days); feeds the full-data Arbiter only once proven
     if cl:
-        try: age = (time.time() - time.mktime(time.strptime(cl["fitAt"], "%Y-%m-%d %H:%M"))) / H if cl.get("fitAt") else None
+        try:
+            import calendar; age = (time.time() - calendar.timegm(time.strptime(cl["fitAt"], "%Y-%m-%d %H:%M"))) / H if cl.get("fitAt") else None
         except Exception: age = None
         hz = cl.get("horizons") or {}
         det = "; ".join(f"{h}: {(v.get('market') or {}).get('verdict', '?')}" for h, v in hz.items()) or cl.get("why") or cl.get("status", "")
