@@ -540,9 +540,22 @@ setInterval(()=>{fetch("summary.json?"+Date.now()).then(r=>r.json()).then(x=>{if
  const tt=t=>t?new Date(t*1000).toISOString().slice(5,16).replace("T"," ")+" UTC":"–",nm={"active":"Active Arbiter (no daily cap, 30% margin budget)","blitz":"Blitz v2 (graded entries, one at a time)","blitz-rotate":"Blitz v2 + rotation"};
  const openTable=()=>{const src=[["Cautious Arbiter",(D.referee||{}).acct],["Active Arbiter",F.active],["Blitz v2",F.blitz],["Blitz v2 + rotation",F["blitz-rotate"]],["Blitz smart exits",F["blitz-smart"]]];
   const seenT={};
-  const rows=src.flatMap(([n,a])=>((a&&a.open)||[]).map(p=>{const q=posOf(p,10),pn=pnlOf(q,q.mark),tk=q.coin+"|"+q.sd+"|"+q.avg+"|"+q.margin;const dup=seenT[tk];seenT[tk]=n;if(dup)return `<tr class="mute"><td><b>${esc(n)}</b></td><td colspan="7">same trade as ${esc(dup)} (${esc(q.coin)} ${q.sd>0?"LONG":"SHORT"} at ${q.avg})</td></tr>`;return `<tr><td><b>${esc(n)}</b></td><td>${esc(q.coin)}</td><td>${q.sd>0?"LONG":"SHORT"}</td><td>${q.L}x</td><td>$${Number(q.margin).toFixed(2)}</td><td>${q.avg}</td><td>${q.mark}</td><td style="color:var(--${pn>=0?"good":"bad"})">${pn>=0?"+":""}${usd(pn)}</td></tr>`}));
+  const rows=src.flatMap(([n,a])=>((a&&a.open)||[]).map(p=>{const q=posOf(p,10),pn=pnlOf(q,q.mark),tk=q.coin+"|"+q.sd+"|"+q.avg+"|"+q.margin;const dup=seenT[tk];seenT[tk]=n;if(dup)return `<tr class="mute"><td><b>${esc(n)}</b></td><td colspan="7">same trade as ${esc(dup)} (${esc(q.coin)} ${q.sd>0?"LONG":"SHORT"} at ${q.avg})</td></tr>`;return `<tr><td><b>${esc(n)}</b></td><td>${esc(q.coin)}</td><td>${q.sd>0?"LONG":"SHORT"}</td><td>${q.L}x</td><td>$${Number(q.margin).toFixed(2)}</td><td>${q.avg!=null?+Number(q.avg).toPrecision(6):"–"}</td><td>${q.mark!=null?+Number(q.mark).toPrecision(6):"–"}</td><td style="color:var(--${pn>=0?"good":"bad"})">${pn>=0?"+":""}${usd(pn)}</td></tr>`}));
   return `<div class="card" style="margin:10px 0"><h3 style="margin:0 0 6px">Every open trade, by account (${rows.length} in total)</h3>${rows.length?`<div class="scroll"><table style="font-size:12.5px"><tr><th>account</th><th>coin</th><th>side</th><th>leverage</th><th>margin</th><th>entry</th><th>mark</th><th>P/L</th></tr>${rows.join("")}</table></div>`:'<div class="mute">No open trades right now.</div>'}</div>`};
- $("focus").innerHTML=openTable()+`<div class="card" style="margin:10px 0"><h3 style="margin:0 0 6px">New accounts (started Nov 25, paper only)</h3>`+["active","blitz","blitz-rotate","blitz-smart"].map(k=>{const a=F[k];if(!a)return `<div class="mute" style="margin:8px 0"><b>${nm[k]}</b>: not running yet</div>`;
+ function guide(){         // Dec 9 (owner: "so many accounts, some I am confused of"): one plain map of every account on this tab
+  const R=D.referee||{},C=R.chal||{},race=Object.entries(C).filter(([n,c])=>!c.parked),pol=race.filter(([n,c])=>c.acct&&n!="blitz"),odds=race.filter(([n,c])=>!c.acct),park=Object.keys(R.retired||{}).filter(n=>!C[n]).length;
+  const eq=a=>a&&a.equity!=null&&a.start?` · ${usd(a.equity)} (${a.equity>=a.start?"+":""}${((a.equity/a.start-1)*100).toFixed(1)}%)`:"";
+  const row=(who,what,where)=>`<tr><td><b>${who}</b></td><td>${what}</td><td class="mute">${where}</td></tr>`;
+  return `<div class="card" style="margin:10px 0"><h3 style="margin:0 0 6px">Which account is what</h3><div class="scroll"><table style="font-size:13px">
+   <tr><th>account</th><th>what it is</th><th>where on this tab</th></tr>
+   ${row("Arbiter"+eq(R.acct),"The champion. The only one that decides what Volvox trades. Paper money, started with $500.","“Live learning” below")}
+   ${row("Binance demo","Real orders on Binance's demo exchange, a 1:1 copy of the Arbiter's trades. Shows what fills and fees really look like.","at the bottom")}
+   ${row("Blitz v2"+eq((F.blitz)||{}),"Your own risk-management system: one graded trade at a time, bigger size. Runs next to the Arbiter, never replaces it.","shown in full below")}
+   ${row(`Contestants with money (${pol.length})`,"Paper copies of the Arbiter with one change each (more trades, different sizing, a safety guard...). If one clearly beats the Arbiter, it asks for your Approve. "+pol.map(([n])=>esc(n)).join(", "),"“Upgrades under test”")}
+   ${row(`Odds contestants (${odds.length})`,"No money and no trades: each offers the Arbiter different odds using one extra data source, and is scored on how close its odds come to what happened. "+odds.map(([n])=>esc(n)).join(", "),"“Upgrades under test”")}
+   ${row(`Retired (${park})`,"Ideas that lost or added nothing. Their records are kept, not deleted.","“Retired or parked” and “Parked records”")}
+  </table></div></div>`}
+ $("focus").innerHTML=openTable()+guide()+`<div class="card" style="margin:10px 0"><h3 style="margin:0 0 6px">Shown in full: Blitz and the Active Arbiter (paper only)</h3>`+["blitz","active"].filter(k=>F[k]).map(k=>{const a=F[k];
   const mu=a.open.reduce((x,p)=>x+(p.margin||0),0),g=((a.equity/a.start-1)*100).toFixed(2);
   return `<div style="margin:12px 0;padding-top:8px;border-top:1px solid var(--line,#333)"><b>${nm[k]}</b> <span class="mute">· equity ${usd(a.equity)} (${g>=0?"+":""}${g}%) · ${a.open.length} open · margin in use ${usd(mu)} · ${a.closed.length} closed</span>`+
    (a.open.length?a.open.map(p=>posCard(p,10,"chal-"+k)).join(""):`<div class="mute" style="font-size:13px;margin:6px 0">No open position right now.</div>`)+
@@ -552,7 +565,7 @@ setInterval(()=>{fetch("summary.json?"+Date.now()).then(r=>r.json()).then(x=>{if
 (()=>{const O=(D.referee||{}).chalOpen||{},ks=Object.keys(O);if(!ks.length||!$("chalpos"))return;          // contestants' open positions (shadow accounts), with each one's real exit plan
  $("chalpos").innerHTML=`<details class="card" style="margin-top:10px"><summary><b>Contestants' open positions</b> <span class="mute">(${ks.reduce((a,k)=>a+O[k].length,0)} in ${ks.length} shadow accounts; paper only)</span></summary>${ks.map(k=>`<div style="margin-top:10px"><div class="mute" style="font-size:12.5px"><b>${esc(k)}</b></div>${O[k].map(p=>posCard(p,10,"chal-"+k)).join("")}</div>`).join("")}</details>`})();
 (()=>{const R=D.referee||{},C=R.chal||{},S=R.chalScores||{},rej=R.chalRejected||{},W=R.witnesses||{},ch=R.champ||{},f2=x=>x==null?"–":x;
- const retired=Object.entries(C).filter(([n,c])=>c.parked);
+ const retired=Object.entries(R.retired||{}).filter(([n])=>!(C[n]&&!C[n].parked)).map(([n,w])=>[n,{parked:w}]);
  const rows=Object.entries(C).filter(([n,c])=>!c.parked).map(([n,c])=>{const s=S[n]||{},me=s.me||{},cp=s.champion||{};
   const few=(s.bets||0)<10, ax=((D.referee||{}).focus||{})[n];
   const gr=ax&&ax.start?Number(((ax.equity/ax.start-1)*100).toFixed(2)):me.growth;                 // the same equity as this account's card above
@@ -935,6 +948,13 @@ def _tokens(page, mem):
     for k, v in {"⟦TARGET⟧": fm(RF.TARGET * 100), "⟦HOLDM⟧": fm(C.HOLDOUT_DAYS / 30), "⟦TOPN⟧": str(RF.TOP_LIQUID), "⟦RISKA⟧": fm(RF.RISK["A"] * 100), "⟦NFAM⟧": str(nfam)}.items(): page = page.replace(k, v)
     return page
 
+def _retired():
+    """every retired contestant with the reason (they leave R['chal']; their money records stay in R['parked'])"""
+    try:
+        from .challengers import PARKED
+        return {n: (w if isinstance(w, str) else str(w))[:300] for n, w in PARKED.items()}
+    except Exception: return {}
+
 def acct_views(R):
     """the dashboard's view of every account: the main account plus each contestant's balance, open trades and recent closes.
     Shared by the hourly rebuild and the 5-minute fast lane (owner, Dec 8: a trade closed at its target must leave the page within
@@ -944,14 +964,15 @@ def acct_views(R):
     return {
         "acct": {**{k: A.get(k) for k in ("born", "start", "cash", "equity", "paused", "curve")}, "open": [{k: v for k, v in p.items() if k not in ("units", "fams", "row")} for p in A.get("open", [])],
                  "closed": A.get("closed", [])[-300:], "decisions": A.get("decisions", [])[-30:]},
-        "chal": {n: {"what": c.get("what"), "kind": c.get("kind"), "born": c.get("born"), **({"acct": {k: c["acct"].get(k) for k in ("cash", "equity", "start")}} if c.get("acct") else {})} for n, c in chal.items()},
+        "chal": {n: {"what": c.get("what"), "kind": c.get("kind"), "born": c.get("born"), "parked": c.get("parked"), **({"acct": {k: c["acct"].get(k) for k in ("cash", "equity", "start")}} if c.get("acct") else {})} for n, c in chal.items()},
+        "retired": _retired(),
         "chalOpen": {n: [{k: v for k, v in p.items() if k not in ("units", "fams", "row", "sd")} for p in (c.get("acct") or {}).get("open", [])]
                      for n, c in chal.items() if (c.get("acct") or {}).get("open")},
         "focus": {n: {"cash": c["acct"].get("cash"), "equity": c["acct"].get("equity"), "start": c["acct"].get("start"), "born": c.get("born"),
                       "nClosed": len(c["acct"].get("closed", [])), "nWon": sum(1 for x in c["acct"].get("closed", []) if (x.get("usd") or 0) > 0),
                       "open": [{k: v for k, v in p.items() if k not in ("units", "fams", "row", "sd")} for p in c["acct"].get("open", [])],
                       "closed": [{k: x.get(k) for k in ("coin", "side", "t", "exitT", "how", "usd", "roe", "pct", "regime", "grade", "margin")} for x in c["acct"].get("closed", [])[-15:]][::-1]}
-                  for n, c in chal.items() if n in ("active", "blitz", "blitz-rotate", "blitz-smart") and c.get("acct")},
+                  for n, c in chal.items() if n in ("active", "blitz", "blitz-rotate", "blitz-smart") and c.get("acct") and not c.get("parked")},
     }
 
 def write(mem, J=None, log=print):
