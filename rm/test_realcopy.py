@@ -15,6 +15,11 @@ class FakeBinance:
             return {"totalWalletBalance": str(self.wallet), "availableBalance": str(self.wallet),
                     "positions": [{"symbol": s, "positionAmt": str(a), "unrealizedProfit": "0"} for s, a in self.held.items()]}
         if path == "/fapi/v1/positionSide/dual": return {"dualSidePosition": self.dual}
+        if path == "/fapi/v1/multiAssetsMargin": return {"multiAssetsMargin": getattr(self, "multi", False)}
+        if path == "/fapi/v1/openOrders":
+            live = [o for o in self.orders if o[0] in ("STOP_MARKET", "TAKE_PROFIT_MARKET") and not o[1].get("_gone")]
+            return [{"orderId": o[1]["_id"]} for o in live]
+        if path == "/fapi/v1/openAlgoOrders": return []
         if path == "/fapi/v1/exchangeInfo":
             return {"symbols": [{"symbol": "HBARUSDT", "status": "TRADING", "filters": [{"filterType": "LOT_SIZE", "stepSize": "1", "minQty": "1"}, {"filterType": "PRICE_FILTER", "tickSize": "0.00001"}, {"filterType": "MIN_NOTIONAL", "notional": "5"}]},
                                 {"symbol": "BTCUSDT", "status": "TRADING", "filters": [{"filterType": "LOT_SIZE", "stepSize": "0.001", "minQty": "0.001"}, {"filterType": "PRICE_FILTER", "tickSize": "0.1"}, {"filterType": "MIN_NOTIONAL", "notional": "100"}]}]}
@@ -37,9 +42,12 @@ class FakeBinance:
             if self.fail_stop: raise IOError("HTTP 400 /fapi/v1/order: boom")
             if self.one_closeall and p.get("closePosition") and any(o[1].get("closePosition") for o in self.orders if o[0] != "MARKET" and o[0] != "CANCEL"):
                 raise IOError("HTTP 400 /fapi/v1/order: {'code': -4130, 'msg': 'An open stop or take profit order with GTE and closePosition in the direction is existing.'}")
-            self.orders.append((p["type"], p)); return {"orderId": 2}
+            p = dict(p); p["_id"] = len(self.orders) + 100; self.orders.append((p["type"], p)); return {"orderId": p["_id"]}
         if path == "/fapi/v1/income": return [{"incomeType": "REALIZED_PNL", "income": "0.20"}, {"incomeType": "COMMISSION", "income": "-0.01"}]
-        if path in ("/fapi/v1/allOpenOrders", "/fapi/v1/algoOpenOrders"): self.orders.append(("CANCEL", p)); return {}
+        if path in ("/fapi/v1/allOpenOrders", "/fapi/v1/algoOpenOrders"):
+            for o in self.orders:
+                if o[0] in ("STOP_MARKET", "TAKE_PROFIT_MARKET"): o[1]["_gone"] = True
+            self.orders.append(("CANCEL", p)); return {}
         raise AssertionError(path)
 
 def blitz(t, coin="HBAR", side="SHORT", entry=0.0471, stop=0.0487, target=0.04657):
@@ -64,7 +72,7 @@ def test_copies_blitz_entry_with_its_size_stop_and_target(env):
     ords = [o for o in fb.orders if o[0] != "CANCEL"]; kinds = [o[0] for o in ords]; assert kinds == ["MARKET", "STOP_MARKET", "TAKE_PROFIT_MARKET"]
     assert ords[0][1]["side"] == "SELL" and ords[0][1]["newClientOrderId"] == f"vx-HBAR-{now - H - 600}" and ords[1][1]["closePosition"] == "true" and ords[1][1]["side"] == "BUY"
     assert float(ords[1][1]["stopPrice"]) > 0.0471 > float(ords[2][1]["stopPrice"])                  # short: stop above, target below
-    assert ("POST", "/fapi/v1/marginType", {"symbol": "HBARUSDT", "marginType": "ISOLATED"}) in [(m, pth, {k: v for k, v in pp.items() if k in ("symbol", "marginType")}) for m, pth, pp in fb.calls if pth == "/fapi/v1/marginType"]
+    assert ("POST", "/fapi/v1/marginType", {"symbol": "HBARUSDT", "marginType": "CROSSED"}) in [(m, pth, {k: v for k, v in pp.items() if k in ("symbol", "marginType")}) for m, pth, pp in fb.calls if pth == "/fapi/v1/marginType"]
     assert out["actions"][0]["open"] == "HBARUSDT"
     RC.run(R, log=lambda *a: None, now=now + 300)                                          # idempotent: no second entry
     assert [o[0] for o in fb.orders].count("MARKET") == 1
@@ -144,9 +152,12 @@ def test_failed_close_is_retried_and_position_stays_tracked(env):
     assert "HBARUSDT" not in fb.held and not R["real"]["pos"] and "error" not in R["real"]
 
 def test_stop_beyond_liquidation_is_skipped(env):
-    now = 1_800_000_000; fb = env(FakeBinance()); R = blitz(now - H, stop=0.0471 * 1.05)              # 5% stop at 20x: liquidated first
+    now = 1_800_000_000; fb = env(FakeBinance()); R = blitz(now - H, stop=0.0471 * 1.15)              # 15% stop: cross liquidation (~16.7%) is too close
+    RC._INFO.clear(); ok = env(FakeBinance()); R2 = blitz(now - H, stop=0.0471 * 1.045)                 # 4.5% stop: fine with cross (was skipped with isolated)
+    RC.run(R2, log=lambda *a: None, now=now); assert "HBARUSDT" in R2["real"]["pos"]
+    RC._INFO.clear(); fb = env(FakeBinance())
     RC.run(R, log=lambda *a: None, now=now)
-    assert not R["real"]["pos"] and "liquidated" in list(R["real"]["skipped"].values())[0]["why"]
+    assert not R["real"]["pos"] and "liquidation" in list(R["real"]["skipped"].values())[0]["why"]
 
 def test_caps_hold_even_if_blitz_asks_for_more(env):
     now = 1_800_000_000; fb = env(FakeBinance(wallet=10.0)); R = blitz(now - H)
@@ -174,3 +185,23 @@ def test_kill_floor_is_half_of_a_bigger_start(env):
     RC.run(R, log=lambda *a: None, now=now); assert R["real"]["start"] == 6.12 and not R["real"].get("paused")
     fb.wallet = 3.0; RC.run(R, log=lambda *a: None, now=now + 300)
     assert R["real"]["paused"] and "3.06" in R["real"]["paused"]
+
+def test_a_stop_missing_on_binance_is_placed_again(env):
+    now = 1_800_000_000; fb = env(FakeBinance()); R = blitz(now - H)
+    RC.run(R, log=lambda *a: None, now=now)
+    [o for o in fb.orders if o[0] == "STOP_MARKET"][0][1]["_gone"] = True                           # someone cancelled the stop in the app
+    out = RC.run(R, log=lambda *a: None, now=now + 300)
+    assert any("missingOnBinance" in a for a in out["actions"]) and len([o for o in fb.orders if o[0] == "STOP_MARKET"]) == 2
+    RC.run(R, log=lambda *a: None, now=now + 600)
+    assert len([o for o in fb.orders if o[0] == "STOP_MARKET"]) == 2                                   # protected again: nothing more placed
+
+def test_multi_assets_mode_refused(env):
+    now = 1_800_000_000; fb = env(FakeBinance()); fb.multi = True; R = blitz(now - H)
+    RC.run(R, log=lambda *a: None, now=now); assert "Multi-Assets" in R["real"]["error"] and not fb.orders
+
+def test_owner_forced_trade_ignores_only_the_age_rule(env):
+    now = 1796803200 + 5 * H; fb = env(FakeBinance()); R = blitz(1796803200)
+    R["real"] = {"mode": RC.MODE, "pos": {}, "closed": [], "log": [], "skipped": {"HBAR|1796803200": {"why": "old"}}, "start": 3.0}
+    RC.run(R, log=lambda *a: None, now=now); assert "HBARUSDT" in R["real"]["pos"]
+    RC._INFO.clear(); fb = env(FakeBinance(mark=0.0465)); R = blitz(1796803200)                         # past its target: still refused
+    RC.run(R, log=lambda *a: None, now=now); assert not R["real"]["pos"]

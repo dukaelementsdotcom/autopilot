@@ -448,7 +448,7 @@ const httpServer = http.createServer(async (req, res) => {
   }
   if (u.pathname === "/real/fwd" && req.method === "POST") {      // owner, Dec 9: REAL futures, Blitz copy. Forwards an already-signed request (the secret never comes here);
     // the Binance key accepts only this server's address. Only the futures endpoints the copier uses are allowed (no transfers, no withdrawals).
-    const OK = new Set(["GET /fapi/v2/account", "GET /fapi/v1/positionSide/dual", "GET /fapi/v1/exchangeInfo", "GET /fapi/v1/premiumIndex", "GET /fapi/v1/income", "GET /fapi/v1/order",
+    const OK = new Set(["GET /fapi/v2/account", "GET /fapi/v1/positionSide/dual", "GET /fapi/v1/exchangeInfo", "GET /fapi/v1/premiumIndex", "GET /fapi/v1/income", "GET /fapi/v1/order", "GET /fapi/v1/openOrders", "GET /fapi/v1/openAlgoOrders", "GET /fapi/v1/multiAssetsMargin",
       "POST /fapi/v1/order", "POST /fapi/v1/algoOrder", "POST /fapi/v1/marginType", "POST /fapi/v1/leverage", "DELETE /fapi/v1/allOpenOrders", "DELETE /fapi/v1/algoOpenOrders"]);
     let body = ""; req.on("data", (c) => { body += c; if (body.length > 1e5) req.destroy(); });
     req.on("end", () => { let j; try { j = JSON.parse(body); } catch (e) { res.statusCode = 400; res.end("bad json"); return; }

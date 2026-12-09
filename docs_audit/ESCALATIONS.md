@@ -31,3 +31,15 @@
   any open position on the account blocks new entries; stop must be inside 80% of the liquidation distance; caps 20x / 30%; -4130 falls back to
   a sized reduce-only target; recvWindow 5 s. Open: HTTPS for the server (relay is plain HTTP; replay risk limited to 5 s and $3).
   Tests 15/15 (130 total).
+
+## 2026-12-09 · REAL copy switched to CROSS margin (owner's decision) + stop check against Binance
+- Why: owner chose cross margin ("we have stops; we don't wait for liquidations"); changes how much real money one trade can lose.
+- Reviewer: Opus 5.5 (tier-3 substitute), read-only, diff + tests + 3 questions.
+- Found: switch itself correct; IMPORTANT (older bug, worse under cross): "protected" was judged from our memory, never from Binance, so a
+  stop cancelled or lost on Binance went unnoticed with the whole account behind the trade. Low: liquidation bound ignored maintenance
+  margin; Multi-Assets mode would let other assets back the trade; a liquidation would be booked as a stop without its clearance fee;
+  dashboard text overstated safety.
+- Changed the change: yes. Every run asks Binance (openOrders / openAlgoOrders) whether the stop and target exist and places a missing one
+  again; Multi-Assets mode refused; stop distance capped at 10%; liquidations labelled and counted; texts corrected. Server allow-list +3 reads
+  (needs relay-update; until then the checks fall back safely). Same session, owner's one-time request: copy Blitz's open HBAR short at the
+  current price (only the 2-hour age rule waived, OWNER_FORCE). Tests 20/20 (135 total).

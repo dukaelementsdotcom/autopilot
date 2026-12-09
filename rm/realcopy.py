@@ -2,7 +2,7 @@
 
 What it does, every hourly run and every fast-lane run (idempotent):
   1. ENTRY: when Blitz (the paper account) opens a trade, the same coin and side are opened here with the same leverage (20x) and the
-     same share of the account as margin (Blitz's budget, 30%), isolated margin, at market. Blitz's stop and target go on Binance as
+     same share of the account as margin (Blitz's budget, 30%), CROSS margin (owner, Dec 9), at market. Blitz's stop and target go on Binance as
      close orders right away, so Binance itself closes the trade at the stop or the target, to the second.
      Skipped (and recorded) when: the trade is more than 2 hours old, the price is already past its stop or target, the stop is so far
      away that the position would be liquidated before reaching it, Binance's minimum order size is not reached (BTC needs a $100
@@ -17,7 +17,8 @@ What it does, every hourly run and every fast-lane run (idempotent):
        is closed at market; a failed close is retried every run.
      - Kill switch: below half the starting balance (never below KILL_FLOOR = $1.50, fixed in code, so a lost memory cannot remove it) no new trades
        open until the owner approves "real:resume" (newer than the pause). After a resume the floor is half the account at that moment.
-     - Hard caps in code: leverage <= 20, margin <= 30% of the account. Hedge mode is refused. A position this module did not open is
+     - Hard caps in code: leverage <= 20, margin <= 30% of the account (with cross margin the trade is ~6x the account, so a failed or
+       gapped stop can cost more than that margin). Multi-Assets mode is refused (other assets would back the trade). Hedge mode is refused. A position this module did not open is
        never closed. The secret never reaches the server; the key has no withdrawal permission and accepts only the server's address.
 Keys: BINANCE_REAL_KEY / BINANCE_REAL_SECRET (GitHub secrets). Without them this module does nothing."""
 import os, time, hmac, hashlib, math, urllib.parse, requests
@@ -27,7 +28,14 @@ S = requests.Session()
 MAX_AGE = 2 * H              # a Blitz trade older than this (from the close of its signal hour) is not chased
 KILL_FLOOR = 1.50            # owner's $3 test: new entries stop below $1.50 (half) until "approve: real:resume"
 MAX_LEV, MAX_BUDGET = 20, 0.30
-LIQ_ROOM = 0.8               # the stop must sit inside 80% of the distance to liquidation (1 / leverage)
+LIQ_ROOM = 0.8               # the stop must sit inside 80% of the distance to liquidation
+MAX_STOP = 0.10              # and never more than 10% away (maintenance margin, fees, mark vs last price; review Dec 9)
+OWNER_FORCE = {"HBAR|1796803200"}   # owner, Dec 9 15:43 Nairobi: "let it take the HBAR trade now, at the current price, with the right stops"
+                                     # (a one-time test: only the 2-hour age rule is waived; every other check still applies)
+# owner, Dec 9: CROSS margin. The whole account backs the one open trade, so liquidation is ~1 / (budget x leverage) = ~16% away
+# (vs ~4.5% isolated at 20x) and Blitz's 1.5-4.5% stops fire first. Trade-off accepted by the owner: the trade is ~6x the account, so
+# a stop that failed or filled far past its price (a gap) can cost far more than the 30% margin, up to the whole account. Mitigation:
+# the account holds only Volvox's money, one trade at a time, and every run asks BINANCE whether the stop and target still exist.
 MODE = "real-blitz-v1"
 MIN_FUNDED = 1.0             # below this the account is treated as "not funded yet": no start balance, no kill switch, no trades
 
@@ -109,7 +117,27 @@ def _lookup(sym, cid):
 def _income(sym, t0ms):
     try: rows = req("GET", "/fapi/v1/income", symbol=sym, startTime=int(t0ms), limit=1000)
     except IOError: return None
-    return round(sum(float(x["income"]) for x in rows if x.get("incomeType") in ("REALIZED_PNL", "COMMISSION", "FUNDING_FEE")), 4)
+    return round(sum(float(x["income"]) for x in rows if x.get("incomeType") in ("REALIZED_PNL", "COMMISSION", "FUNDING_FEE", "INSURANCE_CLEAR")), 4)
+
+def _liquidated(sym, t0ms):
+    try: rows = req("GET", "/fapi/v1/income", symbol=sym, startTime=int(t0ms), limit=1000)
+    except IOError: return False
+    return any(x.get("incomeType") == "INSURANCE_CLEAR" for x in rows)
+
+def _verify(sym, p):
+    """ask BINANCE whether this position's stop and target still wait there (not just our memory). A missing one loses its reference,
+    so it is placed again this run. Returns None when Binance could not be asked (then nothing is changed)."""
+    try:
+        o = req("GET", "/fapi/v1/openOrders", symbol=sym); a = req("GET", "/fapi/v1/openAlgoOrders", symbol=sym)
+    except IOError: return None
+    if not isinstance(o, list) or not isinstance(a, list): return None
+    if any("algoId" not in x for x in a) or any("orderId" not in x for x in o): return None
+    have = {("o", str(x["orderId"])) for x in o} | {("a", str(x["algoId"])) for x in a}
+    lost = []
+    for k in ("stopRef", "tgtRef"):
+        r = p.get(k)
+        if r and (r[0], str(r[1])) not in have: p.pop(k); lost.append(k)
+    return lost
 
 def _blitz_open(R): return list((((R.get("chal") or {}).get("blitz") or {}).get("acct") or {}).get("open") or [])
 def _pid(p): return f"{p['coin']}|{int(p['t'])}"
@@ -161,6 +189,11 @@ def run(R, log=print, now=None):
     if req("GET", "/fapi/v1/positionSide/dual").get("dualSidePosition"):
         X["error"] = "the account is in Hedge mode: switch Binance Futures to One-way mode (Settings > Position mode)"; X["at"] = stamp
         return {"actions": [], "changed": before != (X.get("error"), X.get("paused"))}
+    try: multi = req("GET", "/fapi/v1/multiAssetsMargin").get("multiAssetsMargin")
+    except IOError: multi = None                               # the server may not allow this check yet: not a reason to stop
+    if multi:
+        X["error"] = "the account is in Multi-Assets mode: switch Binance Futures to Single-Asset mode (Settings > Asset mode)"; X["at"] = stamp
+        return {"actions": [], "changed": before != (X.get("error"), X.get("paused"))}
     B = _blitz_open(R); live_ids = {_pid(p) for p in B}
 
     # 1) own positions: adopt a lost entry answer, keep them protected, exit with Blitz
@@ -175,9 +208,12 @@ def run(R, log=print, now=None):
             elif not amt: done.append(_book(X, sym, p, stamp, "filled and already closed by Binance")); continue
             else: continue                                       # still unknown: look again next run
         if amt == 0:
-            done.append(_book(X, sym, p, stamp, "closed by Binance (stop or target)")); cancel_all(sym); continue
+            how = "LIQUIDATED by Binance" if _liquidated(sym, p["t0ms"]) else "closed by Binance (stop or target)"
+            done.append(_book(X, sym, p, stamp, how)); cancel_all(sym); continue
         if p["pid"] in live_ids and not p.get("closing"):
-            if p.get("stopRef") and p.get("tgtRef"): continue      # open, protected, Blitz still holds it
+            lost = _verify(sym, p) if (p.get("stopRef") and p.get("tgtRef")) else []
+            if lost: done.append({"missingOnBinance": sym, "orders": lost})
+            if p.get("stopRef") and p.get("tgtRef"): continue      # open, protected (checked on Binance), Blitz still holds it
             done.append({"protect": sym, "result": _protect(sym, p, I)})
             if not p.get("closing"): continue
         try: px = _market(sym, "BUY" if amt < 0 else "SELL", min(abs(amt), p["qty"]), I["step"], reduce=True)    # close FIRST, then cancel
@@ -198,26 +234,26 @@ def run(R, log=print, now=None):
     # 3) entry: one at a time, and only on an account with NO open position at all
     for b in B:
         pid = _pid(b)
-        if X.get("paused") or X["pos"] or held or pid in X["skipped"] or pid in (X.get("copied") or []): continue
+        if X.get("paused") or X["pos"] or held or (pid in X["skipped"] and pid not in OWNER_FORCE) or pid in (X.get("copied") or []): continue
         sym = b["coin"] + "USDT"; sd = 1 if b["side"] == "LONG" else -1; why = None; I = info(sym); cid = _cid(pid)
         if not I or I.get("status") != "TRADING": why = "not tradable on Binance futures"
-        elif now - (int(b["t"]) + H) > MAX_AGE: why = "Blitz opened it more than 2 hours ago: not chased"
+        elif now - (int(b["t"]) + H) > MAX_AGE and pid not in OWNER_FORCE: why = "Blitz opened it more than 2 hours ago: not chased"
         elif _lookup(sym, cid) is not None: X["copied"] = (X.get("copied") or [])[-50:] + [pid]; continue      # Binance already has it: never twice
         lev = min(int(b.get("lev") or MAX_LEV), MAX_LEV); budget = min(float((b.get("cfg") or {}).get("_budget") or MAX_BUDGET), MAX_BUDGET)
         if not why:
             px = float(req("GET", "/fapi/v1/premiumIndex", signed=False, symbol=sym)["markPrice"])
             if sd * (px - b["target"]) >= 0: why = "the price already reached Blitz's target"
             elif sd * (px - b["stop"]) <= 0: why = "the price already reached Blitz's stop"
-            elif abs(px - b["stop"]) / px > LIQ_ROOM / lev: why = f"its stop is {abs(px - b['stop']) / px * 100:.1f}% away: at {lev}x the position would be liquidated first"
+            elif abs(px - b["stop"]) / px > min(LIQ_ROOM / (budget * lev), MAX_STOP): why = f"its stop is {abs(px - b['stop']) / px * 100:.1f}% away: too close to liquidation"
         if not why:
             qty, why = size(wallet, budget, lev, px, I)
             if not why and wallet * budget > avail * 0.98: why = f"not enough free margin (${avail:.2f})"
         if why:
             X["skipped"][pid] = {"at": stamp, "coin": b["coin"], "side": b["side"], "why": why}; done.append({"skip": sym, "why": why}); continue
         cancel_all(sym)                                          # leftovers of an earlier trade in this coin (close-only orders)
-        try: req("POST", "/fapi/v1/marginType", symbol=sym, marginType="ISOLATED")
+        try: req("POST", "/fapi/v1/marginType", symbol=sym, marginType="CROSSED")
         except IOError as e:
-            if "-4046" not in str(e): raise                     # -4046 = it is already isolated
+            if "-4046" not in str(e): raise                     # -4046 = it is already cross
         req("POST", "/fapi/v1/leverage", symbol=sym, leverage=lev)
         p = {"pid": pid, "cid": cid, "coin": b["coin"], "side": b["side"], "qty": qty, "fill": None, "lev": lev, "margin": round(wallet * budget, 4),
              "stop": b["stop"], "target": b["target"], "at": stamp, "t0ms": int(time.time() * 1000) - 1000, "paperEntry": b.get("entry"), "opening": True}
