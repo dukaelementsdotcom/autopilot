@@ -328,6 +328,8 @@ def step(mem, J, now_iso, log=print, problems=None):
                 else: _trade(J, B, R, Hd, AA, cfg, rows, S, RG, V, now_iso, newest, ctx, log)
     for _, AA, _cfg in accts: AA["lastT"] = max(AA["lastT"], newest)
     newly = _ledger_resolve(J, R, newest, Hd)
+    try: _early_marks(J, R, newest)                               # owner, Dec 9: calls decided before their 48 h (warning + dashboard only)
+    except Exception as e: (problems.append(f"early marks: {e}") if problems is not None else None)
     _shadow_resolve(J, R, newest); adapt(R)
     try: adapt2(R)                                                # Active Arbiter v2's own two-way adjustment (owner, Dec 9)
     except Exception as e: (problems.append(f"adapt2: {e}") if problems is not None else None)
@@ -479,13 +481,14 @@ V2_NOTE = ("Active Arbiter v2 (owner, Dec 9): (1) fresher odds: the calibration 
            "safety margin; (3) two-way live adjustment fed by every familiar candidate near break-even, judged against the odds it really "
            "trades on (bounded +/-8 points, 10 market moves); when calls hit less often than predicted the B bar (Blitz's entries) rises too; "
            "(4) break-even at the measured trading cost, but never below the assumed 0.25% until exit slippage and funding are measured; "
-           "plus the relaxed bar (grade B at break-even) the cautious Arbiter and Blitz already use, and a quick brake: a side whose last "
-           "8 market moves hit 5+ points below break-even and lost money is blocked until it recovers. The A bar never drops below break-even + 2 points.")
+           "plus the relaxed bar (grade B at break-even) the cautious Arbiter and Blitz already use. New shorts stop during a short-squeeze wave "
+           "(short liquidations 4x normal, 75%+ shorts) and in the 8 hours before a Fed decision. A warning (not a block) shows when a side's "
+           "last 8 market moves hit 5+ points below break-even. The A bar never drops below break-even + 2 points.")
 V2_MIN_MARGIN = 0.02          # grade A always needs at least 2 points above break-even
 V2_PROVEN_FACTOR = 0.5        # a side with a proven live record needs half the margin
 V2_ADAPT_MAX = 0.08           # the two-way live adjustment moves the margin by at most 8 points either way
 V2_FEE_HI = 0.006             # cost used: the assumed 0.25% or the measured one if higher (never lower: exit slippage and funding not yet measured)
-V2_BRAKE_MOVES, V2_BRAKE_GAP = 8, 0.05   # quick brake: the last 8 market moves of the calls v2 would take hit 5+ points below break-even and lost money -> side blocked
+V2_BRAKE_MOVES, V2_BRAKE_GAP = 8, 0.05   # quick-brake WARNING (dashboard only): the last 8 market moves of the calls v2 would take hit 5+ points below break-even and lost money
 V2_CFG = {"v2": True, "relaxedBar": True}
 
 def IG_recal(R, side, p, fast=False):
@@ -508,8 +511,10 @@ def _v2_side(R, J, rows, name, sd, REG):
     ov = ((R.get("override") or {}).get(name) or {}).get("live") is True
     proven = np.array([bool(((((R.get("regimeOverride") or {}).get(name) or {}).get(rg) or {}).get("live")) or ov) for rg in regs], bool)
     adj = float(((R.get("adapt2") or {}).get(name) or {}).get("marginAdj", 0.0))
-    brake = ((R.get("adapt2") or {}).get(name) or {}).get("brake")
-    if brake: blocked = np.ones(len(regs), bool)                # quick brake (review Dec 9): recent calls of this side are losing
+    if name == "short":                                          # owner, Dec 9: squeeze guard + Fed window (rm/squeeze.py) stop NEW shorts
+        from . import squeeze as SQ
+        blocked = blocked | SQ.blocked_shorts(R, J.t[rows])
+    # the quick brake (Dec 9) is a WARNING only: tested on 30 days, the calls it would have skipped earned as much as the ones it let through
     return {"blocked": blocked, "proven": proven & ~blocked, "mg": max(0.0, float(sd["margin"]) + adj), "adj": adj, "fee": v2_fee(R)}
 
 def adapt2(R):
@@ -532,11 +537,22 @@ def adapt2(R):
         adj = float(np.clip(pred - hit, -V2_ADAPT_MAX, V2_ADAPT_MAX))
         out[name] = {"marginAdj": round(adj, 3), "n": len(mv), "hit": round(hit, 3), "pred": round(pred, 3),
                      "why": f"{len(mv)} market moves: hit {hit:.0%} vs predicted {pred:.0%} -> margin {adj * 100:+.1f} pts"}
-        rec_ = _moves([x for x in sorted(rows_, key=lambda x: x["t"]) if x["prob"] >= x["be"]][-200:])[-V2_BRAKE_MOVES:]
-        if len(rec_) >= V2_BRAKE_MOVES:
+    for name in ("long", "short"):                               # quick-brake WARNING: complete results plus calls already decided early (target or stop touched)
+        seen2 = set(); ww = []
+        for x in (R.get("ledger") or [])[-3000:]:
+            if x["side"] != name or x.get("unf"): continue
+            y_, r_ = (x.get("y"), x.get("ret")) if x.get("y") is not None else (x.get("yE"), x.get("retE"))
+            if y_ is None or r_ is None: continue
+            p = IG_recal(R, name, float(x["prob"]), fast=True)
+            if p < x["be"]: continue
+            k = (x["coin"], x["t"] // (6 * H))
+            if k in seen2: continue
+            seen2.add(k); ww.append({"t": x["t"], "y": y_, "prob": p, "ret": r_, "be": x["be"]})
+        rec_ = _moves(sorted(ww, key=lambda x: x["t"])[-200:])[-V2_BRAKE_MOVES:]
+        if len(rec_) >= V2_BRAKE_MOVES and name in out:
             h8 = float(np.mean([m["y"] for m in rec_])); b8 = float(np.mean([m["be"] for m in rec_])); a8 = float(np.mean([m["ret"] for m in rec_]))
             if h8 < b8 - V2_BRAKE_GAP and a8 < 0:
-                out[name]["brake"] = True; out[name]["why"] += f"; QUICK BRAKE: last {V2_BRAKE_MOVES} market moves hit {h8:.0%} vs break-even {b8:.0%}, avg {a8 * 100:+.2f}%: side blocked"
+                out[name]["warning"] = f"last {V2_BRAKE_MOVES} market moves of the calls it would take hit {h8:.0%} vs break-even {b8:.0%}, avg {a8 * 100:+.2f}% (warning only; trading continues)"
     R["adapt2"] = out
     return out
 
@@ -1305,6 +1321,27 @@ def _ledger_resolve(J, R, newest, Hd=None):
     R["calibration"] = {"recorded": len(L), "scored": len(done), "bands": bands, "bySide": _bands_by(done, "side"), "byRegime": _bands_by(done, "reg")}
     R["review"] = review(done)
     return newly
+
+def _early_marks(J, R, newest):
+    """owner, Dec 9: a call whose target or stop has ALREADY been touched is decided; mark it now (yE / retE / tE) instead of waiting
+    for the 48 h window. Only the warning and the dashboard read these marks: early results lean toward wins (the +2% target is
+    closer than the ~4% stop), so the margins and calibrations keep using complete 48 h results."""
+    todo = [x for x in R.get("ledger") or [] if "y" not in x and "yE" not in x and x["t"] + H <= newest]
+    if not todo: return
+    recent = np.flatnonzero(J.t >= min(x["t"] for x in todo)); by = {}                 # one pass over the panel: the last ~50 hours, per coin
+    for c in {x["coin"] for x in todo}:
+        m = recent[J.coin[recent] == c]; by[c] = m[np.argsort(J.t[m])]
+    for x in todo:
+        m = by.get(x["coin"]); 
+        if m is None or not len(m): continue
+        m = m[(J.t[m] >= x["t"]) & (J.t[m] <= min(newest, x["t"] + HORIZON * H - H))]
+        if not len(m) or int(J.t[m[0]]) != x["t"]: continue
+        e = J.O[m[0]]; sdn = 1 if x["side"] == "long" else -1
+        tg = e * (1 + sdn * TARGET); st = e * (1 - sdn * x["stop"])
+        for k in m:
+            hs = (J.L[k] <= st) if sdn > 0 else (J.H[k] >= st); ht = (J.H[k] >= tg) if sdn > 0 else (J.L[k] <= tg)
+            if hs or ht:                                         # the stop is checked first within an hour (as in barrier)
+                x["yE"] = 0 if hs else 1; x["retE"] = round((-x["stop"] if hs else TARGET) - C.FEE, 4); x["tE"] = int(J.t[k]) + H; break
 
 def _bands_by(done, key):
     out = {}

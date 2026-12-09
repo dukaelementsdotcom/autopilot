@@ -1,6 +1,6 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-09 17:10 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-09 18:00 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 ## What Volvox is
@@ -31,7 +31,7 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 - The Arbiter should take calculated, informed risks: usually win, sometimes lose. Not shy.
 - Never print secrets. Plain English to the owner (he is not a programmer; Ethiopia, Nairobi time UTC+3).
 
-## Built Dec 8-9 (all pushed to main, 150 tests pass)
+## Built Dec 8-9 (all pushed to main, 155 tests pass)
 - Full audit (`docs_audit/FULL_AUDIT_2026-12-08.md`), AWS recovery, relay key fingerprint, server check workflow.
 - Realistic costs: `config.FEE` 0.25% round trip; measured slippage (`rm/costs.py`); 16 champion rules paused by the cost check.
 - Contestant reviews (Dec 8 and Dec 9): 59 retired (records kept, `challengers.PARKED`), 17 racing: active, alloc, blitz, kelly, guard,
@@ -101,6 +101,12 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   at Blitz's time limit on time, follows a moved stop/target, cross margin (owner), stop/target verified on Binance every run.
   Owner decisions Dec 9: keep the session time limit (max 8 h in practice; revisit at ~150 Blitz trades); limit-order TARGET exit approved
   in principle (not built yet: needs server allow-list + review); entries stay market orders.
+- **Squeeze guard + Fed window (Dec 9 evening, `rm/squeeze.py`)**: v2 opens no NEW shorts while market-wide short liquidations of
+  the last 3 complete hours are >= 4x normal with >= 75% shorts, or within 8 h before a Fed RATE DECISION. Quick brake is now a WARNING
+  (tested: it did not help). Early marks (yE: target/stop already touched) feed only that warning. Evidence is modest: squeeze ~1 point
+  per trade on 30 days (fair test), Fed window 21% vs 8% stop-outs. Neither rule would have stopped the Dec 9 HBAR short (waves 1.8-3.9x;
+  entry 9.7 h before the Fed) - thresholds deliberately NOT tuned to one trade. HBAR study (Dec 9): three short-squeeze waves
+  ($13.6M/$14.5M/$19.3M short liquidations 07/10/12 UTC), BTC +2% on 4x volume at 12:30, crowded negative funding, bid-heavy book.
 - Data fixes: Tron USDT address was mistyped, EOS delisted-coin error, ETF flows parked, AI weekly planner knows retired ideas + free-only.
 
 ## Open items (in priority order)

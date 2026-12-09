@@ -315,7 +315,14 @@ def run(budget=None, log=print):
     from . import regime_vote, blitz, wide, demo
     rv = safe("dynamic regime voting", regime_vote.compute, P, log=log)
     if rv: mem["regimeVotes"] = rv
+    from . import squeeze                                   # owner, Dec 9: squeeze guard + Fed window, read before any new entry
+    safe("squeeze guard", squeeze.update, mem.setdefault("referee", {}), log=log)
     safe("referee account", referee.step, mem, J, now_iso(), log=log)
+    def _sq_retest():
+        sq = mem["referee"].get("squeeze") or {}; rec = sq.get("record") or {}
+        if not rec.get("at") or (dt.datetime.utcnow() - dt.datetime.strptime(rec["at"], "%Y-%m-%d %H:%M")).days >= 30:
+            squeeze.retest(mem["referee"], [x for x in mem["referee"].get("ledger") or [] if x.get("y") is not None], log=log)
+    safe("squeeze guard monthly re-test", _sq_retest)
     safe("blitz lab", blitz.step, mem, J, now_iso(), log=log)
     safe("blitz lab graduation", risklab.graduation, mem, mem.setdefault("referee", {}), log=log)
     safe("wider-universe contestant", wide.step, mem, J, now_iso(), blocks, log=log)

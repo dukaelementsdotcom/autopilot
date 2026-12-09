@@ -60,3 +60,13 @@
   history=True); 3-day bootstrap blocks; re-ask after a decline only for a new brain; study failures recorded. Tests 150/150.
 - Effect at push time (owner informed and chose "push with the brake on"): longs blocked (live record), shorts' quick brake tripped
   (last 8 moves 56% vs 68% break-even, -0.74%) -> the Active Arbiter, Blitz and the real copy open no new trades until shorts recover.
+
+## 2026-12-09 (evening) · v2 brake -> warning; squeeze guard + Fed window; early marks (owner: "go ahead" after the HBAR study)
+- Why: tested on history first (owner asked): the quick brake's skipped calls earned as much as the taken ones (+0.63-0.68%) -> warning
+  only; shorts after a short-squeeze wave and before Fed decisions did worse -> no NEW v2 shorts then; early marks -> faster warning.
+- Reviewer: Opus 5.5 (tier-3 substitute), read-only. No critical findings; the guard cannot open, close or resize anything.
+- Found: M1 the squeeze evidence overlapped the squeeze hour itself (fair lag-1: -0.35% vs +0.64%, ~1 point, not ~2); M2 a failed update
+  left an old wave blocking forever; M3 FOMC minutes/speeches also opened the Fed window; L1 the "monthly" re-test ran hourly on all
+  history; L2 recorder gaps filled with 0; L3 dashboard nulls. yE never reaches margins/calibration (checked).
+- Changed the change: yes - fair re-test (wave of hour t-1), state reset first + ignored when older than 2 h, rate decisions only,
+  record kept between runs and limited to 30 days, dashboard nulls. L2 left as is (borderline). Tests 155/155.

@@ -116,7 +116,7 @@ def test_gates_test_judges_only_the_removed_calls():
     E = _paths(up_first=0.0, gated_share=0.5)                                  # every call goes straight against: removed calls lose
     assert not AT.gates_test(E, 0.002)["proven"]
 
-def test_live_underperformance_raises_blitz_b_bar_and_brake_blocks(monkeypatch):
+def test_live_underperformance_raises_blitz_b_bar(monkeypatch):
     monkeypatch.setattr(RF, "stop_pct", lambda d: np.full(len(np.atleast_1d(d)), 0.04))
     J, B, S, rows = _stub([0.50, 0.715, 0.78, 0.95]); cfg = CH.cfg_of({"chal": {"active": {"change": {"active": True}}}}, "active")
     R = {"override": {"short": {"live": True}}, "adapt2": {"short": {"marginAdj": 0.05}}}
@@ -124,19 +124,73 @@ def test_live_underperformance_raises_blitz_b_bar_and_brake_blocks(monkeypatch):
     assert g[1] is None and g[3] is not None                                   # 0.715 < break-even 0.708 + 0.05: the B bar rose
     R["adapt2"]["short"]["marginAdj"] = -0.08
     assert RF._cands(J, B, R, None, cfg, rows, S, {})["short"]["grade"][0] is None          # a relaxation never lowers B below break-even
-    R["adapt2"]["short"]["brake"] = True
-    assert all(x is None for x in RF._cands(J, B, R, None, cfg, rows, S, {})["short"]["grade"])
+    R["adapt2"]["short"]["warning"] = "x"; R["adapt2"]["short"]["brake"] = True              # the brake is a warning only now
+    assert RF._cands(J, B, R, None, cfg, rows, S, {})["short"]["grade"][3] is not None
 
-def test_quick_brake_trips_on_recent_losing_moves(monkeypatch):
+def test_brake_warning_uses_early_marks(monkeypatch):
     monkeypatch.setattr(C, "STATE_DIR", "/tmp/no-such-state")
-    L = ledger(hit_short=0.85)
-    t_last = max(x["t"] for x in L)
-    for k in range(12):                                                        # then 12 market moves of short calls that all lose
-        L.append({"t": t_last + (k + 1) * 6 * H, "coin": "Z", "side": "short", "prob": 0.80, "y": 0, "ret": -0.04, "be": 0.66, "need": 0.79, "unf": False, "stop": 0.04})
-    R = {"ledger": L}; RF.adapt2(R); assert R["adapt2"]["short"].get("brake")
-    R = {"ledger": ledger(hit_short=0.85)}; RF.adapt2(R); assert not R["adapt2"]["short"].get("brake")
+    L = ledger(hit_short=0.85); t_last = max(x["t"] for x in L)
+    for k in range(12):                                                        # 12 market moves of short calls already stopped out (decided early)
+        L.append({"t": t_last + (k + 1) * 6 * H, "coin": "Z", "side": "short", "prob": 0.80, "yE": 0, "retE": -0.0425, "be": 0.66, "need": 0.79, "unf": False, "stop": 0.04})
+    R = {"ledger": L}; RF.adapt2(R); assert "warning only" in R["adapt2"]["short"].get("warning", "")
+    assert R["adapt2"]["short"]["n"] == RF.adapt2({"ledger": ledger(hit_short=0.85)})["short"]["n"]      # early marks never feed the margin
 
+def test_early_marks_decide_touched_calls_only():
+    t = np.array([T0 + k * H for k in range(6)]); n = len(t)
+    J = types.SimpleNamespace(coin=np.array(["A"] * n), t=t, O=np.full(n, 100.0), H=np.array([100.5, 100.5, 101, 101, 101, 101.]), L=np.array([99.5, 99.5, 97.9, 99, 99, 99.]))
+    R = {"ledger": [{"t": T0, "coin": "A", "side": "short", "stop": 0.04}, {"t": T0, "coin": "A", "side": "long", "stop": 0.04}]}
+    RF._early_marks(J, R, int(t[-1]))
+    s_, l_ = R["ledger"]
+    assert s_["yE"] == 1 and s_["tE"] == T0 + 3 * H and "yE" not in l_ and "y" not in s_     # short reached -2% at hour 2; the long touched nothing
 def test_studies_grade_history_without_live_state():
     from rm import shorts
     R = {"chal": {"active": {"change": {"active": True}}}}
     h = shorts._entry_cfg(R, history=True); assert not h.get("v2") and h.get("relaxedBar") and h.get("active")
+
+# ── squeeze guard and Fed window ───────────────────────────────────────────────────────────────────────────────────────
+def _liq(n_h=24 * 10, spike_at=None, spike=12.0, share=0.9):
+    import pandas as pd
+    rows = []; rng = np.random.default_rng(4)
+    for k in range(n_h):
+        t = T0 + k * H; L_, S_ = rng.uniform(0.8, 1.2) * 1e6, rng.uniform(0.8, 1.2) * 1e6
+        if spike_at is not None and spike_at <= k < spike_at + 1: S_ = spike * 3e6 * share; L_ = spike * 3e6 * (1 - share)
+        rows.append({"coin": "BTC", "t": t, "liqL": L_, "liqS": S_})
+    return pd.DataFrame(rows)
+
+def test_squeeze_wave_rule_and_no_lookahead(tmp_path, monkeypatch):
+    from rm import squeeze as SQ
+    monkeypatch.setattr(C, "STATE_DIR", str(tmp_path)); (tmp_path / "collect").mkdir()
+    k = 24 * 9; _liq(spike_at=k).to_parquet(tmp_path / "collect" / "rec_liq.parquet")
+    R = {}; SQ.update(R, now=T0 + k * H + H - 60); assert not R["squeeze"]["wave"]          # the spike hour is not complete yet
+    SQ.update(R, now=T0 + k * H + H + 60); assert R["squeeze"]["wave"] and R["squeeze"]["liqx"] >= 4
+    R["squeeze"]["atT"] = int(__import__("time").time())                       # (the test clock is in the past; the state is fresh)
+    assert SQ.blocked_shorts(R, np.array([T0 + k * H])).all()
+    R["squeeze"]["atT"] -= 3 * H; assert not SQ.blocked_shorts(R, np.array([T0 + k * H])).any()      # a state not refreshed (failed update) never keeps blocking
+    _liq(spike_at=k).iloc[:0].to_parquet(tmp_path / "collect" / "rec_liq.parquet"); R["squeeze"]["wave"] = True
+    SQ.update(R, now=T0 + k * H + H + 60); assert not R["squeeze"]["wave"]                             # empty record: no wave (no crash)
+    _liq(spike_at=k, share=0.5).to_parquet(tmp_path / "collect" / "rec_liq.parquet")         # big but two-sided: not a squeeze
+    SQ.update(R, now=T0 + k * H + H + 60); assert not R["squeeze"]["wave"]
+    L = _liq(spike_at=k); L[L.t <= T0 + k * H].to_parquet(tmp_path / "collect" / "rec_liq.parquet")     # the record stops at the spike hour
+    SQ.update(R, now=T0 + k * H + 10 * H); assert "old" in R["squeeze"].get("note", "") and not R["squeeze"]["wave"]     # stale: guard off, said so
+
+def test_fed_window_blocks_only_the_8_hours_before():
+    from rm import squeeze as SQ
+    T = T0 + 100 * H; R = {"squeeze": {"wave": False, "fed": [T], "atT": int(__import__("time").time())}}
+    rows = np.array([T - 10 * H, T - 8 * H - H, T - 3 * H, T - H, T])                         # entry = row + 1 h
+    assert list(SQ.blocked_shorts(R, rows)) == [False, True, True, False, False]
+
+def test_v2_blocks_new_shorts_in_a_squeeze_only(monkeypatch):
+    monkeypatch.setattr(RF, "stop_pct", lambda d: np.full(len(np.atleast_1d(d)), 0.04))
+    J, B, S, rows = _stub([0.50, 0.715, 0.78, 0.95]); cfg = CH.cfg_of({"chal": {"active": {"change": {"active": True}}}}, "active")
+    R = {"override": {"short": {"live": True}}, "squeeze": {"wave": True, "fed": [], "atT": int(__import__("time").time())}}
+    assert all(x is None for x in RF._cands(J, B, R, None, cfg, rows, S, {})["short"]["grade"])
+    assert RF._cands(J, B, R, None, CH.cfg_of({}, "champion"), rows, S, {})["short"]["grade"][3] is not None     # the cautious Arbiter is not touched
+
+def test_fed_window_uses_rate_decisions_only(tmp_path, monkeypatch):
+    import pandas as pd
+    from rm import squeeze as SQ
+    monkeypatch.setattr(C, "STATE_DIR", str(tmp_path)); (tmp_path / "collect").mkdir()
+    now = T0 + 10 * H
+    pd.DataFrame([{"t": now + 5 * H, "kind": "fomc", "name": "FOMC Meeting Minutes"}, {"t": now + 30 * H, "kind": "fomc", "name": "Fed rate decision"},
+                  {"t": now + 6 * H, "kind": "jobs", "name": "Nonfarm Payrolls"}]).to_parquet(tmp_path / "collect" / "events.parquet")
+    R = {}; SQ.update(R, now=now); assert R["squeeze"]["fed"] == [now + 30 * H]
