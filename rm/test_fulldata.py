@@ -150,3 +150,10 @@ if __name__ == "__main__":
     for n, f in sorted(globals().items()):
         if n.startswith("test_"): f(); print("ok", n)
     print("all full-data tests passed")
+
+def test_timing_voice():
+    import pandas as pd
+    t = pd.Timestamp("2026-12-07 13:00", tz="UTC").value // 10**9            # a Monday, 13:00 UTC
+    P = pd.DataFrame({"t": [t], "coin": ["BTC"]}); FD.add_timing(P)
+    assert abs(P.tod_sin[0] - np.sin(2 * np.pi * 13 / 24)) < 1e-6 and abs(P.dow_sin[0]) < 1e-6 and abs(P.dow_cos[0] - 1) < 1e-6
+    assert "timing" in FD.groups(P)

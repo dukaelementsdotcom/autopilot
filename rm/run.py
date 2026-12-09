@@ -165,7 +165,7 @@ def run(budget=None, log=print):
             fp = J.fingerprint(t["h"])
             twin = next((no for f, no in seen if len(fp & f) / max(1, min(len(fp), len(f))) > 0.6), None)
             if twin is not None: t["status"] = "twin"; t["twinOf"] = twin; continue
-            if t["status"] != "validated": continue
+            if t["status"] != "validated" or t.get("provedAt"): continue          # proved rules (invent-only mode) are done
             if t.get("waitHold") and t.get("hold") and time.time() - (t.get("holdChk") or 0) < 20 * 3600: continue   # Dec 9: a rule waiting for more final-exam trades is re-examined once a day, not every hour (this step took 9 of the run's 21 minutes)
             hs = J.holdout(t["h"]); t["hold"] = hs; t["holdChk"] = time.time()
             min_h = {"event": C.MIN_HOLD_TRADES, "pair": 5, "carry": 20}.get(t["h"]["kind"], 12)
@@ -178,6 +178,8 @@ def run(budget=None, log=print):
                     weakest = min(cands_, key=lambda kt: (kt[1]["hold"].get("t") or 0))
                     if (hs.get("t") or 0) <= (weakest[1]["hold"].get("t") or 0): ready = False
                 else: ready = False
+            if ready and C.RULES_INVENT_ONLY:          # owner's call delegated, Dec 9: no new champion rules; a passing rule only proves its invented measurements
+                t["status"] = "validated"; t["provedAt"] = now_iso(); t.pop("waitHold", None); continue
             if ready:
                 if weakest is not None:
                     weakest[1]["status"] = "validated"; weakest[1]["demotedAt"] = now_iso(); weakest[1]["demotedBy"] = k; weakest[1].pop("no", None); events.append(("demoted", weakest[0])); champs -= 1
@@ -194,6 +196,7 @@ def run(budget=None, log=print):
     if time.time() - t0 < 32 * 60: safe("market climate model", climate.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))     # owner, Dec 9: next 1-7 days, up/sideways/down and calm/wild
     clim_cols = safe("climate voice for the full-data Arbiter", climate.inject, J, mem.get("referee")) or []     # only proven horizons, only unseen-day forecasts
     if clim_cols: log(f"   climate: {len(clim_cols)} forecast columns join the full-data Arbiter")
+    safe("timing voice", fulldata.add_timing, J.P)
     if time.time() - t0 < 32 * 60: safe("full-data Arbiter", fulldata.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))     # owner, Dec 8: one shadow contestant on every collected source
     log("── 3/6 promotions"); safe("promotions", promote); safe("twin check", dedupe, mem, J, log)
 

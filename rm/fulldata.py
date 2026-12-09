@@ -30,6 +30,13 @@ NAME = "full-data"
 PURGE_H = 48                                  # = referee.HORIZON: no label may reach across a split
 SHIFT = {"macro": 24, "onchain": 24, "regime": 1}     # extra hours before a group is known (FRED / Coin Metrics publish after their date; p_mtrend uses the same hour's close)
 SINGLE = {"regime": ["p_mtrend"]}
+TIMING = ("tod_sin", "tod_cos", "dow_sin", "dow_cos")
+def add_timing(P):
+    """hour of day and day of week as smooth circles (23:00 sits next to 00:00); known at every hour, no look-ahead"""
+    h = (P.t.values // 3600) % 24; d = (P.t.values // 86400 + 3) % 7          # 1970-01-01 was a Thursday -> Monday = 0
+    for k, v in (("tod_sin", np.sin(2 * np.pi * h / 24)), ("tod_cos", np.cos(2 * np.pi * h / 24)), ("dow_sin", np.sin(2 * np.pi * d / 7)), ("dow_cos", np.cos(2 * np.pi * d / 7))):
+        P[k] = v.astype(np.float32)
+    return list(TIMING)
 MIN_D, D_POOL, D_CAP, V_CAP, X_CAP = 20000, 200000, 80000, 50000, 40000
 CS = (0.003, 0.01, 0.03, 0.1, 0.5)            # combiner strengths tried (small = strong shrinkage)
 MERGE_CORR = 0.85; LEAK_CORR = 0.25
@@ -88,6 +95,7 @@ def groups(P, B=None):
         if cols: out[n] = {"cols": cols, "shift": SHIFT.get(n, 0)}; taken.update(cols)
     for n, w in W.WITNESSES.items(): add(n, w["cols"])
     for n, cols in SINGLE.items(): add(n, cols)
+    add("timing", list(TIMING))      # owner, Dec 9: the closed-trade lessons (London session best, Asia weakest) become a voice: hour of day and weekday
     add("climate", [c for c in P.columns if c.startswith(("w_clim_", "w_climm_"))])     # owner, Dec 9: the market climate model's unseen-day forecasts (only when proven; rm/climate.inject)
     extra = {}
     for c in P.columns:                                      # no islands: any other w_* / e_* measurement joins a group by its prefix

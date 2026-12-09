@@ -135,6 +135,7 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 </section>
 
 <section data-tab="rules">
+<div class="card" style="border-left:4px solid var(--warn);margin-bottom:12px"><b>New role (Dec 9):</b> the rule search now works only to prove new measurements for the Arbiter (the "invented" evidence). It no longer creates champion rules: in a month, 9 of the 11 champions made no live trade and the other 2 lost. The champions below finish their records and leave when they stop earning.</div>
 <h2>Signals now</h2><p class="help">Entries fired by the champion rules. These are the rules' signals, not the Arbiter's decisions.</p><div id="signals"></div>
 <h2>Champions</h2><p class="help">Rules that passed every exam. They are paper-traded and must keep earning to stay.</p><div id="champs"></div>
 <h2>Waiting for the final exam</h2><p class="help">Passed the first two exams; they still need to pass the newest ⟦HOLDM⟧ months.</p><div id="val"></div>
