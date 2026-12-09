@@ -217,6 +217,9 @@ def run(R, log=print, now=None):
         if b is not None and not p.get("closing") and not p.get("timeUp") and (abs(b["stop"] - p["stop"]) > 1e-12 or abs(b["target"] - p["target"]) > 1e-12):
             if cancel_all(sym):                                  # Blitz moved its stop or target: the real orders follow
                 p["stop"], p["target"] = b["stop"], b["target"]; p.pop("stopRef", None); p.pop("tgtRef", None); done.append({"follow": sym, "stop": p["stop"], "target": p["target"]})
+        if not p.get("fill") and p.get("cid"):                    # fill price still unknown (answer came early): read it once more
+            try: p["fill"] = float((_lookup(sym, p["cid"]) or {}).get("avgPrice") or 0) or None
+            except IOError: pass
         if p["pid"] in live_ids and not p.get("closing") and not p.get("timeUp"):
             lost = _verify(sym, p) if (p.get("stopRef") and p.get("tgtRef")) else []
             if lost: done.append({"missingOnBinance": sym, "orders": lost})
@@ -270,6 +273,9 @@ def run(R, log=print, now=None):
         except IOError as e:
             p["error"] = "entry answer lost, checked on Binance next run: " + str(e)[:120]; done.append({"open": sym, "unknown": True}); break
         p.pop("opening")
+        if not p["fill"]:                                        # Binance's answer may come before the average price is known: read it from the order
+            try: p["fill"] = float((_lookup(sym, cid) or {}).get("avgPrice") or 0) or None
+            except IOError: pass
         r = _protect(sym, p, I); done.append({"open": sym, "side": b["side"], "qty": qty, "fill": p["fill"], "protect": r})
         if p.get("closing"):
             try: _market(sym, "SELL" if sd > 0 else "BUY", qty, I["step"], reduce=True)
