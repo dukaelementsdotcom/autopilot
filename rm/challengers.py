@@ -18,7 +18,7 @@ H = 3600
 MIN_BETS = 40
 HEADS_PATH = lambda: f"{C.DATA_DIR}/models/heads.joblib"
 
-CHAMP = {"shape": "fixed", "pace": "daily1", "risk": "plain", "size": "fixed", "odds": "weekly", "shock": False, "doubt": False, "cointrust": False, "rules": False, "alloc": False, "lowbar": False, "lock": False, "curious": False, "curiousSide": False, "spec": None, "trend": "v1", "statebar": False, "gate": False, "bestofday": False, "timestop": False, "weekpace": False, "gate2": None, "tide": False, "noregime": False, "onlySide": None, "active": False}
+CHAMP = {"shape": "fixed", "pace": "daily1", "risk": "plain", "size": "fixed", "odds": "weekly", "shock": False, "doubt": False, "cointrust": False, "rules": False, "alloc": False, "lowbar": False, "lock": False, "curious": False, "curiousSide": False, "spec": None, "trend": "v1", "statebar": False, "gate": False, "bestofday": False, "timestop": False, "weekpace": False, "gate2": None, "tide": False, "noregime": False, "onlySide": None, "active": False, "climate": False}
 
 def registry(B=None):
     """name -> (the one change, plain-English description, kind)"""
@@ -60,6 +60,7 @@ def registry(B=None):
     reg["lock"] = ({"lock": True}, "Profit lock: once a trade is well on its way the stop goes to break-even, and after the first target it always keeps at least half of the best open profit", "policy")
     reg["curious"] = ({"curious": True}, "Curious: unfamiliar situations are grouped by kind; a kind with a proven live record becomes tradable (its own witness)", "policy")
     reg["curious-side"] = ({"curiousSide": True}, "Curious, coarse: unfamiliar calls grouped only by side and market state; a group becomes tradable once it is right well above break-even over 20+ separate 6-hour market moves (live Nov 16: unfamiliar shorts 82/89 right, but only 15 moves in one falling week)", "policy")
+    reg["climate-side"] = ({"climate": True}, "Climate side switch (owner, Dec 9): the Arbiter unchanged, except the market climate model decides which side may trade (longs when the 3-day forecast leans up by 5+ points, shorts when it leans down) instead of the slow live-record side gate. Until the 3-day forecast is proven on unseen days it trades exactly like the Arbiter", "policy")
     reg["alloc"] = ({"alloc": True}, "Daily-goal allocator: one budget per opportunity (up to 30% margin, 6% risk), all-in on one strong setup or split across 2-4 coins that are NOT the same bet; judged on account growth", "policy")
     reg["noregime"] = ({"noregime": True}, "Trades through every market state: ignores the per-state on/off switch (e.g. shorts off in falling-and-wild) and uses only the side's exams and overall live record; tests whether that switch is too strict (live Nov 20: shorts off in falling-and-wild on 10 calls, 63% vs 68% needed; no trades for 5 days)", "policy")
     reg["active"] = ({"active": True}, "The active Arbiter (owner, Nov 25): the same brain and exits, but no one-trade-a-day cap: total margin in use stays within 30% of the account, split over trades of up to 10% each; trades both sides in every market state (the state is recorded on each trade); grade B allowed all day. Judged on live results by market state; the cautious Arbiter keeps running as the reference", "policy")
