@@ -18,7 +18,7 @@ H = 3600
 MIN_BETS = 40
 HEADS_PATH = lambda: f"{C.DATA_DIR}/models/heads.joblib"
 
-CHAMP = {"shape": "fixed", "pace": "daily1", "risk": "plain", "size": "fixed", "odds": "weekly", "shock": False, "doubt": False, "cointrust": False, "rules": False, "alloc": False, "lowbar": False, "lock": False, "curious": False, "curiousSide": False, "spec": None, "trend": "v1", "statebar": False, "gate": False, "bestofday": False, "timestop": False, "weekpace": False, "gate2": None, "tide": False, "noregime": False, "onlySide": None, "active": False, "climate": False}
+CHAMP = {"shape": "fixed", "pace": "daily1", "risk": "plain", "size": "fixed", "odds": "weekly", "shock": False, "doubt": False, "cointrust": False, "rules": False, "alloc": False, "lowbar": False, "lock": False, "curious": False, "curiousSide": False, "spec": None, "trend": "v1", "statebar": False, "gate": False, "bestofday": False, "timestop": False, "weekpace": False, "gate2": None, "tide": False, "noregime": False, "onlySide": None, "active": False, "climate": False, "events": False}
 
 def registry(B=None):
     """name -> (the one change, plain-English description, kind)"""
@@ -60,6 +60,7 @@ def registry(B=None):
     reg["lock"] = ({"lock": True}, "Profit lock: once a trade is well on its way the stop goes to break-even, and after the first target it always keeps at least half of the best open profit", "policy")
     reg["curious"] = ({"curious": True}, "Curious: unfamiliar situations are grouped by kind; a kind with a proven live record becomes tradable (its own witness)", "policy")
     reg["curious-side"] = ({"curiousSide": True}, "Curious, coarse: unfamiliar calls grouped only by side and market state; a group becomes tradable once it is right well above break-even over 20+ separate 6-hour market moves (live Nov 16: unfamiliar shorts 82/89 right, but only 15 moves in one falling week)", "policy")
+    reg["events-aware"] = ({"active": True, "events": True}, "Events-aware Active Arbiter (owner, Dec 9): the Active Arbiter, but every trade near a scheduled market mover (Fed decision, CPI, jobs report, big-tech earnings ...) is sized to that event's LEARNED extra volatility (size x 1/sqrt(multiplier)), so the expected dollar swing stays the same. It keeps trading through events, sized for them, instead of avoiding them or being surprised", "policy")
     reg["climate-side"] = ({"climate": True}, "Climate side switch (owner, Dec 9): the Arbiter unchanged, except the market climate model decides which side may trade (longs when the 3-day forecast leans up by 5+ points, shorts when it leans down) instead of the slow live-record side gate. Until the 3-day forecast is proven on unseen days it trades exactly like the Arbiter", "policy")
     reg["alloc"] = ({"alloc": True}, "Daily-goal allocator: one budget per opportunity (up to 30% margin, 6% risk), all-in on one strong setup or split across 2-4 coins that are NOT the same bet; judged on account growth", "policy")
     reg["noregime"] = ({"noregime": True}, "Trades through every market state: ignores the per-state on/off switch (e.g. shorts off in falling-and-wild) and uses only the side's exams and overall live record; tests whether that switch is too strict (live Nov 20: shorts off in falling-and-wild on 10 calls, 63% vs 68% needed; no trades for 5 days)", "policy")

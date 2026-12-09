@@ -88,6 +88,12 @@ def promises(mem, J):
         out.append({"source": "Deribit options: 25-delta skew, IV term structure, dealer gamma (BTC/ETH)", "user": "the January bull-market build (storage only until then)",
                     "status": "on track" if time.time() - lt < 4 * H else "BROKEN", "detail": f"{days_:.0f} days recorded, newest {_ago(lt)}" if time.time() - lt < 4 * H else f"the recording stopped (newest {_ago(lt)})"})
     except Exception: pass
+    ev = R.get("events") or {}                  # owner, Dec 9: scheduled market movers (Fed, US data, big-tech earnings, big IPOs)
+    ce = ((mem.get("collect") or {}).get("events") or {}) if isinstance(mem, dict) else {}
+    out.append({"source": "Scheduled market movers (Fed, CPI, jobs, big-tech earnings, $1B+ IPOs)", "user": "market climate model + full-data Arbiter + events-aware contestant",
+                "status": "in use" if ev.get("impact") else ("BROKEN" if ce.get("error") else "on track"),
+                "detail": (f"{ev.get('stored', ce.get('stored', 0))} events stored since {ev.get('historyFrom', '?')}; weights learned for {len(ev.get('impact') or {})} kinds" if ev.get("impact")
+                           else f"filling the history ({ce.get('stored', 0)} events so far){'; ' + str(ce.get('error')) if ce.get('error') else ''}")})
     cl = R.get("climate") or {}                 # owner, Dec 9: the market climate model (next 1-7 days); feeds the full-data Arbiter only once proven
     if cl:
         try:

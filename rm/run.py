@@ -122,6 +122,8 @@ def run(budget=None, log=print):
     mem["collect"] = safe("collectors (recorder, macro, on-chain, whales, news)", collect.run, log=log) or {}
     from . import stables
     mem["collect"]["stables"] = safe("stablecoin supply + mints (DefiLlama, Etherscan, TronGrid)", stables.update, log=log) or {"error": "stablecoin collector failed"}     # owner, Dec 8: <= 25 s budget
+    from . import events as _ev
+    mem["collect"]["events"] = safe("scheduled events (Fed, US data, big-tech earnings, big IPOs)", _ev.collect, log=log) or {"error": "event collector failed"}     # owner, Dec 9
     mem["live"] = {"at": now_iso(), **{k: v for k, v in live.items() if k != "errors"}, "errors": len(live.get("errors", {}))}
     blocks = mem.setdefault("blocks", [])
     for b in blocks: DESC[b["id"]] = f"invented measurement '{b.get('name') or b['id']}' = {b['expr']}"
@@ -194,7 +196,10 @@ def run(budget=None, log=print):
     if time.time() - t0 < 26 * 60: safe("risk search (sizing and exits)", risklab.maybe_run, J, mem, log=log, time_left=40 * 60 - (time.time() - t0))     # owner, Dec 9: weekly, after the brain's retrain
     if time.time() - t0 < 30 * 60: safe("shape models", referee.maybe_fit_heads, J, mem, log=log, time_left=50 * 60 - (time.time() - t0))
     if time.time() - t0 < 30 * 60: safe("new witnesses", witnesses.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))
-    from . import climate
+    from . import climate, events
+    ev_cols = safe("scheduled events for the models", events.add_features, J.P) or []
+    if ev_cols: log(f"   events: {len(ev_cols)} calendar columns (hours to / since the Fed, CPI, jobs, big-tech earnings ...)")
+    safe("event weights (learned)", events.maybe_study, J, mem, log=log)
     if time.time() - t0 < 32 * 60: safe("market climate model", climate.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))     # owner, Dec 9: next 1-7 days, up/sideways/down and calm/wild
     clim_cols = safe("climate voice for the full-data Arbiter", climate.inject, J, mem.get("referee")) or []     # only proven horizons, only unseen-day forecasts
     if clim_cols: log(f"   climate: {len(clim_cols)} forecast columns join the full-data Arbiter")

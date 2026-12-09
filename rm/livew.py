@@ -315,7 +315,7 @@ def prob_rows(m, side, J, rows, base):
 # its z-score against its own recent past, shifted one hour later - or one day + one hour for daily tables - so nothing is known
 # early), recorded until its warm-up is over, then trained and entered exactly like the recorder / whales / news witnesses.
 import re
-KNOWN_COLLECT = {"rec_depth.parquet", "rec_funding.parquet", "rec_liq.parquet", "rec_depth_x.parquet", "rec_liq_x.parquet", "hl_whales.parquet", "poly.parquet",     # owner, Dec 8: poly has its own witness (poly_features); the recorder's cross-venue tables belong to the recorder witness
+KNOWN_COLLECT = {"events.parquet", "rec_depth.parquet", "rec_funding.parquet", "rec_liq.parquet", "rec_depth_x.parquet", "rec_liq_x.parquet", "hl_whales.parquet", "poly.parquet",     # owner, Dec 8: poly has its own witness (poly_features); the recorder's cross-venue tables belong to the recorder witness
                  "deribit_opt.parquet"}         # Deribit options: recorded for the January bull-market build, deliberately NOT auto-wired
 EXT = lambda: [os.path.join(KEEP(""), f) for f in os.listdir(KEEP(""))] if os.path.isdir(KEEP("")) else []
 
@@ -462,7 +462,7 @@ def old_orphans(recent_days=14):
 def _all_orphans():
     out = []
     for f in (os.listdir(KEEP("")) if os.path.isdir(KEEP("")) else []):
-        if f in COLLECT_KNOWN or f in PARKED_DATA or f in ("aggflow_tried.json", "stables_meta.json") or (f.endswith(".parquet") and "auto-" + _slug(f) in AUTO) or f.endswith(".tmp"): continue     # aggflow_tried.json is the trade-flow collector's own bookkeeping, not data
+        if f in COLLECT_KNOWN or f in PARKED_DATA or f in ("aggflow_tried.json", "stables_meta.json", "events.parquet", "events_meta.json") or (f.endswith(".parquet") and "auto-" + _slug(f) in AUTO) or f.endswith(".tmp"): continue     # aggflow_tried.json is the trade-flow collector's own bookkeeping, not data
         out.append(f"state/collect/{f}")
     rd = f"{C.DATA_DIR}/raw"
     for f in (os.listdir(rd) if os.path.isdir(rd) else []):

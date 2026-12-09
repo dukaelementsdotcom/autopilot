@@ -38,7 +38,7 @@ SIDE_MARGIN = 0.05                                 # climate-side: P(up 3d) must
 PATH = lambda: f"{C.DATA_DIR}/models/climate.joblib"
 OWN = ["r24", "r72", "r168", "tr50", "vol24", "volr", "oi24", "oiz", "glob", "glob24", "topPos", "timb24", "basis", "sshare", "hlfund24", "emat", "don20", "adx14", "rsi14"]
 XR = ["x_r24", "x_r168", "x_oi24", "x_vol24"]
-LATE = ["fg", "fg7", "cbp24", "dvol", "dvol24", "stab7", "stab30"]     # daily outside sources: one day late, like the macro columns
+LATE = ["fg", "fg7", "cbp24", "dvol", "dvol24", "stab7", "stab30", "p_mtrend"]   # p_mtrend = the old Compass trend reader, now one input of the climate (owner, Dec 9: one market climate)     # daily outside sources: one day late, like the macro columns
 
 def _macro_cols(P):
     try:
@@ -61,7 +61,8 @@ def frame(P, times=None):
     own = [c for c in OWN + XR if c in P.columns]; mac = _macro_cols(P)
     if times is None: times = np.unique(P.t.values[P.t.values % DAY == 0])
     times = np.asarray(times, np.int64)
-    base = P.loc[P.t.isin(times), ["coin", "t"] + own].copy()
+    evc = [c for c in P.columns if c.startswith("ev_")]                 # scheduled events: known in advance from their calendar, so no extra delay
+    base = P.loc[P.t.isin(times), ["coin", "t"] + own + evc].copy()
     if mac:                                                      # macro / outside daily data: the value known one day earlier
         lag = P.loc[P.t.isin(times - DAY), ["coin", "t"] + mac].copy(); lag["t"] = lag.t + DAY
         base = base.merge(lag, on=["coin", "t"], how="left")
@@ -83,7 +84,7 @@ def frame(P, times=None):
 
 def market(F):
     """one row per day: the equal-weight basket. Cross-coin averages, breadth (share of coins rising), dispersion, BTC's own trend."""
-    own = [c for c in OWN + XR if c in F.columns and not c.startswith("x_")]; mac = [c for c in F.columns if c.startswith("w_") or c in LATE]
+    own = [c for c in OWN + XR if c in F.columns and not c.startswith("x_")]; mac = [c for c in F.columns if c.startswith(("w_", "ev_")) or c in LATE]
     g = F.groupby("t")
     M = g[own].mean().add_prefix("m_")
     for c in ("r24", "r168", "tr50"):
@@ -287,7 +288,7 @@ def fit(J, log=print):
     F = frame(P); M = market(F); log(f"   climate: daily table built in {time.time() - t0:.0f} s ({len(F)} coin-days, {len(M)} days)")
     if len(M) < MIN_TRAIN_DAYS + MIN_TEST_DAYS: return {"failed": True, "why": f"only {len(M)} days of history (needs {MIN_TRAIN_DAYS + MIN_TEST_DAYS})", "fitAt": _now()}
     X = coin_extra(F, M)
-    mcols = [c for c in M.columns if c.startswith(("m_", "b_", "btc_", "w_")) or c in LATE or c == "disp24"]
+    mcols = [c for c in M.columns if c.startswith(("m_", "b_", "btc_", "w_", "ev_")) or c in LATE or c == "disp24"]
     ccols = [c for c in X.columns if c in OWN or c in XR or c.startswith(("m_", "b_", "btc_")) or c == "disp24"]
     tm = M.t.to_numpy(np.int64); tc = X.t.to_numpy(np.int64)
     sigM = {"trend_7d": np.sign(M["m_r168"].to_numpy(float)) if "m_r168" in M else np.zeros(len(M)),

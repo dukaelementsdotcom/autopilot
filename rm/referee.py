@@ -613,6 +613,11 @@ def _open(J, B, A, i, best, stp, be, S, pos, votes_, now_iso, R=None, cfg=None, 
         else: return                                          # no calibrated edge: skip
     lev = int(cfg.get("_lev") or lev_for(stp)); cap = (cfg.get("_budget") or margin_cap(A) * (2.0 if cfg.get("size") == "bold" else 1.0)) * eq * lev
     if cfg.get("_risk") is not None: risk = cfg["_risk"]
+    if cfg.get("events"):                                      # events-aware contestant (owner, Dec 9): sized to the learned extra volatility around a scheduled event
+        try:
+            from . import events as EV
+            risk *= EV.size_mult(R or {}, int(J.t[i]))
+        except Exception: pass
     if not cfg.get("_nocap"): risk = min(risk, C.RISK_TRADE_MAX)   # HARD CEILING (config, human-set): no path can size above it. ONLY the owner-ordered shadow contestant "blitz" (paper, never the Arbiter) sets _nocap
     notional = min(risk * eq / stp, cap); margin = notional / lev
     fams = {f: round(float(v[pos]), 3) for f, v in S[name]["fams"].items()}; base = B["sides"][name]["base"]
@@ -630,7 +635,7 @@ def _open(J, B, A, i, best, stp, be, S, pos, votes_, now_iso, R=None, cfg=None, 
     A["open"].append(p); A["decisions"].append({"at": now_iso, "t": p["t"], "coin": p["coin"], "side": p["side"], "grade": g, "prob": p["prob"], "card": card,
                                                 "target": T, "fill": via})
 
-CHAMP_DEFAULT = {"shape": "fixed", "pace": "daily1", "risk": "plain", "size": "fixed", "odds": "weekly", "shock": False, "doubt": False, "cointrust": False, "rules": False, "alloc": False, "lowbar": False, "lock": False, "curious": False, "curiousSide": False, "spec": None, "trend": "v1", "statebar": False, "gate": False, "bestofday": False, "timestop": False, "weekpace": False, "gate2": None, "steps": False, "sl3": None, "tide": False, "noregime": False, "onlySide": None, "active": False, "climate": False}
+CHAMP_DEFAULT = {"shape": "fixed", "pace": "daily1", "risk": "plain", "size": "fixed", "odds": "weekly", "shock": False, "doubt": False, "cointrust": False, "rules": False, "alloc": False, "lowbar": False, "lock": False, "curious": False, "curiousSide": False, "spec": None, "trend": "v1", "statebar": False, "gate": False, "bestofday": False, "timestop": False, "weekpace": False, "gate2": None, "steps": False, "sl3": None, "tide": False, "noregime": False, "onlySide": None, "active": False, "climate": False, "events": False}
 
 def val_signs(J, B):
     """per side and measurement: its relationship with winning on the validation year (the 'expected' sign)"""
