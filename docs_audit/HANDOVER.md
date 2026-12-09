@@ -65,7 +65,8 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   No live-trading file touched, so no tier-3 review was needed.
 - Dec 9 10:17 UTC run crashed at its last step (nothing saved): this morning's calendar change did `import events` inside run(),
   replacing the run's own events list. Fixed in 0430e9c (+ guard test `rm/test_run_names.py`); catch-up run dispatched at 10:34 UTC.
-  That one lost hour's paper steps were not saved; the Binance demo copy may have acted in it (it resyncs from the paper state).
+  The 10:47 catch-up run saved fine but GitHub lost the page while publishing it (quiet failure), so the error page stayed up until
+  11:10 UTC; both workflows now retry the publish once (468a5bb). That one lost hour's paper steps were not saved; the Binance demo copy may have acted in it (it resyncs from the paper state).
 - Data fixes: Tron USDT address was mistyped, EOS delisted-coin error, ETF flows parked, AI weekly planner knows retired ideas + free-only.
 
 ## Open items (in priority order)
