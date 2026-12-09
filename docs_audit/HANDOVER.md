@@ -1,6 +1,6 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-09 15:00 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-09 16:00 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 ## What Volvox is
@@ -31,7 +31,7 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 - The Arbiter should take calculated, informed risks: usually win, sometimes lose. Not shy.
 - Never print secrets. Plain English to the owner (he is not a programmer; Ethiopia, Nairobi time UTC+3).
 
-## Built Dec 8-9 (all pushed to main, 115 tests pass)
+## Built Dec 8-9 (all pushed to main, 130 tests pass)
 - Full audit (`docs_audit/FULL_AUDIT_2026-12-08.md`), AWS recovery, relay key fingerprint, server check workflow.
 - Realistic costs: `config.FEE` 0.25% round trip; measured slippage (`rm/costs.py`); 16 champion rules paused by the cost check.
 - Contestant reviews (Dec 8 and Dec 9): 59 retired (records kept, `challengers.PARKED`), 17 racing: active, alloc, blitz, kelly, guard,
@@ -84,6 +84,12 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   history in the detail (last 6 runs hourly / fresh). (3) BTC readings 0% at the newest hour: the 10:57 catch-up run fetched the 10:00
   bar for 19 coins but not BTC; the panel now stops every coin at BTC's newest hour (`features._cut_at_btc`). (4) Binance demo -2021
   error was stale: a good copy never cleared it; now it moves to `demo.lastError`. (5) ETHERSCAN_KEY: owner action, still a warning.
+- **REAL money (owner, Dec 9): Blitz copied on the owner's Binance futures account with $3 this month** (`rm/realcopy.py`). Same coin/side,
+  20x, 30% of the account as margin (~$18 orders), isolated, Blitz's stop and target on Binance; closes at market when Blitz's paper trade
+  ends; one position at a time; skips <$5 orders (BTC $100, ETH ~$20 always skipped at $3), trades >2h old, stops beyond liquidation.
+  Kill floor $1.50 (in code) -> Needs you "Resume" (`approve: real:resume`). Signed in GitHub, sent via the server's `/real/fwd` (allow-list
+  of 12 futures endpoints; key restricted to 13.48.108.50, no withdrawals). Secrets BINANCE_REAL_KEY / BINANCE_REAL_SECRET. Dashboard: Accounts
+  tab top. Tier-3 review done (ESCALATIONS.md): 3 HIGH found and fixed. Owner overrode his own "no real money before pass rules" for this test.
 - Data fixes: Tron USDT address was mistyped, EOS delisted-coin error, ETF flows parked, AI weekly planner knows retired ideas + free-only.
 
 ## Open items (in priority order)
@@ -95,8 +101,12 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 2. One "Market climate" dashboard panel with three parts: Weather (climate model), Calendar (events), Alarms (shocks; the card now sits
    under the climate panel on the Regime tab).
 3. Owner action: add the free API keys as GitHub secrets: FRED_API_KEY, ETHERSCAN_KEY, TRONSCAN_KEY (optional). A reminder is scheduled.
-4. Real-money pass rules: the owner sets them later (e.g. months of profit on the Binance demo copy, deepest drop accepted). Nothing touches real money before.
-5. Smaller: Binance demo copy shows "Order would immediately trigger" (-2021) warnings (the Dec 9 fix closes at market; watch it); Tron mints now
+4. REAL $3 test: owner adds the API key (IP 13.48.108.50, Futures on, withdrawals off) + secrets, 3 USDT in the Futures wallet, One-way mode.
+   Server must run the new server.js (`/real/fwd`): run "server check" workflow (step 8: 404 = old code -> owner runs
+   `sudo /usr/local/bin/relay-update` via EC2 Instance Connect in the AWS console). Follow-ups: HTTPS on the server; is 13.48.108.50 an Elastic IP
+   (a stop/start changes it and breaks the key)? First live order: confirm -4130 handling and algo-order path on the real API.
+5. Real-money pass rules (for more than the $3 test): the owner sets them later (e.g. months of profit on the Binance demo copy, deepest drop accepted). Nothing touches real money before.
+6. Smaller: Binance demo copy shows "Order would immediately trigger" (-2021) warnings (the Dec 9 fix closes at market; watch it); Tron mints now
    get 429 (rate limit) instead of 400 since the address fix: a TRONSCAN_KEY would help; delete the leftover `graduate` branch on GitHub (the proxy here can't);
    run the clean `relay-render/aws-setup.sh` v2 on the server some day; plan before 9 May 2027 (Oracle Always Free or upgrade AWS);
    deferred by the owner: Blitz leverage decision, look-ahead fixes.

@@ -45,5 +45,15 @@ jobs:
               with urllib.request.urlopen(req, timeout=30) as r: print(f"6 demo forwarding: HTTP {r.status} {r.read()[:80]!r}")
           except urllib.error.HTTPError as e: print(f"6 demo forwarding: HTTP {e.code} {e.read()[:120]!r}")
           except Exception as e: print(f"6 demo forwarding: failed {e}")
+          # owner, Dec 9: real-money route (Blitz copy). A public, unsigned read: 404 = the server still runs older code; 200 = ready.
+          # Also checks a path outside the allowed list is refused (400).
+          for nm, body_ in (("8 real forwarding (exchangeInfo)", {"method": "GET", "path": "/fapi/v1/exchangeInfo", "query": "", "key": ""}),
+                            ("9 real forwarding refuses other paths", {"method": "POST", "path": "/fapi/v1/listenKey", "query": "", "key": ""})):
+              rq = urllib.request.Request(base + "/real/fwd", data=json.dumps(body_).encode(), headers={"x-relay-key": key, "content-type": "application/json"})
+              try:
+                  with urllib.request.urlopen(rq, timeout=30) as r: print(f"{nm}: HTTP {r.status} ({len(r.read())} bytes)")
+              except urllib.error.HTTPError as e: print(f"{nm}: HTTP {e.code} {e.read()[:80]!r}")
+              except Exception as e: print(f"{nm}: failed {e}")
+          print("real route scheme:", up.urlparse(os.environ["RM_OWN_RELAY"]).scheme)
           s, b, dt = get("/rec/status", auth=False); print(f"7 key protection (no key must be refused): HTTP {s}")
           PY

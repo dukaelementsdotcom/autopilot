@@ -316,6 +316,9 @@ def run(budget=None, log=print):
     safe("blitz lab", blitz.step, mem, J, now_iso(), log=log)
     safe("blitz lab graduation", risklab.graduation, mem, mem.setdefault("referee", {}), log=log)
     safe("wider-universe contestant", wide.step, mem, J, now_iso(), blocks, log=log)
+    from . import realcopy                                  # owner, Dec 9: REAL money, Blitz copied on the owner's Binance account (after Blitz's own step above)
+    if safe("REAL account (Blitz copy)", realcopy.run, mem.get("referee") or {}, log=log) is None and mem.get("referee"):
+        x_ = mem["referee"].setdefault("real", {}); x_["error"] = (problems[-1] if problems else "the real-account step failed")[:200]; x_["errorAt"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
     if safe("binance demo account", demo.mirror, mem.get("referee") or {}, log=log) is None and mem.get("referee"):     # Dec 9: record the failure like the fast lane does (the next good copy clears it)
         d_ = mem["referee"].setdefault("demo", {}); d_["error"] = (problems[-1] if problems else "the copy step failed")[:200]; d_["errorAt"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
     from . import costs; safe("trading costs (measured vs assumed)", costs.measure, mem.get("referee") or {})     # owner, Dec 8

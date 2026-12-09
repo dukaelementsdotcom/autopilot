@@ -15,6 +15,13 @@ def main():
         from . import demo; dm = demo.mirror(R, print); print("demo account:", dm)
         if dm.get("actions"): res["booked"] = (res.get("booked") or 0) + len(dm["actions"])
     except Exception as e: print("demo account failed:", str(e)[:200]); R.setdefault("demo", {})["error"] = str(e)[:200]; R["demo"]["errorAt"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
+    try:                                                      # owner, Dec 9: REAL money, Blitz copied on the owner's Binance account (rm/realcopy.py)
+        from . import realcopy; rc = realcopy.run(R, print); print("real account:", rc)
+        if rc.get("actions") or rc.get("changed"): res["booked"] = (res.get("booked") or 0) + max(1, len(rc.get("actions") or []))
+    except Exception as e:
+        print("real account failed:", str(e)[:200]); X = R.setdefault("real", {})
+        if X.get("error") != str(e)[:200]: res["booked"] = (res.get("booked") or 0) + 1      # a NEW error is saved so it shows (the same one is not re-saved every 5 min)
+        X["error"] = str(e)[:200]; X["errorAt"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
     n_open = len(R["acct"].get("open", [])) + sum(len(c["acct"].get("open", [])) for c in (R.get("chal") or {}).values() if c.get("acct"))
     if not res.get("booked") and not res.get("stopsMoved"):
         if n_open and not res.get("watching") and "error" not in res: print("fast lane: the server was restarted; handing it the open trades again:", guard.sync(R, print))
@@ -33,7 +40,7 @@ def main():
         from . import report
         sp = f"{C.STATE_DIR}/docs/summary.json"; d = json.load(open(sp)); rf = d.get("referee") or {}
         rf.update(report.acct_views(R))          # main account AND every contestant's open trades, closes and balance (was: balances only)
-        rf["obs"] = R.get("obs"); rf["demoAcct"] = (R.get("demo") or {}).get("acct"); rf["demoSync"] = (R.get("demo") or {}).get("sync"); d["referee"] = rf; d["fastAt"] = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
+        rf["obs"] = R.get("obs"); rf["demoAcct"] = (R.get("demo") or {}).get("acct"); rf["demoSync"] = (R.get("demo") or {}).get("sync"); rf["real"] = R.get("real"); d["referee"] = rf; d["fastAt"] = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
         for n, c in (R.get("chal") or {}).items():
             if c.get("acct") and n in (rf.get("chal") or {}): rf["chal"][n]["acct"] = {k: c["acct"].get(k) for k in ("cash", "equity", "start")}
         import shutil; shutil.copytree(f"{C.STATE_DIR}/docs", C.DOCS_DIR, dirs_exist_ok=True)      # health report and the rest stay on the site

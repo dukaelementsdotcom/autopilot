@@ -16,3 +16,18 @@
 - Reviewer: Opus 5.5 (tier-3 substitute), read-only, with the diff, the test and the live state; it simulated before/after on the live state.
 - Found: no change today (longs stay off, shorts stay on); bugs: one cutoff for both sides dropped 40 short calls; the record could shrink if the old scorecard ever added a call; grades other than A/B and non-standard shapes let through; promotion counted calls, not market moves.
 - Changed the change: yes - per-side switch-over fixed once in R['sideRecordFrom'] (append-only), only A/B at the standard +2%/48h shape, and a side now needs the hit rate per market move as well as per call before it is switched on. Re-simulated: longs off (per-move hit 21% vs 61% needed), shorts on (85% vs 67%, 11 moves).
+
+## 2026-12-09 · REAL money: Blitz copied on the owner's Binance futures account (rm/realcopy.py, /real/fwd on the server)
+- Why: first code that places real-money orders (owner's $3 test this month, Blitz at 20x, 30% margin).
+- Reviewer: Opus 5.5 (tier-3 substitute), read-only, given the code, the diff, the tests and six questions; it simulated failures on a fake Binance.
+- Found (3 HIGH): (1) a lost answer to the market entry left a 20x position with no stop that the copier then disowned; (2) a failed stop plus
+  a failed emergency close left the position unprotected forever; (3) lost / overwritten memory reset the safety rules (second position,
+  re-copy of a stopped-out trade, kill switch reset). MEDIUM: stops beyond the 20x liquidation price; balances not re-read after an exit
+  (kill switch bypass, oversize); cancel-before-close on exit; Binance's one close-all order per direction (-4130). LOW: no hard caps;
+  cancels touch manual orders in that coin; plain-HTTP relay (replay window). /real/fwd route: no problems.
+- Changed the change: yes. Entry orders carry an ID from the Blitz trade (vx-COIN-time), recorded before sending and looked up on Binance
+  (adopt a lost answer, never copy twice even without memory); every run re-checks each own position's stop/target and retries a failed
+  close; close first then cancel; account re-read after exits; kill floor $1.50 fixed in code (resume = owner approval newer than the pause);
+  any open position on the account blocks new entries; stop must be inside 80% of the liquidation distance; caps 20x / 30%; -4130 falls back to
+  a sized reduce-only target; recvWindow 5 s. Open: HTTPS for the server (relay is plain HTTP; replay risk limited to 5 s and $3).
+  Tests 15/15 (130 total).

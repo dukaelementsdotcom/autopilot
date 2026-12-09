@@ -1,0 +1,240 @@
+"""REAL MONEY: Blitz copied on the owner's real Binance futures account (owner, Dec 9: "test it this month with 3 dollars").
+
+What it does, every hourly run and every fast-lane run (idempotent):
+  1. ENTRY: when Blitz (the paper account) opens a trade, the same coin and side are opened here with the same leverage (20x) and the
+     same share of the account as margin (Blitz's budget, 30%), isolated margin, at market. Blitz's stop and target go on Binance as
+     close orders right away, so Binance itself closes the trade at the stop or the target, to the second.
+     Skipped (and recorded) when: the trade is more than 2 hours old, the price is already past its stop or target, the stop is so far
+     away that the position would be liquidated before reaching it, Binance's minimum order size is not reached (BTC needs a $100
+     order, ETH ~$20; most coins $5), or ANY position is already open on the account (one at a time).
+  2. EXIT: when Binance closed it (stop or target hit), it is booked with what Binance itself charged and paid. When Blitz's paper trade
+     ends for any other reason (its time limit), the real trade is closed at market (first), then its stop / target are cancelled.
+  3. SAFETY (independent review, Dec 9, docs_audit/ESCALATIONS.md):
+     - Binance, not our memory, is the record: every entry order carries an ID made from the Blitz trade (vx-COIN-time). Before an
+       entry the ID is looked up on Binance, so a trade is never copied twice even if our memory was lost; if the answer to an entry
+       order is lost, the next run finds the order by its ID and adopts the position.
+     - Every run checks that each own position has its stop and target; if not, they are placed again, and if that fails the position
+       is closed at market; a failed close is retried every run.
+     - Kill switch: below KILL_FLOOR dollars (half of the $3 start; fixed in code, so a lost memory cannot reset it) no new trades
+       open until the owner approves "real:resume" (newer than the pause). After a resume the floor is half the account at that moment.
+     - Hard caps in code: leverage <= 20, margin <= 30% of the account. Hedge mode is refused. A position this module did not open is
+       never closed. The secret never reaches the server; the key has no withdrawal permission and accepts only the server's address.
+Keys: BINANCE_REAL_KEY / BINANCE_REAL_SECRET (GitHub secrets). Without them this module does nothing."""
+import os, time, hmac, hashlib, math, urllib.parse, requests
+
+H = 3600
+S = requests.Session()
+MAX_AGE = 2 * H              # a Blitz trade older than this (from the close of its signal hour) is not chased
+KILL_FLOOR = 1.50            # owner's $3 test: new entries stop below $1.50 (half) until "approve: real:resume"
+MAX_LEV, MAX_BUDGET = 20, 0.30
+LIQ_ROOM = 0.8               # the stop must sit inside 80% of the distance to liquidation (1 / leverage)
+MODE = "real-blitz-v1"
+
+def _keys(): return os.environ.get("BINANCE_REAL_KEY", "").strip(), os.environ.get("BINANCE_REAL_SECRET", "").strip()
+
+def req(method, path, signed=True, **params):
+    """signed here; sent through the own server (/real/fwd), the only address the key accepts"""
+    k, s = _keys()
+    if signed:
+        params["timestamp"] = int(time.time() * 1000); params.setdefault("recvWindow", 5000)
+        q = urllib.parse.urlencode(params); q += "&signature=" + hmac.new(s.encode(), q.encode(), hashlib.sha256).hexdigest()
+    else: q = urllib.parse.urlencode(params)
+    via = os.environ.get("RM_OWN_RELAY", "").strip()
+    if not via: raise IOError("no own server address (RM_OWN_RELAY): real orders only go through the own server")
+    base = via.split("/api/")[0].rstrip("/")
+    r = S.post(base + "/real/fwd", json={"method": method, "path": path, "query": q, "key": k}, headers={"x-relay-key": os.environ.get("RM_RELAY_KEY", "")}, timeout=30)
+    try: j = r.json()
+    except Exception: j = {"raw": r.text[:200]}
+    if r.status_code >= 400: raise IOError(f"HTTP {r.status_code} {path}: {str(j)[:200]}")
+    return j
+
+_INFO = {}
+def info(sym):
+    if not _INFO:
+        for x in req("GET", "/fapi/v1/exchangeInfo", signed=False)["symbols"]:
+            f = {g["filterType"]: g for g in x["filters"]}
+            _INFO[x["symbol"]] = {"step": float(f["MARKET_LOT_SIZE"]["stepSize"]) if "MARKET_LOT_SIZE" in f else float(f["LOT_SIZE"]["stepSize"]),
+                                  "minQty": float(f["LOT_SIZE"]["minQty"]), "tick": float(f["PRICE_FILTER"]["tickSize"]),
+                                  "minNotional": float((f.get("MIN_NOTIONAL") or {}).get("notional", 5)), "status": x.get("status")}
+    return _INFO.get(sym)
+
+def _fl(x, step): return math.floor(x / step + 1e-9) * step
+def _fmt(x, step): d = max(0, -int(math.floor(math.log10(step)))) if step < 1 else 0; return f"{x:.{d}f}"
+def _px(x, tick): return _fmt(round(x / tick) * tick, tick)
+def _cid(pid): c, t = pid.split("|"); return f"vx-{c}-{t}"[:36]                # Binance client order ID (letters, digits, -)
+
+def size(wallet, budget, lev, px, I):
+    """the order quantity for Blitz's share of this account, or (0, why) when Binance would refuse it"""
+    margin = wallet * budget; qty = _fl(margin * lev / px, I["step"])
+    if qty < I["minQty"] or qty * px < I["minNotional"]:
+        return 0.0, f"too small for Binance: ${margin * lev:.2f} order vs its ${I['minNotional']:.0f} minimum for this coin"
+    return qty, None
+
+def _cond(sym, side, typ, trigger, tick, qty, step):
+    """a stop / take-profit waiting on Binance (last price, like the paper account). Close-all first; Binance keeps only ONE close-all
+    order per direction (-4130), so the second one is sized to the position (reduce-only) instead. Returns a reference."""
+    for sized in (False, True):
+        base = dict(symbol=sym, side=side, type=typ, workingType="CONTRACT_PRICE")
+        base.update({"quantity": _fmt(qty, step), "reduceOnly": "true"} if sized else {"closePosition": "true"})
+        try:
+            try:
+                o = req("POST", "/fapi/v1/order", stopPrice=_px(trigger, tick), **base); return ["o", o.get("orderId")]
+            except IOError as e:
+                if "-4120" not in str(e) and "lgo" not in str(e): raise
+            o = req("POST", "/fapi/v1/algoOrder", algoType="CONDITIONAL", triggerPrice=_px(trigger, tick), **base); return ["a", o.get("algoId")]
+        except IOError as e:
+            if sized or "-4130" not in str(e): raise
+
+def cancel_all(sym):
+    ok = True
+    for path in ("/fapi/v1/allOpenOrders", "/fapi/v1/algoOpenOrders"):
+        try: req("DELETE", path, symbol=sym)
+        except IOError: ok = False
+    return ok
+
+def _market(sym, side, qty, step, reduce=False, cid=None):
+    kw = {"reduceOnly": "true"} if reduce else {}
+    if cid: kw["newClientOrderId"] = cid
+    o = req("POST", "/fapi/v1/order", symbol=sym, side=side, type="MARKET", quantity=_fmt(qty, step), newOrderRespType="RESULT", **kw)
+    return float(o.get("avgPrice") or 0) or None
+
+def _lookup(sym, cid):
+    """the entry order with this ID on Binance: the order, or None if Binance has never seen it"""
+    try: return req("GET", "/fapi/v1/order", symbol=sym, origClientOrderId=cid)
+    except IOError as e:
+        if "-2013" in str(e): return None                     # "Order does not exist"
+        raise
+
+def _income(sym, t0ms):
+    try: rows = req("GET", "/fapi/v1/income", symbol=sym, startTime=int(t0ms), limit=1000)
+    except IOError: return None
+    return round(sum(float(x["income"]) for x in rows if x.get("incomeType") in ("REALIZED_PNL", "COMMISSION", "FUNDING_FEE")), 4)
+
+def _blitz_open(R): return list((((R.get("chal") or {}).get("blitz") or {}).get("acct") or {}).get("open") or [])
+def _pid(p): return f"{p['coin']}|{int(p['t'])}"
+
+def _resume_at():
+    try:
+        from .challengers import _owner_decisions
+        yes, _ = _owner_decisions(); return (yes.get("real:resume") or "")[:16]
+    except Exception: return ""
+
+def _account():
+    acc = req("GET", "/fapi/v2/account")
+    held = {p["symbol"]: float(p["positionAmt"]) for p in acc["positions"] if float(p["positionAmt"])}
+    return acc, float(acc["totalWalletBalance"]), float(acc["availableBalance"]), held
+
+def _protect(sym, p, I):
+    """place the stop and the target of an own position. On failure it is marked for closing at market."""
+    close_side = "BUY" if p["side"] == "SHORT" else "SELL"
+    try:
+        if not p.get("stopRef"): p["stopRef"] = _cond(sym, close_side, "STOP_MARKET", p["stop"], I["tick"], p["qty"], I["step"])
+        if not p.get("tgtRef"): p["tgtRef"] = _cond(sym, close_side, "TAKE_PROFIT_MARKET", p["target"], I["tick"], p["qty"], I["step"])
+        p.pop("error", None); return "protected"
+    except Exception as e:                                       # never hold a real trade without its stop: close it now
+        p["error"] = "stop / target could not be placed: " + str(e)[:140]; p["closing"] = True
+        return "unprotected -> closing"
+
+def _book(X, sym, p, stamp, how):
+    usd = _income(sym, p["t0ms"])
+    rec = {**{k: p.get(k) for k in ("coin", "side", "qty", "fill", "lev", "margin", "stop", "target", "at")}, "closedAt": stamp, "how": how, "usd": usd}
+    X["closed"] = (X.get("closed") or [])[-200:] + [rec]; X["pos"].pop(sym, None)
+    return {"close": sym, "how": how, "usd": usd}
+
+def run(R, log=print, now=None):
+    """one pass: adopt / protect / exit own positions, then at most one entry, then the account status.
+    Returns {"actions": [...], "changed": bool}."""
+    if not all(_keys()): return {"skipped": "no real keys (BINANCE_REAL_KEY / BINANCE_REAL_SECRET)"}
+    now = int(now or time.time()); stamp = time.strftime("%Y-%m-%d %H:%M", time.gmtime(now))
+    X = R.setdefault("real", {}); before = (X.get("error"), X.get("paused"))
+    if X.get("mode") != MODE: X.update({"mode": MODE, "pos": X.get("pos") or {}, "closed": X.get("closed") or [], "log": X.get("log") or [], "skipped": X.get("skipped") or {}})
+    done = []
+    acc, wallet, avail, held = _account()
+    if X.get("start") is None: X["start"] = round(wallet, 4); X["startedAt"] = stamp
+    if req("GET", "/fapi/v1/positionSide/dual").get("dualSidePosition"):
+        X["error"] = "the account is in Hedge mode: switch Binance Futures to One-way mode (Settings > Position mode)"; X["at"] = stamp
+        return {"actions": [], "changed": before != (X.get("error"), X.get("paused"))}
+    B = _blitz_open(R); live_ids = {_pid(p) for p in B}
+
+    # 1) own positions: adopt a lost entry answer, keep them protected, exit with Blitz
+    for sym, p in list(X["pos"].items()):
+        amt = held.get(sym, 0.0); I = info(sym) or {"step": 0.001, "tick": 0.0001}
+        if p.get("opening"):                                     # the entry's answer was lost: Binance's record decides
+            o = _lookup(sym, p["cid"])
+            if o and float(o.get("executedQty") or 0) > 0 and amt:
+                p.pop("opening"); p["qty"] = abs(amt); p["fill"] = float(o.get("avgPrice") or 0) or None; done.append({"adopted": sym})
+            elif o is None or o.get("status") in ("CANCELED", "EXPIRED", "REJECTED"):
+                X["pos"].pop(sym); done.append({"entryNeverFilled": sym}); continue
+            elif not amt: done.append(_book(X, sym, p, stamp, "filled and already closed by Binance")); continue
+            else: continue                                       # still unknown: look again next run
+        if amt == 0:
+            done.append(_book(X, sym, p, stamp, "closed by Binance (stop or target)")); cancel_all(sym); continue
+        if p["pid"] in live_ids and not p.get("closing"):
+            if p.get("stopRef") and p.get("tgtRef"): continue      # open, protected, Blitz still holds it
+            done.append({"protect": sym, "result": _protect(sym, p, I)})
+            if not p.get("closing"): continue
+        try: px = _market(sym, "BUY" if amt < 0 else "SELL", min(abs(amt), p["qty"]), I["step"], reduce=True)    # close FIRST, then cancel
+        except IOError as e:
+            p["error"] = "close failed, retried next run: " + str(e)[:140]; done.append({"closeFailed": sym}); continue
+        how = f"closed at once at {px} (its stop could not be placed)" if p.get("closing") else f"closed with Blitz at {px}"
+        cancel_all(sym); done.append(_book(X, sym, p, stamp, how))
+    if done: acc, wallet, avail, held = _account()            # balances after the exits (the kill switch and the size use these)
+
+    # 2) kill switch (floor fixed in code; a resume needs the owner's approval newer than the pause)
+    floor = X.get("floor") if X.get("resumedAt") else KILL_FLOOR
+    if not X.get("paused") and wallet < (floor or KILL_FLOOR) and not X["pos"]:
+        X["paused"] = f"the account fell to ${wallet:.2f} (below ${floor or KILL_FLOOR:.2f}, half of its start): no new trades until you press Resume"
+        X["pausedAt"] = stamp; done.append({"paused": X["paused"]})
+    if X.get("paused") and _resume_at() > (X.get("pausedAt") or "9"):
+        X.pop("paused"); X["resumedAt"] = stamp; X["floor"] = round(wallet / 2, 4); done.append({"resumed": stamp})
+
+    # 3) entry: one at a time, and only on an account with NO open position at all
+    for b in B:
+        pid = _pid(b)
+        if X.get("paused") or X["pos"] or held or pid in X["skipped"] or pid in (X.get("copied") or []): continue
+        sym = b["coin"] + "USDT"; sd = 1 if b["side"] == "LONG" else -1; why = None; I = info(sym); cid = _cid(pid)
+        if not I or I.get("status") != "TRADING": why = "not tradable on Binance futures"
+        elif now - (int(b["t"]) + H) > MAX_AGE: why = "Blitz opened it more than 2 hours ago: not chased"
+        elif _lookup(sym, cid) is not None: X["copied"] = (X.get("copied") or [])[-50:] + [pid]; continue      # Binance already has it: never twice
+        lev = min(int(b.get("lev") or MAX_LEV), MAX_LEV); budget = min(float((b.get("cfg") or {}).get("_budget") or MAX_BUDGET), MAX_BUDGET)
+        if not why:
+            px = float(req("GET", "/fapi/v1/premiumIndex", signed=False, symbol=sym)["markPrice"])
+            if sd * (px - b["target"]) >= 0: why = "the price already reached Blitz's target"
+            elif sd * (px - b["stop"]) <= 0: why = "the price already reached Blitz's stop"
+            elif abs(px - b["stop"]) / px > LIQ_ROOM / lev: why = f"its stop is {abs(px - b['stop']) / px * 100:.1f}% away: at {lev}x the position would be liquidated first"
+        if not why:
+            qty, why = size(wallet, budget, lev, px, I)
+            if not why and wallet * budget > avail * 0.98: why = f"not enough free margin (${avail:.2f})"
+        if why:
+            X["skipped"][pid] = {"at": stamp, "coin": b["coin"], "side": b["side"], "why": why}; done.append({"skip": sym, "why": why}); continue
+        cancel_all(sym)                                          # leftovers of an earlier trade in this coin (close-only orders)
+        try: req("POST", "/fapi/v1/marginType", symbol=sym, marginType="ISOLATED")
+        except IOError as e:
+            if "-4046" not in str(e): raise                     # -4046 = it is already isolated
+        req("POST", "/fapi/v1/leverage", symbol=sym, leverage=lev)
+        p = {"pid": pid, "cid": cid, "coin": b["coin"], "side": b["side"], "qty": qty, "fill": None, "lev": lev, "margin": round(wallet * budget, 4),
+             "stop": b["stop"], "target": b["target"], "at": stamp, "t0ms": int(time.time() * 1000) - 1000, "paperEntry": b.get("entry"), "opening": True}
+        X["pos"][sym] = p; X["copied"] = (X.get("copied") or [])[-50:] + [pid]      # recorded BEFORE the order: a lost answer is adopted next run
+        try: p["fill"] = _market(sym, "BUY" if sd > 0 else "SELL", qty, I["step"], cid=cid)
+        except IOError as e:
+            p["error"] = "entry answer lost, checked on Binance next run: " + str(e)[:120]; done.append({"open": sym, "unknown": True}); break
+        p.pop("opening")
+        r = _protect(sym, p, I); done.append({"open": sym, "side": b["side"], "qty": qty, "fill": p["fill"], "protect": r})
+        if p.get("closing"):
+            try: _market(sym, "SELL" if sd > 0 else "BUY", qty, I["step"], reduce=True)
+            except IOError as e: p["error"] += f"; close failed, retried next run: {str(e)[:100]}"; break
+            cancel_all(sym); done.append(_book(X, sym, p, stamp, "closed at once (its stop could not be placed)"))
+        break
+
+    # 4) status for the dashboard
+    try: acc, wallet, avail, held = _account()
+    except IOError: pass
+    unreal = sum(float(x.get("unrealizedProfit") or 0) for x in acc["positions"] if x["symbol"] in X["pos"])
+    X.update({"wallet": round(wallet, 4), "equity": round(wallet + unreal, 4), "at": stamp,
+              "unknown": sorted(s for s in held if s not in X["pos"]), "blitzOpen": sorted(_pid(p) for p in B)})
+    if not any(p.get("error") for p in X["pos"].values()): X.pop("error", None)
+    else: X["error"] = "; ".join(f"{s}: {p['error']}" for s, p in X["pos"].items() if p.get("error"))[:200]; X["errorAt"] = stamp
+    X["skipped"] = dict(list(X["skipped"].items())[-40:])
+    X["log"] = (X.get("log") or [])[-80:] + [{"at": stamp, **d} for d in done]
+    if done: log(f"   REAL account (Blitz copy): {done}")
+    return {"actions": done, "changed": bool(done) or before != (X.get("error"), X.get("paused"))}

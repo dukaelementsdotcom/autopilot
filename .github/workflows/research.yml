@@ -27,6 +27,8 @@ jobs:
       RM_OWN_RELAY: ${{ secrets.RM_OWN_RELAY }}
       BINANCE_DEMO_KEY: ${{ secrets.BINANCE_DEMO_KEY }}
       BINANCE_DEMO_SECRET: ${{ secrets.BINANCE_DEMO_SECRET }}
+      BINANCE_REAL_KEY: ${{ secrets.BINANCE_REAL_KEY }}        # owner, Dec 9: real Blitz copy (key accepts only the own server address)
+      BINANCE_REAL_SECRET: ${{ secrets.BINANCE_REAL_SECRET }}
       COINALYZE_KEY: ${{ secrets.COINALYZE_KEY }}
       NEWHEDGE_KEY: ${{ secrets.NEWHEDGE_KEY }}
       ETHERSCAN_KEY: ${{ secrets.ETHERSCAN_KEY }}
