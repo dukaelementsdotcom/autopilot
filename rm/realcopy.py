@@ -15,7 +15,7 @@ What it does, every hourly run and every fast-lane run (idempotent):
        order is lost, the next run finds the order by its ID and adopts the position.
      - Every run checks that each own position has its stop and target; if not, they are placed again, and if that fails the position
        is closed at market; a failed close is retried every run.
-     - Kill switch: below KILL_FLOOR dollars (half of the $3 start; fixed in code, so a lost memory cannot reset it) no new trades
+     - Kill switch: below half the starting balance (never below KILL_FLOOR = $1.50, fixed in code, so a lost memory cannot remove it) no new trades
        open until the owner approves "real:resume" (newer than the pause). After a resume the floor is half the account at that moment.
      - Hard caps in code: leverage <= 20, margin <= 30% of the account. Hedge mode is refused. A position this module did not open is
        never closed. The secret never reaches the server; the key has no withdrawal permission and accepts only the server's address.
@@ -156,7 +156,7 @@ def run(R, log=print, now=None):
         X.update({"wallet": round(wallet, 4), "equity": round(wallet, 4), "at": stamp, "waiting": f"connected; waiting for money in the USD-M Futures wallet (now ${wallet:.2f})"})
         X.pop("error", None)
         return {"actions": [], "changed": before != (X.get("error"), X.get("paused"))}
-    X.pop("waiting", None)
+    if X.pop("waiting", None) is not None: done.append({"funded": round(wallet, 4)})       # first sight of the money: saved and shown
     if X.get("start") is None: X["start"] = round(wallet, 4); X["startedAt"] = stamp
     if req("GET", "/fapi/v1/positionSide/dual").get("dualSidePosition"):
         X["error"] = "the account is in Hedge mode: switch Binance Futures to One-way mode (Settings > Position mode)"; X["at"] = stamp
@@ -188,7 +188,7 @@ def run(R, log=print, now=None):
     if done: acc, wallet, avail, held = _account()            # balances after the exits (the kill switch and the size use these)
 
     # 2) kill switch (floor fixed in code; a resume needs the owner's approval newer than the pause)
-    floor = X.get("floor") if X.get("resumedAt") else KILL_FLOOR
+    floor = X.get("floor") if X.get("resumedAt") else max(KILL_FLOOR, (X.get("start") or 0) / 2)     # half the start; never below $1.50 (in code, survives a lost memory)
     if not X.get("paused") and wallet < (floor or KILL_FLOOR) and not X["pos"]:
         X["paused"] = f"the account fell to ${wallet:.2f} (below ${floor or KILL_FLOOR:.2f}, half of its start): no new trades until you press Resume"
         X["pausedAt"] = stamp; done.append({"paused": X["paused"]})

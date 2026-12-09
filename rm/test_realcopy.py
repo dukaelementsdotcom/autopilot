@@ -168,3 +168,9 @@ def test_empty_account_waits_for_money(env):
     assert "waiting" in R["real"] and "start" not in R["real"] and not R["real"].get("paused") and not fb.orders
     fb.wallet = 3.0; RC.run(R, log=lambda *a: None, now=now + 300)
     assert R["real"]["start"] == 3.0 and "waiting" not in R["real"] and "HBARUSDT" in R["real"]["pos"]
+
+def test_kill_floor_is_half_of_a_bigger_start(env):
+    now = 1_800_000_000; fb = env(FakeBinance(wallet=6.12)); R = {"chal": {"blitz": {"acct": {"open": []}}}}
+    RC.run(R, log=lambda *a: None, now=now); assert R["real"]["start"] == 6.12 and not R["real"].get("paused")
+    fb.wallet = 3.0; RC.run(R, log=lambda *a: None, now=now + 300)
+    assert R["real"]["paused"] and "3.06" in R["real"]["paused"]
