@@ -1,0 +1,113 @@
+"""Build board (owner, Dec 10): generated every run from the live state and docs_audit/HANDOVER.md, so it cannot go stale.
+
+Five parts:
+  live     the accounts that trade now (real account, main Arbiter, Active Arbiter, Blitz) with their results
+  racing   every contestant still running: what it changes, age, and its test result so far
+  waiting  open items in HANDOVER.md that need the owner (decision / action)
+  next     the other open items in HANDOVER.md (the approved build queue)
+  retired  parked and rejected contestants, newest first, with the reason
+plus the idea board with each idea's status worked out from the contestants, and the old mid-November plan (ROADMAP.md) as an archive.
+"""
+import datetime as dt, json, os, re
+
+MAIN = {"active": "Active Arbiter", "blitz": "Blitz"}       # contestants shown under "live now" instead of "racing"
+
+
+def _days(stamp, now):
+    try: return round((now - dt.datetime.strptime(str(stamp)[:16], "%Y-%m-%d %H:%M")).total_seconds() / 86400, 1)
+    except Exception: return None
+
+
+def _acct(A, name, note, now):
+    if not A: return None
+    start, eq = A.get("start"), A.get("equity")
+    closed = A.get("closed") or []
+    wins = sum(1 for c in closed if (c.get("usd") or 0) > 0)
+    return {"name": name, "note": note, "start": start, "equity": eq, "pct": round((eq / start - 1) * 100, 1) if start and eq is not None else None,
+            "open": [f'{p.get("coin")} {p.get("side")}' for p in (A.get("open") or [])], "closed": len(closed), "wins": wins,
+            "born": A.get("born"), "days": _days(A.get("born"), now)}
+
+
+def _live(R, now):
+    out = []
+    X = R.get("real") or {}
+    if X.get("start"):
+        closed = X.get("closed") or []
+        out.append({"name": "Real Binance account", "real": True, "note": "real money; copies Blitz trade by trade (stop, limit target, time limit)",
+                    "start": X.get("start"), "equity": X.get("equity"), "pct": round((X["equity"] / X["start"] - 1) * 100, 1) if X.get("equity") is not None else None,
+                    "open": [f'{p.get("coin")} {p.get("side")}' for p in (X.get("pos") or {}).values()], "closed": len(closed),
+                    "wins": sum(1 for c in closed if (c.get("usd") or 0) > 0), "born": X.get("startedAt"), "days": _days(X.get("startedAt"), now), "at": X.get("at")})
+    a = _acct(R.get("acct"), "Arbiter (main)", "the judge: one trade at a time, paper", now)
+    if a: out.append(a)
+    for k, nm in MAIN.items():
+        c = (R.get("chal") or {}).get(k)
+        if c and c.get("acct"):
+            out.append(_acct(c["acct"], nm, (c.get("what") or "").split(":")[0][:90] + " · paper", now))
+    return [x for x in out if x]
+
+
+def _racing(R, now):
+    S = R.get("chalScores") or {}; out = []
+    for k, c in sorted((R.get("chal") or {}).items(), key=lambda kv: str(kv[1].get("born") or "")):
+        if k in MAIN: continue
+        s = S.get(k) or {}; A = c.get("acct") or {}
+        out.append({"name": k, "what": (c.get("what") or "")[:220], "kind": c.get("kind"), "born": c.get("born"), "days": _days(c.get("born"), now),
+                    "state": s.get("state"), "bets": s.get("bets"), "lead": s.get("lead"), "zNeeded": s.get("zNeeded"), "decision": s.get("decision"),
+                    "equity": A.get("equity"), "start": A.get("start"), "trades": len(A.get("closed") or []) if A else None})
+    return out
+
+
+def _retired(R):
+    out = []
+    for k, v in (R.get("parked") or {}).items():
+        v = v if isinstance(v, dict) else {}
+        out.append({"name": k, "at": v.get("parkedAt"), "why": v.get("why") or "", "start": v.get("start"), "equity": v.get("equity"),
+                    "trades": len(v.get("closed") or [])})
+    for k, why in (R.get("chalRejected") or {}).items():
+        out.append({"name": k, "at": None, "why": why if isinstance(why, str) else json.dumps(why)[:200], "rejected": True})
+    return sorted(out, key=lambda x: str(x["at"] or ""), reverse=True)
+
+
+def _handover(path):
+    """the numbered 'Open items' of HANDOVER.md, split into owner items and build items"""
+    try: txt = open(path, encoding="utf-8").read()
+    except Exception: return {"waiting": [], "next": [], "updated": None}
+    up = re.search(r"Last updated:\s*(.+?)(?:\.\s|\.?$)", txt, re.M)
+    m = re.search(r"^## Open items[^\n]*\n(.*?)(?=^## |\Z)", txt, re.S | re.M)
+    items, cur = [], None
+    for ln in (m.group(1).splitlines() if m else []):
+        h = re.match(r"^(\d+[a-z]?)\.\s+(.*)", ln)
+        if h: cur = {"no": h.group(1), "text": h.group(2).strip()}; items.append(cur)
+        elif cur and ln.strip(): cur["text"] += " " + ln.strip()
+    clean = lambda t: re.sub(r"\s*\((?:see [^)]*above|step \d+ above)\)", "", re.sub(r"\*\*(.+?)\*\*", r"\1", re.sub(r"`([^`]*)`", r"\1", t)))
+    waiting, nxt = [], []
+    for it in items:
+        it["text"] = clean(it["text"])
+        (waiting if re.search(r"\bowner (decision|action|adds|sets|to decide)|owner sets|needs the owner", it["text"], re.I) else nxt).append(it)
+    return {"waiting": waiting, "next": nxt, "updated": up.group(1).strip() if up else None}
+
+
+def _ideas(R, path):
+    try: ib = json.load(open(path))
+    except Exception: return None
+    names = [(k, "racing", None, (R.get("chal") or {})[k].get("born")) for k in (R.get("chal") or {})]
+    names += [(k, "parked", (v or {}).get("why") if isinstance(v, dict) else None, (v or {}).get("parkedAt") if isinstance(v, dict) else None) for k, v in (R.get("parked") or {}).items()]
+    out = []
+    for i in ib.get("ideas") or []:
+        root = re.split(r"[-_]", str(i.get("id") or ""))[0].lower()
+        hit = [n for n in names if root and len(root) >= 3 and re.split(r"[-_ ]", n[0].lower())[0] == root]
+        hit += [n for n in names if root == "liq" and n[0] == "witness-liq"]
+        if hit:
+            n = sorted(hit, key=lambda x: (x[1] != "racing", str(x[3] or "")))[0] if any(h[1] == "racing" for h in hit) else sorted(hit, key=lambda x: str(x[3] or ""))[-1]
+            st = f"racing as {n[0]} since {str(n[3])[:10]}" if n[1] == "racing" else f"tried as {n[0]}; parked {str(n[3])[:10]}" + (f": {n[2]}" if n[2] else "")
+        else: st = f"{i.get('status') or 'to test'} (on the board since Nov 28, no contestant yet)"
+        out.append({**i, "status": st})
+    return {"note": ib.get("note"), "ideas": out}
+
+
+def build(mem, root=".", now=None):
+    now = now or dt.datetime.utcnow(); R = mem.get("referee") or {}
+    h = _handover(os.path.join(root, "docs_audit", "HANDOVER.md"))
+    return {"at": now.strftime("%Y-%m-%d %H:%M UTC"), "handoverUpdated": h["updated"], "live": _live(R, now), "racing": _racing(R, now),
+            "waiting": h["waiting"], "next": h["next"], "retired": _retired(R),
+            "ideas": _ideas(R, os.path.join(os.path.dirname(__file__), "idea_board.json"))}

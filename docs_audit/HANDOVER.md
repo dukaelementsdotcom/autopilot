@@ -116,6 +116,12 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   came back) closed at Blitz's exit with -$0.64. Checked with OKX 1-minute prices: of 10 Blitz exits inside the entry hour, 7 were
   impossible after the real entry (6 phantom targets ~ +$437 paper, 1 phantom stop). Fix = live-trading change (`referee._manage`):
   owner decision pending.
+- **Build board tab rebuilt (Dec 10, owner)**: generated every run by rm/board.py from the live state and THIS file's "Open items":
+  Live now (real account, Arbiter, Active, Blitz), Waiting for you (items that say "Owner decision / Owner action / owner sets"),
+  Racing (contestants with their test so far), Next, Idea board (status worked out from the contestants), Retired (parked/rejected
+  with the reason). ROADMAP.md is only a collapsed archive now. So: keep "Open items" numbered and start owner items with
+  "Owner decision:" or "Owner action:". Audit note: guard, kelly, alloc and weekpace have run ~29 days with only 1-2 separate
+  market moves (they almost never differ from the Arbiter); candidates for the owner's "cut unpromising contestants" rule.
 - Data fixes: Tron USDT address was mistyped, EOS delisted-coin error, ETF flows parked, AI weekly planner knows retired ideas + free-only.
 
 ## Open items (in priority order)

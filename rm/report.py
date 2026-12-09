@@ -170,7 +170,10 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <details><summary>Idea families explored</summary><div class="scroll"><table id="fam"></table></div></details>
 </section>
 
-<section data-tab="roadmap"><h2>Build board</h2><p class="mute">What is built, what comes next, and what is waiting for evidence. Updated with every build.</p><div id="roadmap" class="card rm"></div><div id="ideaBoard" class="card" style="margin-top:12px"></div></section>
+<section data-tab="roadmap"><h2>Build board</h2><p class="mute" id="bdHead">Built from the live state and the handover file every run, so it shows what is true now.</p>
+<div id="bdLive"></div><div id="bdWait" class="card" style="margin-top:12px"></div><div id="bdRace" class="card" style="margin-top:12px"></div><div id="bdNext" class="card" style="margin-top:12px"></div>
+<div id="ideaBoard" class="card" style="margin-top:12px"></div><div id="bdRet" class="card" style="margin-top:12px"></div>
+<details class="card" style="margin-top:12px"><summary>Archive: the original plan (mid-November, not kept up to date)</summary><div id="roadmap" class="rm" style="margin-top:8px"></div></details></section>
 <section data-tab="help">
 <h2>How to read this page</h2>
 <div class="card">
@@ -711,8 +714,25 @@ $("lessons").innerHTML=D.lessons.length?"<ul>"+D.lessons.map(l=>`<li>${esc(l)}</
 $("fam").innerHTML="<tr><th>family</th><th>tests</th><th>best t</th><th>survivors</th></tr>"+D.families.map(f=>`<tr><td>${esc(f[0])}</td><td>${f[1]}</td><td>${f[2]}</td><td>${f[3]}</td></tr>`).join("");
 $("runs").innerHTML="<tr><th>run (UTC)</th><th>tested</th><th>result</th><th>new validated</th><th>secs</th></tr>"+D.runs.map(r=>`<tr><td>${esc(r.at)}</td><td>${r.tested}</td><td>${esc(Object.entries(r.counts).map(([a,b])=>a+" "+b).join(", "))}</td><td>${r.validated}</td><td>${r.secs}</td></tr>`).join("");
 // Idea board: strategy ideas waiting to be tested (rm/idea_board.json)
-(()=>{const ib=D.ideaBoard; const el=$("ideaBoard"); if(!el) return; if(!ib){el.innerHTML='';return;}
-  el.innerHTML=`<h3>Idea board: strategies to test</h3><p class="mute" style="font-size:13px">${esc(ib.note||"")}</p><div class="scroll"><table><thead><tr><th>Idea</th><th>Needs</th><th>Status</th><th>Rule</th></tr></thead><tbody>${(ib.ideas||[]).map(i=>`<tr><td><b>${esc(i.name)}</b></td><td class="mute">${esc(i.needs)}</td><td><span class="tag">${esc(i.status)}</span></td><td style="font-size:13px">${esc(i.rule)}</td></tr>`).join("")}</tbody></table></div>`;})();
+// Build board (Dec 10): generated from the live state (rm/board.py); nothing on it is typed by hand
+(()=>{const B=D.board; if(!B) return; const set=(id,h)=>{const el=$(id); if(el) el.innerHTML=h};
+  const money=v=>v==null?"–":"$"+(Math.abs(v)<100?v.toFixed(2):Math.round(v).toLocaleString());
+  const pc=v=>v==null?"":`<b style="color:var(--${v>=0?"good":"bad"})">${v>=0?"+":""}${v.toFixed(1)}%</b>`;
+  const ago=d=>d==null?"":d<1?"under a day":d.toFixed(d<10?1:0)+" days";
+  set("bdHead",`Built ${esc(B.at)} from the live state, and from the handover file (last updated ${esc(B.handoverUpdated||"?")}). Nothing here is typed by hand, so it cannot go out of date.`);
+  set("bdLive",`<h3 style="margin:4px 0 8px">Live now</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px">${(B.live||[]).map(a=>`<div class="card" style="${a.real?"border-left:4px solid var(--warn)":""}"><b>${esc(a.name)}</b><div class="mute" style="font-size:12.5px">${esc(a.note||"")}</div>
+    <div style="font-size:20px;margin:6px 0">${money(a.equity)} ${pc(a.pct)}</div><div class="mute" style="font-size:12.5px">from ${money(a.start)} over ${ago(a.days)} · ${a.closed} closed, ${a.wins} won · ${a.open.length?"open: "+esc(a.open.join(", ")):"nothing open"}</div></div>`).join("")}</div>
+    <p class="mute" style="font-size:12.5px">Paper results depend on honest bookkeeping: Blitz's exits inside its entry hour are currently judged on the whole hour, including minutes before it entered (found Dec 9), so its paper result is better than reality until that is fixed.</p>`);
+  const items=(a,empty)=>a&&a.length?`<ul style="padding-left:18px">${a.map(i=>`<li style="margin:6px 0;font-size:14px"><span class="mute">${esc(i.no)}.</span> ${esc(i.text)}</li>`).join("")}</ul>`:`<p class="mute">${empty}</p>`;
+  set("bdWait",`<h3>Waiting for you (${(B.waiting||[]).length})</h3>${items(B.waiting,"Nothing is waiting for you.")}`);
+  set("bdNext",`<h3>Next (approved, in priority order)</h3>${items(B.next,"Nothing queued.")}`);
+  const st=r=>r.state==null?"starting":r.decision?esc(r.decision):r.bets!=null?`${esc(r.state)}: ${r.bets} separate market moves${r.lead!=null&&r.zNeeded?`, lead ${r.lead>=0?"+":""}${r.lead.toFixed(2)} of ${r.zNeeded.toFixed(2)} needed`:""}`:esc(r.state);
+  set("bdRace",`<h3>Racing (${(B.racing||[]).length})</h3><p class="mute" style="font-size:13px">Each one is the Arbiter with one change, scored on the same live cases. It takes over only after a proven lead; one that falls clearly behind is retired.</p>
+    <div class="scroll"><table><thead><tr><th>Contestant</th><th>Change</th><th>Running</th><th>Test so far</th><th>Paper account</th></tr></thead><tbody>${(B.racing||[]).map(r=>`<tr><td><b>${esc(r.name)}</b></td><td style="font-size:13px">${esc(r.what)}</td><td>${ago(r.days)}</td><td style="font-size:13px">${st(r)}</td><td>${r.equity!=null?money(r.equity)+" "+pc((r.equity/r.start-1)*100)+` <span class="mute">${r.trades} trade${r.trades==1?"":"s"}</span>`:'<span class="mute">odds only</span>'}</td></tr>`).join("")}</tbody></table></div>`);
+  const ib=B.ideas; if(ib) set("ideaBoard",`<h3>Idea board</h3><p class="mute" style="font-size:13px">${esc(ib.note||"")} The status column is worked out from the contestants.</p><div class="scroll"><table><thead><tr><th>Idea</th><th>Needs</th><th>Status now</th><th>Rule</th></tr></thead><tbody>${(ib.ideas||[]).map(i=>`<tr><td><b>${esc(i.name)}</b></td><td class="mute">${esc(i.needs)}</td><td style="font-size:13px">${esc(i.status)}</td><td style="font-size:13px">${esc(i.rule)}</td></tr>`).join("")}</tbody></table></div>`);
+  const R=B.retired||[]; const row=r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc((r.at||"").slice(0,10)||(r.rejected?"failed its test":""))}</td><td style="font-size:13px">${esc(r.why)}</td><td>${r.start&&r.equity!=null?pc((r.equity/r.start-1)*100)+` <span class="mute">${r.trades} trades</span>`:""}</td></tr>`;
+  set("bdRet",`<details><summary><b>Retired (${R.length})</b>: parked or failed, newest first, with the reason</summary><div class="scroll"><table><thead><tr><th>Contestant</th><th>When</th><th>Why</th><th>Result</th></tr></thead><tbody>${R.map(row).join("")}</tbody></table></div></details>`);
+})();
 
 // Regime & Blitz renderer (redesigned Nov 28: every number says what it is and whether it has been tested)
 (function(){
@@ -1099,6 +1119,10 @@ def write(mem, J=None, log=print):
     d["healthSummary"] = mem.get("healthSummary")
     d["overseer"] = {k: (mem.get("overseer") or {}).get(k) for k in ("promises", "parts", "at", "lastReport")}
     d["roadmap"] = _roadmap()
+    try:
+        from . import board as _board
+        d["board"] = _board.build(mem)
+    except Exception as e: log(f"build board failed: {e}"); d["board"] = None
     d["analyst"] = mem.get("analyst")
     d["live"] = mem.get("live"); d["newest"] = int(J.t.max()) if J is not None else None
     try: d["signals"] = _signals(mem, J) if J is not None else []

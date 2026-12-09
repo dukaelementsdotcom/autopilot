@@ -1,4 +1,6 @@
-# Build board
+# Build board: archive (the plan as of mid-November)
+
+> Not kept up to date. Since Dec 10 the Build board tab is generated every run from the live state and docs_audit/HANDOVER.md (rm/board.py); this file is shown there only as a collapsed archive.
 
 Product: **Volvox**, powered by the **Drosophila** research engine (check trademarks and domains before going public; note the closeness to "Volvo"). Technical plan for the next build: BUILD_A.md in the repo.
 
