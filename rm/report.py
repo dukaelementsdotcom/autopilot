@@ -179,7 +179,7 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 </section>
 </main><script>
 const D=__DATA__;const $=id=>document.getElementById(id);const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const EVK={fomc:"Fed rate decision",cpi:"CPI (inflation)",jobs:"Jobs report",ppi:"PPI",gdp:"GDP",pce:"PCE (inflation)",retail:"Retail sales",jolts:"Job openings",claims:"Jobless claims",earn_mega:"Big-tech earnings",earn_crypto:"Crypto-stock earnings",ipo_big:"$1B+ IPO",other_high:"Other high-impact"};
+const EVK={expiry_q:"Quarterly options expiry",expiry_m:"Monthly options expiry",unlock:"Token unlock (its coin)",bn_delist:"Binance delisting notice (its coin)",bn_list:"Binance listing notice (its coin)",fomc:"Fed rate decision",cpi:"CPI (inflation)",jobs:"Jobs report",ppi:"PPI",gdp:"GDP",pce:"PCE (inflation)",retail:"Retail sales",jolts:"Job openings",claims:"Jobless claims",earn_mega:"Big-tech earnings",earn_crypto:"Crypto-stock earnings",ipo_big:"$1B+ IPO",other_high:"Other high-impact"};
 const EVtab = ev => { const im=(ev&&ev.impact)||{}; const ks=Object.entries(im).sort((a,b)=>(b[1].after4||1)-(a[1].after4||1)); if(!ks.length) return "";
     return `<div class="card" style="margin-top:10px"><b>Scheduled market movers: learned weights</b> <span class="mute">(${ev.stored||0} events since ${esc(ev.historyFrom||"–")}; BTC's moves after each kind vs a normal day at the same hour; few examples are pulled toward "no effect")</span>
      <div class="scroll"><table style="font-size:13px;margin-top:6px"><tr><th>kind</th><th>examples</th><th>first hour</th><th>next 4 h</th><th>next 24 h</th><th>day before</th><th>surprise moves price</th></tr>

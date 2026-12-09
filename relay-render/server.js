@@ -379,6 +379,17 @@ const httpServer = http.createServer(async (req, res) => {
     return;
   }
   if (!okKey(req, u)) { res.statusCode = 403; res.end("forbidden"); return; }    // everything below needs the key (on our own server)
+  if (u.pathname === "/ann") {             // owner, Dec 9: Binance's announcement list (delistings 161 / new listings 48) for the event engine; GitHub's US machines may be refused
+    res.setHeader("content-type", "application/json");
+    const cat = +u.searchParams.get("cat"), page = +u.searchParams.get("page") || 1;
+    if (![48, 161].includes(cat) || !(page >= 1 && page <= 10)) { res.statusCode = 400; res.end("{}"); return; }
+    try {
+      const r = await fetch(`https://www.binance.com/bapi/composite/v1/public/cms/article/list/query?type=1&catalogId=${cat}&pageNo=${page}&pageSize=50`,
+                            { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(15000) });
+      res.statusCode = r.status; res.end(await r.text());
+    } catch (e) { res.statusCode = 502; res.end(JSON.stringify({ error: String(e).slice(0, 120) })); }
+    return;
+  }
   if (u.pathname === "/aws/identity") {    // owner, Dec 8: read-only; reports which AWS account and region this server runs in (for account recovery)
     res.setHeader("content-type", "application/json");
     try {

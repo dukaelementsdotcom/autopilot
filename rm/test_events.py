@@ -41,9 +41,30 @@ def test_features_no_lookahead():
     assert (P.groupby("t").ev_to_cpi.nunique() == 1).all()                                # the same for every coin
 
 def test_size_mult():
-    R = {"events": {"impact": {"fomc": {"after4": 4.0, "after24": 2.25}}, "upcoming": [{"t": 100 * H, "kind": "fomc"}]}}
+    R = {"events": {"impact": {"fomc": {"after4": 4.0, "after24": 2.25}}, "upcoming": [{"t": 100 * H, "kind": "fomc"}, {"t": 99 * H, "kind": "unlock", "coin": "ARB"}]}}
     assert EV.size_mult(R, 95 * H) == 0.5 and abs(EV.size_mult(R, 103 * H) - 1 / 1.5) < 1e-9 and EV.size_mult(R, 50 * H) == 1.0 and EV.size_mult({}, 0) == 1.0
 
 def test_champion_has_events_off():
     from rm import challengers as CH, referee as RF
     assert CH.CHAMP["events"] is False and RF.CHAMP_DEFAULT["events"] is False and CH.registry(None)["events-aware"][0]["events"] is True
+
+def test_expiry_rule():
+    e = EV.expiries(dt.date(2026, 12, 9)); last = {pd.Timestamp(x["t"], unit="s").strftime("%Y-%m-%d %H:%M"): x["kind"] for x in e}
+    assert last["2026-12-25 08:00"] == "expiry_q" and last["2026-11-27 08:00"] == "expiry_m" and "2026-03-27 08:00" in last
+
+def test_coin_events_are_per_coin_and_never_early():
+    t0 = 1_700_000_000 // H * H; P = pd.DataFrame({"t": np.repeat(t0 + np.arange(100) * H, 2), "coin": ["ARB", "ETH"] * 100})
+    E = pd.DataFrame({"t": [t0 + 50 * H, t0 + 20 * H], "kind": ["unlock", "bn_delist"], "coin": ["ARB", "ETH"], "size": [0.03, np.nan], "surprise": [np.nan, np.nan]})
+    EV.add_features(P, E); a = P[P.coin == "ARB"].set_index("t"); e = P[P.coin == "ETH"].set_index("t")
+    assert a.loc[t0 + 40 * H, "ev_to_unlock"] == 10 and abs(a.loc[t0 + 40 * H, "ev_unlock_size"] - 0.03) < 1e-6 and e.loc[t0 + 40 * H, "ev_to_unlock"] == 72
+    assert e.loc[t0 + 19 * H, "ev_since_bn_delist"] == 72 and e.loc[t0 + 25 * H, "ev_since_bn_delist"] == 5 and a.loc[t0 + 25 * H, "ev_since_bn_delist"] == 72
+
+def test_coin_events_measured_on_their_coin():
+    t0 = 1_600_000_000 // DAY * DAY; ev = [t0 + (30 + 5 * k) * DAY + 10 * H for k in range(30)]
+    t, cb = btc(events=[]); _, ca = btc(seed=1, events=ev, boost=5)
+    E = pd.DataFrame({"t": ev, "kind": ["unlock"] * 30, "coin": ["ARB"] * 30, "surprise": [np.nan] * 30})
+    s = EV.study(t, cb, E, coin_series={"ARB": (t, ca)}); assert s["unlock"]["after4"] > 2
+
+def test_coin_event_sizes_only_its_coin():
+    R = {"events": {"impact": {"unlock": {"after4": 4.0}}, "upcoming": [{"t": 100 * H, "kind": "unlock", "coin": "ARB"}]}}
+    assert EV.size_mult(R, 95 * H, "ARB") == 0.5 and EV.size_mult(R, 95 * H, "ETH") == 1.0

@@ -25,7 +25,8 @@ NY = "America/New_York"
 WATCH = ("NVDA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "TSLA", "AVGO", "AMD", "NFLX", "COIN", "MSTR", "TSM", "ORCL", "PLTR", "HOOD")
 FRED = {"cpi": (10, "08:30"), "jobs": (50, "08:30"), "ppi": (46, "08:30"), "gdp": (53, "08:30"), "pce": (54, "08:30"), "retail": (9, "08:30"),
         "jolts": (192, "10:00"), "claims": (180, "08:30")}
-KINDS = ("fomc", "cpi", "jobs", "ppi", "gdp", "pce", "retail", "jolts", "claims", "earn_mega", "earn_crypto", "ipo_big", "other_high")
+COIN_KINDS = ("unlock", "bn_delist", "bn_list")     # these belong to one coin (column 'coin'); everything else moves the whole market
+KINDS = ("expiry_q", "expiry_m", "unlock", "bn_delist", "bn_list", "fomc", "cpi", "jobs", "ppi", "gdp", "pce", "retail", "jolts", "claims", "earn_mega", "earn_crypto", "ipo_big", "other_high")
 MEGA = {"NVDA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "TSLA", "AVGO", "AMD", "NFLX", "TSM", "ORCL", "PLTR"}
 CRYPTO_STOCKS = {"COIN", "MSTR", "HOOD"}
 FIRST_YEAR = 2017
@@ -40,11 +41,12 @@ def _ny(day, hhmm):
 
 def _load():
     try: return pd.read_parquet(PATH())
-    except Exception: return pd.DataFrame(columns=["t", "kind", "name", "ticker", "actual", "consensus", "surprise", "src"])
+    except Exception: return pd.DataFrame(columns=["t", "kind", "name", "ticker", "actual", "consensus", "surprise", "src", "coin", "size"])
 
 def _save(E):
     os.makedirs(os.path.dirname(PATH()), exist_ok=True)
-    E = E.drop_duplicates(["t", "kind", "name"]).sort_values("t").reset_index(drop=True); E.to_parquet(PATH(), index=False); return E
+    if "coin" not in E: E["coin"] = None
+    E = E.drop_duplicates(["t", "kind", "name", "coin"]).sort_values("t").reset_index(drop=True); E.to_parquet(PATH(), index=False); return E
 
 def _num(x):
     try: return float(str(x).replace("$", "").replace(",", "").replace("%", "").replace("(", "-").replace(")", "").strip())
@@ -138,6 +140,65 @@ def live_calendar():
     except Exception: pass
     return out
 
+def expiries(today):
+    """Deribit's BTC/ETH options (and the quarterly futures) expire on the last Friday of the month at 08:00 UTC; the quarterly ones
+    (March, June, September, December) are the big ones. Fully predictable, so generated, not downloaded."""
+    out = []
+    for y in range(FIRST_YEAR, today.year + 2):
+        for m in range(1, 13):
+            d = dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1); d -= dt.timedelta(days=(d.weekday() - 4) % 7)
+            if d > today + dt.timedelta(days=60): continue
+            q = m in (3, 6, 9, 12)
+            out.append({"t": int(dt.datetime(d.year, d.month, d.day, 8, tzinfo=dt.timezone.utc).timestamp()), "kind": "expiry_q" if q else "expiry_m",
+                        "name": ("Quarterly" if q else "Monthly") + " options expiry", "src": "last-Friday rule (Deribit, 08:00 UTC)"})
+    return out
+
+def unlocks(coins, log=print, min_share=0.005):
+    """token unlocks from DefiLlama's free emissions index: scheduled cliff unlocks of our coins, with the size as a share of the coin's
+    circulating supply (only 0.5% or more). Past and future dates, so the effect can be learned and the next one expected."""
+    j = requests.get("https://defillama-datasets.llama.fi/emissionsIndex", headers=UA, timeout=90).json(); out = []
+    for x in j.get("data") or []:
+        sym = ((x.get("tokenPrice") or [{}])[0] or {}).get("symbol"); circ = float(x.get("circSupply") or 0)
+        if sym not in coins or circ <= 0: continue
+        by_t = {}
+        for e in x.get("events") or []:
+            if e.get("unlockType") != "cliff" or (e.get("category") or "") in ("burned", "noncirculating") or not e.get("timestamp"): continue
+            by_t[int(e["timestamp"])] = by_t.get(int(e["timestamp"]), 0.0) + float(sum(e.get("noOfTokens") or [0]))
+        for t, n in by_t.items():
+            share = n / circ
+            if share >= min_share and t >= int(dt.datetime(FIRST_YEAR, 1, 1, tzinfo=dt.timezone.utc).timestamp()):
+                out.append({"t": t, "kind": "unlock", "name": f"{sym} unlock ({share:.1%} of supply)", "coin": sym, "size": round(share, 4), "src": "DefiLlama emissions"})
+    return out
+
+ANN = {"bn_delist": 161, "bn_list": 48}
+def binance_announcements(coins, pages=2, relay=None, log=print):
+    """Binance's own announcements: delistings and new listings, timed when they were PUBLISHED (the market reacts to the news).
+    Direct first; GitHub's US machines may be refused, then the own server (Stockholm) fetches it for us."""
+    out = []
+    for kind, cat in ANN.items():
+        for pg in range(1, pages + 1):
+            url = f"https://www.binance.com/bapi/composite/v1/public/cms/article/list/query?type=1&catalogId={cat}&pageNo={pg}&pageSize=50"
+            try:
+                r = requests.get(url, headers=UA, timeout=25)
+                if r.status_code != 200: raise IOError(f"HTTP {r.status_code}")
+                j = r.json()
+            except Exception:
+                if not relay: raise
+                j = requests.get(f"{relay.rstrip('/')}/ann", params={"cat": cat, "page": pg}, headers={"x-relay-key": os.environ.get("RM_RELAY_KEY", "")}, timeout=30).json()
+            arts = ((((j.get("data") or {}).get("catalogs") or [{}])[0]).get("articles")) or []
+            for a in arts:
+                ttl = a.get("title") or ""; t = int((a.get("releaseDate") or 0) / 1000)
+                if "Alpha" in ttl or "Postpone" in ttl: continue                    # Binance Alpha (a separate board) and postponements are not new news
+                m_ = re.search(r"(Will Delist|Delisting of|Will List|Will Launch|Will Add)(.*)", ttl)
+                if not m_ or (kind == "bn_list" and m_.group(1) == "Will Add" and "Futures" not in ttl): continue
+                ttl_c = re.sub(r"\([A-Z]+\)\s*$", "", m_.group(2))                    # only the coins named after the verb
+                for c in coins:
+                    base = c.replace("1000", "")
+                    if re.search(rf"(?<![A-Za-z0-9]){re.escape(base)}(?![A-Za-z0-9])", ttl_c): out.append({"t": t, "kind": kind, "name": ttl[:120], "coin": c, "src": "Binance announcements"})
+            if len(arts) < 50: break
+            time.sleep(0.5)
+    return out
+
 def classify(name):
     n = name.lower()
     for k, keys in (("fomc", ("federal funds", "fomc", "fed interest")), ("cpi", ("cpi",)), ("jobs", ("non-farm", "nonfarm", "employment change", "unemployment rate")),
@@ -186,6 +247,16 @@ def collect(log=print, now=None):
             except Exception as e: st["ipoError"] = type(e).__name__
         meta["ipoAt"] = now
     new += live_calendar()
+    if now - meta.get("expAt", 0) > 7 * DAY: new += expiries(today); meta["expAt"] = now
+    coins = set(C.COINS) | set(getattr(C, "WIDE", []))
+    if now - meta.get("unlockAt", 0) > 2 * DAY:
+        try: u = unlocks(coins, log); new += u; meta["unlockAt"] = now; st["unlocks"] = len(u)
+        except Exception as e: st["unlockError"] = f"{type(e).__name__}"
+    if now - meta.get("annAt", 0) > 2 * H:
+        try:
+            a = binance_announcements(coins, pages=10 if not meta.get("annFull") else 1, relay=os.environ.get("RM_OWN_RELAY"), log=log)
+            new += a; meta["annAt"] = now; meta["annFull"] = True; st["announcements"] = len(a)
+        except Exception as e: st["annError"] = f"{type(e).__name__}: {str(e)[:60]}"
     if new:
         N = pd.DataFrame(new)
         for c in E.columns:
@@ -197,30 +268,49 @@ def collect(log=print, now=None):
 
 # ── learning the weights ─────────────────────────────────────────────────────────────────────────────────────────────────
 SHRINK = 8                     # examples needed before an event kind's own measurement counts as much as "no effect"
-def study(btc_t, btc_close, E, t_max=None):
-    """for each kind: how much bigger BTC's absolute hourly moves are in the 1 / 4 / 24 hours after it (and the 24 hours before) than at
-    the same hour of the day over the 10 days before it (days with the same kind of event left out). Log-ratios are averaged and shrunk toward 0 (no effect). Optionally only events
-    before t_max (so a walk-forward user never learns from the future)."""
-    t = np.asarray(btc_t, np.int64); c = np.asarray(btc_close, float); o = np.argsort(t); t, c = t[o], c[o]
-    r = np.abs(np.diff(np.log(c), prepend=np.nan)); idx = {int(x): i for i, x in enumerate(t)}
-    out = {}
+class _Series:
+    """one coin's hourly closes, ready for the event windows"""
+    def __init__(self, t, c):
+        t = np.asarray(t, np.int64); c = np.asarray(c, float); o = np.argsort(t); self.t, self.c = t[o], c[o]
+        self.r = np.abs(np.diff(np.log(self.c), prepend=np.nan)); self.idx = {int(x): i for i, x in enumerate(self.t)}
+
+def _measure(S, et, own, surprise=np.nan):
+    """log-ratios of the mean absolute hourly move after / before one event vs a normal day at the same hour (same-hour median of the
+    10 days before, days with an event of this kind at that hour left out: weekly claims!). None if the hours are missing."""
+    h0 = int(et // H * H) + (H if et % H else 0)                       # the first full hour after the release
+    if h0 not in S.idx: return None
+    i = S.idx[h0]; r = S.r
+    base = [r[j] for w in range(1, 11) for j in [S.idx.get(h0 - w * DAY)] if j is not None and np.isfinite(r[j]) and (h0 - w * DAY) not in own]
+    base = np.median(base) if len(base) >= 2 else np.nan
+    if not np.isfinite(base) or base <= 0: return None
+    def win(a, b):
+        seg = r[max(0, i + a): i + b]; seg = seg[np.isfinite(seg)]
+        return np.log(max(1e-9, seg.mean()) / base) if len(seg) else np.nan
+    out = {"after1": win(0, 1), "after4": win(0, 4), "after24": win(0, 24), "before24": win(-24, 0)}
+    if np.isfinite(surprise) and i + 4 < len(S.c) and i >= 1: out["dir"] = (float(surprise), float(np.log(S.c[i + 4] / S.c[i - 1])))
+    return out
+
+def study(btc_t, btc_close, E, t_max=None, coin_series=None):
+    """for each kind: how much bigger the absolute hourly moves are in the 1 / 4 / 24 hours after it (and the 24 hours before) than on a
+    normal day at the same hour. Market-wide kinds are measured on BTC; a coin's own events (unlocks, Binance listings / delistings) on
+    THAT coin (coin_series: {coin: (t, close)}). Log-ratios are averaged and shrunk toward 0 (no effect) by SHRINK examples.
+    t_max: only events before it (a walk-forward user never learns from the future)."""
+    btc = _Series(btc_t, btc_close); cs = {}; out = {}
     for kind, g in E.groupby("kind"):
         if t_max is not None: g = g[g.t < t_max]
         rows = {"after1": [], "after4": [], "after24": [], "before24": [], "dir": []}
-        own = {int(x // H * H) + (H if x % H else 0) for x in g.t.values}
         for e in g.itertuples():
-            h0 = int(e.t // H * H) + (H if e.t % H else 0)              # the first full hour after the release
-            if h0 not in idx: continue
-            i = idx[h0]
-            # baseline: the same hour of the day over the 10 days before, skipping days with an event of this kind at that hour (weekly claims!)
-            base = [r[j] for w in range(1, 11) for j in [idx.get(h0 - w * DAY)] if j is not None and np.isfinite(r[j]) and (h0 - w * DAY) not in own]
-            base = np.median(base) if len(base) >= 2 else np.nan
-            if not np.isfinite(base) or base <= 0: continue
-            def win(a, b):
-                seg = r[max(0, i + a): i + b]; seg = seg[np.isfinite(seg)]
-                return np.log(max(1e-9, seg.mean()) / base) if len(seg) else np.nan
-            rows["after1"].append(win(0, 1)); rows["after4"].append(win(0, 4)); rows["after24"].append(win(0, 24)); rows["before24"].append(win(-24, 0))
-            if np.isfinite(getattr(e, "surprise", np.nan)) and i + 4 < len(c): rows["dir"].append((float(e.surprise), float(np.log(c[i + 4] / c[i - 1]))))
+            coin = getattr(e, "coin", None) if kind in COIN_KINDS else None
+            if coin:
+                if not coin_series or coin not in coin_series: continue
+                if coin not in cs: cs[coin] = _Series(*coin_series[coin])
+                S = cs[coin]; own = {int(x // H * H) + (H if x % H else 0) for x in g.t.values[(g.coin == coin).values]}
+            else:
+                S = btc; own = {int(x // H * H) + (H if x % H else 0) for x in g.t.values}
+            m = _measure(S, int(e.t), own, float(getattr(e, "surprise", np.nan)) if getattr(e, "surprise", None) is not None else np.nan)
+            if m is None: continue
+            for k in ("after1", "after4", "after24", "before24"): rows[k].append(m[k])
+            if "dir" in m: rows["dir"].append(m["dir"])
         n = len(rows["after4"])
         if n == 0: continue
         res = {"n": n}
@@ -242,18 +332,23 @@ def maybe_study(J, mem, log=print):
         b = J.P[J.P.coin == "BTC"][["t", "Cl"]] if "Cl" in J.P.columns else None
         if b is None:
             m = J.coin == "BTC"; b = pd.DataFrame({"t": J.t[m], "Cl": J.Cl[m]})
-        imp = study(b.t.values, b.Cl.values, E); old = {"impact": imp, "studiedAt": time.time()}
+        cser = {}
+        for c in set(E.coin.dropna()) if "coin" in E else []:
+            m_ = J.coin == c
+            if m_.any(): cser[c] = (J.t[m_], J.Cl[m_])
+        imp = study(b.t.values, b.Cl.values, E, coin_series=cser); old = {"impact": imp, "studiedAt": time.time()}
         log("   events: learned weights " + ", ".join(f"{k} x{v['after4']} ({v['n']})" for k, v in sorted(imp.items(), key=lambda kv: -kv[1]["after4"])[:6]))
     now = time.time(); up = E[(E.t >= now - 6 * H) & (E.t <= now + 14 * DAY)].sort_values("t")
+    up = pd.concat([up[~up.kind.isin(COIN_KINDS)], up[up.kind.isin(COIN_KINDS)].head(12)]).sort_values("t")       # coin events are many: keep the list readable
     imp = old["impact"]
-    old["upcoming"] = [{"t": int(x.t), "kind": x.kind, "name": x.name, "after4": (imp.get(x.kind) or {}).get("after4"), "after24": (imp.get(x.kind) or {}).get("after24"),
+    old["upcoming"] = [{"t": int(x.t), "kind": x.kind, "name": x.name, "coin": (x.coin if isinstance(getattr(x, "coin", None), str) else None), "after4": (imp.get(x.kind) or {}).get("after4"), "after24": (imp.get(x.kind) or {}).get("after24"),
                         "n": (imp.get(x.kind) or {}).get("n")} for x in up.itertuples()][:30]
     old["stored"] = int(len(E)); old["kinds"] = {k: int(v) for k, v in E.kind.value_counts().items()}
     old["historyFrom"] = time.strftime("%Y-%m-%d", time.gmtime(int(E.t.min())))
     R["events"] = old
 
 # ── features for the models (no look-ahead: an event is known from its schedule, its surprise only after its release) ──────
-FEAT_KINDS = ("fomc", "cpi", "jobs", "earn_mega", "earn_crypto", "ppi", "pce", "gdp")
+FEAT_KINDS = ("fomc", "cpi", "jobs", "earn_mega", "earn_crypto", "ppi", "pce", "gdp", "expiry_q", "expiry_m")
 def add_features(P, E=None):
     """ev_to_<kind> = hours until the next event of that kind (capped at 72), ev_since_<kind> = hours since the last one (capped), and
     ev_surprise = the latest US data / earnings surprise in the last 24 h (signed, known only after its release). Same value for every coin."""
@@ -276,13 +371,34 @@ def add_features(P, E=None):
         vals["ev_surprise"] = np.where(age <= 24 * H, last, 0.0).astype(np.float32)
     idx = pd.Index(tt).get_indexer(P.t.values)
     for k, v in vals.items(): P[k] = v[idx]; cols.append(k)
+    # a coin's own events: hours to its next unlock (and its size), hours since a Binance delisting / listing notice for that coin
+    if "coin" in E:
+        Ec = E[E.kind.isin(COIN_KINDS) & E.coin.notna()]
+        if len(Ec):
+            pt = P.t.values.astype(np.int64); pc = P.coin.values; new = {"ev_to_unlock": np.full(len(P), WIN, np.float32), "ev_unlock_size": np.zeros(len(P), np.float32),
+                                                                       "ev_since_bn_delist": np.full(len(P), WIN, np.float32), "ev_since_bn_list": np.full(len(P), WIN, np.float32)}
+            for coin, g in Ec.groupby("coin"):
+                m = np.flatnonzero(pc == coin)
+                if not len(m): continue
+                tt_ = pt[m]
+                u = g[g.kind == "unlock"].sort_values("t")
+                if len(u):
+                    ut = u.t.values.astype(np.int64); us = u["size"].astype(float).fillna(0).values; j = np.searchsorted(ut, tt_, side="left"); ok = j < len(ut)
+                    hrs = np.where(ok, (ut[np.minimum(j, len(ut) - 1)] - tt_) / H, WIN)
+                    new["ev_to_unlock"][m] = np.clip(hrs, 0, WIN); new["ev_unlock_size"][m] = np.where(ok & (hrs <= WIN), us[np.minimum(j, len(ut) - 1)], 0)
+                for k_, col in (("bn_delist", "ev_since_bn_delist"), ("bn_list", "ev_since_bn_list")):
+                    a_ = np.sort(g.t[g.kind == k_].values.astype(np.int64))
+                    if len(a_):
+                        j = np.searchsorted(a_, tt_, side="right") - 1; new[col][m] = np.where(j >= 0, np.clip((tt_ - a_[np.maximum(j, 0)]) / H, 0, WIN), WIN)
+            for k, v in new.items(): P[k] = v; cols.append(k)
     return cols
 
-def size_mult(R, t, window_before=12, window_after=6):
+def size_mult(R, t, coin=None, window_before=12, window_after=6):
     """events-aware contestant: the learned extra volatility around the nearest scheduled event -> trade size x 1/sqrt(multiplier),
     so the expected dollar swing stays the same (it keeps trading through events, sized for them). 1.0 when nothing is near."""
     ev = R.get("events") or {}; imp = ev.get("impact") or {}; m = 1.0
     for x in ev.get("upcoming") or []:
+        if x.get("coin") and x["coin"] != coin: continue                 # an unlock / listing moves its own coin, not every trade
         dtH = (x["t"] - t) / H
         if -window_after <= dtH <= window_before:
             mult = (imp.get(x["kind"]) or {}).get("after4" if dtH >= 0 else "after24") or 1.0

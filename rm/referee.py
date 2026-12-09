@@ -616,7 +616,7 @@ def _open(J, B, A, i, best, stp, be, S, pos, votes_, now_iso, R=None, cfg=None, 
     if cfg.get("events"):                                      # events-aware contestant (owner, Dec 9): sized to the learned extra volatility around a scheduled event
         try:
             from . import events as EV
-            risk *= EV.size_mult(R or {}, int(J.t[i]))
+            risk *= EV.size_mult(R or {}, int(J.t[i]), str(J.coin[i]))
         except Exception: pass
     if not cfg.get("_nocap"): risk = min(risk, C.RISK_TRADE_MAX)   # HARD CEILING (config, human-set): no path can size above it. ONLY the owner-ordered shadow contestant "blitz" (paper, never the Arbiter) sets _nocap
     notional = min(risk * eq / stp, cap); margin = notional / lev
