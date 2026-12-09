@@ -185,7 +185,11 @@ def fetch_tron(key, t_from, now, log=print):
         for page in range(MAX_PAGES if key else 2):
             p = {"event_name": name, "min_block_timestamp": int(t_from * 1000), "order_by": "block_timestamp,asc", "limit": 200, "only_confirmed": "true"}
             if fp: p["fingerprint"] = fp
-            j = _http_json(f"https://api.trongrid.io/v1/contracts/{USDT_TRON}/events", p, hd)
+            try: j = _http_json(f"https://api.trongrid.io/v1/contracts/{USDT_TRON}/events", p, hd)
+            except Exception as e:                               # Dec 9: a key TronGrid does not accept (e.g. a TronScan key) -> keyless, not a failure
+                if not hd or "401" not in str(e): raise
+                log("   stables mints: the Tron key is not a TronGrid key (401); continuing keyless"); hd = None; key = None
+                j = _http_json(f"https://api.trongrid.io/v1/contracts/{USDT_TRON}/events", p, hd)
             if not j.get("success", True) and "data" not in j: raise RuntimeError("trongrid: " + str(j)[:60])
             got += j.get("data", []); fp = (j.get("meta") or {}).get("fingerprint")
             if not fp: break
