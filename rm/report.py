@@ -103,7 +103,7 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <p class="help">The earlier macro and micro vote. Kept for comparison only: it never passed a test on unseen data, so nothing uses it.</p>
 <div id="regimePanel"></div>
 <h2>Blitz Lab (sizing and exit experiments)</h2>
-<p class="help">Eleven paper accounts on identical entries. They differ only in margin (20, 50 or 90%) and exit, plus one flash-scalp and one fade experiment.</p>
+<p class="help">Two exit experiments on the same entries Blitz sees: a wide +5% target and your flash scalp. Nine other arms were retired on Dec 9 (records kept below).</p>
 <div id="blitzPanel"></div>
 </section>
 
@@ -784,8 +784,8 @@ $("runs").innerHTML="<tr><th>run (UTC)</th><th>tested</th><th>result</th><th>new
     const closedRows = closed.map(c => `<tr><td>${utc(c.t_out)}</td><td>${esc2(c.arm)}</td><td>${esc2(c.coin)} ${esc2(c.side)} ${c.lev}x</td><td>$${Number(c.margin).toFixed(2)}</td><td style="color:${c.pnl>=0?"var(--good)":"var(--bad)"}">${c.pnl>=0?"+":""}$${Number(c.pnl).toFixed(2)} (${c.ret_pct}%)</td><td>${esc2(c.why)}</td></tr>`).join("");
     bp.innerHTML = `
       <div class="card" style="border-left:4px solid var(--warn)">
-        <b>Eleven paper accounts, one shared stream of entries.</b>
-        <div class="nums" style="margin-top:4px">Every arm takes the same entries (the active Arbiter's graded calls) and differs only in how much margin it risks and how it exits. Each account trades one position at a time. Ranking needs about 10 closed trades per arm, so most rows are not yet a result.</div>
+        <b>What the lab already settled (Dec 9)</b>
+        <div class="nums" style="margin-top:4px">Bigger margin on the same trades only magnifies the result: the +2% exit made +1% at 20% margin and lost 59% at 90%, so sizing is left to the Kelly and Blitz accounts. The quick +1.12% exit lost at every size: it won 77% of the time, but each loss ate about four wins. The funding fade won 30% and lost money. Still being tested: the wide +5% exit and your flash scalp. Each needs about 20 closed trades before its result means anything; Blitz's own exit is not changed without your say.</div>
       </div>
       <div class="scroll" style="margin-top:10px"><table>
         <thead><tr><th>Arm</th><th>Equity</th><th>Return</th><th>Closed</th><th>Win rate</th><th>Avg win</th><th>Avg loss</th><th>Max DD</th><th>Open</th></tr></thead>

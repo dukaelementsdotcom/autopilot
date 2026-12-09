@@ -26,6 +26,12 @@ def _arms():
     return A
 
 ARMS = _arms()
+# owner's review, Dec 9: the margin sizes were the same trades at 2x / 4.5x the size (they only showed that big size turns a thin edge into a
+# blow-up: +2% exit = +1% at 20% margin, -59% at 90%); the +1.12% scalp exit lost at every size (77% won, but each loss ate four wins);
+# the funding fade won 30% and lost 24%. Kept: the +5% wide exit (20% margin) and the owner's flash scalp, the only two that make money.
+RETIRED = {"m50_scalp", "m90_scalp", "m20_scalp", "m50_std", "m90_std", "m20_std", "m50_wide", "m90_wide", "contrarian_fade"}
+RETIRED_WHY = "owner's review, Dec 9: same entries as the kept arms; lost money or only repeated another arm at a bigger size"
+ARMS = {k: v for k, v in ARMS.items() if k not in RETIRED}
 
 def _mtm(pos, cl):
     return pos["margin"] * (1.0 + pos["lev"] * (pos["sd"] * (cl / pos["entry"] - 1.0) - C.FEE))
@@ -100,6 +106,9 @@ def step(mem, J, now_iso, log=print):
             candles[coin] = pd.DataFrame({"t": T[m], "O": O[m], "H": Hh[m], "L": Ll[m], "Cl": Cc[m]})
         except Exception as e: log(f"blitz lab: no bars for {coin}: {e}")
     summary = []
+    for key in [k for k in blitz["arms"] if k not in ARMS]:            # retired arms keep their record in the parked list
+        a = blitz["arms"].pop(key); a["parkedWhy"] = RETIRED_WHY; a["parkedAt"] = now_iso
+        blitz.setdefault("parked", {})[f"{key} (retired Dec 9)"] = {k: a.get(k) for k in ("label", "equity", "start", "maxDD", "closed", "parkedWhy", "parkedAt")}
     for key, cfg in ARMS.items():
         sg = signals[:3] if key == "flash_scalp_5" else (fade if cfg["kind"] == "fade" else signals)
         blitz["arms"][key] = _step_arm(key, cfg, blitz["arms"].get(key), candles, sg, t_now)
