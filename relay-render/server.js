@@ -83,6 +83,7 @@ async function depthTick() {
     if (REC.binW != null && REC.binW > 1800 && Date.now() - t0 > 1000) { REC.lastError = "depth: Binance weight " + REC.binW + " high, rest of tick skipped"; break; }
     try {
       const b = await getJSON(`/fapi/v1/depth?symbol=${c}USDT&limit=100`);
+      if (!b || !Array.isArray(b.bids) || !Array.isArray(b.asks)) { binDead.set(c, Date.now() + 6 * 3600000); continue; }   // Dec 9: delisted coin (EOS) answers without a book: skip it for 6 h instead of logging an error every minute
       const r = bookRow(b.bids.map(([p, q]) => [+p, +p * +q]), b.asks.map(([p, q]) => [+p, +p * +q]));
       if (r) rows.push({ t, c, ...r });
     } catch (e) {

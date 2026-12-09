@@ -18,7 +18,7 @@ CHAINS = {"all": None, "eth": "Ethereum", "tron": "Tron", "sol": "Solana"}
 COINS = {"usdt": "USDT", "usdc": "USDC"}
 DAILY_COLS = [f"{c}_{k}" for c in COINS for k in CHAINS] + [f"tot_{k}" for k in CHAINS]
 USDT_ETH = "0xdAC17F958D2ee523a2206206994597C13D831ec7"; USDC_ETH = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
-USDT_TRON = "TR7NHqjeKQxGTCi8q8ZY4pxqLSs8XpYj6t"
+USDT_TRON = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"   # Dec 9: the address was mistyped (TronGrid answered 400 "valid account address required")
 ZERO = "0x0000000000000000000000000000000000000000"
 DAILY_EVERY = 2 * H; MAX_PAGES = 3; BACKFILL = 7 * DAY; BUDGET = 25.0
 _deadline = [0.0]

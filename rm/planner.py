@@ -35,17 +35,23 @@ def digest():
     goals = (_load("goals.json") or {}).get("ladder") or []
     wish = [f"{w.get('name')} [{w.get('status')}, {w.get('cost')}]" for w in ((_load("data_wishlist.json") or {}).get("items") or [])]
     board = [f"{i.get('name')} [{i.get('status')}] needs {i.get('needs')}" for i in ((_load("idea_board.json") or {}).get("ideas") or [])]
-    return {"liveReferee": _small(ref, 900), "agentIdeasTried": ideas_, "goalLadder": _small(goals, 400), "dataWishlist": wish, "ideaBoard": board}
+    try:                                         # Dec 9: the plan kept proposing retired ideas; give it the real race and the graveyard
+        from .challengers import PARKED, registry
+        racing = sorted(registry(None)); retired = {n: str(w)[:50] for n, w in PARKED.items()}
+    except Exception: racing, retired = [], {}
+    return {"racingNow": racing, "retiredAlready": retired,
+            "liveReferee": _small(ref, 900), "agentIdeasTried": ideas_, "goalLadder": _small(goals, 400), "dataWishlist": wish, "ideaBoard": board}
 
 PROMPT = """You are the planner for Volvox, an autonomous PAPER crypto futures system (hourly bars, 40 liquid coins). A locked judge promotes a trader only on live evidence; contestants race in shadow accounts.
 You never decide anything: you only propose what to test next, in order of expected value. The owner's goals (targets, not rules): consistent compounding, a real verifiable edge on both sides, shorts that work in any market, then bigger size once proven.
 Known facts: the shorts edge has only been seen in a falling market; longs have no live edge yet; the bottleneck is independent live observations (not number of ideas); more contestants make the judge stricter; order book depth is hourly so it cannot see spoofing, executed-trade measures are safer.
-Already racing (do not re-propose): shorts-only, exhaust-short, exhaust-short-wide, sniper, noregime, tide, tide-mix, confluence-long and other long contestants.
+Do not re-propose anything in racingNow or retiredAlready (the state lists both, with why each was retired): a retired idea comes back only with a clearly different mechanism, and you must say what differs.
+The owner pays for nothing until Volvox makes money: propose free data and free methods only.
 Current state (JSON): {state}
 Rules: never call any edge "proven" (nothing is proven yet; say "seen so far"); do not propose anything already racing, already collecting (see dataWishlist status "collecting": whales, order book, funding, liquidations, options, news are ALREADY recorded) or already tried; prefer ideas that test something new about WHEN an edge works (market type, exhaustion, entries, costs) over more data; at most one paid item.\nAnswer with ONE JSON object: {{"headline": "one plain sentence on where we stand and what matters most this week", "items": [ up to 5 of {{"title": "short", "why": "one or two plain sentences", "how": "the cheapest honest way to test it (a lab test, a contestant, or data to collect)", "cost": "free|paid|build time"}} ]}}. Rank best first. Plain language, no hype, no invented numbers."""
 
 def main():
-    st = digest(); msgs = [{"role": "system", "content": "You are a careful research planner. Answer with one JSON object only, no other text."}, {"role": "user", "content": PROMPT.format(state=json.dumps(st, default=str)[:7000])}]
+    st = digest(); msgs = [{"role": "system", "content": "You are a careful research planner. Answer with one JSON object only, no other text."}, {"role": "user", "content": PROMPT.format(state=json.dumps(st, default=str)[:14000])}]
     plan = None
     for attempt in range(3):
         txt, who = ideas._groq_call(msgs, 1500)

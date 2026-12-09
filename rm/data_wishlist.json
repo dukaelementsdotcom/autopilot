@@ -17,7 +17,7 @@
    "name": "Deribit options (skew, volatility)",
    "cost": "free",
    "status": "collecting",
-   "why": "Options fear and positioning; snapshots every 30 minutes."
+   "why": "Options fear and positioning; hourly snapshots."
   },
   {
    "name": "News headlines (9 feeds) and the AI market brief",
@@ -40,7 +40,7 @@
   {
    "name": "Bybit and OKX own funding and open-interest history",
    "cost": "free",
-   "status": "collecting (OKX only; Bybit refuses GitHub's machines, its numbers arrive via Coinalyze)",
+   "status": "collecting (OKX history hourly; Bybit live through the own-server recorder, history via Coinalyze)",
    "why": "Crowding outside Binance; free public endpoints."
   },
   {
@@ -52,8 +52,8 @@
   {
    "name": "Spot ETF flows (daily)",
    "cost": "free page; terms of use to check",
-   "status": "collecting",
-   "why": "Large, slow money in and out of Bitcoin and Ether."
+   "status": "parked",
+   "why": "Large, slow money in and out of Bitcoin and Ether. Parked by the owner on Dec 8: the free page stopped updating and the paid feed is not worth it yet."
   },
   {
    "name": "Prediction-market odds (Polymarket)",
