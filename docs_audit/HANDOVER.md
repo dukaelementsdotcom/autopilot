@@ -14,6 +14,13 @@ The **Arbiter** (`rm/referee.py`) is the one judge: 9 evidence families -> odds 
 Its odds are **recal** (owner-approved Dec 8). The **Active Arbiter** has no daily cap. **Blitz** (`rm/shorts.py`) is the owner's own
 risk-management invention: one big graded trade at a time; it runs beside the Arbiter and is never auto-replaced.
 
+## Keeping this file current (owner, Dec 9)
+- Update this file whenever a chat gets long enough to be summarised, and at the end of every big work session: rewrite the
+  "Built" and "Open items" sections so a brand-new chat can continue with no other context. Keep it short and current.
+- Older versions stay in git history (`git log -p docs_audit/HANDOVER.md`), so nothing is lost when it is rewritten.
+- When it is updated because the chat got long, tell the owner it is a good moment to start a fresh chat with
+  "Continue Volvox from docs_audit/HANDOVER.md".
+
 ## The owner's standing rules (never break)
 - Free only: no paid data or hosting until Volvox makes money ("then I pay any amount"). Storage stays inside free tiers (GitHub, AWS).
 - No Telegram alerts at all.
