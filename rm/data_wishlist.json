@@ -10,7 +10,7 @@
   {
    "name": "Hyperliquid: top 50 accounts and candles",
    "cost": "free",
-   "status": "collecting",
+   "status": "collecting (not used yet: the whale witness was taken out of the race on Dec 8 for absurd overconfident odds, until fixed)",
    "why": "Shows what the largest on-chain traders hold; recorded hourly since Nov 9."
   },
   {
@@ -28,13 +28,13 @@
   {
    "name": "Coinalyze: liquidations and cross-exchange funding / open interest",
    "cost": "free",
-   "status": "collecting",
+   "status": "collecting (liquidations race as witness-liq; cross-exchange funding / open interest feed the full-data Arbiter)",
    "why": "Forced selling and crowding across Binance, Bybit and OKX."
   },
   {
    "name": "CFTC Commitments of Traders (weekly)",
    "cost": "free",
-   "status": "collecting",
+   "status": "collecting (weekly; its auto-witness was taken out of the race on Dec 8 for absurd odds, until fixed)",
    "why": "How big institutions are positioned in futures; slow but a different kind of evidence."
   },
   {
@@ -64,19 +64,19 @@
   {
    "name": "Tick-level order-book history",
    "cost": "paid: price to check",
-   "status": "needs owner decision",
+   "status": "parked: owner rule (Dec 8), pay only after free data shows it would help Volvox make money",
    "why": "Years of microstructure for sniper entries; only worth it if the recorder shows depth matters."
   },
   {
    "name": "On-chain analytics suite (exchange flows, holder cohorts)",
    "cost": "paid: price to check",
-   "status": "needs owner decision",
+   "status": "parked: owner rule (Dec 8), pay only after free data shows it would help Volvox make money",
    "why": "Deeper long-side evidence than the free on-chain feed; weigh only after the long contestants show where the gap is."
   },
   {
    "name": "Social and sentiment data",
    "cost": "paid: price to check",
-   "status": "needs owner decision",
+   "status": "parked: owner rule (Dec 8), pay only after free data shows it would help Volvox make money",
    "why": "Crowd mood; noisy, so it would enter only as a contestant."
   },
   {

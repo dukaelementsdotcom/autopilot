@@ -116,6 +116,10 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   came back) closed at Blitz's exit with -$0.64. Checked with OKX 1-minute prices: of 10 Blitz exits inside the entry hour, 7 were
   impossible after the real entry (6 phantom targets ~ +$437 paper, 1 phantom stop). Fix = live-trading change (`referee._manage`):
   owner decision pending.
+- **Retired Dec 10 (owner)**: guard, kelly, alloc, weekpace (~29 days, 1-2 separate market moves each; records kept in parked).
+- **Accuracy fixes Dec 10**: data list count counts every "collecting" item; whales / CFTC marked "collecting, not used (out of the
+  race until fixed)"; paid sources "parked: pay only after free data shows it helps" (owner rule Dec 8); AI build proposals show their
+  date (all from Nov 20-22: the agent team has proposed nothing since); weekly planner may no longer propose paid items.
 - **Build board tab rebuilt (Dec 10, owner)**: generated every run by rm/board.py from the live state and THIS file's "Open items":
   Live now (real account, Arbiter, Active, Blitz), Waiting for you (items that say "Owner decision / Owner action / owner sets"),
   Racing (contestants with their test so far), Next, Idea board (status worked out from the contestants), Retired (parked/rejected

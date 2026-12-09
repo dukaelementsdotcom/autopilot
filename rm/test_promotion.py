@@ -21,8 +21,8 @@ def test_owner_promotion_applies_once():
 
 def test_retired_not_in_registry():
     reg = CH.registry(None)
-    for n in ("runner", "pairs", "online-slow", "without-trend", "lowbar", "blitz-smart", "shape", "statebar", "tide", "trend2"): assert n not in reg
-    for n in ("recal", "online-fast", "kelly", "guard", "alloc", "blitz", "weekpace", "active", "climate-side"): assert n in reg or n in ("blitz",)
+    for n in ("runner", "pairs", "online-slow", "without-trend", "lowbar", "blitz-smart", "shape", "statebar", "tide", "trend2", "kelly", "guard", "alloc", "weekpace"): assert n not in reg
+    for n in ("recal", "online-fast", "blitz", "active", "climate-side"): assert n in reg or n in ("blitz",)
 
 def test_recal_no_cliff_beyond_data():
     import numpy as np

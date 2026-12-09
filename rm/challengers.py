@@ -119,6 +119,13 @@ PARKED.update({
     "tide": f"{_REV2}: +2.2% (Arbiter +10.6%); its idea (trade with the market's direction) is now tested properly by the market climate model and 'climate-side'",
     "trend2": f"{_REV2}: +0.6%; the trend reading lives on inside the market climate model",
 })
+_REV3 = "owner, Dec 10 (Build board audit: no time on unpromising ideas)"
+PARKED.update({                # about 29 days each, yet only 1-2 separate market moves where they differed from the Arbiter: they cannot prove anything
+    "guard": f"{_REV3}: 29 days, 1 trade, -2.3%; almost never differs from the Arbiter, so it can never prove itself",
+    "kelly": f"{_REV3}: 29 days, 1 trade, -3.4%; almost never differs from the Arbiter, so it can never prove itself",
+    "alloc": f"{_REV3}: 29 days, 1 trade, +1.0%; almost never differs from the Arbiter, so it can never prove itself",
+    "weekpace": f"{_REV3}: 28 days, 2 trades, -1.8%; almost never differs from the Arbiter, so it can never prove itself",
+})
 PARKED.update({
     "lowbar": f"{_REV}: a lower bar makes no better odds and costs more at realistic costs", "bestofday": f"{_REV}: no better odds, less profit",
     "tide-mix": f"{_REV}: losing (-1.7%); 'tide' covers it", "noregime": f"{_REV}: losing (-1.9%); confirms the market-state switch helps",
