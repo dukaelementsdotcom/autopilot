@@ -206,8 +206,8 @@ def news(log=print):
 
 def run(log=print):
     info = {}
-    from . import compass, book, liq, xoi, deribit, collect_more
-    for name, fn in (("recorder", rec), ("macro", macro), ("onchain", onchain), ("whales", whales), ("news", news), ("compass", compass.run), ("liq", liq.update), ("book", book.update), ("xoi", xoi.update), ("deribit", deribit.record), ("more", collect_more.update)):
+    from . import compass, book, liq, xoi, deribit, collect_more, shocks
+    for name, fn in (("stablecoin prices", shocks.collect_stable_px), ("recorder", rec), ("macro", macro), ("onchain", onchain), ("whales", whales), ("news", news), ("compass", compass.run), ("liq", liq.update), ("book", book.update), ("xoi", xoi.update), ("deribit", deribit.record), ("more", collect_more.update)):
         t0 = time.time()
         try: info[name] = fn(log=log)
         except Exception as e: info[name] = {"error": f"{type(e).__name__}: {str(e)[:150]}"}; log(f"   ! collector {name}: {e}")

@@ -150,6 +150,13 @@ def write(mem, J, timings, problems, live, t0, log=print):
         nf = len(_g.glob(f"{C.STATE_DIR}/collect/news/2*.jsonl.gz"))
         chk(NM, not bad, warn=True, detail=("; ".join(bad)) if bad else "; ".join(rep) + f"; {nf} daily news files kept")
     except Exception as e: chk(NM, False, warn=True, detail=str(e)[:150])
+    try:                                                   # owner, Dec 9: the shock alarm (learning; changes nothing that trades)
+        sh = mem.get("shocks") or {}; fr = sh.get("fresh") or {}; nowt = time.time()
+        stale = [n for n in ("liq", "gap", "stable", "news") if not fr.get(n) or (nowt - fr[n]) / H > 4]
+        chk("shock alarm records (learning only)", bool(sh.get("now")) and not stale, warn=True,
+            detail=(f"{sh.get('episodes', 0)} alarm episodes on record; now {['quiet', 'watch', 'alarm', 'severe'][(sh.get('now') or {}).get('level', 0)]}"
+                    + (f"; no fresh reading from: {', '.join(stale)} (stablecoin prices come from Kraken, news from the news collector)" if stale else "")) if sh.get("now") else (sh.get("status") or "not run yet"))
+    except Exception as e: chk("shock alarm records (learning only)", False, warn=True, detail=str(e)[:150])
     gs = (mem.get("referee") or {}).get("guardSync") or {}
     chk("server guard (minute-by-minute watch)", "error" not in gs and "skipped" not in gs, warn=True, detail=f"watching {gs.get('watching')} open positions; last events: {json.dumps((mem.get('referee') or {}).get('guardApply'))[:120]}")
     chs = (mem.get("referee") or {}).get("chal") or {}; rj = (mem.get("referee") or {}).get("chalRejected") or {}; cst = (mem.get("referee") or {}).get("chalStats") or {}

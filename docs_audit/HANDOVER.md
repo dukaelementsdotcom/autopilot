@@ -1,6 +1,6 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-09 (Nairobi afternoon). Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-09 13:20 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 ## What Volvox is
@@ -31,7 +31,7 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 - The Arbiter should take calculated, informed risks: usually win, sometimes lose. Not shy.
 - Never print secrets. Plain English to the owner (he is not a programmer; Ethiopia, Nairobi time UTC+3).
 
-## Built Dec 8-9 (all pushed to main, 92 tests pass)
+## Built Dec 8-9 (all pushed to main, 103 tests pass)
 - Full audit (`docs_audit/FULL_AUDIT_2026-12-08.md`), AWS recovery, relay key fingerprint, server check workflow.
 - Realistic costs: `config.FEE` 0.25% round trip; measured slippage (`rm/costs.py`); 16 champion rules paused by the cost check.
 - Contestant reviews (Dec 8 and Dec 9): 59 retired (records kept, `challengers.PARKED`), 17 racing: active, alloc, blitz, kelly, guard,
@@ -54,17 +54,30 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 - Side switch record fixed (it froze on Dec 5): now continues with the champion's own graded calls; a side must win per market move too.
 - Rules engine is now a measurement inventor only (no new champion rules; 500 tests a run). Validated rules re-examined daily, not hourly.
 - Dashboard: honest goal claims, "Which account is what" map, retired list, trade lessons table, Market climate panel, learned event weights.
+- **Shock alarm, step 2** (`rm/shocks.py`, Dec 9 afternoon): five witnesses -> one alarm (quiet / watch / alarm / severe): liquidation
+  spikes (Binance + Bybit + OKX recorder, Coinalyze history), order-book thinning (money within 0.5%), price gaps (BTC move + high-low
+  range + how many coins jumped together), USDT/USDC off $1 (new free Kraken hourly collector -> `collect/stable_px.parquet`), and
+  hack / exploit / withdrawal-halt / ban headlines from our news. Each witness learns its normal (trailing 30 days, past hours only) and
+  its bars (98% / 99.5% rarest hours, floors). Every episode is recorded in `collect/shock_episodes.parquet` (first-seen, "live" vs found
+  in history) with BTC/market 1/4/24h later signed by the shock's direction. Per witness it tests whether exiting a hit trade would have
+  saved money (20 episodes / 15 days, day-block bootstrap). **Learning only: changes no exits, sizes or the live Arbiter's odds.**
+  Feeds the full-data Arbiter (shadow) as the "shocks" voice (sh_* columns, row t sees hour t-1). Regime tab card + health check.
+  No live-trading file touched, so no tier-3 review was needed.
 - Data fixes: Tron USDT address was mistyped, EOS delisted-coin error, ETF flows parked, AI weekly planner knows retired ideas + free-only.
 
 ## Open items (in priority order)
-1. **Shock alarm (step 2)**: one combined alarm from liquidation spikes (3 exchanges), order-book thinning, price gaps, stablecoin off $1,
-   hack / exploit / regulation headlines. First it only records and learns; it changes no exits until proven (then reviewed).
-2. **After-shock study (step 3)**: what each kind of alarm usually leads to (bounce or continuation), so the Arbiter can trade the aftermath.
-3. One "Market climate" dashboard panel with three parts: Weather (climate model), Calendar (events), Alarms (shocks).
-4. Owner action: add the free API keys as GitHub secrets: FRED_API_KEY, ETHERSCAN_KEY, TRONSCAN_KEY (optional). A reminder is scheduled.
-5. Real-money pass rules: the owner sets them later (e.g. months of profit on the Binance demo copy, deepest drop accepted). Nothing touches real money before.
-6. Smaller: delete the leftover `graduate` branch on GitHub (the proxy here can't); run the clean `relay-render/aws-setup.sh` v2 on the
-   server some day; plan before 9 May 2027 (Oracle Always Free or upgrade AWS); deferred by the owner: Blitz leverage decision, look-ahead fixes.
+1. **After-shock study (step 3)**: what each kind of alarm usually leads to (bounce or continuation), so the Arbiter can trade the
+   aftermath. Raw material is building in `collect/shock_episodes.parquet` and `mem["shocks"]["study"]`. When a witness's verdict says
+   "helps exits", build the exit rule as a contestant, get it reviewed (tier 3 / Opus substitute), then Needs you -> Approve.
+   Thinning and Bybit/OKX liquidations need ~1 week of covered history before they score (started Dec 8); stablecoin prices start now.
+2. One "Market climate" dashboard panel with three parts: Weather (climate model), Calendar (events), Alarms (shocks; the card now sits
+   under the climate panel on the Regime tab).
+3. Owner action: add the free API keys as GitHub secrets: FRED_API_KEY, ETHERSCAN_KEY, TRONSCAN_KEY (optional). A reminder is scheduled.
+4. Real-money pass rules: the owner sets them later (e.g. months of profit on the Binance demo copy, deepest drop accepted). Nothing touches real money before.
+5. Smaller: Binance demo copy shows "Order would immediately trigger" (-2021) warnings (the Dec 9 fix closes at market; watch it); check
+   the Tron mints error is gone after the 04b4144 address fix; delete the leftover `graduate` branch on GitHub (the proxy here can't);
+   run the clean `relay-render/aws-setup.sh` v2 on the server some day; plan before 9 May 2027 (Oracle Always Free or upgrade AWS);
+   deferred by the owner: Blitz leverage decision, look-ahead fixes.
 
 ## Where to look
 - Every review and why: `docs_audit/ESCALATIONS.md`. Contestant verdicts: `docs_audit/CONTESTANTS_2026-12-08.md` + `challengers.PARKED` reasons.

@@ -200,6 +200,9 @@ def run(budget=None, log=print):
     ev_cols = safe("scheduled events for the models", events.add_features, J.P) or []
     if ev_cols: log(f"   events: {len(ev_cols)} calendar columns (hours to / since the Fed, CPI, jobs, big-tech earnings ...)")
     safe("event weights (learned)", events.maybe_study, J, mem, log=log)
+    from . import shocks
+    sh_cols = safe("shock alarm (records and learns only; changes no exits)", shocks.run, J, mem, log=log) or []     # owner, Dec 9: step 2
+    if sh_cols: log(f"   shocks: {len(sh_cols)} alarm columns for the full-data Arbiter (shadow only)")
     if time.time() - t0 < 32 * 60: safe("market climate model", climate.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))     # owner, Dec 9: next 1-7 days, up/sideways/down and calm/wild
     clim_cols = safe("climate voice for the full-data Arbiter", climate.inject, J, mem.get("referee")) or []     # only proven horizons, only unseen-day forecasts
     if clim_cols: log(f"   climate: {len(clim_cols)} forecast columns join the full-data Arbiter")

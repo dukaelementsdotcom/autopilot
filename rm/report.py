@@ -99,6 +99,9 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <h2>Market climate: the next 1, 3 and 7 days</h2>
 <p class="help">One model reads the macro picture (stocks, dollar, yields, fear gauges, stablecoins) and the market's own state (trend, leverage, positioning, flows, breadth) and forecasts whether the market will go up, sideways or down, and whether it will be calm or wild. Its track record below is measured only on days it had never seen, against three simple rules. It feeds the Arbiter only once it beats them.</p>
 <div id="climatePanel"></div>
+<h2 style="margin-top:18px">Shock alarm <span class="tag dead">learning</span></h2>
+<p class="help">One alarm from five witnesses: liquidation spikes on Binance, Bybit and OKX; the order book thinning out; sudden price gaps (and how many coins jumped at once); USDT or USDC slipping off $1; and hack, exploit, withdrawal-halt or ban headlines. Each witness learns its own normal and its alarm bar from its history. For now it only records every alarm and what followed: it changes no exits, sizes or odds. An exit rule built on it would be reviewed and sent to you for Approve first.</p>
+<div id="shockPanel"></div>
 <h2 style="margin-top:18px">Old regime composite <span class="tag dead">unvalidated</span></h2>
 <p class="help">The earlier macro and micro vote. Kept for comparison only: it never passed a test on unseen data, so nothing uses it.</p>
 <div id="regimePanel"></div>
@@ -717,6 +720,24 @@ $("runs").innerHTML="<tr><th>run (UTC)</th><th>tested</th><th>result</th><th>new
         + today + rows + EVtab((D.referee||{}).events) + (coins?`<div class="card" style="margin-top:10px"><b>Next 3 days, coins with the strongest lean</b><div style="margin-top:6px">${coins}</div></div>`:"");
     }
   }
+  const sp = $("shockPanel");
+  if(sp){
+    const SH = D.shocks;
+    if(!SH || !SH.now){ sp.innerHTML = `<div class="card mute">${esc2((SH&&SH.status)||"The shock alarm starts with the next hourly run.")}</div>`; }
+    else {
+      const LV = ["quiet","watch","alarm","severe"], col = ["good","warn","bad","bad"], N = SH.names||{};
+      const ws = Object.entries(SH.now.witnesses||{}).map(([k,w])=>{const b=(SH.bars||{})[k]||{};
+        return `<span class="tag" style="margin:2px">${esc2(N[k]||k)}: ${w.score==null?"no data yet":`${w.score}${k=="stable"?" bp":""}`}${b.alarm!=null?` (alarm at ${b.alarm})`:" (learning its normal)"} · <b>${LV[w.level]}</b></span>`;}).join("");
+      const st = SH.study||{}, sv = Object.entries(st).filter(([k,v])=>v.n||k=="all").map(([k,v])=>`<tr><td>${esc2(k=="all"?"all alarms":(N[k]||k))}</td><td>${v.n} (${v.days} days, ${v.live||0} caught live)</td><td>${v.cont4!=null?(v.cont4>=0?"+":"")+v.cont4+"%":"–"}</td><td>${v.cont24!=null?(v.cont24>=0?"+":"")+v.cont24+"%":"–"}</td><td>${v.bounce24!=null?Math.round(v.bounce24*100)+"%":"–"}</td><td>${esc2(v.verdict||"")}</td></tr>`).join("");
+      const rec = (SH.recent||[]).map(e=>`<tr><td>${new Date(e.h*1000).toISOString().slice(5,16).replace("T"," ")}</td><td>${LV[e.level]||e.level}</td><td>${esc2((e.kinds||"").split(",").map(k=>N[k]||k).join(" + "))}</td><td>${e.dir>0?"up":e.dir<0?"down":"–"}</td><td>${e.cont24!=null?(e.cont24>=0?"+":"")+(e.cont24*100).toFixed(2)+"%":"waiting"}</td><td>${e.live?"live":"found in history"}</td></tr>`).join("");
+      sp.innerHTML = `<div class="card" style="border-left:4px solid var(--${col[SH.now.level]})"><b>Now: ${LV[SH.now.level]}</b> <span class="tag dead">learning only</span>
+        <div class="mute" style="font-size:13px;margin-top:4px">${esc2(SH.status)}. Last 72 hours: ${(SH.last72||[]).filter(x=>x>=2).length} alarm hours.</div>
+        <div style="margin-top:8px">${ws}</div>
+        <h3 style="margin-top:12px">What followed past alarms (+ = the move kept going, so exiting a trade it hit would have saved money; − = it bounced)</h3>
+        <table><tr><th>Alarm</th><th>Episodes</th><th>after 4 h</th><th>after 24 h</th><th>bounced</th><th>Verdict</th></tr>${sv}</table>
+        ${rec?`<h3 style="margin-top:12px">Latest alarms</h3><table><tr><th>Hour (UTC)</th><th>Level</th><th>What fired</th><th>Shock</th><th>24 h later</th><th></th></tr>${rec}</table>`:""}</div>`;
+    }
+  }
   const rp = $("regimePanel");
   if(rp){
     const rv = D.regimeVotes;
@@ -1043,7 +1064,7 @@ def write(mem, J=None, log=print):
     d["blocks"] = [{k: b.get(k) for k in ("id", "name", "expr", "why", "tests", "best", "at", "by")} for b in mem.get("blocks", [])]
     d["blocksRetired"] = (mem.get("blocks_retired") or [])[::-1][:40]
     d["twins"] = [{"text": t.get("plain") or t["text"], "of": t.get("twinOf")} for t in mem["tests"].values() if t["status"] == "twin"][:40]
-    d["regimeVotes"] = mem.get("regimeVotes"); d["climate"] = (mem.get("referee") or {}).get("climate"); d["tradePatterns"] = (mem.get("referee") or {}).get("tradePatterns")     # Dec 9: was computed every run but never sent to the page
+    d["regimeVotes"] = mem.get("regimeVotes"); d["climate"] = (mem.get("referee") or {}).get("climate"); d["shocks"] = mem.get("shocks"); d["tradePatterns"] = (mem.get("referee") or {}).get("tradePatterns")     # Dec 9: was computed every run but never sent to the page
     d["blitz"] = mem.get("blitz")
     try:
         import json as _jj, os as _oo

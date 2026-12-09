@@ -97,6 +97,7 @@ def groups(P, B=None):
     for n, cols in SINGLE.items(): add(n, cols)
     add("timing", list(TIMING))
     add("events", [c for c in P.columns if c.startswith("ev_")])      # owner, Dec 9: scheduled market movers (Fed, CPI, jobs, big-tech earnings), see rm/events.py      # owner, Dec 9: the closed-trade lessons (London session best, Asia weakest) become a voice: hour of day and weekday
+    add("shocks", [c for c in P.columns if c.startswith("sh_")])        # owner, Dec 9: the combined shock alarm's readings (rm/shocks.py; learning, shadow only)
     add("climate", [c for c in P.columns if c.startswith(("w_clim_", "w_climm_"))])     # owner, Dec 9: the market climate model's unseen-day forecasts (only when proven; rm/climate.inject)
     extra = {}
     for c in P.columns:                                      # no islands: any other w_* / e_* measurement joins a group by its prefix
