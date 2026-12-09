@@ -108,6 +108,16 @@ PARKED = {"blitz-decay": "removed Dec 2 (owner): its time-decay exit was not wha
 # owner, Dec 8: contestant review (docs_audit/CONTESTANTS_2026-12-08.md) -- retire clear losers and twins, merge what the full-data
 # Arbiter answers better, park long-only ideas until the market climate turns. Every account record is kept in R["parked"].
 _REV = "owner's contestant review, Dec 8"
+_REV2 = "owner's second review, Dec 9 (no time on unpromising ideas)"
+PARKED.update({
+    "blitz-smart": f"{_REV2}: same entries as blitz, but its early exits cost money: +143% vs blitz +258% over the same week (on the 29 identical trades its exits made 21.8 vs 23.5 points)",
+    "shape": f"{_REV2}: odds no better than the Arbiter's (0.6536 vs 0.6530) and -4.6% before the reset",
+    "statebar": f"{_REV2}: identical odds to the Arbiter (lead -1) and not one trade in a month",
+    "lock": f"{_REV2}: -0.8% with 3 trades; nothing to learn", "sniper": f"{_REV2}: -0.2% and paused for losing; cheaper entries do not make up for missed trades",
+    "news": f"{_REV2}: +0.3% in a month (Arbiter +10.6%)", "range": f"{_REV2}: +1.8% in a month (Arbiter +10.6%)",
+    "tide": f"{_REV2}: +2.2% (Arbiter +10.6%); its idea (trade with the market's direction) is now tested properly by the market climate model and 'climate-side'",
+    "trend2": f"{_REV2}: +0.6%; the trend reading lives on inside the market climate model",
+})
 PARKED.update({
     "lowbar": f"{_REV}: a lower bar makes no better odds and costs more at realistic costs", "bestofday": f"{_REV}: no better odds, less profit",
     "tide-mix": f"{_REV}: losing (-1.7%); 'tide' covers it", "noregime": f"{_REV}: losing (-1.9%); confirms the market-state switch helps",
