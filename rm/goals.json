@@ -13,8 +13,8 @@
   },
   {
    "id": "reader",
-   "label": "Reading the market type correctly",
-   "why": "The market-type readers are right more often than not, graded 48 hours later"
+   "label": "Reading the market climate correctly",
+   "why": "The market climate model beats simple rules on days it has never seen"
   },
   {
    "id": "compound",
@@ -29,8 +29,8 @@
   {
    "id": "money",
    "label": "Ready for real money",
-   "why": "Passes the graduation and the December exam",
-   "manual": "Graduation Nov 29-30 and the December exam. The pass criteria are for the owner to set before Dec 1."
+   "why": "Passes the pass rules you set, rehearsed first on the Binance demo copy",
+   "manual": "Not set yet: you decide the pass rules (for example, how many months of profit on the Binance demo copy and the deepest drop you accept). Until then nothing touches real money."
   }
  ]
 }

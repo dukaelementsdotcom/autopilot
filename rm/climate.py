@@ -32,7 +32,7 @@ H = 3600; DAY = 86400
 HZ = {"1d": 1, "3d": 3, "7d": 7}
 FWD_COL = {1: "r24", 3: "r72", 7: "r168"}
 STEP_DAYS = 30; PURGE_DAYS = 2; MIN_TRAIN_DAYS = 365; MIN_TEST_DAYS = 120
-COIN_CAP = 40000                                   # per-coin training rows (time-ordered sample), keeps each fit around a second
+COIN_CAP = 15000; COIN_STEP_DAYS = 90         # Dec 9: the first real fit took 578 s (5 years x 73 coins); per-coin models refit every 90 days                                   # per-coin training rows (time-ordered sample), keeps each fit around a second
 CL = ("down", "side", "up")
 SIDE_MARGIN = 0.05                                 # climate-side: P(up 3d) must beat P(down 3d) by 5 points for longs (and vice versa)
 PATH = lambda: f"{C.DATA_DIR}/models/climate.joblib"
@@ -116,6 +116,7 @@ def band_k(fwd, scale, h):
     return float(np.quantile(z, 1 / 3)) if len(z) >= 30 else 0.5
 
 def labels(fwd, scale, h, k):
+    scale = np.where(np.asarray(scale, float) > 0, scale, np.nan)       # a coin with zero recent movement (stale / delisted) gets no label
     thr = np.maximum(2 * C.FEE, k * scale * np.sqrt(h))
     y = np.where(fwd > thr, 2, np.where(fwd < -thr, 0, 1)); ok = np.isfinite(fwd) & np.isfinite(thr)
     return y, ok
@@ -131,6 +132,21 @@ def _lr(C_=0.05, multi=True):
     from sklearn.linear_model import LogisticRegression
     return LogisticRegression(C=C_, max_iter=200)
 
+CS = (0.0003, 0.002, 0.01, 0.05)
+def pick_C(t, Z, y, h, ncls):
+    """Dec 9: how strongly to hold the model back is chosen INSIDE each training window: train on its older 75%, score on its newest 25%
+    (after a purge gap), keep the best. The tiniest setting is almost 'just the base rates', so with no real signal the model falls back
+    to climatology instead of overfitting (the first real fit, with a fixed setting, was worse than climatology)."""
+    if len(t) > 10000: k = np.linspace(0, len(t) - 1, 10000).astype(int); t, Z, y = t[k], Z[k], y[k]      # spread evenly over time, keeps it quick
+    cut = np.quantile(t, 0.75); a = t + (h + PURGE_DAYS) * DAY <= cut; b = t >= cut
+    if a.sum() < 60 or b.sum() < 30 or len(np.unique(y[a])) < 2: return CS[0]
+    best, bc = None, CS[0]
+    for c in CS:
+        m = _lr(c).fit(Z[a], y[a]); q = _full_proba(m, Z[b], ncls)
+        l = _ll(y[b], q) if ncls == 3 else _ll2(y[b], q[:, 1])
+        if best is None or l < best - 1e-4: best, bc = l, c
+    return bc
+
 def _full_proba(m, Z, ncls):
     """probabilities for every class, also when a training window did not contain one of them"""
     p = np.full((len(Z), ncls), 1e-4); p[:, m.classes_.astype(int)] = m.predict_proba(Z); return p / p.sum(1, keepdims=True)
@@ -144,34 +160,34 @@ def _cond_clim(y_tr, key_tr, key_te, ncls):
     return out
 
 # ── walk-forward ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-def refit_dates(days):
+def refit_dates(days, step=None):
     days = np.sort(np.unique(days))
     if len(days) < MIN_TRAIN_DAYS + 30: return []
     start = days[0] + MIN_TRAIN_DAYS * DAY
-    return list(np.arange(start, days[-1] + 1, STEP_DAYS * DAY))
+    return list(np.arange(start, days[-1] + 1, (step or STEP_DAYS) * DAY))
 
 def train_mask(t, h, T):
     """rows whose outcome (h days after t) was complete at least PURGE_DAYS before the refit date T"""
     return t + (h + PURGE_DAYS) * DAY <= T
 
-def walk(t, X, fwd, scale, h, sig, fvol=None, vref=None, persist=None, cap=None, log=None):
+def walk(t, X, fwd, scale, h, sig, fvol=None, vref=None, persist=None, cap=None, log=None, step=None):
     """the walk-forward record for one target. Returns OOS probabilities for every row from the first refit on (NaN before),
     the last fitted model, and per-row baseline probabilities. sig = {baseline name: signal value per row (known at t)}"""
     n = len(t); P3 = np.full((n, 3), np.nan); PW = np.full(n, np.nan); B = {k: np.full((n, 3), np.nan) for k in list(sig) + ["climatology"]}
     BW = {"climatology": np.full(n, np.nan), "persistence": np.full(n, np.nan)}
     Y = np.full(n, -1); YW = np.full(n, np.nan); last = None
     if persist is None and vref is not None: persist = vref
-    dates = refit_dates(t)
+    dates = refit_dates(t, step)
     for j, T in enumerate(dates):
         te = (t >= T) & (t < (dates[j + 1] if j + 1 < len(dates) else t.max() + 1))
         if not te.any(): continue
-        tr = train_mask(t, h, T) & np.isfinite(fwd) & np.isfinite(scale)
+        tr = train_mask(t, h, T) & np.isfinite(fwd) & np.isfinite(scale) & (scale > 0)
         if cap and tr.sum() > cap: idx = np.flatnonzero(tr); tr = np.zeros(n, bool); tr[idx[-cap:]] = True       # the most recent rows
         if tr.sum() < 100: continue
         k = band_k(fwd[tr], scale[tr], h)
         ytr, _ = labels(fwd[tr], scale[tr], h, k); yte, okte = labels(fwd[te], scale[te], h, k)
         Y[np.flatnonzero(te)[okte]] = yte[okte]
-        sc = Scaler(X[tr]); m = _lr().fit(sc(X[tr]), ytr)
+        sc = Scaler(X[tr]); Ztr = sc(X[tr]); m = _lr(pick_C(t[tr], Ztr, ytr, h, 3)).fit(Ztr, ytr)
         P3[te] = _full_proba(m, sc(X[te]), 3)
         B["climatology"][te] = _cond_clim(ytr, np.zeros(tr.sum()), np.zeros(te.sum()), 3)
         for name, s in sig.items(): B[name][te] = _cond_clim(ytr, np.nan_to_num(s[tr]), np.nan_to_num(s[te]), 3)
@@ -181,7 +197,7 @@ def walk(t, X, fwd, scale, h, sig, fvol=None, vref=None, persist=None, cap=None,
             if okw.sum() >= 100:
                 yw = (fvol[okw] > vref[okw]).astype(int)
                 if 0 < yw.mean() < 1:
-                    scw = Scaler(X[okw]); mw = _lr().fit(scw(X[okw]), yw); PW[te] = mw.predict_proba(scw(X[te]))[:, 1]
+                    scw = Scaler(X[okw]); Zw = scw(X[okw]); mw = _lr(pick_C(t[okw], Zw, yw, h, 2)).fit(Zw, yw); PW[te] = mw.predict_proba(scw(X[te]))[:, 1]
                     BW["climatology"][te] = (yw.sum() + 1) / (len(yw) + 2)
                     pk_tr = persist[okw] > vref[okw]; pk_te = persist[te] > vref[te]
                     BW["persistence"][te] = np.where(pk_te, (yw[pk_tr].sum() + 1) / (pk_tr.sum() + 2), (yw[~pk_tr].sum() + 1) / ((~pk_tr).sum() + 2))
@@ -264,7 +280,7 @@ def _Xm(M, cols): return M[cols].to_numpy(float) if cols else np.zeros((len(M), 
 
 def fit(J, log=print):
     t0 = time.time(); P = J.P
-    F = frame(P); M = market(F)
+    F = frame(P); M = market(F); log(f"   climate: daily table built in {time.time() - t0:.0f} s ({len(F)} coin-days, {len(M)} days)")
     if len(M) < MIN_TRAIN_DAYS + MIN_TEST_DAYS: return {"failed": True, "why": f"only {len(M)} days of history (needs {MIN_TRAIN_DAYS + MIN_TEST_DAYS})", "fitAt": _now()}
     X = coin_extra(F, M)
     mcols = [c for c in M.columns if c.startswith(("m_", "b_", "btc_", "w_")) or c in LATE or c == "disp24"]
@@ -285,13 +301,13 @@ def fit(J, log=print):
         WM = walk(tm, XM, M[f"fwd{h}"].to_numpy(float), M["dvolM"].to_numpy(float), h, sigM, M.get(f"fvol{h}", pd.Series(np.nan, index=M.index)).to_numpy(float),
                   M["volRef"].to_numpy(float) if "volRef" in M else None, persistM)
         WC = walk(tc, XC, X[f"fwd{h}"].to_numpy(float), X["dvolC"].to_numpy(float), h, sigC, X.get(f"fvol{h}", pd.Series(np.nan, index=X.index)).to_numpy(float),
-                  X["volRefC"].to_numpy(float) if "volRefC" in X else None, persistC, cap=COIN_CAP)
+                  X["volRefC"].to_numpy(float) if "volRefC" in X else None, persistC, cap=COIN_CAP, step=max(STEP_DAYS, COIN_STEP_DAYS))
         em, ec = evaluate(tm, M[f"fwd{h}"].to_numpy(float), WM, h), evaluate(tc, X[f"fwd{h}"].to_numpy(float), WC, h, days_of=tc)
         model["horizons"][hn] = {"market": em, "coin": ec, "marketWild": eval_wild(WM, tm), "coinWild": eval_wild(WC, tc), "refits": len(WM["dates"]),
                                  "lastM": WM["last"], "lastC": WC["last"], "oosFrom": int(WM["dates"][0]) if WM["dates"] else None}
         for tab, W in ((tabM, WM), (tabC, WC)):
             tab[f"dn{h}"] = W["P"][:, 0].astype(np.float32); tab[f"side{h}"] = W["P"][:, 1].astype(np.float32); tab[f"up{h}"] = W["P"][:, 2].astype(np.float32); tab[f"wild{h}"] = W["PW"].astype(np.float32)
-        log(f"   climate {hn}: market {em.get('verdict')} ({em.get('days')} days; LL {em.get('model', {}).get('ll')} vs climatology {em.get('climatology', {}).get('ll')}), "
+        log(f"   climate {hn} ({time.time() - t0:.0f} s): market {em.get('verdict')} ({em.get('days')} days; LL {em.get('model', {}).get('ll')} vs climatology {em.get('climatology', {}).get('ll')}), "
             f"per coin {ec.get('verdict')}; weather {model['horizons'][hn]['marketWild'].get('verdict')}")
     tab = pd.concat([tabM, tabC], ignore_index=True); tab = tab[tab.drop(columns=["t", "coin"]).notna().any(axis=1)]
     model["oos"] = tab.reset_index(drop=True); model["secs"] = round(time.time() - t0, 1)

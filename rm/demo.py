@@ -79,8 +79,23 @@ def cond(sym, side, typ, trigger, tick, qty=None, step=None):
                     o = req("POST", "/fapi/v1/order", stopPrice=_fmt(trigger, tick), quantity=_fmt(amt, step or 0.001), reduceOnly="true", **{k: v for k, v in base.items() if k not in ("closePosition", "quantity", "reduceOnly")})
                     return "o", o.get("orderId")
             except IOError: pass
+        if "-2021" in str(e): return _passed(sym, side, qty, step)
         if "lgo" not in str(e) and "-4120" not in str(e): raise
-    o = req("POST", "/fapi/v1/algoOrder", algoType="CONDITIONAL", triggerPrice=_fmt(trigger, tick), **base); return "a", o.get("algoId")
+    try:
+        o = req("POST", "/fapi/v1/algoOrder", algoType="CONDITIONAL", triggerPrice=_fmt(trigger, tick), **base); return "a", o.get("algoId")
+    except IOError as e:
+        if "-2021" in str(e): return _passed(sym, side, qty, step)
+        raise
+
+def _passed(sym, side, qty, step):
+    """Dec 9: -2021 'Order would immediately trigger' = the price is already past the stop / target (it moved between the paper
+    decision and the order). Do now what that order would have done: close (that part of) the position at market."""
+    if qty is None:
+        pos = req("GET", "/fapi/v2/positionRisk", symbol=sym)
+        qty = abs(float((pos[0] if isinstance(pos, list) else pos)["positionAmt"]))
+    if not qty: return None
+    o = req("POST", "/fapi/v1/order", symbol=sym, side=side, type="MARKET", quantity=_fmt(qty, step or 0.001), reduceOnly="true")
+    return "m", o.get("orderId")
 
 def uncond(sym, ref):
     if not ref or not isinstance(ref, (list, tuple)): return
