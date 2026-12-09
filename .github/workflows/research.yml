@@ -141,6 +141,13 @@ jobs:
         if: hashFiles('docs/index.html') != ''
         uses: actions/deploy-pages@v4
         continue-on-error: true
+      - name: wait before retrying the page publish (Dec 9, GitHub once lost the just-uploaded page and the old page stayed up)
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
 
       - name: alert (a red run sends the owner an e-mail)
         if: hashFiles('alert.txt') != ''
