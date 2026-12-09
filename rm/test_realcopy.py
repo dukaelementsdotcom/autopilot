@@ -51,7 +51,7 @@ class FakeBinance:
         raise AssertionError(path)
 
 def blitz(t, coin="HBAR", side="SHORT", entry=0.0471, stop=0.0487, target=0.04657):
-    return {"chal": {"blitz": {"acct": {"open": [{"coin": coin, "side": side, "t": t, "entry": entry, "stop": stop, "target": target, "lev": 20, "cfg": {"_budget": 0.3}}]}}}}
+    return {"chal": {"blitz": {"acct": {"open": [{"coin": coin, "side": side, "t": t, "entry": entry, "stop": stop, "target": target, "lev": 20, "maxHold": 5, "cfg": {"_budget": 0.3}}]}}}}
 
 @pytest.fixture
 def env(monkeypatch):
@@ -205,3 +205,17 @@ def test_owner_forced_trade_ignores_only_the_age_rule(env):
     RC.run(R, log=lambda *a: None, now=now); assert "HBARUSDT" in R["real"]["pos"]
     RC._INFO.clear(); fb = env(FakeBinance(mark=0.0465)); R = blitz(1796803200)                         # past its target: still refused
     RC.run(R, log=lambda *a: None, now=now); assert not R["real"]["pos"]
+
+def test_time_limit_closes_on_time_not_at_the_next_hourly_run(env):
+    t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = blitz(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60)
+    RC.run(R, log=lambda *a: None, now=t + 5 * H - 60); assert "HBARUSDT" in fb.held                  # one minute before the limit: still open
+    RC.run(R, log=lambda *a: None, now=t + 5 * H + 120)                                                 # Blitz has not booked it yet, the real one closes now
+    assert "HBARUSDT" not in fb.held and "time limit" in R["real"]["closed"][-1]["how"]
+
+def test_real_orders_follow_a_moved_stop(env):
+    now = 1_800_000_000; fb = env(FakeBinance()); R = blitz(now - H)
+    RC.run(R, log=lambda *a: None, now=now)
+    R["chal"]["blitz"]["acct"]["open"][0]["stop"] = 0.0480
+    RC.run(R, log=lambda *a: None, now=now + 300)
+    assert R["real"]["pos"]["HBARUSDT"]["stop"] == 0.0480 and float([o for o in fb.orders if o[0] == "STOP_MARKET"][-1][1]["stopPrice"]) == 0.048

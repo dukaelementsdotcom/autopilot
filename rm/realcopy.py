@@ -210,7 +210,14 @@ def run(R, log=print, now=None):
         if amt == 0:
             how = "LIQUIDATED by Binance" if _liquidated(sym, p["t0ms"]) else "closed by Binance (stop or target)"
             done.append(_book(X, sym, p, stamp, how)); cancel_all(sym); continue
-        if p["pid"] in live_ids and not p.get("closing"):
+        b = next((x for x in B if _pid(x) == p["pid"]), None)
+        mh = int((b or {}).get("maxHold") or p.get("maxHold") or 0)
+        if b is not None and mh and now >= int(b["t"]) + mh * H and not p.get("closing"):
+            p["timeUp"] = True                                   # Blitz's time limit has passed: the paper exits at that hour's close, the real one now (not at the next hourly run)
+        if b is not None and not p.get("closing") and not p.get("timeUp") and (abs(b["stop"] - p["stop"]) > 1e-12 or abs(b["target"] - p["target"]) > 1e-12):
+            if cancel_all(sym):                                  # Blitz moved its stop or target: the real orders follow
+                p["stop"], p["target"] = b["stop"], b["target"]; p.pop("stopRef", None); p.pop("tgtRef", None); done.append({"follow": sym, "stop": p["stop"], "target": p["target"]})
+        if p["pid"] in live_ids and not p.get("closing") and not p.get("timeUp"):
             lost = _verify(sym, p) if (p.get("stopRef") and p.get("tgtRef")) else []
             if lost: done.append({"missingOnBinance": sym, "orders": lost})
             if p.get("stopRef") and p.get("tgtRef"): continue      # open, protected (checked on Binance), Blitz still holds it
@@ -219,7 +226,8 @@ def run(R, log=print, now=None):
         try: px = _market(sym, "BUY" if amt < 0 else "SELL", min(abs(amt), p["qty"]), I["step"], reduce=True)    # close FIRST, then cancel
         except IOError as e:
             p["error"] = "close failed, retried next run: " + str(e)[:140]; done.append({"closeFailed": sym}); continue
-        how = f"closed at once at {px} (its stop could not be placed)" if p.get("closing") else f"closed with Blitz at {px}"
+        how = (f"closed at once at {px} (its stop could not be placed)" if p.get("closing") else
+               f"time limit ({mh}h, same as Blitz) at {px}" if p.get("timeUp") else f"closed with Blitz at {px}")
         cancel_all(sym); done.append(_book(X, sym, p, stamp, how))
     if done: acc, wallet, avail, held = _account()            # balances after the exits (the kill switch and the size use these)
 
@@ -256,7 +264,7 @@ def run(R, log=print, now=None):
             if "-4046" not in str(e): raise                     # -4046 = it is already cross
         req("POST", "/fapi/v1/leverage", symbol=sym, leverage=lev)
         p = {"pid": pid, "cid": cid, "coin": b["coin"], "side": b["side"], "qty": qty, "fill": None, "lev": lev, "margin": round(wallet * budget, 4),
-             "stop": b["stop"], "target": b["target"], "at": stamp, "t0ms": int(time.time() * 1000) - 1000, "paperEntry": b.get("entry"), "opening": True}
+             "stop": b["stop"], "target": b["target"], "maxHold": b.get("maxHold"), "at": stamp, "t0ms": int(time.time() * 1000) - 1000, "paperEntry": b.get("entry"), "opening": True}
         X["pos"][sym] = p; X["copied"] = (X.get("copied") or [])[-50:] + [pid]      # recorded BEFORE the order: a lost answer is adopted next run
         try: p["fill"] = _market(sym, "BUY" if sd > 0 else "SELL", qty, I["step"], cid=cid)
         except IOError as e:
