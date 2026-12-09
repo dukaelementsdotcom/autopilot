@@ -21,8 +21,16 @@ def _mfe_bucket(m):
 def summary(rows, min_n=20):
     """rows: the archived trade records. Returns bucket statistics per dimension; buckets under min_n are dropped."""
     rows = [r for r in rows if r.get("net") is not None]
+    for r in rows:                     # Dec 9: older records carry no entry hour / session (they showed as "00:00" and "unknown"): rebuild them from the exit time and hours held
+        if r.get("hourUTC") is None and r.get("exitT") and r.get("hours") is not None:
+            t0 = int(r["exitT"] - float(r["hours"]) * 3600)
+            r["hourUTC"] = (t0 // 3600) % 24
+            if not r.get("session"):
+                try:
+                    from .referee import _session_name; r["session"] = _session_name(t0)
+                except Exception: pass
     dims = {"side": lambda r: r.get("side"), "grade": lambda r: r.get("grade"), "regime": lambda r: r.get("regime") or "unknown",
-            "session": lambda r: r.get("session") or "unknown", "entry hour UTC": lambda r: f"{int(r.get('hourUTC') or 0):02d}:00",
+            "session": lambda r: r.get("session") or "unknown", "entry hour UTC": lambda r: f"{int(r['hourUTC']):02d}:00" if r.get("hourUTC") is not None else "unknown",
             "time held": lambda r: _hold_bucket(r.get("hours")), "best move reached": lambda r: _mfe_bucket(r.get("mfe")),
             "exit": lambda r: (r.get("how") or "").split(" (")[0].split(" +")[0], "witnesses": lambda r: f"for {min(r.get('nFor') or 0, 5)}",
             "fill": lambda r: r.get("fill"), "lev": lambda r: f"{r.get('lev')}x"}

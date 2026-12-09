@@ -1001,7 +1001,7 @@ def write(mem, J=None, log=print):
     d["blocks"] = [{k: b.get(k) for k in ("id", "name", "expr", "why", "tests", "best", "at", "by")} for b in mem.get("blocks", [])]
     d["blocksRetired"] = (mem.get("blocks_retired") or [])[::-1][:40]
     d["twins"] = [{"text": t.get("plain") or t["text"], "of": t.get("twinOf")} for t in mem["tests"].values() if t["status"] == "twin"][:40]
-    d["regimeVotes"] = mem.get("regimeVotes"); d["climate"] = (mem.get("referee") or {}).get("climate")
+    d["regimeVotes"] = mem.get("regimeVotes"); d["climate"] = (mem.get("referee") or {}).get("climate"); d["tradePatterns"] = (mem.get("referee") or {}).get("tradePatterns")     # Dec 9: was computed every run but never sent to the page
     d["blitz"] = mem.get("blitz")
     try:
         import json as _jj, os as _oo

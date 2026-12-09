@@ -166,7 +166,8 @@ def run(budget=None, log=print):
             twin = next((no for f, no in seen if len(fp & f) / max(1, min(len(fp), len(f))) > 0.6), None)
             if twin is not None: t["status"] = "twin"; t["twinOf"] = twin; continue
             if t["status"] != "validated": continue
-            hs = J.holdout(t["h"]); t["hold"] = hs
+            if t.get("waitHold") and t.get("hold") and time.time() - (t.get("holdChk") or 0) < 20 * 3600: continue   # Dec 9: a rule waiting for more final-exam trades is re-examined once a day, not every hour (this step took 9 of the run's 21 minutes)
+            hs = J.holdout(t["h"]); t["hold"] = hs; t["holdChk"] = time.time()
             min_h = {"event": C.MIN_HOLD_TRADES, "pair": 5, "carry": 20}.get(t["h"]["kind"], 12)
             enough_days = hs.get("days", 0) >= C.MIN_EVIDENCE_DAYS and hs.get("t", 0) >= C.MIN_EVIDENCE_T       # separate days, not one move
             ready = hs["n"] >= min_h and hs["mean"] > 0 and enough_days
