@@ -190,6 +190,8 @@ def run(budget=None, log=print):
             else: t["status"] = "dead_hold"
     # the referee's brain: retrained weekly, early in the run so the idea search (which stops at 35 min) cannot starve it
     if time.time() - t0 < 25 * 60: safe("referee training", referee.maybe_train, J, mem, log=log, time_left=50 * 60 - (time.time() - t0))
+    from . import risklab
+    if time.time() - t0 < 26 * 60: safe("risk search (sizing and exits)", risklab.maybe_run, J, mem, log=log, time_left=40 * 60 - (time.time() - t0))     # owner, Dec 9: weekly, after the brain's retrain
     if time.time() - t0 < 30 * 60: safe("shape models", referee.maybe_fit_heads, J, mem, log=log, time_left=50 * 60 - (time.time() - t0))
     if time.time() - t0 < 30 * 60: safe("new witnesses", witnesses.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))
     from . import climate
@@ -304,6 +306,7 @@ def run(budget=None, log=print):
     if rv: mem["regimeVotes"] = rv
     safe("referee account", referee.step, mem, J, now_iso(), log=log)
     safe("blitz lab", blitz.step, mem, J, now_iso(), log=log)
+    safe("blitz lab graduation", risklab.graduation, mem, mem.setdefault("referee", {}), log=log)
     safe("wider-universe contestant", wide.step, mem, J, now_iso(), blocks, log=log)
     safe("binance demo account", demo.mirror, mem.get("referee") or {}, log=log)
     from . import costs; safe("trading costs (measured vs assumed)", costs.measure, mem.get("referee") or {})     # owner, Dec 8

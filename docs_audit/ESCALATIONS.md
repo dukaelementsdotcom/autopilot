@@ -10,3 +10,9 @@
 - Reviewer: Opus 5.5 (tier-3 substitute; Fable needs paid credits), read-only, given the diff, tests and questions only.
 - Found: no look-ahead; champion untouched in every path. Fixes required: (1) live hours had no climate value until the day's refit (the refit time drifts) -> today's 00:00 forecast is now always filled from the latest models; (2) the 'proven' bar was too low -> day-block bootstrap on the log-loss gain, trading test must beat always-long and the best simple rule, calm/wild needs 3 of 4 slices, and a forecast feeds only after 2 proven refits in a row (hysteresis); (3) side switch now uses the 00:00 forecast (the hour it is judged on); UTC parsing fixed; report reads the fee from config.
 - Changed the change: yes (all of the above). Tests 72/72.
+
+## 2026-12-09 · Side switch record (rm/referee.py _ledger_calls, _shadow_resolve)
+- Why: the long/short on-off switch read a scorecard that stopped recording on Dec 5 (it graded with a different bar than the Arbiter trades on), so it was frozen on old data. Live-trading file.
+- Reviewer: Opus 5.5 (tier-3 substitute), read-only, with the diff, the test and the live state; it simulated before/after on the live state.
+- Found: no change today (longs stay off, shorts stay on); bugs: one cutoff for both sides dropped 40 short calls; the record could shrink if the old scorecard ever added a call; grades other than A/B and non-standard shapes let through; promotion counted calls, not market moves.
+- Changed the change: yes - per-side switch-over fixed once in R['sideRecordFrom'] (append-only), only A/B at the standard +2%/48h shape, and a side now needs the hit rate per market move as well as per call before it is switched on. Re-simulated: longs off (per-move hit 21% vs 61% needed), shorts on (85% vs 67%, 11 moves).

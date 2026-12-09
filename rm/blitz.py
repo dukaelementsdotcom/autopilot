@@ -62,6 +62,7 @@ def _step_arm(key, cfg, state, candles, signals, t_now):
             df = candles.get(sg["coin"])
             if df is None or len(df) == 0: continue
             if cfg["kind"] == "grid": sl = float(np.clip(sg["stop"] * cfg["stopx"], 0.008, 0.08)); lev = int(max(1, min(20, MAX_STOP_LOSS // sl)))   # a full stop costs at most MAX_STOP_LOSS of the margin (was 80%, which made every loss a near-wipeout)
+            elif cfg["kind"] == "search": sl = float(np.clip(sg["stop"] * cfg["stopx"], 0.004, 0.12)); lev = int(max(1, min(cfg["lev"], 0.9 // sl)))   # same rule as rm/risklab.py
             else: sl, lev = cfg["sl"], cfg["lev"]
             margin = state["cash"] * cfg["margin"]
             if margin < 5.0: continue
@@ -106,12 +107,23 @@ def step(mem, J, now_iso, log=print):
             candles[coin] = pd.DataFrame({"t": T[m], "O": O[m], "H": Hh[m], "L": Ll[m], "Cl": Cc[m]})
         except Exception as e: log(f"blitz lab: no bars for {coin}: {e}")
     summary = []
-    for key in [k for k in blitz["arms"] if k not in ARMS]:            # retired arms keep their record in the parked list
+    arms = dict(ARMS)
+    try:                                                                   # owner, Dec 9: the risk search's pick races live once it beat Blitz's settings on unseen months
+        from .risklab import arm_cfg
+        sc = arm_cfg(mem.get("referee"))
+        if sc:
+            old = blitz["arms"].get("search_best")
+            if old and old.get("sig") != sc["sig"]:                       # a new pick: the old one's record is kept, the new one starts fresh
+                blitz.setdefault("parked", {})[f"search_best until {now_iso[:10]}"] = {k: old.get(k) for k in ("label", "equity", "start", "maxDD", "closed")}; blitz["arms"].pop("search_best")
+            arms["search_best"] = sc
+    except Exception as e: log(f"blitz lab: search arm skipped: {e}")
+    for key in [k for k in blitz["arms"] if k not in arms]:            # retired arms keep their record in the parked list
         a = blitz["arms"].pop(key); a["parkedWhy"] = RETIRED_WHY; a["parkedAt"] = now_iso
         blitz.setdefault("parked", {})[f"{key} (retired Dec 9)"] = {k: a.get(k) for k in ("label", "equity", "start", "maxDD", "closed", "parkedWhy", "parkedAt")}
-    for key, cfg in ARMS.items():
+    for key, cfg in arms.items():
         sg = signals[:3] if key == "flash_scalp_5" else (fade if cfg["kind"] == "fade" else signals)
         blitz["arms"][key] = _step_arm(key, cfg, blitz["arms"].get(key), candles, sg, t_now)
+        if cfg.get("sig"): blitz["arms"][key]["sig"] = cfg["sig"]
     for key, a in blitz["arms"].items():
         n = len(a["closed"]); w = sum(1 for x in a["closed"] if x["pnl"] > 0); summary.append(f"{key} ${a['equity']:.0f} ({n}t/{w}w)")
     blitz["updatedAt"] = now_iso; blitz["stream"] = {"t": st.get("t"), "n": len(st.get("calls") or [])}

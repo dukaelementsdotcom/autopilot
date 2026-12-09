@@ -999,14 +999,17 @@ def _shadow_resolve(J, R, newest):
                 x["end"] = round(float(sd_ * (J.Cl[idx[-1]] / e - 1)), 4)
         except Exception: pass
     stats = {}
+    led = _ledger_calls(R, sh)
     for name in ("long", "short"):
-        d = [x for x in sh if x["side"] == name and x.get("y") is not None]
+        cutn = (R.get("sideRecordFrom") or {}).get(name, 10 ** 12)
+        d = sorted([x for x in sh if x["side"] == name and x.get("y") is not None and x["t"] <= cutn] + [x for x in led if x["side"] == name], key=lambda x: x["t"])
         if not d: continue
         last = d[-60:]
         stats[name] = {"n": len(d), "recentN": len(last), "hit": round(float(np.mean([x["y"] for x in last])), 3), "pred": round(float(np.mean([x["prob"] for x in last])), 3),
                        "be": round(float(np.mean([x["be"] for x in last])), 3), "avg": round(float(np.mean([x["ret"] for x in last])) * 100, 3),
                        "open": sum(1 for x in sh if x["side"] == name and "y" not in x), "moves": len(_moves(last)),
-                       "from": int(last[0]["t"]), "to": int(last[-1]["t"])}
+                       "from": int(last[0]["t"]), "to": int(last[-1]["t"]),
+                       "hitMoves": round(float(np.mean([m["y"] for m in _moves(last)])), 3)}
     wk = [x for x in sh if x["t"] > newest - 7 * 86400]
     R["callRate"] = {g: round(sum(1 for x in wk if x["grade"] == g) / 7, 2) for g in ("A", "B")}          # calls per day, last 7 days (both sides)
     R["callRateBySide"] = {n: {g: round(sum(1 for x in wk if x["grade"] == g and x["side"] == n) / 7, 2) for g in ("A", "B")} for n in ("long", "short")}
@@ -1017,7 +1020,8 @@ def _shadow_resolve(J, R, newest):
         if stats.get(name, {}).get("moves", 0) < 10: ov.pop(name)
     for name, st in stats.items():
         if st["moves"] < 10: continue                                    # 10 independent market moves, not 25 calls from one move
-        if st["avg"] > 0.15 and st["hit"] >= st["be"] + 0.03: ov[name] = {"live": True, "why": f"live shadow record, last {st['recentN']} calls ({st['moves']} separate market moves, {_d(st['from'])} to {_d(st['to'])}): hit {st['hit']:.0%} vs break-even {st['be']:.0%}, avg {st['avg']:+.2f}% after costs; {'not yet enough separate moves to rule out luck' if _z(st) < 2 else 'unlikely to be luck'}"}
+        if st["avg"] > 0.15 and st["hit"] >= st["be"] + 0.03 and st["hitMoves"] >= st["be"] + 0.03:     # Dec 9: must also hold per market move, not only per call
+            ov[name] = {"live": True, "why": f"live shadow record, last {st['recentN']} calls ({st['moves']} separate market moves, {_d(st['from'])} to {_d(st['to'])}): hit {st['hit']:.0%} vs break-even {st['be']:.0%}, avg {st['avg']:+.2f}% after costs; {'not yet enough separate moves to rule out luck' if _z(st) < 2 else 'unlikely to be luck'}"}
         elif st["avg"] < 0 and st["hit"] < st["be"]: ov[name] = {"live": False, "why": f"live shadow record below break-even: {st['recentN']} calls, hit {st['hit']:.0%} vs {st['be']:.0%}, avg {st['avg']:+.2f}%"}
 
 def postmortem(J, x):
@@ -1053,6 +1057,23 @@ def _steps_of(cfg, dv):
     k = cfg.get("stepsK")
     if not k or not np.isfinite(dv): return [0.03, 0.045]
     return [round(TARGET + k[0] * dv, 4), round(TARGET + k[1] * dv, 4)]
+
+def _ledger_calls(R, sh):
+    """Dec 9: the shadow scorecard graded with the static bar and stopped finding calls on Dec 5 while the Arbiter kept trading, so the
+    side switch froze on old data. The record now CONTINUES with the calls the champion itself graded A or B in the ledger (the grading
+    it trades on). The switch-over point is fixed once per side (R['sideRecordFrom']) so the record only ever grows; one call per coin,
+    side and UTC day; only calls scored at the standard +2% / 48 h shape (same barrier, stop and costs as the shadow calls)."""
+    cut = R.setdefault("sideRecordFrom", {})
+    for side in ("long", "short"):
+        if side not in cut: cut[side] = int(max((x["t"] for x in sh if x["side"] == side), default=0))
+    seen = {(x["coin"], x["side"], x["t"] // 86400) for x in sh if x["t"] <= cut.get(x["side"], 0)}; out = []
+    for x in sorted(R.get("ledger") or [], key=lambda x: x["t"]):
+        cp = (x.get("cp") or {}).get("champion") or {}; g = cp.get("g")
+        if g not in ("A", "B") or "T" in cp or "Hz" in cp or x["t"] <= cut.get(x["side"], 0) or x.get("y") is None or x.get("ret") is None: continue
+        k = (x["coin"], x["side"], x["t"] // 86400)
+        if k in seen: continue
+        seen.add(k); out.append({"t": x["t"], "coin": x["coin"], "side": x["side"], "grade": g, "y": x["y"], "ret": x["ret"], "be": x["be"], "prob": cp.get("p", x.get("prob"))})
+    return out
 
 def _d(t): return time.strftime("%b %d", time.gmtime(int(t)))
 def _z(st):
