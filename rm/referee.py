@@ -1005,7 +1005,8 @@ def _shadow_resolve(J, R, newest):
         last = d[-60:]
         stats[name] = {"n": len(d), "recentN": len(last), "hit": round(float(np.mean([x["y"] for x in last])), 3), "pred": round(float(np.mean([x["prob"] for x in last])), 3),
                        "be": round(float(np.mean([x["be"] for x in last])), 3), "avg": round(float(np.mean([x["ret"] for x in last])) * 100, 3),
-                       "open": sum(1 for x in sh if x["side"] == name and "y" not in x), "moves": len(_moves(last))}
+                       "open": sum(1 for x in sh if x["side"] == name and "y" not in x), "moves": len(_moves(last)),
+                       "from": int(last[0]["t"]), "to": int(last[-1]["t"])}
     wk = [x for x in sh if x["t"] > newest - 7 * 86400]
     R["callRate"] = {g: round(sum(1 for x in wk if x["grade"] == g) / 7, 2) for g in ("A", "B")}          # calls per day, last 7 days (both sides)
     R["callRateBySide"] = {n: {g: round(sum(1 for x in wk if x["grade"] == g and x["side"] == n) / 7, 2) for g in ("A", "B")} for n in ("long", "short")}
@@ -1016,7 +1017,7 @@ def _shadow_resolve(J, R, newest):
         if stats.get(name, {}).get("moves", 0) < 10: ov.pop(name)
     for name, st in stats.items():
         if st["moves"] < 10: continue                                    # 10 independent market moves, not 25 calls from one move
-        if st["avg"] > 0.15 and st["hit"] >= st["be"] + 0.03: ov[name] = {"live": True, "why": f"live shadow record: {st['recentN']} calls, hit {st['hit']:.0%} vs break-even {st['be']:.0%}, avg {st['avg']:+.2f}%"}
+        if st["avg"] > 0.15 and st["hit"] >= st["be"] + 0.03: ov[name] = {"live": True, "why": f"live shadow record, last {st['recentN']} calls ({st['moves']} separate market moves, {_d(st['from'])} to {_d(st['to'])}): hit {st['hit']:.0%} vs break-even {st['be']:.0%}, avg {st['avg']:+.2f}% after costs; {'not yet enough separate moves to rule out luck' if _z(st) < 2 else 'unlikely to be luck'}"}
         elif st["avg"] < 0 and st["hit"] < st["be"]: ov[name] = {"live": False, "why": f"live shadow record below break-even: {st['recentN']} calls, hit {st['hit']:.0%} vs {st['be']:.0%}, avg {st['avg']:+.2f}%"}
 
 def postmortem(J, x):
@@ -1052,6 +1053,11 @@ def _steps_of(cfg, dv):
     k = cfg.get("stepsK")
     if not k or not np.isfinite(dv): return [0.03, 0.045]
     return [round(TARGET + k[0] * dv, 4), round(TARGET + k[1] * dv, 4)]
+
+def _d(t): return time.strftime("%b %d", time.gmtime(int(t)))
+def _z(st):
+    """how many standard errors the hit rate sits above break-even, counting separate market moves (not calls) as the sample"""
+    be = min(max(st["be"], 0.01), 0.99); return (st["hit"] - be) / math.sqrt(be * (1 - be) / max(1, st["moves"]))
 
 def margin_of(R, name, sd):
     return max(0.0, sd["margin"] + ((R.get("adapt") or {}).get(name, {}).get("marginAdj", 0.0)))   # never below break-even itself

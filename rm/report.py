@@ -812,14 +812,14 @@ const col={good:"var(--good)",wait:"var(--warn)",race:"var(--acc)",park:"var(--m
 const open=A.open||[],lk=((R.look||{}).rows||[]),off=lk.filter(x=>x.off),reg=RGN[R.regimeNow]||R.regimeNow||"unclear";
 const longs=Object.keys(cs).filter(k=>racingNow(k)).filter(k=>/long|pullback|tide|confluence|plumbing/.test(k));
 let mood=open.length?`Riding ${open.map(o=>o.side+" "+o.coin).join(", ")}`:off.length?`Waiting patiently: ${off[0].side.toLowerCase()}s are switched off in a ${reg} market`:"Scanning every hour";
-if(longs.length)mood+=` · hunting a long edge with ${longs.length} ideas`;
+if(longs.length)mood+=` · hunting a long edge with ${longs.length} idea${longs.length>1?"s":""}`;
 // ---- goal ladder: the state comes from live data, the wording from rm/goals.json
 const best=Object.entries(rc).filter(([k,v])=>v&&v.calls).sort((a,b)=>b[1].right-a[1].right)[0],rcalls=Object.values(rc).reduce((s,v)=>s+((v&&v.calls)||0),0);
 const ov=R.override||{},hs=D.healthSummary||{},closed=(A.closed||[]).length,eq=A.equity??A.cash,pct=A.start?(eq/A.start*100-100):0;
 const ST={on:["On track","good"],build:["Building","warn"],none:["Not started","mute"],you:["Waiting for you","acc"]};
 const judge={
  shorts:()=>ov.short&&ov.short.live?["on",ov.short.why||"live record above break-even"]:["build","live record is not yet above break-even"],
- longs:()=>ov.long&&ov.long.live?["on",ov.long.why||"a long idea is live"]:longs.length?["build",`${longs.length} long ideas racing; none ahead of the Arbiter on live results yet`]:["none","no long idea racing yet"],
+ longs:()=>ov.long&&ov.long.live?["on",ov.long.why||"a long idea is live"]:longs.length?["build",`${longs.length} long idea${longs.length>1?"s":""} racing (${longs.join(", ")}); none ahead of the Arbiter on live results yet`]:["none","no long idea racing yet"],
  reader:()=>{const cl=D.climate;if(cl&&cl.horizons){const hz=Object.entries(cl.horizons),pv=(cl.proven||[]);
    if(pv.length&&cl.fed)return ["on",`market climate model proven on unseen days for ${pv.join(", ")} and feeding the Arbiter`];
    const w=hz.filter(([h,v])=>(v.marketWild||{}).verdict=="proven").map(([h])=>h);

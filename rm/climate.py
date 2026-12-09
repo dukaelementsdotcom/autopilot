@@ -270,9 +270,13 @@ def eval_wild(W, days_of):
         s_ = (tt >= a) & (tt <= b)
         if s_.sum() and _ll2(y[s_], W["PW"][ok][s_]) < min(_ll2(y[s_], W["BW"]["climatology"][ok][s_]), _ll2(y[s_], W["BW"]["persistence"][ok][s_])): wins += 1
     r["slicesWon"] = wins
-    good = r["model"]["ll"] < min(r["climatology"]["ll"], r["persistence"]["ll"]) and wins >= 3
+    ref = W["BW"]["climatology"][ok] if r["climatology"]["ll"] < r["persistence"]["ll"] else W["BW"]["persistence"][ok]
+    two = lambda q: np.column_stack([1 - q, q]); yi = (y > 0.5).astype(int)
+    r["llGainLow95"] = round(boot_gain(tt, yi, two(W["PW"][ok]), two(ref)), 4)     # Dec 9: the same luck test as the direction forecast
+    good = r["model"]["ll"] < min(r["climatology"]["ll"], r["persistence"]["ll"]) and wins >= 3 and r["llGainLow95"] > 0
     r["verdict"] = "proven" if good else "not proven yet"
-    r["why"] = "better than both baselines on unseen days" if good else "no better than the last 7 days' volatility or the plain frequency"
+    r["why"] = ("better than both baselines on unseen days, in at least 3 of 4 slices, and not luck" if good else
+                "not clearly better than the last 7 days' volatility or the plain frequency (or the lead could be luck)")
     return r
 
 # ── the fit ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
