@@ -235,6 +235,7 @@ def mirror(R, log=print):
     D["arbiterCash"] = round(A.get("cash", 0), 2); D["gap"] = round(wallet - A.get("cash", 0), 2)
     D["log"] = (D.get("log") or [])[-60:] + [{"at": now, **d} for d in done]
     if done: log(f"   demo account (1:1 copy): {done}")
+    if D.get("error"): D["lastError"] = {"msg": D.pop("error"), "at": D.pop("errorAt", None), "clearedAt": now}     # Dec 9: an old error no longer shows as a live problem
     return {"wallet": D["wallet"], "actions": done}
 
 def _income(sym, t0ms):

@@ -166,6 +166,18 @@ def _coin(coin, blocks=()):
         if col not in keep64 and f[col].dtype == "float64": f[col] = f[col].astype("float32")
     return f
 
+def _cut_at_btc(P, log=print):
+    """Dec 9: a run that starts just before the hour (e.g. a catch-up at :57) can fetch the newest bar for some coins and not for BTC.
+    That hour then has no Bitcoin readings (BTC's 1h / 24h move, the market trend) for those coins. Every coin stops at BTC's newest
+    hour, so the newest hour is always complete; the extra bar arrives with the next run."""
+    if "coin" not in P or not (P.coin.values == "BTC").any(): return P
+    tb = int(P.t.values[P.coin.values == "BTC"].max())
+    late = P.t.values > tb
+    if late.any():
+        log(f"panel: {int(late.sum())} coin-hours newer than BTC's newest hour held back until the next run")
+        P = P.loc[~late].reset_index(drop=True)
+    return P
+
 def build(coins=None, log=print, blocks=()):
     coins = [c for c in (coins or C.COINS) if os.path.exists(f"{C.DATA_DIR}/raw/{c}_k.parquet")]
     parts = {}
@@ -178,6 +190,7 @@ def build(coins=None, log=print, blocks=()):
             b = btc.set_index("t")[["r1", "r24"]].reindex(f.t.values).values
             f["btc_r1"], f["btc_r24"] = b[:, 0], b[:, 1]
     P = pd.concat(parts.values(), ignore_index=True); del parts, btc          # memory: never hold the coins twice
+    P = _cut_at_btc(P, log)
     P = P.loc[P.t.values >= pd.Timestamp(C.START).timestamp() + 30 * 86400]; P.reset_index(drop=True, inplace=True)
     extra = {}
     for col in ("r24", "r168", "glob", "topPos", "oi24", "timb24", "vol24"):

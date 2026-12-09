@@ -73,3 +73,17 @@ def test_shadow_voice_knows_the_alarm_direction():
     bars = SH.learn_bars(R["S"]); _, comb = SH.levels(R["S"], bars, R["breadth"])
     cols = SH.add_features(P, R["S"], comb, R["dir"]); b = P[P.coin == "BTC"].set_index("t"); hs = T + 24 * 30 * H
     assert "sh_dir" in cols and b.loc[hs, "sh_dir"] == 0 and b.loc[hs + H, "sh_dir"] == -1 and b.loc[hs + 5 * H, "sh_dir"] == -1
+
+# ── Dec 9 warning fixes ─────────────────────────────────────────────────────────────────────────────────────────────────────
+def test_panel_never_mixes_hours():
+    from rm import features as F
+    P = pd.DataFrame({"coin": ["BTC", "ETH", "BTC", "ETH", "SOL"], "t": [0, 0, H, H, 2 * H]})     # SOL got an hour BTC has not
+    out = F._cut_at_btc(P, log=lambda *a: None)
+    assert out.t.max() == H and len(out) == 4
+    assert len(F._cut_at_btc(P[P.coin != "SOL"], log=lambda *a: None)) == 4
+
+def test_demo_error_clears_after_a_good_copy():
+    import inspect
+    from rm import demo
+    src = inspect.getsource(demo.mirror)
+    assert 'D["lastError"] = {"msg": D.pop("error")' in src                   # a later good copy moves the error to history

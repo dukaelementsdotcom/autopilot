@@ -4,7 +4,7 @@ on:
     - cron: "*/5 * * * *"        # every 5 minutes (GitHub may delay it when busy); it does real work only when a trade's target or stop was reached
   workflow_dispatch: {}
 permissions:
-  actions: read
+  actions: write                # Dec 9: the watchdog below may start a missed hourly run
   contents: write
   pages: write
   id-token: write
@@ -42,6 +42,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: echo "n=$(gh run list -R ${{ github.repository }} --workflow research.yml --status in_progress --json databaseId -q length 2>/dev/null || echo 0)" >> "$GITHUB_OUTPUT"
+      - name: watchdog - start a missed hourly run
+        # Dec 9: the hourly run is started from outside (cron-job.org) and twice it simply never came (Dec 7 and Dec 8, ~19:17 UTC);
+        # nothing noticed until a person did. If no hourly run has started for 70 minutes, start one now.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh run list -R ${{ github.repository }} --workflow research.yml -L 10 --json createdAt,conclusion -q '[.[] | select(.conclusion != "cancelled" and .conclusion != "skipped")][0].createdAt' 2>/dev/null || true)
+          if [ -z "$last" ]; then echo "watchdog: could not read the hourly runs"; exit 0; fi
+          age=$(( $(date -u +%s) - $(date -u -d "$last" +%s) ))
+          if [ "$age" -gt 4200 ]; then echo "watchdog: no hourly run for $((age / 60)) min, starting one"; gh workflow run research.yml -R ${{ github.repository }} --ref main; else echo "watchdog: last hourly run started $((age / 60)) min ago"; fi
       - run: python -W ignore -m rm.fast
         if: steps.busy.outputs.n == '0'
         continue-on-error: true

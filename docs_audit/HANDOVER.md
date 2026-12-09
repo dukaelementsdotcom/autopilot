@@ -1,6 +1,6 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-09 14:45 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-09 15:00 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 ## What Volvox is
@@ -31,7 +31,7 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 - The Arbiter should take calculated, informed risks: usually win, sometimes lose. Not shy.
 - Never print secrets. Plain English to the owner (he is not a programmer; Ethiopia, Nairobi time UTC+3).
 
-## Built Dec 8-9 (all pushed to main, 113 tests pass)
+## Built Dec 8-9 (all pushed to main, 115 tests pass)
 - Full audit (`docs_audit/FULL_AUDIT_2026-12-08.md`), AWS recovery, relay key fingerprint, server check workflow.
 - Realistic costs: `config.FEE` 0.25% round trip; measured slippage (`rm/costs.py`); 16 champion rules paused by the cost check.
 - Contestant reviews (Dec 8 and Dec 9): 59 retired (records kept, `challengers.PARKED`), 17 racing: active, alloc, blitz, kelly, guard,
@@ -78,6 +78,12 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   Also fixed: which witness "leads" an alarm is now ranked against each witness's own alarm bar (price gaps used to win on raw scale;
   stored episodes relabelled), and the full-data Arbiter's shocks voice now has `sh_dir` (which way the latest alarm pushed).
   Finding: the liquidation witness has never reached its own alarm bar (best 3.7 vs 4.5 floor), so it only ever joins at "watch".
+- **Dashboard warnings fixed (Dec 9, 15:00)**: (1) missed hourly runs: cron-job.org's 19:17 UTC call never came on Dec 7 and 8, so the
+  5-minute fast lane is now a watchdog (starts research.yml when no hourly run has started for 70 min; fast.yml has actions: write).
+  GitHub's own `schedule:` in research.yml never fires (every run is workflow_dispatch). (2) healed gaps / outages show OK with the
+  history in the detail (last 6 runs hourly / fresh). (3) BTC readings 0% at the newest hour: the 10:57 catch-up run fetched the 10:00
+  bar for 19 coins but not BTC; the panel now stops every coin at BTC's newest hour (`features._cut_at_btc`). (4) Binance demo -2021
+  error was stale: a good copy never cleared it; now it moves to `demo.lastError`. (5) ETHERSCAN_KEY: owner action, still a warning.
 - Data fixes: Tron USDT address was mistyped, EOS delisted-coin error, ETF flows parked, AI weekly planner knows retired ideas + free-only.
 
 ## Open items (in priority order)
