@@ -6,9 +6,9 @@ from rm import realcopy as RC
 H = 3600
 
 class FakeBinance:
-    def __init__(self, wallet=3.0, mark=0.0471, held=None, fail_stop=False, dual=False, lose_answer=False, one_closeall=False, fail_close=False):
+    def __init__(self, wallet=3.0, mark=0.0471, held=None, fail_stop=False, dual=False, lose_answer=False, one_closeall=False, fail_close=False, gtx_reject=False, pnl="0.20"):
         self.wallet = wallet; self.mark = mark; self.held = dict(held or {}); self.orders = []; self.calls = []; self.fail_stop = fail_stop; self.dual = dual
-        self.lose_answer = lose_answer; self.one_closeall = one_closeall; self.fail_close = fail_close; self.by_cid = {}
+        self.lose_answer = lose_answer; self.one_closeall = one_closeall; self.fail_close = fail_close; self.by_cid = {}; self.gtx_reject = gtx_reject; self.pnl = pnl
     def __call__(self, method, path, signed=True, **p):
         self.calls.append((method, path, p))
         if path == "/fapi/v2/account":
@@ -17,7 +17,7 @@ class FakeBinance:
         if path == "/fapi/v1/positionSide/dual": return {"dualSidePosition": self.dual}
         if path == "/fapi/v1/multiAssetsMargin": return {"multiAssetsMargin": getattr(self, "multi", False)}
         if path == "/fapi/v1/openOrders":
-            live = [o for o in self.orders if o[0] in ("STOP_MARKET", "TAKE_PROFIT_MARKET") and not o[1].get("_gone")]
+            live = [o for o in self.orders if o[0] in ("STOP_MARKET", "TAKE_PROFIT_MARKET", "LIMIT") and not o[1].get("_gone")]
             return [{"orderId": o[1]["_id"]} for o in live]
         if path == "/fapi/v1/openAlgoOrders": return []
         if path == "/fapi/v1/exchangeInfo":
@@ -38,15 +38,20 @@ class FakeBinance:
             self.orders.append(("MARKET", p))
             if self.lose_answer and not p.get("reduceOnly"): self.lose_answer = False; raise IOError("HTTP 502 /fapi/v1/order: timeout")
             return {"avgPrice": str(self.mark), "orderId": 1}
+        if path == "/fapi/v1/order" and p.get("type") == "LIMIT":
+            assert p["reduceOnly"] == "true" and p["timeInForce"] == "GTX"
+            if self.gtx_reject: raise IOError("HTTP 400 /fapi/v1/order: {'code': -5022, 'msg': 'Post Only order will be rejected'}")
+            p = dict(p); p["_id"] = len(self.orders) + 100; self.orders.append(("LIMIT", p))
+            self.by_cid[p["newClientOrderId"]] = {"status": "NEW", "executedQty": "0", "orderId": p["_id"]}; return {"orderId": p["_id"], "status": "NEW"}
         if path == "/fapi/v1/order":
             if self.fail_stop: raise IOError("HTTP 400 /fapi/v1/order: boom")
             if self.one_closeall and p.get("closePosition") and any(o[1].get("closePosition") for o in self.orders if o[0] != "MARKET" and o[0] != "CANCEL"):
                 raise IOError("HTTP 400 /fapi/v1/order: {'code': -4130, 'msg': 'An open stop or take profit order with GTE and closePosition in the direction is existing.'}")
             p = dict(p); p["_id"] = len(self.orders) + 100; self.orders.append((p["type"], p)); return {"orderId": p["_id"]}
-        if path == "/fapi/v1/income": return [{"incomeType": "REALIZED_PNL", "income": "0.20"}, {"incomeType": "COMMISSION", "income": "-0.01"}]
+        if path == "/fapi/v1/income": return [{"incomeType": "REALIZED_PNL", "income": self.pnl}, {"incomeType": "COMMISSION", "income": "-0.01"}]
         if path in ("/fapi/v1/allOpenOrders", "/fapi/v1/algoOpenOrders"):
             for o in self.orders:
-                if o[0] in ("STOP_MARKET", "TAKE_PROFIT_MARKET"): o[1]["_gone"] = True
+                if o[0] in ("STOP_MARKET", "TAKE_PROFIT_MARKET", "LIMIT"): o[1]["_gone"] = True
             self.orders.append(("CANCEL", p)); return {}
         raise AssertionError(path)
 
@@ -69,9 +74,9 @@ def test_copies_blitz_entry_with_its_size_stop_and_target(env):
     out = RC.run(R, log=lambda *a: None, now=now)
     p = R["real"]["pos"]["HBARUSDT"]
     assert p["qty"] == 382 and p["lev"] == 20 and abs(p["margin"] - 0.9) < 1e-9          # 3 x 30% x 20 = $18 -> 382 HBAR at 0.0471
-    ords = [o for o in fb.orders if o[0] != "CANCEL"]; kinds = [o[0] for o in ords]; assert kinds == ["MARKET", "STOP_MARKET", "TAKE_PROFIT_MARKET"]
+    ords = [o for o in fb.orders if o[0] != "CANCEL"]; kinds = [o[0] for o in ords]; assert kinds == ["MARKET", "STOP_MARKET", "LIMIT", "TAKE_PROFIT_MARKET"]
     assert ords[0][1]["side"] == "SELL" and ords[0][1]["newClientOrderId"] == f"vx-HBAR-{now - H - 600}" and ords[1][1]["closePosition"] == "true" and ords[1][1]["side"] == "BUY"
-    assert float(ords[1][1]["stopPrice"]) > 0.0471 > float(ords[2][1]["stopPrice"])                  # short: stop above, target below
+    assert float(ords[1][1]["stopPrice"]) > 0.0471 > float(ords[2][1]["price"]) > float(ords[3][1]["stopPrice"])   # short: stop above; limit at target; backup past it
     assert ("POST", "/fapi/v1/marginType", {"symbol": "HBARUSDT", "marginType": "CROSSED"}) in [(m, pth, {k: v for k, v in pp.items() if k in ("symbol", "marginType")}) for m, pth, pp in fb.calls if pth == "/fapi/v1/marginType"]
     assert out["actions"][0]["open"] == "HBARUSDT"
     RC.run(R, log=lambda *a: None, now=now + 300)                                          # idempotent: no second entry
@@ -98,7 +103,7 @@ def test_exit_when_binance_closed_it_and_when_blitz_ends(env):
     RC.run(R, log=lambda *a: None, now=now)
     fb.held.pop("HBARUSDT")                                                                # Binance hit the target
     RC.run(R, log=lambda *a: None, now=now + 300)
-    c = R["real"]["closed"][-1]; assert "Binance" in c["how"] and c["usd"] == 0.19 and not R["real"]["pos"]
+    c = R["real"]["closed"][-1]; assert "target" in c["how"] and c["usd"] == 0.19 and not R["real"]["pos"]
     R2 = blitz(now - H, coin="HBAR"); R2["real"] = {}; RC._INFO.clear(); fb = env(FakeBinance()); RC.run(R2, log=lambda *a: None, now=now)
     R2["chal"]["blitz"]["acct"]["open"] = []                                               # Blitz's paper trade ended (time limit)
     RC.run(R2, log=lambda *a: None, now=now + 300)
@@ -219,3 +224,99 @@ def test_real_orders_follow_a_moved_stop(env):
     R["chal"]["blitz"]["acct"]["open"][0]["stop"] = 0.0480
     RC.run(R, log=lambda *a: None, now=now + 300)
     assert R["real"]["pos"]["HBARUSDT"]["stop"] == 0.0480 and float([o for o in fb.orders if o[0] == "STOP_MARKET"][-1][1]["stopPrice"]) == 0.048
+
+
+# ---- Dec 9 evening: the target as a resting LIMIT order (maker fee, exact price) + backup trigger; exit price shown
+def _o(fb, kind): return [o[1] for o in fb.orders if o[0] == kind]
+
+def test_limit_target_at_the_exact_price_and_backup_just_past_it(env):
+    now = 1_800_000_000; fb = env(FakeBinance()); R = blitz(now - H)
+    out = RC.run(R, log=lambda *a: None, now=now)
+    lim = _o(fb, "LIMIT")[0]; tp = _o(fb, "TAKE_PROFIT_MARKET")[0]
+    assert lim["price"] == "0.04657" and lim["side"] == "BUY" and lim["quantity"] == "382" and lim["newClientOrderId"].endswith("-t1")
+    assert abs(float(tp["stopPrice"]) - 0.04657 * (1 - RC.BACKUP_GAP)) < 1e-5 and float(tp["stopPrice"]) < 0.04657
+    assert "limit target" in out["actions"][0]["protect"]
+    RC.run(R, log=lambda *a: None, now=now + 300); assert len(_o(fb, "LIMIT")) == 1                      # checked on Binance, nothing re-placed
+
+def test_long_backup_sits_above_the_target(env):
+    now = 1_800_000_000; fb = env(FakeBinance()); R = blitz(now - H, side="LONG", stop=0.0455, target=0.0485)
+    RC.run(R, log=lambda *a: None, now=now)
+    assert _o(fb, "LIMIT")[0]["side"] == "SELL" and float(_o(fb, "TAKE_PROFIT_MARKET")[0]["stopPrice"]) > 0.0485
+
+def test_refused_limit_falls_back_to_trigger_at_the_target_and_keeps_the_trade(env):
+    now = 1_800_000_000; fb = env(FakeBinance(gtx_reject=True)); R = blitz(now - H)
+    RC.run(R, log=lambda *a: None, now=now)
+    p = R["real"]["pos"]["HBARUSDT"]; assert "HBARUSDT" in fb.held and p["limOff"] and not p.get("closing") and not p.get("error")
+    assert _o(fb, "TAKE_PROFIT_MARKET")[0]["stopPrice"] == "0.04657"
+    RC.run(R, log=lambda *a: None, now=now + 300); assert len(_o(fb, "TAKE_PROFIT_MARKET")) == 1          # not retried every run
+
+def test_stop_is_placed_before_the_limit(env):
+    now = 1_800_000_000; fb = env(FakeBinance()); R = blitz(now - H)
+    RC.run(R, log=lambda *a: None, now=now)
+    kinds = [o[0] for o in fb.orders if o[0] != "CANCEL"]; assert kinds.index("STOP_MARKET") < kinds.index("LIMIT")
+
+def test_limit_fill_is_booked_as_target_with_its_exit_price(env):
+    now = 1_800_000_000; fb = env(FakeBinance(pnl=str(round((0.0471 - 0.04657) * 382, 6)))); R = blitz(now - H)
+    RC.run(R, log=lambda *a: None, now=now)
+    cid = R["real"]["pos"]["HBARUSDT"]["limCid"]; fb.by_cid[cid].update({"status": "FILLED", "executedQty": "382"}); fb.held.pop("HBARUSDT")
+    RC.run(R, log=lambda *a: None, now=now + 300)
+    c = R["real"]["closed"][-1]; assert c["how"] == "target: limit order filled (maker fee)" and abs(c["exit"] - 0.04657) < 1e-8
+
+def test_stop_exit_is_named_and_priced(env):
+    now = 1_800_000_000; fb = env(FakeBinance(pnl=str(round((0.0471 - 0.0487) * 382, 6)))); R = blitz(now - H)
+    RC.run(R, log=lambda *a: None, now=now); fb.held.pop("HBARUSDT")
+    RC.run(R, log=lambda *a: None, now=now + 300)
+    c = R["real"]["closed"][-1]; assert c["how"] == "stop" and abs(c["exit"] - 0.0487) < 1e-8
+
+def test_market_close_shows_a_price_not_None(env):
+    t = 1_800_000_000 // H * H; fb = env(FakeBinance(pnl="-0.10")); R = blitz(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60); RC.run(R, log=lambda *a: None, now=t + 5 * H + 120)
+    c = R["real"]["closed"][-1]; assert "None" not in c["how"] and c["exit"] and c["exit"] > 0.0471      # short lost: exit above entry
+
+def test_lost_limit_is_placed_again_with_a_new_id(env):
+    now = 1_800_000_000; fb = env(FakeBinance()); R = blitz(now - H)
+    RC.run(R, log=lambda *a: None, now=now); _o(fb, "LIMIT")[0]["_gone"] = True                          # cancelled in the app
+    out = RC.run(R, log=lambda *a: None, now=now + 300)
+    L = _o(fb, "LIMIT"); assert len(L) == 2 and L[0]["newClientOrderId"] != L[1]["newClientOrderId"] and any("missingOnBinance" in a for a in out["actions"])
+    assert len(_o(fb, "STOP_MARKET")) == 1                                                                 # the stop was left alone
+
+def test_part_filled_limit_is_not_replaced(env):
+    now = 1_800_000_000; fb = env(FakeBinance()); R = blitz(now - H)
+    RC.run(R, log=lambda *a: None, now=now); _o(fb, "LIMIT")[0]["_gone"] = True; fb.held["HBARUSDT"] = -200.0
+    RC.run(R, log=lambda *a: None, now=now + 300)
+    assert len(_o(fb, "LIMIT")) == 1 and "part" in R["real"]["pos"]["HBARUSDT"]["limOff"]
+
+def test_moved_target_moves_the_limit(env):
+    now = 1_800_000_000; fb = env(FakeBinance()); R = blitz(now - H)
+    RC.run(R, log=lambda *a: None, now=now); R["chal"]["blitz"]["acct"]["open"][0]["target"] = 0.0460
+    RC.run(R, log=lambda *a: None, now=now + 300)
+    L = [o for o in _o(fb, "LIMIT") if not o.get("_gone")]; assert len(L) == 1 and L[0]["price"] == "0.04600"
+    assert len([o for o in _o(fb, "STOP_MARKET") if not o.get("_gone")]) == 1
+
+
+# ---- review findings (Dec 9): stop after a part-filled limit is named stop; result waits for Binance's P&L; stop checked while the limit is re-placed
+def test_part_limit_then_stop_is_named_stop(env):
+    now = 1_800_000_000; lq = 229; pnl = lq * (0.0471 - 0.04657) + (382 - lq) * (0.0471 - 0.0487)
+    fb = env(FakeBinance(pnl=str(round(pnl, 6)))); R = blitz(now - H); RC.run(R, log=lambda *a: None, now=now)
+    fb.by_cid[R["real"]["pos"]["HBARUSDT"]["limCid"]].update({"executedQty": str(lq)}); fb.held.pop("HBARUSDT")
+    RC.run(R, log=lambda *a: None, now=now + 300)
+    assert R["real"]["closed"][-1]["how"].startswith("stop (limit filled 229")
+
+def test_result_waits_until_binance_posts_it(env):
+    now = 1_800_000_000; fb = env(FakeBinance()); R = blitz(now - H); RC.run(R, log=lambda *a: None, now=now)
+    orig = fb.__call__
+    def no_pnl(method, path, signed=True, **p):
+        if path == "/fapi/v1/income": return [{"incomeType": "COMMISSION", "income": "-0.01"}]
+        return orig(method, path, signed, **p)
+    env(no_pnl); fb.held.pop("HBARUSDT")
+    out = RC.run(R, log=lambda *a: None, now=now + 300)
+    assert any("waitingForResult" in a for a in out["actions"]) and "HBARUSDT" in R["real"]["pos"]
+    env(fb); fb.pnl = "0.20"; RC.run(R, log=lambda *a: None, now=now + 600)
+    assert not R["real"]["pos"] and R["real"]["closed"][-1]["usd"] == 0.19
+
+def test_old_position_gets_a_limit_and_its_stop_is_still_checked(env):
+    now = 1_800_000_000; fb = env(FakeBinance()); R = blitz(now - H); RC.run(R, log=lambda *a: None, now=now)
+    p = R["real"]["pos"]["HBARUSDT"]; [p.pop(k) for k in ("limRef", "limCid", "limN")]          # opened by the old code: no limit
+    [o for o in fb.orders if o[0] == "STOP_MARKET"][0][1]["_gone"] = True                       # and its stop vanished
+    RC.run(R, log=lambda *a: None, now=now + 300)
+    assert len(_o(fb, "STOP_MARKET")) == 2 and R["real"]["pos"]["HBARUSDT"].get("limRef")

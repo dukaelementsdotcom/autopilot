@@ -7,6 +7,11 @@ What it does, every hourly run and every fast-lane run (idempotent):
      Skipped (and recorded) when: the trade is more than 2 hours old, the price is already past its stop or target, the stop is so far
      away that the position would be liquidated before reaching it, Binance's minimum order size is not reached (BTC needs a $100
      order, ETH ~$20; most coins $5), or ANY position is already open on the account (one at a time).
+  1b. TARGET AS A LIMIT ORDER (owner, Dec 9: "exit at the desired price, lower fees"): a resting reduce-only, post-only LIMIT order sits
+     exactly at Blitz's target, so a target exit fills at that price with the maker fee (0.02% instead of the 0.05% taker fee, and no
+     slippage). A take-profit market trigger stays as a BACKUP just past the target (BACKUP_GAP), so the trade still closes if the
+     limit order is ever missing. If the limit order cannot be placed, the take-profit trigger goes exactly at the target (the old way)
+     and the reason is shown. The stop is always placed FIRST and is never replaced by a limit order.
   2. EXIT: when Binance closed it (stop or target hit), it is booked with what Binance itself charged and paid. When Blitz's paper trade
      ends for any other reason (its time limit), the real trade is closed at market (first), then its stop / target are cancelled.
   3. SAFETY (independent review, Dec 9, docs_audit/ESCALATIONS.md):
@@ -37,6 +42,7 @@ OWNER_FORCE = {"HBAR|1796803200"}   # owner, Dec 9 15:43 Nairobi: "let it take t
 # a stop that failed or filled far past its price (a gap) can cost far more than the 30% margin, up to the whole account. Mitigation:
 # the account holds only Volvox's money, one trade at a time, and every run asks BINANCE whether the stop and target still exist.
 MODE = "real-blitz-v1"
+BACKUP_GAP = 0.0015          # the backup take-profit trigger sits 0.15% past the target (the limit order at the target fills first)
 MIN_FUNDED = 1.0             # below this the account is treated as "not funded yet": no start balance, no kill switch, no trades
 
 def _keys(): return os.environ.get("BINANCE_REAL_KEY", "").strip(), os.environ.get("BINANCE_REAL_SECRET", "").strip()
@@ -114,10 +120,24 @@ def _lookup(sym, cid):
         if "-2013" in str(e): return None                     # "Order does not exist"
         raise
 
-def _income(sym, t0ms):
+def _income(sym, t0ms, parts=False):
+    """what Binance booked for this trade since it opened: the total (P&L, fees, funding), or (total, price P&L only) with parts=True"""
     try: rows = req("GET", "/fapi/v1/income", symbol=sym, startTime=int(t0ms), limit=1000)
-    except IOError: return None
-    return round(sum(float(x["income"]) for x in rows if x.get("incomeType") in ("REALIZED_PNL", "COMMISSION", "FUNDING_FEE", "INSURANCE_CLEAR")), 4)
+    except IOError: return (None, None) if parts else None
+    tot = round(sum(float(x["income"]) for x in rows if x.get("incomeType") in ("REALIZED_PNL", "COMMISSION", "FUNDING_FEE", "INSURANCE_CLEAR")), 4)
+    pnl = sum(float(x["income"]) for x in rows if x.get("incomeType") == "REALIZED_PNL")
+    has = any(x.get("incomeType") == "REALIZED_PNL" for x in rows)
+    return (tot, pnl if has else None) if parts else tot
+
+def _posted(sym, t0ms):
+    """has Binance posted the closing P&L yet? (it can lag the close by a few seconds)"""
+    return _income(sym, t0ms, parts=True)[1] is not None
+
+def _exit_px(p, pnl):
+    """the average exit price, worked back from Binance's own price P&L: pnl = (exit - entry) x qty x direction"""
+    if pnl is None or not p.get("fill") or not p.get("qty"): return None
+    sd = 1 if p["side"] == "LONG" else -1
+    return p["fill"] + pnl / (p["qty"] * sd)
 
 def _liquidated(sym, t0ms):
     try: rows = req("GET", "/fapi/v1/income", symbol=sym, startTime=int(t0ms), limit=1000)
@@ -134,7 +154,7 @@ def _verify(sym, p):
     if any("algoId" not in x for x in a) or any("orderId" not in x for x in o): return None
     have = {("o", str(x["orderId"])) for x in o} | {("a", str(x["algoId"])) for x in a}
     lost = []
-    for k in ("stopRef", "tgtRef"):
+    for k in ("stopRef", "tgtRef", "limRef"):
         r = p.get(k)
         if r and (r[0], str(r[1])) not in have: p.pop(k); lost.append(k)
     return lost
@@ -153,20 +173,54 @@ def _account():
     held = {p["symbol"]: float(p["positionAmt"]) for p in acc["positions"] if float(p["positionAmt"])}
     return acc, float(acc["totalWalletBalance"]), float(acc["availableBalance"]), held
 
-def _protect(sym, p, I):
-    """place the stop and the target of an own position. On failure it is marked for closing at market."""
-    close_side = "BUY" if p["side"] == "SHORT" else "SELL"
+def _limit(sym, side, px, tick, qty, step, cid):
+    """the resting target: reduce-only, post-only (GTX: Binance refuses it rather than let it take, so it always pays the maker fee)"""
+    o = req("POST", "/fapi/v1/order", symbol=sym, side=side, type="LIMIT", timeInForce="GTX", price=_px(px, tick), quantity=_fmt(qty, step),
+            reduceOnly="true", newClientOrderId=cid)
+    if o.get("status") in ("EXPIRED", "REJECTED", "CANCELED"): raise IOError(f"limit order refused by Binance ({o.get('status')}: the price was already at the target)")
+    return ["o", o.get("orderId")]
+
+def _lcid(p): return (p["cid"] + "-t" + str(int(p.get("limN") or 0)))[:36]    # each limit order gets a new ID (Binance never reuses one)
+
+def needs(p):
+    """the orders an open position must have on Binance: stop, take-profit trigger, and the limit target unless it is switched off"""
+    return ("stopRef", "tgtRef") + (() if p.get("limOff") else ("limRef",))
+
+def _protect(sym, p, I, qty=None):
+    """place the stop (always first), the limit target and the take-profit trigger of an own position. A failed stop or take-profit
+    marks it for closing at market; a failed limit order only switches the limit off (the take-profit trigger then sits at the target)."""
+    close_side = "BUY" if p["side"] == "SHORT" else "SELL"; sd = 1 if p["side"] == "LONG" else -1; qty = qty or p["qty"]
     try:
-        if not p.get("stopRef"): p["stopRef"] = _cond(sym, close_side, "STOP_MARKET", p["stop"], I["tick"], p["qty"], I["step"])
-        if not p.get("tgtRef"): p["tgtRef"] = _cond(sym, close_side, "TAKE_PROFIT_MARKET", p["target"], I["tick"], p["qty"], I["step"])
-        p.pop("error", None); return "protected"
+        if not p.get("stopRef"): p["stopRef"] = _cond(sym, close_side, "STOP_MARKET", p["stop"], I["tick"], qty, I["step"])
+        if not p.get("limOff") and not p.get("limRef"):
+            p["limN"] = int(p.get("limN") or 0) + 1
+            try: p["limRef"] = _limit(sym, close_side, p["target"], I["tick"], qty, I["step"], _lcid(p)); p["limCid"] = _lcid(p)
+            except IOError as e:
+                p["limOff"] = str(e)[:140]           # an existing backup trigger stays where it is (0.15% past): the stop is never touched for this
+        if not p.get("tgtRef"):
+            at = p["target"] if p.get("limOff") else p["target"] * (1 + sd * BACKUP_GAP)
+            p["tgtRef"] = _cond(sym, close_side, "TAKE_PROFIT_MARKET", at, I["tick"], qty, I["step"]); p["tgtAt"] = at
+        p.pop("error", None); return "protected" + ("" if p.get("limOff") else " (limit target)")
     except Exception as e:                                       # never hold a real trade without its stop: close it now
         p["error"] = "stop / target could not be placed: " + str(e)[:140]; p["closing"] = True
         return "unprotected -> closing"
 
 def _book(X, sym, p, stamp, how):
-    usd = _income(sym, p["t0ms"])
-    rec = {**{k: p.get(k) for k in ("coin", "side", "qty", "fill", "lev", "margin", "stop", "target", "at")}, "closedAt": stamp, "how": how, "usd": usd}
+    usd, pnl = _income(sym, p["t0ms"], parts=True); ex = _exit_px(p, pnl)
+    if how == "BINANCE" and ex:                                  # Binance closed it: which order did it
+        lim = None
+        if p.get("limCid"):
+            try: lim = _lookup(sym, p["limCid"])
+            except IOError: lim = None
+        lq = float((lim or {}).get("executedQty") or 0); sd = 1 if p["side"] == "LONG" else -1
+        if lq >= 0.999 * p["qty"]: how = "target: limit order filled (maker fee)"
+        else:                                                    # judge the part the limit did NOT close by its own price
+            rest = p["qty"] - lq; rx = p["fill"] + (pnl - lq * (p["target"] - p["fill"]) * sd) / (rest * sd)
+            how = ("target: take-profit trigger" if abs(rx - p["target"]) < abs(rx - p["stop"]) else "stop") + (f" (limit filled {lq:g} of {p['qty']:g} at the target first)" if lq > 0 else "")
+    elif how == "BINANCE": how = "closed by Binance (stop or target)"
+    sig = max(2, 4 - int(math.floor(math.log10(abs(ex))))) if ex else 0
+    rec = {**{k: p.get(k) for k in ("coin", "side", "qty", "fill", "lev", "margin", "stop", "target", "at")}, "closedAt": stamp, "how": how, "usd": usd,
+           "exit": round(ex, sig) if ex else None}
     X["closed"] = (X.get("closed") or [])[-200:] + [rec]; X["pos"].pop(sym, None)
     return {"close": sym, "how": how, "usd": usd}
 
@@ -205,10 +259,12 @@ def run(R, log=print, now=None):
                 p.pop("opening"); p["qty"] = abs(amt); p["fill"] = float(o.get("avgPrice") or 0) or None; done.append({"adopted": sym})
             elif o is None or o.get("status") in ("CANCELED", "EXPIRED", "REJECTED"):
                 X["pos"].pop(sym); done.append({"entryNeverFilled": sym}); continue
-            elif not amt: done.append(_book(X, sym, p, stamp, "filled and already closed by Binance")); continue
+            elif not amt: done.append(_book(X, sym, p, stamp, "BINANCE")); continue
             else: continue                                       # still unknown: look again next run
         if amt == 0:
-            how = "LIQUIDATED by Binance" if _liquidated(sym, p["t0ms"]) else "closed by Binance (stop or target)"
+            if not _posted(sym, p["t0ms"]) and int(p.get("waitN") or 0) < 3:     # Binance has not posted the result yet: book it next run
+                p["waitN"] = int(p.get("waitN") or 0) + 1; cancel_all(sym); done.append({"waitingForResult": sym}); continue
+            how = "LIQUIDATED by Binance" if _liquidated(sym, p["t0ms"]) else "BINANCE"
             done.append(_book(X, sym, p, stamp, how)); cancel_all(sym); continue
         b = next((x for x in B if _pid(x) == p["pid"]), None)
         mh = int((b or {}).get("maxHold") or p.get("maxHold") or 0)
@@ -216,21 +272,23 @@ def run(R, log=print, now=None):
             p["timeUp"] = True                                   # Blitz's time limit has passed: the paper exits at that hour's close, the real one now (not at the next hourly run)
         if b is not None and not p.get("closing") and not p.get("timeUp") and (abs(b["stop"] - p["stop"]) > 1e-12 or abs(b["target"] - p["target"]) > 1e-12):
             if cancel_all(sym):                                  # Blitz moved its stop or target: the real orders follow
-                p["stop"], p["target"] = b["stop"], b["target"]; p.pop("stopRef", None); p.pop("tgtRef", None); done.append({"follow": sym, "stop": p["stop"], "target": p["target"]})
+                p["stop"], p["target"] = b["stop"], b["target"]; [p.pop(k, None) for k in ("stopRef", "tgtRef", "limRef")]; done.append({"follow": sym, "stop": p["stop"], "target": p["target"]})
         if not p.get("fill") and p.get("cid"):                    # fill price still unknown (answer came early): read it once more
             try: p["fill"] = float((_lookup(sym, p["cid"]) or {}).get("avgPrice") or 0) or None
             except IOError: pass
         if p["pid"] in live_ids and not p.get("closing") and not p.get("timeUp"):
-            lost = _verify(sym, p) if (p.get("stopRef") and p.get("tgtRef")) else []
+            lost = _verify(sym, p) if (p.get("stopRef") and p.get("tgtRef")) else []    # the stop is checked on Binance even while the limit is being (re)placed
+            if lost == ["limRef"] and abs(amt) < p["qty"] * 0.999:
+                p["limOff"] = "the limit order filled in part; the rest closes at the take-profit trigger or the stop"; lost = []   # not a missing order
             if lost: done.append({"missingOnBinance": sym, "orders": lost})
-            if p.get("stopRef") and p.get("tgtRef"): continue      # open, protected (checked on Binance), Blitz still holds it
-            done.append({"protect": sym, "result": _protect(sym, p, I)})
+            if all(p.get(k) for k in needs(p)): continue          # open, protected (checked on Binance), Blitz still holds it
+            done.append({"protect": sym, "result": _protect(sym, p, I, qty=min(abs(amt), p["qty"]))})
             if not p.get("closing"): continue
         try: px = _market(sym, "BUY" if amt < 0 else "SELL", min(abs(amt), p["qty"]), I["step"], reduce=True)    # close FIRST, then cancel
         except IOError as e:
             p["error"] = "close failed, retried next run: " + str(e)[:140]; done.append({"closeFailed": sym}); continue
-        how = (f"closed at once at {px} (its stop could not be placed)" if p.get("closing") else
-               f"time limit ({mh}h, same as Blitz) at {px}" if p.get("timeUp") else f"closed with Blitz at {px}")
+        how = ("closed at once (its stop could not be placed)" if p.get("closing") else
+               f"time limit ({mh}h, same as Blitz)" if p.get("timeUp") else "closed with Blitz")
         cancel_all(sym); done.append(_book(X, sym, p, stamp, how))
     if done: acc, wallet, avail, held = _account()            # balances after the exits (the kill switch and the size use these)
 

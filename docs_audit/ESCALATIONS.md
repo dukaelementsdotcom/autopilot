@@ -70,3 +70,15 @@
   history; L2 recorder gaps filled with 0; L3 dashboard nulls. yE never reaches margins/calibration (checked).
 - Changed the change: yes - fair re-test (wave of hour t-1), state reset first + ignored when older than 2 h, rate decisions only,
   record kept between runs and limited to 30 days, dashboard nulls. L2 left as is (borderline). Tests 155/155.
+
+## 2026-12-09 (night) · REAL copy: Blitz's target as a resting LIMIT order + backup trigger; exit price shown (owner approved, open item 4)
+- Why: changes how the owner's real-money trades exit (maker fee 0.02% vs taker 0.05%, exact target price).
+- Reviewer: Opus 5.5 (tier-3 substitute), read-only, diff + tests + 6 questions; ran its own scratch tests.
+- Found: no HIGH. MEDIUM: a stop exit after a part-filled limit could be labelled "target" (labelled by the average exit price);
+  booking before Binance posts the closing P&L showed a wrong result / exit price for good. LOW: while the limit was being (re)placed
+  the stop was not checked on Binance that run; any limit error switches the limit off for the trade (a timed-out limit may rest
+  untracked; reduce-only, removed at exit); far targets may be refused by Binance's price band (falls back to the trigger at the target).
+  The SOL short opened under the old code gets a limit at the target, but its trigger also sits AT the target (they race; no safety issue).
+- Changed the change: yes. The part the limit did not close is labelled by its own price; booking waits up to 3 runs for Binance's P&L;
+  the stop is checked on Binance whenever stop and trigger exist. No server change needed (POST/GET /fapi/v1/order already allowed).
+  Tests 35/35 (168 total).
