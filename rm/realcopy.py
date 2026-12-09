@@ -29,6 +29,7 @@ KILL_FLOOR = 1.50            # owner's $3 test: new entries stop below $1.50 (ha
 MAX_LEV, MAX_BUDGET = 20, 0.30
 LIQ_ROOM = 0.8               # the stop must sit inside 80% of the distance to liquidation (1 / leverage)
 MODE = "real-blitz-v1"
+MIN_FUNDED = 1.0             # below this the account is treated as "not funded yet": no start balance, no kill switch, no trades
 
 def _keys(): return os.environ.get("BINANCE_REAL_KEY", "").strip(), os.environ.get("BINANCE_REAL_SECRET", "").strip()
 
@@ -150,6 +151,12 @@ def run(R, log=print, now=None):
     if X.get("mode") != MODE: X.update({"mode": MODE, "pos": X.get("pos") or {}, "closed": X.get("closed") or [], "log": X.get("log") or [], "skipped": X.get("skipped") or {}})
     done = []
     acc, wallet, avail, held = _account()
+    if not X["pos"] and not held and wallet < MIN_FUNDED and not X.get("resumedAt") and (X.get("start") or 0) < MIN_FUNDED:
+        for k in ("start", "startedAt", "paused", "pausedAt"): X.pop(k, None)     # an empty account is waiting for its money, not a loss
+        X.update({"wallet": round(wallet, 4), "equity": round(wallet, 4), "at": stamp, "waiting": f"connected; waiting for money in the USD-M Futures wallet (now ${wallet:.2f})"})
+        X.pop("error", None)
+        return {"actions": [], "changed": before != (X.get("error"), X.get("paused"))}
+    X.pop("waiting", None)
     if X.get("start") is None: X["start"] = round(wallet, 4); X["startedAt"] = stamp
     if req("GET", "/fapi/v1/positionSide/dual").get("dualSidePosition"):
         X["error"] = "the account is in Hedge mode: switch Binance Futures to One-way mode (Settings > Position mode)"; X["at"] = stamp

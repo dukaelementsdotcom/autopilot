@@ -161,3 +161,10 @@ def test_kill_switch_uses_balance_after_exits_and_survives_memory_loss(env):
     assert R["real"]["paused"] and not [o for o in fb.orders if o[0] == "MARKET"]
     R.pop("real"); RC.run(R, log=lambda *a: None, now=now + 300)                                       # memory lost: the floor is in the code
     assert R["real"]["paused"] and not [o for o in fb.orders if o[0] == "MARKET"]
+
+def test_empty_account_waits_for_money(env):
+    now = 1_800_000_000; fb = env(FakeBinance(wallet=0.0)); R = blitz(now - H)
+    RC.run(R, log=lambda *a: None, now=now)
+    assert "waiting" in R["real"] and "start" not in R["real"] and not R["real"].get("paused") and not fb.orders
+    fb.wallet = 3.0; RC.run(R, log=lambda *a: None, now=now + 300)
+    assert R["real"]["start"] == 3.0 and "waiting" not in R["real"] and "HBARUSDT" in R["real"]["pos"]
