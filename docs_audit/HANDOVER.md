@@ -31,7 +31,7 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 - The Arbiter should take calculated, informed risks: usually win, sometimes lose. Not shy.
 - Never print secrets. Plain English to the owner (he is not a programmer; Ethiopia, Nairobi time UTC+3).
 
-## Built Dec 8-9 (all pushed to main, 103 tests pass)
+## Built Dec 8-9 (all pushed to main, 104 tests pass)
 - Full audit (`docs_audit/FULL_AUDIT_2026-12-08.md`), AWS recovery, relay key fingerprint, server check workflow.
 - Realistic costs: `config.FEE` 0.25% round trip; measured slippage (`rm/costs.py`); 16 champion rules paused by the cost check.
 - Contestant reviews (Dec 8 and Dec 9): 59 retired (records kept, `challengers.PARKED`), 17 racing: active, alloc, blitz, kelly, guard,
@@ -63,6 +63,9 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   saved money (20 episodes / 15 days, day-block bootstrap). **Learning only: changes no exits, sizes or the live Arbiter's odds.**
   Feeds the full-data Arbiter (shadow) as the "shocks" voice (sh_* columns, row t sees hour t-1). Regime tab card + health check.
   No live-trading file touched, so no tier-3 review was needed.
+- Dec 9 10:17 UTC run crashed at its last step (nothing saved): this morning's calendar change did `import events` inside run(),
+  replacing the run's own events list. Fixed in 0430e9c (+ guard test `rm/test_run_names.py`); catch-up run dispatched at 10:34 UTC.
+  That one lost hour's paper steps were not saved; the Binance demo copy may have acted in it (it resyncs from the paper state).
 - Data fixes: Tron USDT address was mistyped, EOS delisted-coin error, ETF flows parked, AI weekly planner knows retired ideas + free-only.
 
 ## Open items (in priority order)
@@ -74,8 +77,8 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
    under the climate panel on the Regime tab).
 3. Owner action: add the free API keys as GitHub secrets: FRED_API_KEY, ETHERSCAN_KEY, TRONSCAN_KEY (optional). A reminder is scheduled.
 4. Real-money pass rules: the owner sets them later (e.g. months of profit on the Binance demo copy, deepest drop accepted). Nothing touches real money before.
-5. Smaller: Binance demo copy shows "Order would immediately trigger" (-2021) warnings (the Dec 9 fix closes at market; watch it); check
-   the Tron mints error is gone after the 04b4144 address fix; delete the leftover `graduate` branch on GitHub (the proxy here can't);
+5. Smaller: Binance demo copy shows "Order would immediately trigger" (-2021) warnings (the Dec 9 fix closes at market; watch it); Tron mints now
+   get 429 (rate limit) instead of 400 since the address fix: a TRONSCAN_KEY would help; delete the leftover `graduate` branch on GitHub (the proxy here can't);
    run the clean `relay-render/aws-setup.sh` v2 on the server some day; plan before 9 May 2027 (Oracle Always Free or upgrade AWS);
    deferred by the owner: Blitz leverage decision, look-ahead fixes.
 
