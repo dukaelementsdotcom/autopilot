@@ -88,6 +88,16 @@ def promises(mem, J):
         out.append({"source": "Deribit options: 25-delta skew, IV term structure, dealer gamma (BTC/ETH)", "user": "the January bull-market build (storage only until then)",
                     "status": "on track" if time.time() - lt < 4 * H else "BROKEN", "detail": f"{days_:.0f} days recorded, newest {_ago(lt)}" if time.time() - lt < 4 * H else f"the recording stopped (newest {_ago(lt)})"})
     except Exception: pass
+    cl = R.get("climate") or {}                 # owner, Dec 9: the market climate model (next 1-7 days); feeds the full-data Arbiter only once proven
+    if cl:
+        try: age = (time.time() - time.mktime(time.strptime(cl["fitAt"], "%Y-%m-%d %H:%M"))) / H if cl.get("fitAt") else None
+        except Exception: age = None
+        hz = cl.get("horizons") or {}
+        det = "; ".join(f"{h}: {(v.get('market') or {}).get('verdict', '?')}" for h, v in hz.items()) or cl.get("why") or cl.get("status", "")
+        late = age is not None and age > 48
+        out.append({"source": "Market climate model (next 1, 3, 7 days: up / sideways / down, calm / wild)", "user": "the full-data Arbiter + climate-side contestant",
+                    "status": "BROKEN" if late else ("in use" if cl.get("fed") else "on track"),
+                    "detail": (f"not refitted for {age:.0f}h; " if late else "") + det + (" (feeds the full-data Arbiter)" if cl.get("fed") else " (shown, feeds nothing until it beats the simple baselines on unseen days)")})
     if J is not None:
         newest = J.P.t.max(); row = J.P[J.P.t == newest]
         for name, col, user in IN_ARBITER:

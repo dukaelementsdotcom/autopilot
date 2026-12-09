@@ -189,6 +189,10 @@ def run(budget=None, log=print):
     if time.time() - t0 < 25 * 60: safe("referee training", referee.maybe_train, J, mem, log=log, time_left=50 * 60 - (time.time() - t0))
     if time.time() - t0 < 30 * 60: safe("shape models", referee.maybe_fit_heads, J, mem, log=log, time_left=50 * 60 - (time.time() - t0))
     if time.time() - t0 < 30 * 60: safe("new witnesses", witnesses.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))
+    from . import climate
+    if time.time() - t0 < 32 * 60: safe("market climate model", climate.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))     # owner, Dec 9: next 1-7 days, up/sideways/down and calm/wild
+    clim_cols = safe("climate voice for the full-data Arbiter", climate.inject, J, mem.get("referee")) or []     # only proven horizons, only unseen-day forecasts
+    if clim_cols: log(f"   climate: {len(clim_cols)} forecast columns join the full-data Arbiter")
     if time.time() - t0 < 32 * 60: safe("full-data Arbiter", fulldata.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))     # owner, Dec 8: one shadow contestant on every collected source
     log("── 3/6 promotions"); safe("promotions", promote); safe("twin check", dedupe, mem, J, log)
 

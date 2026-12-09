@@ -528,6 +528,8 @@ def _trade(J, B, R, Hd, A, cfg, rows, S, REG, V, now_iso, newest, ctx, log=print
                         if (name == "short" and x_["macro"] == 1) or (name == "long" and x_["tide"] != 1): continue
                     elif x_["tide"] != (1 if name == "long" else -1): continue
                 except Exception: continue                     # a reader failure only stops the contestant, never the Arbiter
+            elif cfg.get("climate") and _climate_side(R, name, int(J.t[i])) is not None:      # climate-side contestant (owner, Dec 9): the proven climate forecast decides the side
+                if not _climate_side(R, name, int(J.t[i])): continue
             elif not (cfg.get("statebar") or cfg.get("active") or fast or side_live(({**R, "regimeOverride": {}} if cfg.get("noregime") else R), name, sd, None if cfg.get("noregime") else REG.get(int(J.t[i])))): continue      # the state plan decides which side trades where
             g = K[name]["grade"][pos]
             if g == "B" and int(J.t[i] % 86400 // H) < 18 and not active and not cfg.get("relaxedBar"): g = None
@@ -628,7 +630,7 @@ def _open(J, B, A, i, best, stp, be, S, pos, votes_, now_iso, R=None, cfg=None, 
     A["open"].append(p); A["decisions"].append({"at": now_iso, "t": p["t"], "coin": p["coin"], "side": p["side"], "grade": g, "prob": p["prob"], "card": card,
                                                 "target": T, "fill": via})
 
-CHAMP_DEFAULT = {"shape": "fixed", "pace": "daily1", "risk": "plain", "size": "fixed", "odds": "weekly", "shock": False, "doubt": False, "cointrust": False, "rules": False, "alloc": False, "lowbar": False, "lock": False, "curious": False, "curiousSide": False, "spec": None, "trend": "v1", "statebar": False, "gate": False, "bestofday": False, "timestop": False, "weekpace": False, "gate2": None, "steps": False, "sl3": None, "tide": False, "noregime": False, "onlySide": None, "active": False}
+CHAMP_DEFAULT = {"shape": "fixed", "pace": "daily1", "risk": "plain", "size": "fixed", "odds": "weekly", "shock": False, "doubt": False, "cointrust": False, "rules": False, "alloc": False, "lowbar": False, "lock": False, "curious": False, "curiousSide": False, "spec": None, "trend": "v1", "statebar": False, "gate": False, "bestofday": False, "timestop": False, "weekpace": False, "gate2": None, "steps": False, "sl3": None, "tide": False, "noregime": False, "onlySide": None, "active": False, "climate": False}
 
 def val_signs(J, B):
     """per side and measurement: its relationship with winning on the validation year (the 'expected' sign)"""
@@ -943,6 +945,13 @@ def _online_interact_update(R, side, fams, base, y, prob):
 # ── shadow book: every A/B call on BOTH sides is scored against what really happened (live, out-of-sample) ────────────
 REG_ON_MOVES = 15      # independent market moves in a regime before a side is switched on there
 REG_OFF_MOVES = 30     # ... and before it is switched off there (the same bar we use to judge anything)
+
+def _climate_side(R, name, t):
+    """None until the climate model's 3-day forecast is proven (then the normal side gate decides); otherwise True / False. Never raises."""
+    try:
+        from . import climate as CL
+        return CL.side_ok(R, name, t)
+    except Exception: return None
 
 def side_live(R, name, sd, reg=None):
     """a side trades if its exams passed, unless its own live shadow record has since proven otherwise (either way).

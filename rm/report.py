@@ -96,8 +96,11 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <div id="health"></div>
 <nav class="tabs" id="tabs"><button data-t="home">Overview</button><button data-t="regime">Regime &amp; Blitz</button><button data-t="accounts">Accounts</button><button data-t="rules">Rules</button><button data-t="research">How it thinks</button><button data-t="data">Trades &amp; data</button><button data-t="roadmap">Build board</button><button data-t="help">Help</button></nav>
 <section data-tab="regime">
-<h2>Dynamic Macro &amp; Micro Regime Matrix</h2>
-<p class="help">Every macro and microstructure factor is scored in real time with rolling Information Coefficient (IC) weighting and exponential time-decay.</p>
+<h2>Market climate: the next 1, 3 and 7 days</h2>
+<p class="help">One model reads the macro picture (stocks, dollar, yields, fear gauges, stablecoins) and the market's own state (trend, leverage, positioning, flows, breadth) and forecasts whether the market will go up, sideways or down, and whether it will be calm or wild. Its track record below is measured only on days it had never seen, against three simple rules. It feeds the Arbiter only once it beats them.</p>
+<div id="climatePanel"></div>
+<h2 style="margin-top:18px">Old regime composite <span class="tag dead">unvalidated</span></h2>
+<p class="help">The earlier macro and micro vote. Kept for comparison only: it never passed a test on unseen data, so nothing uses it.</p>
 <div id="regimePanel"></div>
 <h2>Blitz Lab (sizing and exit experiments)</h2>
 <p class="help">Eleven paper accounts on identical entries. They differ only in margin (20, 50 or 90%) and exit, plus one flash-scalp and one fade experiment.</p>
@@ -666,6 +669,30 @@ $("runs").innerHTML="<tr><th>run (UTC)</th><th>tested</th><th>result</th><th>new
   const V = (bt && bt.versions) || {};
   const corr = k => (V[k] && V[k].vsBTCnext24h) || null;
   const band = (bt && bt.versions && V.ic_weighted && V.ic_weighted.vsBTCnext24h) ? V.ic_weighted.vsBTCnext24h["ci95Daily(+-)"] : null;
+  const cp = $("climatePanel");
+  if(cp){
+    const CLm = D.climate;
+    if(!CLm || !CLm.horizons){ cp.innerHTML = `<div class="card mute">${esc2((CLm&&(CLm.why||CLm.status))||"The first fit runs within the next hourly runs (it needs about a minute).")}</div>`; }
+    else {
+      const pc = x => x==null ? "–" : Math.round(x*100)+"%";
+      const nm = {model:"climate model", climatology:"how often each outcome happened", trend_7d:"7-day trend rule", btc_50d:"BTC above its 50-day average"};
+      const tr = o => o&&o.trade&&o.trade.avgPct!=null ? `${o.trade.avgPct>=0?"+":""}${o.trade.avgPct}% a trade (${o.trade.trades} trades)` : "–";
+      const fc = (CLm.now||{}).market||{};
+      const today = `<div class="grid" style="margin-top:10px">${["1d","3d","7d"].map(h=>{const f=fc[h];const v=((CLm.horizons[h]||{}).market||{}).verdict;
+        return `<div class="card"><div class="mute" style="display:flex;justify-content:space-between;gap:6px"><span>Next ${h.replace("d"," day")}${h=="1d"?"":"s"}, whole market</span><span class="tag ${v=="proven"?"champion":"dead"}">${esc2(v||"–")}</span></div>
+        ${f?`<div class="nums" style="margin-top:4px">up <b>${pc(f.up)}</b> · sideways <b>${pc(f.side)}</b> · down <b>${pc(f.down)}</b>${f.wild!=null?` · wild <b>${pc(f.wild)}</b>`:""}</div>`:`<div class="mute">no forecast yet</div>`}</div>`}).join("")}</div>`;
+      const rows = ["1d","3d","7d"].filter(h=>CLm.horizons[h]).map(h=>{const v=CLm.horizons[h],M=v.market||{},W=v.marketWild||{},Cc=v.coin||{};
+        const lines = M.model ? ["model","climatology","trend_7d","btc_50d"].filter(k=>M[k]).map(k=>`<tr><td>${esc2(nm[k]||k)}</td><td>${M[k].ll}</td><td>${pc(M[k].hit)}</td><td>${tr(M[k])}</td></tr>`).join("") : "";
+        return `<div class="card" style="margin-top:10px"><b>Next ${esc2(h)}</b> <span class="tag ${M.verdict=="proven"?"champion":"dead"}">${esc2(M.verdict||"–")}</span>
+          <div class="mute" style="font-size:13px;margin-top:3px">${esc2(M.why||"")} · ${M.days||0} unseen days scored${v.oosFrom?` since ${esc2(v.oosFrom)}`:""}${M.slicesWon!=null?` · better in ${M.slicesWon} of 4 time slices`:""}</div>
+          ${lines?`<div class="scroll"><table style="font-size:13px;margin-top:6px"><tr><th>forecaster (unseen days)</th><th>error ${TIP("log loss","How surprised the forecaster was by what really happened. Lower is better.")}</th><th>right</th><th>trading test after costs</th></tr>${lines}</table></div>`:""}
+          <div class="mute" style="font-size:12.5px;margin-top:4px">Per coin: ${esc2(Cc.verdict||"–")}${Cc.model?` (error ${Cc.model.ll} vs ${Cc.climatology?Cc.climatology.ll:"–"})`:""} · Calm or wild: ${esc2(W.verdict||"–")}${W.model?` (error ${W.model.ll} vs ${W.persistence?W.persistence.ll:"–"} for "same as the last 7 days")`:""}</div></div>`}).join("");
+      const coins = Object.entries((CLm.now||{}).coins||{}).map(([c,v])=>{const f=v["3d"]||{};return `<span class="tag" style="margin:2px">${esc2(c)} ${f.up!=null?`↑${pc(f.up)} ↓${pc(f.down)}`:""}</span>`}).join("");
+      const side = CLm.side ? `<div class="mute" style="font-size:13px;margin-top:6px">Climate-side contestant today: longs <b>${CLm.side.long?"allowed":"off"}</b>, shorts <b>${CLm.side.short?"allowed":"off"}</b> (3-day lean ${CLm.side.edge>=0?"+":""}${Math.round(CLm.side.edge*100)} points).</div>` : `<div class="mute" style="font-size:13px;margin-top:6px">Climate-side contestant: trades exactly like the Arbiter until the 3-day forecast is proven.</div>`;
+      cp.innerHTML = `<div class="card" style="border-left:4px solid var(--${CLm.fed?"good":"warn"})"><b>${esc2(CLm.status||"")}</b><div class="mute" style="font-size:12.5px;margin-top:3px">Last fit ${esc2(CLm.fitAt||"–")} UTC (${CLm.secs??"–"} s). Refit every 30 days of history and judged only on the days after each refit; one sample a day. Trading costs ${(0.25).toFixed(2)}% per round trip.</div>${side}</div>`
+        + today + rows + (coins?`<div class="card" style="margin-top:10px"><b>Next 3 days, coins with the strongest lean</b><div style="margin-top:6px">${coins}</div></div>`:"");
+    }
+  }
   const rp = $("regimePanel");
   if(rp){
     const rv = D.regimeVotes;
@@ -969,7 +996,7 @@ def write(mem, J=None, log=print):
     d["blocks"] = [{k: b.get(k) for k in ("id", "name", "expr", "why", "tests", "best", "at", "by")} for b in mem.get("blocks", [])]
     d["blocksRetired"] = (mem.get("blocks_retired") or [])[::-1][:40]
     d["twins"] = [{"text": t.get("plain") or t["text"], "of": t.get("twinOf")} for t in mem["tests"].values() if t["status"] == "twin"][:40]
-    d["regimeVotes"] = mem.get("regimeVotes")
+    d["regimeVotes"] = mem.get("regimeVotes"); d["climate"] = (mem.get("referee") or {}).get("climate")
     d["blitz"] = mem.get("blitz")
     try:
         import json as _jj, os as _oo
