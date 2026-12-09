@@ -105,6 +105,15 @@ def promises(mem, J):
         out.append({"source": "Market climate model (next 1, 3, 7 days: up / sideways / down, calm / wild)", "user": "the full-data Arbiter + climate-side contestant",
                     "status": "BROKEN" if late else ("in use" if cl.get("fed") else "on track"),
                     "detail": (f"not refitted for {age:.0f}h; " if late else "") + det + (" (feeds the full-data Arbiter)" if cl.get("fed") else " (shown, feeds nothing until it beats the simple baselines on unseen days)")})
+    sh = mem.get("shocks") or {} if isinstance(mem, dict) else {}      # owner, Dec 9: shock alarm (step 2) + after-shock study (step 3)
+    ash = mem.get("aftershock") or {} if isinstance(mem, dict) else {}
+    if sh.get("now"):
+        late = time.time() - (sh.get("at") or 0) > 4 * H
+        out.append({"source": "Shock alarm (liquidations, thin books, price gaps, stablecoins, hack headlines) + after-shock study",
+                    "user": "the full-data Arbiter (shocks voice, incl. the alarm's direction); a proven after-shock situation goes to Needs you to become a contestant",
+                    "status": "BROKEN" if late else "on track",
+                    "detail": (f"not updated for {(time.time() - (sh.get('at') or 0)) / H:.0f}h; " if late else "") + f"{sh.get('episodes', 0)} alarms on record; after-shock: "
+                              + (f"{ash.get('proven', 0)} of {ash.get('tests', 0)} situations proven on unseen alarms" if ash.get("rows") else "starting")})
     if J is not None:
         newest = J.P.t.max(); row = J.P[J.P.t == newest]
         for name, col, user in IN_ARBITER:

@@ -517,6 +517,7 @@ function demoLive(){const box=document.getElementById("demolive");if(!box)return
   {const iss=(k,n)=>`https://github.com/dukaelementsdotcom/autopilot/issues/new?title=${encodeURIComponent(k+": "+n)}&body=${encodeURIComponent("Owner decision from the dashboard. Press Submit; the 'owner decision' workflow records it and closes this issue. The next hourly run applies it.")}`,
     btn=(href,lab,col)=>`<a href="${href}" target="_blank" rel="noopener" style="display:inline-block;margin:6px 8px 0 0;padding:5px 14px;border-radius:8px;font-weight:650;text-decoration:none;color:#fff;background:var(--${col})">${lab}</a>`;
    Object.entries(R.labPending||{}).forEach(([n,p])=>needs.push(p.approved?`Blitz Lab arm <b>${esc(p.label||n)}</b>: you approved it (${esc(p.approved)}). Switching Blitz to it is done as a reviewed change in the next work session.`:`Blitz Lab arm <b>${esc(p.label||n)}</b> beats Blitz per trade (${p.perTrade>=0?"+":""}${p.perTrade}% vs ${p.blitzPerTrade>=0?"+":""}${p.blitzPerTrade}% on the margin, ${p.trades} vs ${p.blitzTrades} trades, since ${esc(p.since||"")}). Approve = it is proposed as Blitz's sizing and exit; the switch itself is a reviewed change, nothing changes by itself. <a href="https://github.com/dukaelementsdotcom/autopilot/issues/new?title=approve%3A%20lab%3A${encodeURIComponent(n)}&body=Owner%20decision" target="_blank">Approve</a> · <a href="https://github.com/dukaelementsdotcom/autopilot/issues/new?title=decline%3A%20lab%3A${encodeURIComponent(n)}&body=Owner%20decision" target="_blank">Decline</a>`));
+   Object.entries(R.aftershockPending||{}).forEach(([n,p])=>needs.push(p.approved?`After-shock idea <b>${esc(p.label||n)}</b> (${esc(p.side)} for ${p.hold} h): you approved it (${esc(p.approved)}). It is built as a contestant in a reviewed change in the next work session.`:`After-shock idea <b>${esc(p.label||n)}</b>: ${p.side=="fade"?"betting on the bounce":"betting on the move continuing"} for ${p.hold} h made ${p.unseen>=0?"+":""}${p.unseen}% a trade after costs on ${p.unseenN} past alarms it was never fitted on, and ${p.live>=0?"+":""}${p.live}% on ${p.liveN} alarms caught live (since ${esc(p.since||"")}). Approve = it is built as a contestant (a reviewed change); nothing trades by itself.<br>${btn(iss("approve","aftershock:"+n),"Approve","good")}${btn(iss("decline","aftershock:"+n),"Decline","bad")}`));
    Object.entries(R.promotionPending||{}).forEach(([n,p])=>needs.push(`Contestant <b>${esc(n)}</b> has earned promotion to Arbiter (since ${esc(p.since||"")}): ${esc(String(p.what||"").slice(0,120))}. Nothing changes until you decide.<br>${btn(iss("approve",n),"Approve","good")}${btn(iss("decline",n),"Decline","bad")}`));}
   {const mc=((D.healthSummary||{}).checks||[]).find(c=>c[0]=="saved memory size");if(mc&&mc[1]!="OK")needs.push("Saved memory is getting big ("+esc(String(mc[2]||"").slice(0,90))+"). GitHub refuses files over 100 MB: ask Claude to slim it down");}
   const watch=[];((D.runs||[])[0]||{}).problems&&D.runs[0].problems.forEach(x=>watch.push("Last run: "+esc(x)));
@@ -720,6 +721,15 @@ $("runs").innerHTML="<tr><th>run (UTC)</th><th>tested</th><th>result</th><th>new
         + today + rows + EVtab((D.referee||{}).events) + (coins?`<div class="card" style="margin-top:10px"><b>Next 3 days, coins with the strongest lean</b><div style="margin-top:6px">${coins}</div></div>`:"");
     }
   }
+  const ASH = A => {     // Dec 9, step 3: what each kind of alarm usually leads to
+    if(!A || !A.rows) return "";
+    const pc = x => x==null?"–":(x>=0?"+":"")+x+"%";
+    const rows = Object.entries(A.rows).map(([k,r])=>{const f=(A.forward||{})[k];
+      return `<tr><td>${esc2(r.label)}</td><td>${r.hold} h</td><td>${r.n} (${r.nOld} older / ${r.nNew} newer)</td><td>${r.side?(r.side=="fade"?"bet on the bounce":"bet on it continuing"):"–"}</td><td>${pc(r.netOld)}</td><td>${pc(r.netNew)}</td><td>${r.proven?`<b style="color:var(--good)">${esc2(r.verdict)}</b>${f?` · live record: ${f.trades} trades${f.netPerTrade!=null?`, ${pc(f.netPerTrade)} each`:""}`:""}`:esc2(r.verdict)}</td></tr>`;}).join("");
+    return `<h3 style="margin-top:12px">After-shock study: bounce or continuation? <span class="tag dead">learning only</span></h3>
+      <div class="mute" style="font-size:12.5px">Each situation's side is picked on alarms before ${A.split?new Date(A.split*1000).toISOString().slice(0,10):"the middle"} and then graded on the later alarms it never saw, after ${A.cost}% costs a trade, with a correction for testing ${A.tests} ideas at once. ${A.proven?`<b>${A.proven} proven</b>: each now keeps a record on alarms caught live; with 10 live trades on 8 days and a profit it comes to you under "Needs you".`:"None is proven yet, so nothing is traded on shocks. A situation is graded again every hour as alarms arrive."}</div>
+      <table><tr><th>Situation</th><th>Hold</th><th>Alarms</th><th>Side (picked on the older half)</th><th>Older half, a trade</th><th>Newer half (unseen), a trade</th><th>Verdict</th></tr>${rows}</table>`;
+  };
   const sp = $("shockPanel");
   if(sp){
     const SH = D.shocks;
@@ -735,6 +745,7 @@ $("runs").innerHTML="<tr><th>run (UTC)</th><th>tested</th><th>result</th><th>new
         <div style="margin-top:8px">${ws}</div>
         <h3 style="margin-top:12px">What followed past alarms (+ = the move kept going, so exiting a trade it hit would have saved money; − = it bounced)</h3>
         <table><tr><th>Alarm</th><th>Episodes</th><th>after 4 h</th><th>after 24 h</th><th>bounced</th><th>Verdict</th></tr>${sv}</table>
+        ${ASH(D.aftershock)}
         ${rec?`<h3 style="margin-top:12px">Latest alarms</h3><table><tr><th>Hour (UTC)</th><th>Level</th><th>What fired</th><th>Shock</th><th>24 h later</th><th></th></tr>${rec}</table>`:""}</div>`;
     }
   }
@@ -1049,7 +1060,7 @@ def write(mem, J=None, log=print):
                                  "closed": A["closed"][-300:], "decisions": A.get("decisions", [])[-30:]}, "model": R.get("model"), "look": R.get("look"), "trainNote": R.get("trainNote"),
                          "shadow": R.get("shadowStats"), "override": R.get("override"), "adapt": R.get("adapt"), "regimeOverride": R.get("regimeOverride"), "regimeNow": R.get("regimeNow"), "callRate": R.get("callRate"), "callRateBySide": R.get("callRateBySide"), "shadowRecent": [x for x in (R.get("shadow") or []) if x.get("y") is not None][-15:][::-1],
                          **acct_views(R),
-                         "parked": R.get("parked"), "promotionPending": R.get("promotionPending"), "riskLab": R.get("riskLab"), "labPending": R.get("labPending"), "events": R.get("events"),
+                         "parked": R.get("parked"), "promotionPending": R.get("promotionPending"), "riskLab": R.get("riskLab"), "labPending": R.get("labPending"), "aftershockPending": R.get("aftershockPending"), "events": R.get("events"),
                          "chalScores": R.get("chalScores"), "chalStats": R.get("chalStats"), "chalRejected": R.get("chalRejected"), "champ": {k: (R.get("champ") or {}).get(k) for k in ("cfg", "since", "history")},
                          "calibration": R.get("calibration"), "review": R.get("review"), "shapeExam": R.get("shapeExam"), "witnesses": R.get("witnesses"), "journal": (R.get("journal") or [])[-60:], "trend2Now": R.get("trend2Now"), "readerContest": R.get("readerContest"), "tideNow": R.get("tideNow"), "brief": R.get("brief"), "obs": R.get("obs"), "demoAcct": (R.get("demo") or {}).get("acct"), "demoSync": (R.get("demo") or {}).get("sync"), "wide": {k: (R.get("wide") or {}).get(k) for k in ("vs", "coins", "look")} | {"acct": {k: ((R.get("wide") or {}).get("acct") or {}).get(k) for k in ("equity", "cash", "start", "born", "open", "closed")}} if R.get("wide") else None, "evo": _evo_summary(), "demo": {k: (R.get("demo") or {}).get(k) for k in ("wallet", "holding", "at", "log", "error", "pos", "start", "startedAt", "arbiterCash", "gap")}, "drift": R.get("drift"), "stateBar": R.get("stateBar"), "trendAcc": R.get("trendAcc"), "upcoming": R.get("upcoming"), "crash": R.get("crash"), "attrib": R.get("attrib"), "coinTrust": R.get("coinTrust"),
                          "ruleTrust": {no: {rg: v for rg, v in regs.items() if v["state"] != "learning"} for no, regs in (R.get("ruleTrust") or {}).items() if any(v["state"] != "learning" for v in regs.values())},
@@ -1064,7 +1075,7 @@ def write(mem, J=None, log=print):
     d["blocks"] = [{k: b.get(k) for k in ("id", "name", "expr", "why", "tests", "best", "at", "by")} for b in mem.get("blocks", [])]
     d["blocksRetired"] = (mem.get("blocks_retired") or [])[::-1][:40]
     d["twins"] = [{"text": t.get("plain") or t["text"], "of": t.get("twinOf")} for t in mem["tests"].values() if t["status"] == "twin"][:40]
-    d["regimeVotes"] = mem.get("regimeVotes"); d["climate"] = (mem.get("referee") or {}).get("climate"); d["shocks"] = mem.get("shocks"); d["tradePatterns"] = (mem.get("referee") or {}).get("tradePatterns")     # Dec 9: was computed every run but never sent to the page
+    d["regimeVotes"] = mem.get("regimeVotes"); d["climate"] = (mem.get("referee") or {}).get("climate"); d["shocks"] = mem.get("shocks"); d["aftershock"] = mem.get("aftershock"); d["tradePatterns"] = (mem.get("referee") or {}).get("tradePatterns")     # Dec 9: was computed every run but never sent to the page
     d["blitz"] = mem.get("blitz")
     try:
         import json as _jj, os as _oo

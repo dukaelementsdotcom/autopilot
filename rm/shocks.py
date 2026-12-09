@@ -206,14 +206,20 @@ def levels(S, bars, breadth=None):
     comb = np.where((na >= 2) | ((na >= 1) & (nw >= 2)), 3, np.where((na >= 1) | (nw >= 2), 2, np.where(nw >= 1, 1, 0)))
     return Lv, pd.Series(comb.astype(np.int8), index=S.index)
 
-def episodes(comb, Lv, S, direction):
+def _rank(k, lvl, score, bars):
+    """which witness leads an episode: its level first, then its score as a share of its OWN alarm bar (the witnesses use different
+    scales: a price gap's alarm bar is ~11, a liquidation spike's 4.5, a stablecoin's 75 bp; raw scores are not comparable)"""
+    b = ((bars or {}).get(k) or {}).get("alarm") or 1.0
+    return (lvl, (score / b) if np.isfinite(score) else 0.0)
+
+def episodes(comb, Lv, S, direction, bars=None):
     """a new episode = an alarm (or severe) hour with no alarm in the 6 hours before; its kinds = the witnesses at watch or above"""
     a = (comb >= 2).values; out = []; last = -10 ** 9
     for i in np.flatnonzero(a):
         h = int(comb.index[i])
         if h - last > QUIET_H * H:
             row = Lv.iloc[i]; kinds = [k for k in Lv.columns if row[k] >= 1]
-            main = max(kinds, key=lambda k: (row[k], S[k].iloc[i] if np.isfinite(S[k].iloc[i]) else 0)) if kinds else "combo"
+            main = max(kinds, key=lambda k: _rank(k, row[k], S[k].iloc[i], bars)) if kinds else "combo"
             out.append({"h": h, "known": h + H, "level": int(comb.iloc[i]), "kinds": ",".join(kinds), "main": main,
                         "dir": int(direction.iloc[i]) if np.isfinite(direction.iloc[i]) else 0,
                         **{f"s_{k}": (round(float(S[k].iloc[i]), 2) if np.isfinite(S[k].iloc[i]) else None) for k in S.columns}})
@@ -320,14 +326,28 @@ def _fill_outcomes(E, R):
         E[c] = E[c].where(E[c].notna(), F[c]) if c in E else F[c]
     return E
 
+def _relabel_main(E, bars):
+    """Dec 9 fix: stored episodes were led by the witness with the biggest RAW score, so price gaps (a bigger scale) always won.
+    Re-rank every stored episode by each witness's score as a share of its own alarm bar. Only the label changes; scores and outcomes stay."""
+    if E is None or not len(E) or "kinds" not in E: return E
+    def lead(row):
+        ks = [k for k in str(row.get("kinds") or "").split(",") if k]
+        if not ks: return row.get("main")
+        def lv(k):
+            x = row.get(f"s_{k}"); b = (bars or {}).get(k) or {}
+            if x is None or not np.isfinite(x) or b.get("watch") is None: return 0, np.nan
+            return (2 if x >= b["alarm"] else 1 if x >= b["watch"] else 0), float(x)
+        return max(ks, key=lambda k: _rank(k, *lv(k), bars))
+    E = E.copy(); E["main"] = E.apply(lead, axis=1); return E
+
 def record(R, mem, now, log=print, path=None):
     """score, learn bars, record episodes and outcomes, study, store the readings in mem['shocks']. Changes nothing that trades."""
     t0 = time.time(); path = path or KEEP("shock_episodes.parquet")
     S = R["S"]; bars = learn_bars(S); Lv, comb = levels(S, bars, R["breadth"])
-    E = outcomes(episodes(comb, Lv, S, R["dir"]), R["btc"], R["mkt"], R["sd1"])
+    E = outcomes(episodes(comb, Lv, S, R["dir"], bars), R["btc"], R["mkt"], R["sd1"])
     allE = _merge_episodes(_read(path), E, now // H * H)
     if allE is not None and len(allE):
-        allE = _fill_outcomes(allE, R)
+        allE = _fill_outcomes(allE, R); allE = _relabel_main(allE, bars)
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True); allE.to_parquet(path + ".tmp", index=False); os.replace(path + ".tmp", path)
     st = study(allE)
     i = len(S) - 1
@@ -347,13 +367,16 @@ def record(R, mem, now, log=print, path=None):
         f"all: {st.get('all', {}).get('verdict', '-')}")
     return mem["shocks"], (S, Lv, comb)
 
-def add_features(P, S, comb):
+def add_features(P, S, comb, dirn=None):
     """the 'shocks' voice for the full-data Arbiter (shadow only): row t sees the readings of bar t-1 (known at t), market-wide.
     sh_<witness> = score, sh_level = combined level, sh_since = hours since the last alarm (capped at 72)."""
     known = S.index.values + H; cols = {f"sh_{k}": S[k].values.astype(np.float32) for k in S.columns}
     cols["sh_level"] = comb.values.astype(np.float32)
     a = comb.values >= 2; idx = np.arange(len(a)); lastA = np.maximum.accumulate(np.where(a, idx, -10 ** 9))
     cols["sh_since"] = np.clip(np.where(lastA >= 0, idx - lastA, 72), 0, 72).astype(np.float32)
+    if dirn is not None:                                                       # Dec 9 (step 3): which way the latest alarm pushed (+1 up, -1 down; 0 = none in 72 h)
+        dv = dirn.reindex(S.index).fillna(0).values; dl = dv[np.clip(lastA, 0, None)]
+        cols["sh_dir"] = np.where((lastA >= 0) & (cols["sh_since"] < 72), dl, 0).astype(np.float32)
     pos = pd.Index(known).get_indexer(P.t.values); ok = pos >= 0; out = []
     for k, v in cols.items():
         x = np.full(len(P), np.nan, np.float32); x[ok] = v[pos[ok]]; P[k] = x; out.append(k)
@@ -366,4 +389,8 @@ def run(J, mem, log=print, now=None):
                 _read(KEEP("stable_px.parquet")), news_hits(t_min=now - 120 * DAY), now=now)
     if R is None: mem["shocks"] = {"at": now, "status": "waiting for data"}; return []
     _, (S, Lv, comb) = record(R, mem, now, log=log)
-    return add_features(P, S, comb)
+    try:                                                                       # step 3: what each kind of alarm usually leads to (learning only)
+        from . import aftershock
+        aftershock.update(_read(KEEP("shock_episodes.parquet")), R["btc"], mem, log=log, now=now)
+    except Exception as e: log(f"   after-shock study skipped: {str(e)[:120]}")
+    return add_features(P, S, comb, R["dir"])

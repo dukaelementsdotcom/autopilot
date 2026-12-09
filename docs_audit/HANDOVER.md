@@ -1,6 +1,6 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-09 13:20 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-09 14:45 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 ## What Volvox is
@@ -31,7 +31,7 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 - The Arbiter should take calculated, informed risks: usually win, sometimes lose. Not shy.
 - Never print secrets. Plain English to the owner (he is not a programmer; Ethiopia, Nairobi time UTC+3).
 
-## Built Dec 8-9 (all pushed to main, 104 tests pass)
+## Built Dec 8-9 (all pushed to main, 113 tests pass)
 - Full audit (`docs_audit/FULL_AUDIT_2026-12-08.md`), AWS recovery, relay key fingerprint, server check workflow.
 - Realistic costs: `config.FEE` 0.25% round trip; measured slippage (`rm/costs.py`); 16 champion rules paused by the cost check.
 - Contestant reviews (Dec 8 and Dec 9): 59 retired (records kept, `challengers.PARKED`), 17 racing: active, alloc, blitz, kelly, guard,
@@ -67,13 +67,25 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   replacing the run's own events list. Fixed in 0430e9c (+ guard test `rm/test_run_names.py`); catch-up run dispatched at 10:34 UTC.
   The 10:47 catch-up run saved fine but GitHub lost the page while publishing it (quiet failure), so the error page stayed up until
   11:10 UTC; both workflows now retry the publish once (468a5bb). That one lost hour's paper steps were not saved; the Binance demo copy may have acted in it (it resyncs from the paper state).
+- **After-shock study, step 3** (`rm/aftershock.py`, Dec 9 afternoon): bounce or continuation after an alarm? 10 situations declared
+  up front (down / up shocks, the bigger half of each judged only against EARLIER alarms, with a liquidation spike, after a run the same
+  way or the other way) x holds 4 h / 24 h. Side (fade = bet on the bounce, follow) picked on alarms before the middle date, graded on
+  the later alarms it never saw, after 0.35% a trade (0.25% costs + 0.1% shock slippage), day-block bootstrap + Holm correction.
+  **First real result: 0 of 11 graded situations proven.** (The tempting "big down shocks bounce +1%" only appeared when "big" peeked
+  at the whole history; judged fairly it lost money on the newer half.) A proven situation keeps a forward record on alarms caught LIVE;
+  10 live trades on 8 days with a profit -> Needs you (approve/decline `aftershock:<situation>/<hold>`); Approve = build it as a
+  contestant in a reviewed change. Learning only, no live file touched. Table under the shock card on the Regime tab; data-map line.
+  Also fixed: which witness "leads" an alarm is now ranked against each witness's own alarm bar (price gaps used to win on raw scale;
+  stored episodes relabelled), and the full-data Arbiter's shocks voice now has `sh_dir` (which way the latest alarm pushed).
+  Finding: the liquidation witness has never reached its own alarm bar (best 3.7 vs 4.5 floor), so it only ever joins at "watch".
 - Data fixes: Tron USDT address was mistyped, EOS delisted-coin error, ETF flows parked, AI weekly planner knows retired ideas + free-only.
 
 ## Open items (in priority order)
-1. **After-shock study (step 3)**: what each kind of alarm usually leads to (bounce or continuation), so the Arbiter can trade the
-   aftermath. Raw material is building in `collect/shock_episodes.parquet` and `mem["shocks"]["study"]`. When a witness's verdict says
-   "helps exits", build the exit rule as a contestant, get it reviewed (tier 3 / Opus substitute), then Needs you -> Approve.
-   Thinning and Bybit/OKX liquidations need ~1 week of covered history before they score (started Dec 8); stablecoin prices start now.
+1. **After-shock study**: built (step 3 above); it re-grades every hour. Nothing to do until a situation is proven and earns a
+   live record. Then: Approve -> build the contestant in `referee.py` with a tier-3 (Opus substitute) review. Same path for exits
+   if a step-2 witness verdict ever says "helps exits". Thinning and Bybit/OKX liquidations need ~1 week of covered history (from Dec 8).
+   Open question for the owner: the liquidation witness never reaches its 4.5 alarm floor on its own; lower it (more alarms, more
+   false ones) or keep it as a supporting witness only.
 2. One "Market climate" dashboard panel with three parts: Weather (climate model), Calendar (events), Alarms (shocks; the card now sits
    under the climate panel on the Regime tab).
 3. Owner action: add the free API keys as GitHub secrets: FRED_API_KEY, ETHERSCAN_KEY, TRONSCAN_KEY (optional). A reminder is scheduled.
