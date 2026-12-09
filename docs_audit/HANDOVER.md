@@ -130,7 +130,11 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 4. **Owner decision: fix Blitz's entry-hour look-ahead** (see FOUND above): judge the entry hour only on prices after the live fill
    (1-minute data) and re-grade Blitz's record. Needs a tier-3 review. Watch v2: at 15:30 UTC the squeeze guard was ON (short
    liquidations 6.7x, 94% shorts) and the Fed window opens before 19:00 UTC: no new shorts; longs need 10 moves (4 so far).
-4b. REAL test (running since Dec 9, $6.12 start; first trade HBAR -$0.27 at Blitz's time limit): owner adds the API key (IP 13.48.108.50, Futures on, withdrawals off) + secrets, 3 USDT in the Futures wallet, One-way mode.
+4a. Keys (Dec 9): owner saved ETH_API_KEY / TRX_API_KEY / FRED key (workflow maps them). TRX_API_KEY is rejected by TronGrid (401,
+   probably a TronScan key): collector falls back to keyless; owner can create a free TronGrid key (trongrid.io) and save it as TRX_API_KEY.
+   Etherscan USDC history is catching up (3000 events per run). NEW health warning: `stables_mints.parquet` has no user -> wire the
+   mints/burns into the full-data Arbiter / climate ("no islands").
+4b. REAL test (running since Dec 9, $6.12 start; HBAR -$0.27 at Blitz's time limit, NEAR -$0.64; SOL short open at 15:31 UTC): owner adds the API key (IP 13.48.108.50, Futures on, withdrawals off) + secrets, 3 USDT in the Futures wallet, One-way mode.
    Server must run the new server.js (`/real/fwd`): run "server check" workflow (step 8: 404 = old code -> owner runs
    `sudo /usr/local/bin/relay-update` via EC2 Instance Connect in the AWS console). Follow-ups: HTTPS on the server; is 13.48.108.50 an Elastic IP
    (a stop/start changes it and breaks the key)? First live order: confirm -4130 handling and algo-order path on the real API.
