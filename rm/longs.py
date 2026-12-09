@@ -20,12 +20,49 @@ Every input is known at the decision hour (hourly bars before it, daily data alr
   squeeze          shorts crowded and paying (funding negative across exchanges) while open interest rises and the price holds above
                    its 50-day average and is up today: the Arbiter's +2% plan.
   spotled          a breakout to a new 20-day high bought with real money (spot buying more than futures over 24h, spot buyers
-                   aggressive): the Arbiter's +2% plan."""
+                   aggressive): the Arbiter's +2% plan.
+  orb-long         (owner, Dec 10; idea board "opening range breakout") the first hour of a session (Asia 00:00, London 07:00,
+                   New York 13:00 UTC) sets a range; an hour that CLOSES above the range high within 3 hours (the first such close)
+                   is bought. Stop just under the range low, target 2x the risk, 12 hours at most. Only when the coin trends up
+                   (above its 20-day average, 20-day above 50-day) and Bitcoin is above its 20-day average.
+  donchian-long    (owner, Dec 10; idea board "Donchian breakout") an hour that closes above the highest high of the 20 hours
+                   before it, for the first time, is bought. Stop under the 10-hour low, target 2x the risk, 48 hours at most.
+                   Same trend filter as orb-long.
+  Both use only completed hourly bars before the decision hour and enter at the decision hour's open (no look-ahead)."""
 import os, time, numpy as np, pandas as pd
 from . import config as C
 
 H = 3600; DAY = 86400
-KINDS = ("confluence-long", "plumbing-long", "pullback", "leader", "squeeze", "spotled")
+KINDS = ("confluence-long", "plumbing-long", "pullback", "leader", "squeeze", "spotled", "orb-long", "donchian-long")
+SESSIONS = {0: "Asia", 7: "London", 13: "New York"}       # UTC hour each session's opening range starts
+
+def _trend_ok(d, btc):
+    """breakout longs only trade with the trend: the coin above its 20-day average (20 above 50) and Bitcoin above its 20-day average"""
+    if d is None or len(d) < 50 or btc is None or len(btc) < 20: return False
+    s20, s50 = d.c.iloc[-20:].mean(), d.c.iloc[-50:].mean()
+    return bool(d.c.iloc[-1] > s20 > s50 and btc.c.iloc[-1] > btc.c.iloc[-20:].mean())
+
+def orb_signal(T, Hh, Ll, Cc, j):
+    """the first close above a session's opening range, at most 3 hours after it: (session, range high, range low) or None.
+    j = index of the decision hour (bars before j are complete)."""
+    k = j - 1
+    if k < 5: return None
+    for sh, nm in SESSIONS.items():
+        rs = int(T[k]) // DAY * DAY + sh * H
+        if rs > int(T[k]): rs -= DAY
+        r = int(np.searchsorted(T, rs))
+        if r >= len(T) or int(T[r]) != rs or not (1 <= k - r <= 3): continue
+        hi, lo = float(Hh[r]), float(Ll[r])
+        if Cc[k] > hi and all(Cc[x] <= hi for x in range(r + 1, k)): return nm, hi, lo
+    return None
+
+def donchian_signal(Hh, Ll, Cc, j, n=20, m=10):
+    """the first close above the highest high of the n hours before it: (channel high, m-hour low) or None"""
+    k = j - 1
+    if k < n + 2: return None
+    top = float(Hh[k - n:k].max()); prev_top = float(Hh[k - n - 1:k - 1].max())
+    if Cc[k] > top and Cc[k - 1] <= prev_top: return top, float(Ll[k - m + 1:k + 1].min())
+    return None
 
 def _daily(J, coin, newest):
     T, O, Hh, Ll, Cc = J._bars(coin); m = T < newest
@@ -153,17 +190,36 @@ def trade(kind, J, B, R, A, rows, S, pos_new, now_iso, newest, ctx):
             fr, frz, oi1 = _row(J, i, "w_x_fr"), _row(J, i, "w_x_frz"), _row(J, i, "w_x_oi1")
             if not ((fr < 0 or frz <= -1) and oi1 > 0 and r24 > 0 and px > d.c.iloc[-50:].mean()): continue
             score = -frz if np.isfinite(frz) else 0; why = f"squeeze: funding {fr:.4%}, open interest rising, price holding"
+        elif kind in ("orb-long", "donchian-long"):
+            if not _trend_ok(d, btc): continue
+            if kind == "orb-long":
+                sig = orb_signal(T, Hh, Ll, Cc, j)
+                if not sig: continue
+                nm, hi, lo = sig; stop_px = lo * 0.998; hold = 12
+                why = f"{nm} opening range broken: closed above {hi:.6g}; stop under the range low {lo:.6g}"
+            else:
+                sig = donchian_signal(Hh, Ll, Cc, j)
+                if not sig: continue
+                hi, lo = sig; stop_px = lo * 0.998; hold = 48
+                why = f"20-hour breakout: closed above {hi:.6g}; stop under the 10-hour low {lo:.6g}"
+            if px <= hi: continue                                    # it fell back into the range before we could enter
+            stp = 1 - stop_px / px
+            if not (0.004 <= stp <= 0.04): continue
+            T_ = min(2 * stp, 0.08); full = True
+            score = float(Cc[j - 1] / hi - 1) / stp                  # the cleanest break for its risk
+            notes[coin] = {"break": why}
+            best_hold = hold
         elif kind == "spotled":
             don, dv, si = _row(J, i, "don20"), _row(J, i, "w_c_div24"), _row(J, i, "stimb24")
             if not (don >= 0.98 and dv > 0 and si > 0): continue
             score = dv; why = "breakout to a 20-day high bought with real money (spot leading)"
-        if score is not None and (best is None or score > best[0]): best = (score, pos, i, stp, T_, risk, full, why)
+        if score is not None and (best is None or score > best[0]): best = (score, pos, i, stp, T_, risk, full, why, (best_hold if kind in ("orb-long", "donchian-long") else 72))
     R.setdefault("longsNow", {})[kind] = {"at": now_iso, "checked": notes if notes else None}
     if not best: return
-    _, pos, i, stp, T_, risk, full, why = best; pr = float(S["long"]["prob"][pos])
+    _, pos, i, stp, T_, risk, full, why, mh = best; pr = float(S["long"]["prob"][pos])
     cfg = {"spec": kind}
     if risk is not None: cfg["_risk"] = risk
     n0 = len(A["open"])
     RF._open(J, B, A, i, ("long", "A", pr, 0.0), stp, float(RF.breakeven(stp)), S, pos, [], now_iso, R, cfg, T=T_, Hz=72, ctx=ctx)
     if len(A["open"]) > n0:
-        A["open"][-1].update(why=why, **({"fullExit": True, "maxHold": 72} if full else {}))
+        A["open"][-1].update(why=why, **({"fullExit": True, "maxHold": mh} if full else {}))

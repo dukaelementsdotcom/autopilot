@@ -1,18 +1,96 @@
 {
-  "note": "Strategy ideas the owner proposed (Nov 28). Not tested yet. Each one gets a written rule, the same costs, and the same day-based scoring before it is trusted. Status: to test -> testing -> not an edge / graduated.",
-  "ideas": [
-    {"id": "pdhl-sweep", "name": "Previous-day high/low sweep and reclaim", "needs": "price (already collected)", "status": "to test", "rule": "price takes yesterday's high (or low), then closes back inside the range: trade the reclaim"},
-    {"id": "orb-session", "name": "Opening range breakout by session", "needs": "price", "status": "to test", "rule": "range of the first 1-2 hours of Asia, London or New York; trade a break, or fade a failed break"},
-    {"id": "donchian", "name": "Donchian breakout (20 or 55 bars)", "needs": "price", "status": "to test", "rule": "enter on a new high or low over the lookback; exit on reversal"},
-    {"id": "squeeze", "name": "Volatility squeeze breakout", "needs": "price", "status": "to test", "rule": "Bollinger bands inside Keltner channels for a while, then trade the direction of the break"},
-    {"id": "liq-cascade", "name": "Liquidation-cascade fade", "needs": "liquidation feed (already collected)", "status": "to test", "rule": "after a spike in forced liquidations, fade the move once the spike ends"},
-    {"id": "oi-divergence", "name": "Open-interest divergence", "needs": "open interest (already collected)", "status": "to test", "rule": "price up with open interest falling (short covering) vs price up with open interest rising (new longs)"},
-    {"id": "avwap", "name": "Anchored VWAP reclaim", "needs": "volume (computed)", "status": "to test", "rule": "VWAP anchored to the weekly or monthly open: trade a reclaim from below or a rejection from above"},
-    {"id": "rel-strength", "name": "Relative strength pairs (market neutral)", "needs": "price", "status": "to test", "rule": "each day long the strongest recent coins, short the weakest"},
-    {"id": "btc-lead-lag", "name": "BTC lead-lag", "needs": "price", "status": "to test", "rule": "altcoins often follow BTC a few hours later: trade the coins that have not yet moved"},
-    {"id": "funding-stretch", "name": "Funding extreme with price stretch, per coin", "needs": "funding (already collected)", "status": "partly tested", "rule": "the fade arm, tested per coin on its own history"},
-    {"id": "vp-reject", "name": "Volume-profile rejection", "needs": "volume profile (computed)", "status": "to test", "rule": "price rejects the prior day's point of control or value-area edge"},
-    {"id": "weekend", "name": "Weekend low-liquidity breakouts", "needs": "price", "status": "to test", "rule": "test weekend moves separately from weekday moves"},
-    {"id": "unlocks", "name": "Token unlock events", "needs": "unlock schedule (new collector)", "status": "to test", "rule": "coins weaken before large scheduled unlocks"}
-  ]
+ "note": "Strategy ideas the owner proposed (Nov 28). Not tested yet. Each one gets a written rule, the same costs, and the same day-based scoring before it is trusted. Status: to test -> testing -> not an edge / graduated.",
+ "ideas": [
+  {
+   "id": "pdhl-sweep",
+   "name": "Previous-day high/low sweep and reclaim",
+   "needs": "price (already collected)",
+   "status": "to test",
+   "rule": "price takes yesterday's high (or low), then closes back inside the range: trade the reclaim"
+  },
+  {
+   "id": "orb-session",
+   "name": "Opening range breakout by session",
+   "needs": "price",
+   "status": "racing (Dec 10)",
+   "rule": "range of the first 1-2 hours of Asia, London or New York; trade a break, or fade a failed break"
+  },
+  {
+   "id": "donchian",
+   "name": "Donchian breakout (20 or 55 bars)",
+   "needs": "price",
+   "status": "racing (Dec 10)",
+   "rule": "enter on a new high or low over the lookback; exit on reversal"
+  },
+  {
+   "id": "squeeze",
+   "name": "Volatility squeeze breakout",
+   "needs": "price",
+   "status": "to test",
+   "rule": "Bollinger bands inside Keltner channels for a while, then trade the direction of the break"
+  },
+  {
+   "id": "liq-cascade",
+   "name": "Liquidation-cascade fade",
+   "needs": "liquidation feed (already collected)",
+   "status": "to test",
+   "rule": "after a spike in forced liquidations, fade the move once the spike ends"
+  },
+  {
+   "id": "oi-divergence",
+   "name": "Open-interest divergence",
+   "needs": "open interest (already collected)",
+   "status": "to test",
+   "rule": "price up with open interest falling (short covering) vs price up with open interest rising (new longs)"
+  },
+  {
+   "id": "avwap",
+   "name": "Anchored VWAP reclaim",
+   "needs": "volume (computed)",
+   "status": "to test",
+   "rule": "VWAP anchored to the weekly or monthly open: trade a reclaim from below or a rejection from above"
+  },
+  {
+   "id": "rel-strength",
+   "name": "Relative strength pairs (market neutral)",
+   "needs": "price",
+   "status": "to test",
+   "rule": "each day long the strongest recent coins, short the weakest"
+  },
+  {
+   "id": "btc-lead-lag",
+   "name": "BTC lead-lag",
+   "needs": "price",
+   "status": "to test",
+   "rule": "altcoins often follow BTC a few hours later: trade the coins that have not yet moved"
+  },
+  {
+   "id": "funding-stretch",
+   "name": "Funding extreme with price stretch, per coin",
+   "needs": "funding (already collected)",
+   "status": "partly tested",
+   "rule": "the fade arm, tested per coin on its own history"
+  },
+  {
+   "id": "vp-reject",
+   "name": "Volume-profile rejection",
+   "needs": "volume profile (computed)",
+   "status": "to test",
+   "rule": "price rejects the prior day's point of control or value-area edge"
+  },
+  {
+   "id": "weekend",
+   "name": "Weekend low-liquidity breakouts",
+   "needs": "price",
+   "status": "to test",
+   "rule": "test weekend moves separately from weekday moves"
+  },
+  {
+   "id": "unlocks",
+   "name": "Token unlock events",
+   "needs": "unlock schedule (new collector)",
+   "status": "to test",
+   "rule": "coins weaken before large scheduled unlocks"
+  }
+ ]
 }

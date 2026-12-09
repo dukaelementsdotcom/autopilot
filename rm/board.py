@@ -95,6 +95,7 @@ def _ideas(R, path):
     out = []
     for i in ib.get("ideas") or []:
         root = re.split(r"[-_]", str(i.get("id") or ""))[0].lower()
+        root = {"orb": "orb", "donchian": "donchian"}.get(root, root)
         hit = [n for n in names if root and len(root) >= 3 and re.split(r"[-_ ]", n[0].lower())[0] == root]
         hit += [n for n in names if root == "liq" and n[0] == "witness-liq"]
         if hit:
