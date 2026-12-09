@@ -257,6 +257,14 @@ def features(P, log=print):
 # ── training on our own scored candidates ──────────────────────────────────────────────────────────────────────────────────
 def _lg(p): p = np.clip(np.asarray(p, float), 1e-3, 1 - 1e-3); return np.log(p / (1 - p))
 def _ll(y, p): p = np.clip(p, 1e-4, 1 - 1e-4); return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
+MAX_SHIFT = 1.0      # Dec 9: a witness may move the Arbiter's odds by at most this much in log-odds (e.g. 50% -> 27%..73%). The whales and
+                     # CFTC witnesses gave near-0%/100% odds: sparse, almost-constant columns made huge z-scores. One data family cannot know that much.
+def _capped(m, base, Xc):
+    lb = _lg(base); lm = _lg(m.predict_proba(Xc)[:, 1])
+    return 1 / (1 + np.exp(-(lb + np.clip(lm - lb, -MAX_SHIFT, MAX_SHIFT))))
+def _sd(X):
+    sd = np.nanstd(X, 0); sd = np.where(~np.isfinite(sd) | (sd < 1e-6), np.inf, sd)     # an (almost) constant column says nothing: z = 0
+    return sd
 
 def fit(name, J, B, R, log=print):
     from sklearn.linear_model import LogisticRegression
@@ -278,13 +286,13 @@ def fit(name, J, B, R, log=print):
         keep = np.isfinite(X).mean(1) >= 0.5; d = [x for x, k in zip(d, keep) if k]; X = X[keep]
         if len(d) < MIN_ROWS: why.append(f"{side}: {len(d)} scored candidates with these measurements (needs {MIN_ROWS})"); continue
         y = np.array([x["y"] for x in d], float); base = np.array([x["prob"] for x in d], float); t = np.array([x["t"] for x in d])
-        mu, sdv = np.nanmean(X, 0), np.nanstd(X, 0) + 1e-9
+        mu, sdv = np.nan_to_num(np.nanmean(X, 0)), _sd(X)
         Z = np.nan_to_num((X - mu) / sdv); Z = np.clip(Z, -4, 4)
         Xc = np.column_stack([_lg(base), Z])
         cut = t[int(len(t) * 0.7)]; tr = t < cut - 2 * DAY; te = t >= cut                 # 2-day gap: no outcome overlaps the exam
         if tr.sum() < 200 or te.sum() < 80: why.append(f"{side}: not enough for an honest exam ({int(tr.sum())}/{int(te.sum())})"); continue
         m = LogisticRegression(C=0.3, max_iter=500).fit(Xc[tr], y[tr])
-        new, old = _ll(y[te], m.predict_proba(Xc[te])[:, 1]), _ll(y[te], base[te])
+        new, old = _ll(y[te], _capped(m, base[te], Xc[te])), _ll(y[te], base[te])
         if new > old: why.append(f"{side}: worse than the Arbiter on the later 30% ({new:.4f} vs {old:.4f})"); continue
         m = LogisticRegression(C=0.3, max_iter=500).fit(Xc, y)
         out["sides"][side] = {"comb": m, "mu": mu.tolist(), "sd": sdv.tolist(), "valLL": round(new, 4), "champValLL": round(old, 4), "n": len(d)}
@@ -299,7 +307,7 @@ def prob_rows(m, side, J, rows, base):
     if not s: return None
     X = np.column_stack([J.P[c].values[rows] for c in m["cols"]]).astype(float)
     Z = np.clip(np.nan_to_num((X - np.array(s["mu"])) / np.array(s["sd"])), -4, 4)
-    return s["comb"].predict_proba(np.column_stack([_lg(base), Z]))[:, 1]
+    return _capped(s["comb"], base, np.column_stack([_lg(base), Z]))
 
 # ── AUTO-DISCOVERY: any NEW data table becomes evidence without hand wiring ─────────────────────────────────────────────────
 # A future collector only has to save a table with a time column 't' (unix seconds), optionally 'coin', and numeric columns, into
@@ -454,7 +462,7 @@ def old_orphans(recent_days=14):
 def _all_orphans():
     out = []
     for f in (os.listdir(KEEP("")) if os.path.isdir(KEEP("")) else []):
-        if f in COLLECT_KNOWN or f in ("aggflow_tried.json",) or (f.endswith(".parquet") and "auto-" + _slug(f) in AUTO) or f.endswith(".tmp"): continue     # aggflow_tried.json is the trade-flow collector's own bookkeeping, not data
+        if f in COLLECT_KNOWN or f in PARKED_DATA or f in ("aggflow_tried.json", "stables_meta.json") or (f.endswith(".parquet") and "auto-" + _slug(f) in AUTO) or f.endswith(".tmp"): continue     # aggflow_tried.json is the trade-flow collector's own bookkeeping, not data
         out.append(f"state/collect/{f}")
     rd = f"{C.DATA_DIR}/raw"
     for f in (os.listdir(rd) if os.path.isdir(rd) else []):
