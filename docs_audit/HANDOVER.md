@@ -1,6 +1,6 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-09 19:00 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-10 03:00 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 ## What Volvox is
@@ -116,6 +116,11 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   came back) closed at Blitz's exit with -$0.64. Checked with OKX 1-minute prices: of 10 Blitz exits inside the entry hour, 7 were
   impossible after the real entry (6 phantom targets ~ +$437 paper, 1 phantom stop). Fix = live-trading change (`referee._manage`):
   owner decision pending.
+- **Dec 10 night (owner asleep, asked: build the breakout longs, schedule a morning check, think outside the box)**:
+  orb-long and donchian-long racing (rm/longs.py, tests); past-year test says both lose after costs
+  (docs_audit/studies/breakout_longs_2026-12-10.md). Ideas doc for the owner: "Volvox: ideas to sharpen the Arbiter"
+  https://claude.ai/artifact/VNC1CS4gMej1Ctjza4ihCW (10 ideas; first: truth auditor with 1-minute prices, maker-first entries,
+  jury of the three judges, error model, options-based targets). A morning full check is scheduled in that chat (08:13 Nairobi).
 - **Retired Dec 10 (owner)**: guard, kelly, alloc, weekpace (~29 days, 1-2 separate market moves each; records kept in parked).
 - **Accuracy fixes Dec 10**: data list count counts every "collecting" item; whales / CFTC marked "collecting, not used (out of the
   race until fixed)"; paid sources "parked: pay only after free data shows it helps" (owner rule Dec 8); AI build proposals show their
