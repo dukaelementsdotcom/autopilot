@@ -1,6 +1,6 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-09 18:00 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-09 19:00 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 ## What Volvox is
@@ -107,6 +107,15 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   per trade on 30 days (fair test), Fed window 21% vs 8% stop-outs. Neither rule would have stopped the Dec 9 HBAR short (waves 1.8-3.9x;
   entry 9.7 h before the Fed) - thresholds deliberately NOT tuned to one trade. HBAR study (Dec 9): three short-squeeze waves
   ($13.6M/$14.5M/$19.3M short liquidations 07/10/12 UTC), BTC +2% on 4x volume at 12:30, crowded negative funding, bid-heavy book.
+- **Real copy: limit-order target (Dec 9 night, 060fabc, reviewed)**: Blitz's target rests on Binance as a reduce-only post-only LIMIT
+  (maker fee, exact price); backup TAKE_PROFIT trigger 0.15% past it; stop always placed first; a refused limit -> trigger at the target.
+  Closed trades show the exit price (from Binance's realized P&L) and how they closed (limit / trigger / stop); booking waits for
+  Binance's P&L. No server change was needed. The SOL short opened before it has its trigger AT the target (races the limit; harmless).
+- **FOUND (Dec 9 night): Blitz books exits on the whole entry hour, including minutes BEFORE its live entry (look-ahead).** NEAR 13:00:
+  entered 2.90 at ~13:26, the hour's low 2.835 came at 13:10, so the paper booked +$128 at the target while the real copy (price never
+  came back) closed at Blitz's exit with -$0.64. Checked with OKX 1-minute prices: of 10 Blitz exits inside the entry hour, 7 were
+  impossible after the real entry (6 phantom targets ~ +$437 paper, 1 phantom stop). Fix = live-trading change (`referee._manage`):
+  owner decision pending.
 - Data fixes: Tron USDT address was mistyped, EOS delisted-coin error, ETF flows parked, AI weekly planner knows retired ideas + free-only.
 
 ## Open items (in priority order)
@@ -118,10 +127,9 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 2. One "Market climate" dashboard panel with three parts: Weather (climate model), Calendar (events), Alarms (shocks; the card now sits
    under the climate panel on the Regime tab).
 3. Owner action: add the free API keys as GitHub secrets: FRED_API_KEY, ETHERSCAN_KEY, TRONSCAN_KEY (optional). A reminder is scheduled.
-4. Next build (owner said yes): resting LIMIT order at Blitz's target for the real copy (maker fee, exact price) + backup take-profit
-   just past it; exit-price display fix ("at None"). Needs server allow-list (DELETE /fapi/v1/order) -> owner runs
-   `sudo /etc/cron.daily/relay-update` (the server uses the OLD setup: daily auto-update from main; not /usr/local/bin/relay-update).
-   Watch v2: when does the short brake lift; Blitz/real copy idle until then. Latent: "events-aware" now differs from "active" by v2 too.
+4. **Owner decision: fix Blitz's entry-hour look-ahead** (see FOUND above): judge the entry hour only on prices after the live fill
+   (1-minute data) and re-grade Blitz's record. Needs a tier-3 review. Watch v2: at 15:30 UTC the squeeze guard was ON (short
+   liquidations 6.7x, 94% shorts) and the Fed window opens before 19:00 UTC: no new shorts; longs need 10 moves (4 so far).
 4b. REAL test (running since Dec 9, $6.12 start; first trade HBAR -$0.27 at Blitz's time limit): owner adds the API key (IP 13.48.108.50, Futures on, withdrawals off) + secrets, 3 USDT in the Futures wallet, One-way mode.
    Server must run the new server.js (`/real/fwd`): run "server check" workflow (step 8: 404 = old code -> owner runs
    `sudo /usr/local/bin/relay-update` via EC2 Instance Connect in the AWS console). Follow-ups: HTTPS on the server; is 13.48.108.50 an Elastic IP
