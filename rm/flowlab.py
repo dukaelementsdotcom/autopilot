@@ -387,7 +387,7 @@ def run_battery(frames_by_coin, families, ready, log=print):
         _, p, ex, n_tr, m_tr = best; te = []
         for coin, f in frames_by_coin.items(): te += simulate(f, signal(fam, f, p), ex, cost_of(coin), lo=cut)
         r = np.array([x for _, x in te]); n = len(r)
-        slices = [np.mean([x for t, x in te if a <= t < b]) if any(a <= t < b for t, _ in te) else -1 for a, b in
+        slices = [float(np.mean([x for t, x in te if a <= t < b])) if any(a <= t < b for t, _ in te) else -1.0 for a, b in
                   zip(np.linspace(cut, allt[-1] + STEP, 4)[:-1], np.linspace(cut, allt[-1] + STEP, 4)[1:])]
         low = _boot_low(te, alpha) if n else -1
         ok = n >= 40 and r.mean() > 0 and low > 0 and all(s > 0 for s in slices)

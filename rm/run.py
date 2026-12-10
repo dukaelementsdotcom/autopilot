@@ -42,6 +42,17 @@ def load_memory():
         return mem
     return {"version": 1, "born": now_iso(), "tests": {}, "seen": [], "families": {}, "cursor": 0, "runs": [], "lessons": [], "events": [], "ai": {}, "total_tests": 0}
 
+def _plain(o):
+    """Dec 11: a numpy number (float32 from a lab table) once made json.dump fail, so the whole hour's memory was NOT saved, including a
+    real-money entry. Any number-like value is written as a plain number; anything else as text. Saving must never fail on one value."""
+    try:
+        import numpy as np
+        if isinstance(o, np.generic): return o.item()
+        if isinstance(o, np.ndarray): return o.tolist()
+    except Exception: pass
+    if isinstance(o, (set, tuple)): return list(o)
+    return str(o)
+
 def save_memory(mem):
     os.makedirs(C.STATE_DIR, exist_ok=True)
     import gzip
@@ -56,7 +67,7 @@ def save_memory(mem):
         with gzip.open(f"{C.STATE_DIR}/families.json.gz.tmp", "wt") as f: json.dump(fam, f, separators=(",", ":"))
         os.replace(f"{C.STATE_DIR}/families.json.gz.tmp", f"{C.STATE_DIR}/families.json.gz")
         tmp = f"{C.STATE_DIR}/memory.json.tmp"
-        with open(tmp, "w") as f: json.dump(mem, f, separators=(",", ":"))
+        with open(tmp, "w") as f: json.dump(mem, f, separators=(",", ":"), default=_plain)
         os.replace(tmp, f"{C.STATE_DIR}/memory.json")
     finally: mem["seen"] = seen; mem["families"] = fam
 
@@ -359,4 +370,8 @@ if __name__ == "__main__":
     except Exception as e:          # last line of defence: the page says what broke, memory stays as it was, the next run tries again
         import traceback; traceback.print_exc()
         try: report.write_minimal(load_memory(), [f"the whole run stopped: {type(e).__name__}: {str(e)[:200]} (memory kept; next hourly run retries)"])
+        except Exception: traceback.print_exc()
+        try:                                # Dec 11: a run that crashed did NOT save its work (once: a real-money entry): red run + e-mail
+            with open("alert.txt", "w") as f: f.write(f"VOLVOX: the hourly run crashed and its work was NOT saved ({type(e).__name__}: {str(e)[:200]}). "
+                                                      "Real-account entries made in that run are re-adopted from Binance by the next run.\n")
         except Exception: traceback.print_exc()

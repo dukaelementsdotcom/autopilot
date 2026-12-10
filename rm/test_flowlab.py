@@ -332,3 +332,21 @@ def test_live_readings_load_only_the_rules_column():
     read = pd.DataFrame({"coin": ["SOL"], "t": [T0 + 3600], "z3": [2.0], "z6": [0.0], "z12": [0.0], "flc6": [0.1]})
     fr = FL.reading_frames(read=read, book=pd.DataFrame(), prem=pd.DataFrame(), cols=["z3"])
     assert list(fr["SOL"].columns) == ["z3"]
+
+
+def test_lab_results_are_plain_json_even_from_float32_tables():
+    import json
+    kl = market(days=45, edge=0.03, seed=1)
+    for c in ("o", "h", "l", "c", "v", "tb"): kl[c] = kl[c].astype("float32")          # as stored on the state branch
+    res = FL.run_battery(frames(kl), ["ignition"], FL.readiness(frames={"kl": kl}))
+    json.dumps(res)                                                          # Dec 11: a float32 here once stopped the hourly save
+    calls, fr = _calls(market(days=45, seed=4), edge=0.02, seed=4)
+    json.dumps(FL.confirm_exam(calls, fr, {"kl": {"ready": True}}))
+
+def test_memory_saves_even_with_a_stray_numpy_number(tmp_path, monkeypatch):
+    import json, numpy as np
+    from rm import run as RUN, config as C
+    monkeypatch.setattr(C, "STATE_DIR", str(tmp_path))
+    mem = {"seen": [], "families": {}, "x": {"a": [np.float32(1.5), np.int64(3)], "b": np.array([1, 2]), "c": {1, 2}}}
+    RUN.save_memory(mem)
+    d = json.load(open(tmp_path / "memory.json")); assert d["x"] == {"a": [1.5, 3], "b": [1, 2], "c": [1, 2]}
