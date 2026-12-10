@@ -207,6 +207,20 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   coins: noisy prices, wicks through stops, wider spreads, delistings). The WIDE contestant (rm/wide.py) already races 22 extra coins with
   a $3M/day floor. A "no top-40 cap" contestant is the natural test if the owner wants it (path: contestant -> race -> Approve).
 
+- **INCIDENT Dec 10-11 (real money): ARB short opened, record lost.** From 19:17 UTC Dec 10 every hourly run crashed in save_memory
+  (json.dump: a numpy float32 from the flow lab's battery result), was caught by run.py's last-resort handler and showed GREEN; nothing
+  of those runs was saved. The 20:17 run opened ARB on Binance (389.5 @ 0.09806, stop/limit/backup placed, timer armed); its record was
+  lost; the 20:35 fast lane (on the 18:3x state) cancelled the ARB timer as a stray. Fixes: run.save_memory never fails on numpy values
+  (_plain); flow-lab numbers cast to float; a crashed hourly run writes alert.txt (red run + e-mail); health "REAL account in control"
+  FAILs on any position Binance holds that Volvox does not manage (X["unknown"]); realcopy.adopt re-adopts OWN positions from Binance
+  (newest opening order with executedQty>0 must be ours, vx-COIN-hour, FILLED, covering the position, < 14h old, not already booked;
+  stop/target/limit refs from Binance, else from Blitz's open paper trade, else closed at once; time limit = the server's own timer when
+  plausible, else the session rule); a re-adopted trade closes on its own orders / timer and is written back into Blitz's record when it
+  closes (_restore_paper, marked "restored"). Foreign or mixed positions: never touched, alarm. Independent review: 2 critical found
+  (manual partial fill adopted then closed; crash on missing stop) + 2 important; all fixed and re-tested (67 copier tests).
+- **Duplicate data routes removed (owner Dec 11: "without any of them being repeated or conflicted")**: stables_daily / stables_mints
+  were raced twice (inside witness-flows AND as auto-witnesses): now only witness-flows. The lab's rec5m_* files are not witnesses.
+
 ## Open items (in priority order)
 1. **After-shock study**: built (step 3 above); it re-grades every hour. Nothing to do until a situation is proven and earns a
    live record. Then: Approve -> build the contestant in `referee.py` with a tier-3 (Opus substitute) review. Same path for exits

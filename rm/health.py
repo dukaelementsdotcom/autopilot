@@ -188,6 +188,7 @@ def write(mem, J, timings, problems, live, t0, log=print):
             if p_.get("closing"): bad.append(f"{s_}: being closed because its stop could not be placed")
             elif not p_.get("opening") and not (p_.get("stopRef") and p_.get("tgtRef")): bad.append(f"{s_}: its stop or target is not on Binance")
             if p_.get("tEnd") and not (p_.get("timer") or {}).get("armed"): soft.append(f"{s_}: time limit closed by GitHub, not to the second ({(p_.get('timer') or {}).get('why') or 'not armed'})")
+        if X.get("unknown"): bad.append(f"open on Binance but not managed by Volvox: {', '.join(X['unknown'])} (Dec 11: never again silent)")
         try: age_m = (dt.datetime.utcnow() - dt.datetime.strptime(X.get("at") or "", "%Y-%m-%d %H:%M")).total_seconds() / 60
         except Exception: age_m = None
         if age_m is not None and age_m > 20: bad.append(f"the real copy has not run for {age_m:.0f} minutes (it should run every 5)")

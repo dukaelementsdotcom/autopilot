@@ -26,7 +26,7 @@ What it does, every hourly run and every fast-lane run (idempotent):
        gapped stop can cost more than that margin). Multi-Assets mode is refused (other assets would back the trade). Hedge mode is refused. A position this module did not open is
        never closed. The secret never reaches the server; the key has no withdrawal permission and accepts only the server's address.
 Keys: BINANCE_REAL_KEY / BINANCE_REAL_SECRET (GitHub secrets). Without them this module does nothing."""
-import os, time, hmac, hashlib, math, urllib.parse, requests
+import os, re, time, hmac, hashlib, math, urllib.parse, requests
 
 H = 3600
 S = requests.Session()
@@ -118,6 +118,8 @@ def sync_paper(R, p, ex, how, closed_t):
         RF._close(A, b, float(ex), lab, int(closed_t)); A["equity"] = A["cash"]
         return {"paper": "closed at the real exit", "coin": p["coin"]}
     c = next((x for x in reversed(A.get("closed") or []) if _pid(x) == p["pid"] and not x.get("realSynced")), None)
+    if c is None and p.get("adopted") and not any(_pid(x) == p["pid"] for x in A.get("closed") or []):
+        return _restore_paper(A, p, float(ex), lab, int(closed_t))
     if c is None: return None
     n = float(c.get("notional") or 0)
     if not n: return None
@@ -128,6 +130,21 @@ def sync_paper(R, p, ex, how, closed_t):
               "roe": round(new / max(1e-9, float(c.get("margin") or 0)) * 100, 1) if c.get("margin") else c.get("roe")})
     A["cash"] = round(A["cash"] + delta, 2); A["equity"] = round(float(A.get("equity") or A["cash"]) + delta, 2)
     return {"paper": "re-booked at the real prices", "coin": p["coin"], "delta": delta}
+
+def _restore_paper(A, p, ex, lab, closed_t):
+    """the paper record of a re-adopted trade was lost with the run that opened it: written back as Blitz would have booked it (30% of
+    Blitz's cash as margin at the real leverage, the real entry and exit, the assumed cost), marked restored"""
+    from . import config as C
+    sd = 1 if p["side"] == "LONG" else -1; fill = float(p["fill"]); lev = int(p.get("lev") or MAX_LEV)
+    margin = round(float(A.get("cash") or 0) * MAX_BUDGET, 2); n = margin * lev; usd = round(n * sd * (ex / fill - 1) - n * C.FEE, 2)
+    t = int(str(p["pid"]).split("|")[1])
+    rec = {"coin": p["coin"], "side": p["side"], "t": t, "entry": fill, "stop": p.get("stop"), "target": p.get("target"), "maxHold": p.get("maxHold"),
+           "lev": lev, "margin": margin, "notional": round(n, 2), "exit": ex, "exitPx": ex, "exitT": closed_t, "how": lab, "usd": usd,
+           "pct": round(sd * (ex / fill - 1) * 100, 2), "roe": round(usd / max(1e-9, margin) * 100, 1), "hitTarget": lab.startswith("target"),
+           "hours": round((closed_t - t) / H, 1), "realSynced": True, "restored": "re-adopted from Binance after its record was lost (Dec 11)"}
+    A["cash"] = round(float(A.get("cash") or 0) + usd, 2); rec["after"] = A["cash"]; A["equity"] = A["cash"]
+    A["closed"] = (A.get("closed") or []) + [rec]
+    return {"paper": "restored from the real trade", "coin": p["coin"], "usd": usd}
 
 _INFO = {}
 def info(sym):
@@ -229,6 +246,68 @@ def _verify(sym, p):
 def _blitz_open(R): return list((((R.get("chal") or {}).get("blitz") or {}).get("acct") or {}).get("open") or [])
 def _pid(p): return f"{p['coin']}|{int(p['t'])}"
 
+CID_RE = re.compile(r"vx-([A-Z0-9]+)-(\d{9,11})")
+ADOPT_MAX_AGE = 14 * H       # a Volvox position never lives past 12h (session cap) + its signal hour: anything older is not adopted
+
+def adopt(X, acc, held, now, stamp, srv=None, paper_open=None):
+    """Dec 11 (owner: "ARB is open on my Binance account but is it in sync with Volvox?"): a position Volvox opened can lose its record
+    (a run that crashed before saving, or an older saved state). BINANCE is the record: for every open position missing from X["pos"],
+    the newest FILLED opening order on that coin and side must be one of ours (ID vx-COIN-hour) and cover the whole position; then the
+    position is rebuilt from Binance's own orders (fill, size, stop, take-profit trigger, limit target) and managed as before, with its
+    time limit from Blitz's session rule. A position NOT opened by Volvox (or mixed with one) is never touched: alarm only."""
+    out = []
+    for sym, amt in held.items():
+        if sym in X["pos"]: continue
+        sd = 1 if amt > 0 else -1; side = "LONG" if sd > 0 else "SHORT"; open_side = "BUY" if sd > 0 else "SELL"; close_side = "SELL" if sd > 0 else "BUY"
+        try:
+            orders = req("GET", "/fapi/v1/allOrders", symbol=sym, limit=100)
+            oo = req("GET", "/fapi/v1/openOrders", symbol=sym); aa = req("GET", "/fapi/v1/openAlgoOrders", symbol=sym)
+        except IOError: continue                                 # asked again next run
+        if not all(isinstance(x, list) and all(isinstance(y, dict) for y in x) for x in (orders, oo, aa)): continue     # an odd answer: ask again next run
+        opens = [o for o in orders if float(o.get("executedQty") or 0) > 0 and o.get("side") == open_side            # ANY order that opened something,
+                 and str(o.get("reduceOnly")).lower() != "true" and str(o.get("closePosition")).lower() != "true"]       # whatever its status (review: a part fill)
+        newest = max(opens, key=lambda o: int(o.get("updateTime") or o.get("time") or 0), default=None)
+        m = CID_RE.fullmatch(str((newest or {}).get("clientOrderId") or ""))
+        if not newest or not m or m.group(1) + "USDT" != sym or float(newest.get("executedQty") or 0) < abs(amt) * 0.999:
+            msg = f"{sym} {side} {abs(amt):g} is open on Binance but was NOT opened by Volvox (or mixed with another order): left untouched, close it yourself if it is not yours"
+            if X.get("alarm") != msg: X["alarm"] = msg; X["alarmAt"] = int(now)
+            out.append({"foreign": sym}); continue
+        cid = newest["clientOrderId"]; coin, t = m.group(1), int(m.group(2)); fill = float(newest.get("avgPrice") or 0) or None
+        booked = {c.get("cid") for c in X.get("closed") or [] if c.get("cid")}
+        if cid in booked or now - t > ADOPT_MAX_AGE or newest.get("status") not in ("FILLED",):
+            msg = f"{sym} {side} {abs(amt):g} is open on Binance and could not be matched to a live Volvox trade (its last Volvox entry is booked, too old or not fully filled): left untouched, check it yourself"
+            if X.get("alarm") != msg: X["alarm"] = msg; X["alarmAt"] = int(now)
+            out.append({"foreign": sym}); continue
+        mine = [(("o", x.get("orderId")), x) for x in oo or [] if x.get("side") == close_side] + [(("a", x.get("algoId")), x) for x in aa or [] if x.get("side") == close_side]
+        def find(typ): return next(((list(r), x) for r, x in mine if (x.get("type") or x.get("orderType")) == typ), (None, None))
+        sref, so = find("STOP_MARKET"); tref, to = find("TAKE_PROFIT_MARKET"); lref, lo = find("LIMIT")
+        trig = lambda x: float(x.get("triggerPrice") or x.get("stopPrice") or 0) or None
+        stop = trig(so) if so else None; tgt_at = trig(to) if to else None
+        target = (float(lo.get("price") or 0) or None) if lo else (tgt_at / (1 + sd * BACKUP_GAP) if tgt_at else None)
+        b = next((x for x in paper_open or [] if _pid(x) == f"{coin}|{t}"), None)    # Blitz still holds it: its stop / target are the truth (review I2)
+        if b is not None: stop = stop or b.get("stop"); target = target or b.get("target")
+        from .shorts import _session_cap
+        mh = _session_cap(t)
+        st = next((x for x in (srv or {}).get("timers") or [] if isinstance(x, dict) and x.get("cid") == cid), None)       # the server's own record
+        try: st_at = int(st["at"]) // 1000 if st and st.get("at") else None
+        except (TypeError, ValueError): st_at = None
+        t_end = st_at if st_at and t + 4 * H <= st_at <= t + 12 * H else t + mh * H
+        mh = (t_end - t) // H; lev = next((int(float(x.get("leverage") or 0)) for x in acc.get("positions") or [] if x.get("symbol") == sym), 0) or MAX_LEV
+        p = {"pid": f"{coin}|{t}", "cid": cid, "coin": coin, "side": side, "qty": abs(amt), "fill": fill, "lev": lev,
+             "margin": round((fill or 0) * abs(amt) / lev, 4), "stop": stop, "target": target, "maxHold": mh, "tEnd": t_end, "at": stamp,
+             "t0ms": int(newest.get("updateTime") or newest.get("time") or now * 1000) - 1000, "adopted": f"{stamp}: re-adopted from Binance (its record had been lost)"}
+        if sref: p["stopRef"] = sref
+        if tref: p["tgtRef"] = tref; p["tgtAt"] = tgt_at
+        if lref:
+            p["limRef"] = lref; p["limCid"] = lo.get("clientOrderId")
+            mm = re.search(r"-t(\d+)$", str(lo.get("clientOrderId") or "")); p["limN"] = int(mm.group(1)) if mm else 1
+        elif tgt_at: p["limOff"] = "re-adopted without its limit target: the take-profit trigger closes it"; p["target"] = tgt_at
+        if stop is None or p["target"] is None:                  # an own position must never stay without its stop and target
+            p["error"] = "re-adopted without its stop or target on Binance: closed at once"; p["closing"] = True
+        X["pos"][sym] = p; X["copied"] = (X.get("copied") or [])[-50:] + [p["pid"]]
+        out.append({"readopted": sym, "side": side, "qty": abs(amt), "fill": fill, "stop": stop, "target": p["target"], "tEnd": p["tEnd"]})
+    return out
+
 def _resume_at():
     try:
         from .challengers import _owner_decisions
@@ -289,7 +368,7 @@ def _book(X, sym, p, stamp, how, R=None, now=None, px=None):
             how = ("target: take-profit trigger" if abs(rx - p["target"]) < abs(rx - p["stop"]) else "stop") + (f" (limit filled {lq:g} of {p['qty']:g} at the target first)" if lq > 0 else "")
     elif how == "BINANCE": how = "closed by Binance (stop or target)"
     sig = max(2, 4 - int(math.floor(math.log10(abs(ex))))) if ex else 0
-    rec = {**{k: p.get(k) for k in ("coin", "side", "qty", "fill", "lev", "margin", "stop", "target", "at")}, "closedAt": stamp, "how": how, "usd": usd,
+    rec = {**{k: p.get(k) for k in ("coin", "side", "qty", "fill", "lev", "margin", "stop", "target", "at", "cid", "pid")}, "closedAt": stamp, "how": how, "usd": usd,
            "exit": round(ex, sig) if ex else None}
     X["closed"] = (X.get("closed") or [])[-200:] + [rec]; X["pos"].pop(sym, None)
     if p.get("timer"): timer({"cancel": p["cid"]})                 # its time limit must never fire on a later position
@@ -327,6 +406,9 @@ def run(R, log=print, now=None):
         return {"actions": [], "changed": before != (X.get("error"), X.get("paused"))}
     B = _blitz_open(R); live_ids = {_pid(p) for p in B}
     if X.get("alarm") and now - int(X.get("alarmAt") or 0) > 86400: X.pop("alarm", None); X.pop("alarmAt", None)     # an alarm is shown for a day
+    if any(s not in X["pos"] for s in held):                   # Binance is the record (Dec 11); a failure here never stops the run
+        try: done += adopt(X, acc, held, now, stamp, timer(), B)
+        except Exception as e: done.append({"adoptFailed": str(e)[:160]})
     if X["pos"] or X.get("timersSeen"):                         # the server's own list decides whether a time limit is armed
         srv = timer(); done += check_timers(X, srv); X["timersSeen"] = bool(srv and srv.get("timers"))
 
@@ -361,13 +443,14 @@ def run(R, log=print, now=None):
             try: p["fill"] = float((_lookup(sym, p["cid"]) or {}).get("avgPrice") or 0) or None
             except IOError: pass
         own = None                                               # the paper trade closed: was it an exit the real orders carry out themselves?
-        if p["pid"] not in live_ids:
+        if p["pid"] not in live_ids and p.get("stop") is not None and p.get("target") is not None:
             A_ = _paper(R) or {}; c_ = next((x for x in reversed(A_.get("closed") or []) if _pid(x) == p["pid"]), None)
             own = (c_ is not None and str(c_.get("how") or "").startswith(OWN_EXITS)             # an exit the real orders carry out themselves,
                    and abs(float(c_.get("stop") or 0) - float(p["stop"])) <= 1e-12 * max(1.0, abs(float(p["stop"])))      # and only if the real stop and target
                    and abs(float(c_.get("target") or 0) - float(p["target"])) <= 1e-12 * max(1.0, abs(float(p["target"]))))  # are the paper's final ones
+        if p.get("adopted") and p["pid"] not in live_ids and not own: own = "adopted"          # no paper trade any more: its own orders + time limit
         if (p["pid"] in live_ids or own) and not p.get("closing") and not p.get("timeUp"):
-            if own and not p.get("paperClosed"): p["paperClosed"] = True; done.append({"paperClosedFirst": sym, "note": "the real orders on Binance close it"})
+            if own and own != "adopted" and not p.get("paperClosed"): p["paperClosed"] = True; done.append({"paperClosedFirst": sym, "note": "the real orders on Binance close it"})
             lost = _verify(sym, p) if (p.get("stopRef") and p.get("tgtRef")) else []    # the stop is checked on Binance even while the limit is being (re)placed
             if lost == ["limRef"] and abs(amt) < p["qty"] * 0.999:
                 p["limOff"] = "the limit order filled in part; the rest closes at the take-profit trigger or the stop"; lost = []   # not a missing order

@@ -17,8 +17,11 @@ class FakeBinance:
         if path == "/fapi/v1/positionSide/dual": return {"dualSidePosition": self.dual}
         if path == "/fapi/v1/multiAssetsMargin": return {"multiAssetsMargin": getattr(self, "multi", False)}
         if path == "/fapi/v1/openOrders":
-            live = [o for o in self.orders if o[0] in ("STOP_MARKET", "TAKE_PROFIT_MARKET", "LIMIT") and not o[1].get("_gone")]
-            return [{"orderId": o[1]["_id"]} for o in live]
+            live = [o for o in self.orders if o[0] in ("STOP_MARKET", "TAKE_PROFIT_MARKET", "LIMIT") and not o[1].get("_gone") and o[1].get("symbol", p.get("symbol")) == p.get("symbol", o[1].get("symbol"))]
+            return [{"orderId": o[1]["_id"], "type": o[0], "side": o[1].get("side"), "stopPrice": o[1].get("stopPrice", "0"), "price": o[1].get("price", "0"),
+                     "clientOrderId": o[1].get("newClientOrderId", ""), "reduceOnly": True} for o in live]
+        if path == "/fapi/v1/allOrders":
+            return [dict(o, clientOrderId=c) for c, o in self.by_cid.items() if o.get("symbol") == p["symbol"]] + list(getattr(self, "foreign", []))
         if path == "/fapi/v1/openAlgoOrders": return []
         if path == "/fapi/v1/exchangeInfo":
             return {"symbols": [{"symbol": "HBARUSDT", "status": "TRADING", "filters": [{"filterType": "LOT_SIZE", "stepSize": "1", "minQty": "1"}, {"filterType": "PRICE_FILTER", "tickSize": "0.00001"}, {"filterType": "MIN_NOTIONAL", "notional": "5"}]},
@@ -32,7 +35,8 @@ class FakeBinance:
         if path == "/fapi/v1/order" and p.get("type") == "MARKET":
             if p.get("reduceOnly") and self.fail_close: raise IOError("HTTP 503 /fapi/v1/order: busy")
             q = float(p["quantity"]) * (1 if p["side"] == "BUY" else -1); s = p["symbol"]
-            if p.get("newClientOrderId"): self.by_cid[p["newClientOrderId"]] = {"status": "FILLED", "executedQty": p["quantity"], "avgPrice": str(self.mark)}
+            if p.get("newClientOrderId"): self.by_cid[p["newClientOrderId"]] = {"status": "FILLED", "executedQty": p["quantity"], "avgPrice": str(self.mark), "symbol": s,
+                                                                         "side": p["side"], "reduceOnly": bool(p.get("reduceOnly")), "updateTime": int(time.time() * 1000) + len(self.orders)}
             self.held[s] = round(self.held.get(s, 0) + q, 8)
             if self.held[s] == 0: self.held.pop(s)
             self.orders.append(("MARKET", p))
@@ -481,3 +485,130 @@ def test_a_firing_timer_counts_as_handled(env, monkeypatch):
     monkeypatch.setattr(RC, "timer", lambda body=None: {**orig(body), "firing": [cid]} if body is None else orig(body))
     RC.run(R, log=lambda *a: None, now=t + 5 * H + 1)                            # the server is closing it right now
     assert "HBARUSDT" in R["real"]["pos"] and len(fb.orders) == n0
+
+
+# ── Dec 11: a position whose record was lost (a run that crashed before saving) is re-adopted from Binance ─────────────────────
+def _lost(env, now, t, armed=True, mark=0.0471):
+    """Volvox opens the HBAR short, then its record is lost (the saved memory is the one from before the entry)"""
+    fb = env(FakeBinance(mark=mark)); R = blitz(t); RC.run(R, log=lambda *a: None, now=now)
+    assert "HBARUSDT" in fb.held
+    R["real"]["pos"] = {}; R["real"]["copied"] = []; R["chal"]["blitz"]["acct"]["open"] = []        # what the lost save left behind
+    R["chal"]["blitz"]["acct"].update({"cash": 2000.0, "equity": 2000.0, "closed": []})
+    return fb, R
+
+def test_lost_record_is_readopted_with_its_own_orders_and_time_limit(env, monkeypatch):
+    tm = FakeTimer(armed=True); monkeypatch.setattr(RC, "timer", tm)
+    t = 1_800_000_000 // H * H - 19 * 3600 % 86400 + 0                    # any hour; the session rule decides the limit
+    t = (1_800_000_000 // 86400) * 86400 + 19 * H; now = t + H + 1800       # signal hour 19:00 UTC -> limit 23:00 (4 h, session rule)
+    fb, R = _lost(env, now, t); n_orders = len(fb.orders)
+    out = RC.run(R, log=lambda *a: None, now=now + 300)
+    p = R["real"]["pos"]["HBARUSDT"]
+    assert out["actions"][0]["readopted"] == "HBARUSDT" and p["adopted"] and p["pid"] == f"HBAR|{t}" and p["tEnd"] == t + 5 * H     # the server's own timer
+    assert p["side"] == "SHORT" and p["qty"] == 382 and p["stop"] == 0.0487 and abs(p["target"] - 0.04657) < 1e-12
+    assert p["stopRef"] and p["tgtRef"] and p["limRef"] and p["limCid"].endswith("-t1")
+    assert [o for o in fb.orders[n_orders:] if o[0] in ("MARKET", "STOP_MARKET", "TAKE_PROFIT_MARKET", "LIMIT")] == []     # nothing new placed, nothing closed
+    assert tm.timers[p["cid"]]["at"] == (t + 5 * H) * 1000 and p["timer"]["armed"]
+    RC.run(R, log=lambda *a: None, now=now + 600)                            # the next run keeps it: no "closed with Blitz", timer kept
+    assert "HBARUSDT" in fb.held and p["cid"] in tm.timers and not tm.cancels
+
+def test_readopted_trade_closed_by_its_target_is_booked_and_written_back_into_blitz(env, monkeypatch):
+    monkeypatch.setattr(RC, "timer", FakeTimer(armed=True))
+    t = (1_800_000_000 // 86400) * 86400 + 19 * H; now = t + H + 1800
+    fb, R = _lost(env, now, t); RC.run(R, log=lambda *a: None, now=now + 300)
+    fb.held.pop("HBARUSDT"); lim = R["real"]["pos"]["HBARUSDT"]["limCid"]; fb.by_cid[lim] = {"status": "FILLED", "executedQty": "382"}
+    RC.run(R, log=lambda *a: None, now=now + 600)
+    c = R["real"]["closed"][-1]; assert c["how"].startswith("target") and not R["real"]["pos"]
+    A = R["chal"]["blitz"]["acct"]; r = A["closed"][-1]
+    assert r["restored"] and r["realSynced"] and r["coin"] == "HBAR" and r["t"] == t and r["entry"] == 0.0471 and A["cash"] == r["after"] == round(2000.0 + r["usd"], 2)
+
+def test_readopted_after_its_time_limit_is_closed_at_once(env, monkeypatch):
+    monkeypatch.setattr(RC, "timer", FakeTimer(armed=True))
+    t = (1_800_000_000 // 86400) * 86400 + 19 * H; now = t + H + 1800
+    fb, R = _lost(env, now, t)
+    RC.run(R, log=lambda *a: None, now=t + 5 * H + RC.TIMER_GRACE + 60)       # found only after its limit (and the grace)
+    assert "HBARUSDT" not in fb.held and "time limit" in R["real"]["closed"][-1]["how"]
+
+def test_readopted_without_a_stop_is_closed_at_once(env, monkeypatch):
+    monkeypatch.setattr(RC, "timer", FakeTimer(armed=True))
+    t = (1_800_000_000 // 86400) * 86400 + 19 * H; now = t + H + 1800
+    fb, R = _lost(env, now, t)
+    for o in fb.orders:
+        if o[0] == "STOP_MARKET": o[1]["_gone"] = True                        # its stop is gone on Binance
+    RC.run(R, log=lambda *a: None, now=now + 300)
+    assert "HBARUSDT" not in fb.held and "closed at once" in R["real"]["closed"][-1]["how"]
+
+def test_a_position_volvox_did_not_open_is_never_adopted(env):
+    now = 1_800_000_000; fb = env(FakeBinance(held={"HBARUSDT": -100.0}))
+    fb.foreign = [{"clientOrderId": "web_abc123", "status": "FILLED", "side": "SELL", "reduceOnly": False, "executedQty": "100", "avgPrice": "0.05", "updateTime": 5, "symbol": "HBARUSDT"}]
+    R = blitz(now - H); RC.run(R, log=lambda *a: None, now=now)
+    assert fb.held == {"HBARUSDT": -100.0} and not [o for o in fb.orders if o[0] != "CANCEL"] and not R["real"]["pos"]
+    assert "NOT opened by Volvox" in R["real"]["alarm"] and R["real"]["unknown"] == ["HBARUSDT"]
+
+def test_a_mixed_position_is_never_adopted(env, monkeypatch):
+    monkeypatch.setattr(RC, "timer", FakeTimer(armed=True))
+    t = (1_800_000_000 // 86400) * 86400 + 19 * H; now = t + H + 1800
+    fb, R = _lost(env, now, t); fb.held["HBARUSDT"] -= 100                     # someone added 100 more by hand
+    fb.foreign = [{"clientOrderId": "web_x", "status": "FILLED", "side": "SELL", "reduceOnly": False, "executedQty": "100", "avgPrice": "0.05", "updateTime": 10 ** 13, "symbol": "HBARUSDT"}]
+    n = len(fb.orders); RC.run(R, log=lambda *a: None, now=now + 300)
+    assert not R["real"]["pos"] and "NOT opened by Volvox" in R["real"]["alarm"] and not [o for o in fb.orders[n:] if o[0] != "CANCEL"]
+
+
+def test_readopted_with_its_timer_lost_uses_the_session_rule(env, monkeypatch):
+    tm = FakeTimer(armed=True); monkeypatch.setattr(RC, "timer", tm)
+    t = (1_800_000_000 // 86400) * 86400 + 19 * H; now = t + H + 1800
+    fb, R = _lost(env, now, t); tm.timers.clear()                            # the ARB case: its timer was cancelled as a stray
+    RC.run(R, log=lambda *a: None, now=now + 300)
+    p = R["real"]["pos"]["HBARUSDT"]; assert p["tEnd"] == t + 4 * H and tm.timers[p["cid"]]["at"] == (t + 4 * H) * 1000    # 19:00 -> 23:00
+
+# review of the re-adoption (Dec 11): the reproduced holes stay closed
+def test_review_manual_partial_fill_after_an_old_bot_trade_is_never_touched(env, monkeypatch):
+    monkeypatch.setattr(RC, "timer", FakeTimer(armed=True))
+    t = (1_800_000_000 // 86400) * 86400 + 19 * H; now = t + H + 1800
+    fb, R = _lost(env, now, t); fb.held["HBARUSDT"] = -100.0
+    for o in fb.orders: o[1]["_gone"] = True
+    fb.foreign = [{"clientOrderId": "web_x", "status": "CANCELED", "side": "SELL", "reduceOnly": False, "executedQty": "100", "avgPrice": "0.05", "updateTime": 10 ** 13, "symbol": "HBARUSDT"}]
+    n = len(fb.orders); RC.run(R, log=lambda *a: None, now=now + 300)
+    assert fb.held.get("HBARUSDT") == -100.0 and not R["real"]["pos"] and not [o for o in fb.orders[n:] if o[0] != "CANCEL"] and R["real"]["alarm"]
+
+def test_review_stop_missing_with_a_closed_paper_trade_does_not_crash(env, monkeypatch):
+    monkeypatch.setattr(RC, "timer", FakeTimer(armed=True))
+    t = (1_800_000_000 // 86400) * 86400 + 19 * H; now = t + H + 1800
+    fb, R = _lost(env, now, t)
+    for o in fb.orders:
+        if o[0] == "STOP_MARKET": o[1]["_gone"] = True
+    R["chal"]["blitz"]["acct"]["closed"] = [{"coin": "HBAR", "side": "SHORT", "t": t, "how": "stop", "stop": 0.0487, "target": 0.04657}]
+    RC.run(R, log=lambda *a: None, now=now + 300)                            # no crash; without its stop it is closed
+    assert "HBARUSDT" not in fb.held
+
+def test_review_stop_missing_but_blitz_still_holds_it_puts_the_stop_back(env, monkeypatch):
+    monkeypatch.setattr(RC, "timer", FakeTimer(armed=True))
+    t = (1_800_000_000 // 86400) * 86400 + 19 * H; now = t + H + 1800
+    fb, R = _lost(env, now, t)
+    for o in fb.orders:
+        if o[0] == "STOP_MARKET": o[1]["_gone"] = True
+    R["chal"] = blitz(t)["chal"]                                              # Blitz's paper trade still open
+    n = len(fb.orders); RC.run(R, log=lambda *a: None, now=now + 300)
+    assert "HBARUSDT" in fb.held and [o[0] for o in fb.orders[n:] if o[0] != "CANCEL"] == ["STOP_MARKET"]
+    assert R["real"]["pos"]["HBARUSDT"]["stop"] == 0.0487
+
+def test_review_odd_answers_and_old_entries_never_adopt_or_crash(env, monkeypatch):
+    monkeypatch.setattr(RC, "timer", FakeTimer(armed=True))
+    t = (1_800_000_000 // 86400) * 86400 + 19 * H; now = t + H + 1800
+    fb, R = _lost(env, now, t); real = fb.__call__
+    class Odd(FakeBinance):
+        pass
+    def odd(method, path, signed=True, **p):
+        if path == "/fapi/v1/allOrders": return {"raw": "x"}
+        return real(method, path, signed, **p)
+    env(odd); out = RC.run(R, log=lambda *a: None, now=now + 300)
+    assert not R["real"]["pos"] and "HBARUSDT" in fb.held
+    env(fb); RC.run(R, log=lambda *a: None, now=t + RC.ADOPT_MAX_AGE + H)    # far too old to be a live Volvox trade
+    assert not R["real"]["pos"] and "HBARUSDT" in fb.held and R["real"]["alarm"]
+
+def test_review_a_booked_trade_is_never_adopted_again(env, monkeypatch):
+    monkeypatch.setattr(RC, "timer", FakeTimer(armed=True))
+    t = (1_800_000_000 // 86400) * 86400 + 19 * H; now = t + H + 1800
+    fb, R = _lost(env, now, t); cid = f"vx-HBAR-{t}"
+    R["real"]["closed"] = [{"coin": "HBAR", "cid": cid, "how": "target"}]
+    RC.run(R, log=lambda *a: None, now=now + 300)
+    assert not R["real"]["pos"] and "HBARUSDT" in fb.held

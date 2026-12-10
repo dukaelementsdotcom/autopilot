@@ -321,7 +321,10 @@ KNOWN_COLLECT = {"events.parquet", "rec_depth.parquet", "rec_funding.parquet", "
                  # race -> owner's Approve). Raw 5-minute prices / the buffer are not evidence, the 5-minute book / liquidation / premium copies
                  # duplicate rec_depth / rec_liq / rec_funding (already wired), and wiring the hourly readings as a witness would be a second
                  # route into the Arbiter that needs its own review first (review, Dec 11).
-                 "rec5m_kl.parquet", "rec5m_buf.parquet", "rec5m_book.parquet", "rec5m_liq.parquet", "rec5m_prem.parquet", "rec5m_read.parquet"}
+                 "rec5m_kl.parquet", "rec5m_buf.parquet", "rec5m_book.parquet", "rec5m_liq.parquet", "rec5m_prem.parquet", "rec5m_read.parquet",
+                 # Dec 11 (owner: "without any of them being repeated"): both stablecoin tables already feed the money-flow witness
+                 # (witness-flows, rm/stables.features); racing them again as auto-witnesses was the same evidence through a second door
+                 "stables_daily.parquet", "stables_mints.parquet"}
 EXT = lambda: [os.path.join(KEEP(""), f) for f in os.listdir(KEEP(""))] if os.path.isdir(KEEP("")) else []
 
 # owner, Dec 8: data the owner has PARKED (kept on disk, not collected, not raced, shown as "parked" rather than broken)

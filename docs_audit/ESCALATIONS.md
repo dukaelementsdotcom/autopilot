@@ -136,3 +136,11 @@
   wait, and an extra battery look; livew.py change outside the diff wired the readings as a witness (a second, unreviewed route).
   Minor: write order, unreadable store overwritten, new coins not server-back-filled, KAS/TON without spot data, stale text.
 - Changed the change: yes, all fixed; the witness route withheld (needs its own review).
+
+## 2026-12-11: real account re-adoption (ARB incident)
+- Why: change to rm/realcopy.py (real money): re-adopt own positions whose record was lost.
+- Reviewer: independent (Opus substitute), code + diff + tests + questions only; second pass on the fixes.
+- Found (first pass): CRITICAL a manual partly-filled order could make an old Volvox entry look like the owner of the position ->
+  adopted and closed at market; CRITICAL missing stop + closed paper trade -> TypeError aborting run() every run; IMPORTANT odd relay
+  answers crash adopt; IMPORTANT unparsed algo fields -> needless market close. Minor: tick-rounding re-place, alarm churn, restore sizing.
+- Changed the change: yes, all four fixed + regression tests; second pass: "ship".
