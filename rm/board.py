@@ -106,12 +106,24 @@ def _ideas(R, path):
     return {"note": ib.get("note"), "ideas": out}
 
 
+def _lab(R):
+    """flow lab (Dec 10): what it has collected, whether each data source is long enough, test verdicts, promoted rules"""
+    L = R.get("flowlab") or {}
+    if not L: return None
+    rules = []
+    for fam, r in (L.get("rules") or {}).items():
+        A = r.get("acct") or {}; cl = A.get("closed") or []
+        rules.append({"family": fam, "what": r.get("what"), "passedAt": r.get("passedAt"), "retired": r.get("retired"), "equity": A.get("cash"), "start": A.get("start"),
+                      "trades": len(cl), "won": sum(1 for c in cl if (c.get("pct") or 0) > 0), "open": sorted((A.get("open") or {}).keys())})
+    return {"ready": L.get("ready"), "collected": (L.get("collected") or {}).get("at"), "testedAt": L.get("testedAt"), "tests": L.get("tests"), "rules": rules}
+
+
 def build(mem, root=".", now=None):
     now = now or dt.datetime.utcnow(); R = mem.get("referee") or {}
     h = _handover(os.path.join(root, "docs_audit", "HANDOVER.md"))
     rg = R.get("regradeDec10") or {}
     regrade = {"finished": rg.get("finished"), "pending": rg.get("pending"),
                "accounts": {k: v for k, v in (rg.get("accounts") or {}).items() if v.get("checked") or v.get("twoPart")}} if rg else None
-    return {"at": now.strftime("%Y-%m-%d %H:%M UTC"), "handoverUpdated": h["updated"], "live": _live(R, now), "regrade": regrade, "racing": _racing(R, now),
+    return {"at": now.strftime("%Y-%m-%d %H:%M UTC"), "handoverUpdated": h["updated"], "live": _live(R, now), "regrade": regrade, "lab": _lab(R), "racing": _racing(R, now),
             "waiting": h["waiting"], "next": h["next"], "retired": _retired(R),
             "ideas": _ideas(R, os.path.join(os.path.dirname(__file__), "idea_board.json"))}

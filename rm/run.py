@@ -120,6 +120,8 @@ def run(budget=None, log=print):
     # Render answers instantly with "cooling down", so trying it first costs nothing when it is out
     live = safe("live data (relay)", fetch.update_live, log=log) or {}
     mem["collect"] = safe("collectors (recorder, macro, on-chain, whales, news)", collect.run, log=log) or {}
+    from . import flowlab                                    # owner, Dec 10: short-horizon lab that starts testing by itself once its data is long enough
+    safe("flow lab (collect 5-minute data)", flowlab.collect, mem.setdefault("referee", {}), log=log)
     from . import stables
     mem["collect"]["stables"] = safe("stablecoin supply + mints (DefiLlama, Etherscan, TronGrid)", stables.update, log=log) or {"error": "stablecoin collector failed"}     # owner, Dec 8: <= 25 s budget
     from . import events as _ev
@@ -210,7 +212,8 @@ def run(budget=None, log=print):
     clim_cols = safe("climate voice for the full-data Arbiter", climate.inject, J, mem.get("referee")) or []     # only proven horizons, only unseen-day forecasts
     if clim_cols: log(f"   climate: {len(clim_cols)} forecast columns join the full-data Arbiter")
     safe("timing voice", fulldata.add_timing, J.P)
-    if time.time() - t0 < 32 * 60: safe("full-data Arbiter", fulldata.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))     # owner, Dec 8: one shadow contestant on every collected source
+    if time.time() - t0 < 32 * 60: safe("full-data Arbiter", fulldata.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))
+    if time.time() - t0 < 34 * 60: safe("flow lab (tests when data is ready)", flowlab.maybe_test, mem.setdefault("referee", {}), log=log, time_left=45 * 60 - (time.time() - t0))     # owner, Dec 8: one shadow contestant on every collected source
     log("── 3/6 promotions"); safe("promotions", promote); safe("twin check", dedupe, mem, J, log)
 
     log("── 4/6 new ideas"); rng = random.Random(int(time.time())); queue = []

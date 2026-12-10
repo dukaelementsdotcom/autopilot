@@ -1,6 +1,6 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-10 14:30 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-10 19:50 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 ## What Volvox is
@@ -159,6 +159,18 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   "Owner decision:" or "Owner action:". Audit note: guard, kelly, alloc and weekpace have run ~29 days with only 1-2 separate
   market moves (they almost never differ from the Arbiter); candidates for the owner's "cut unpromising contestants" rule.
 - Data fixes: Tron USDT address was mistyped, EOS delisted-coin error, ETF flows parked, AI weekly planner knows retired ideas + free-only.
+
+- **Flow lab (Dec 10, owner: "build something that identifies when the data collected is enough and uses it ... the bot should be
+  independent")**: rm/flowlab.py, tests rm/test_flowlab.py. Hourly run (rm/run.py, after the collectors): pulls 5-minute bars for 12
+  liquid coins (Binance 1m candles with taker-buy volume; own-server order book, liquidations, premium) into state collect/rec5m_*.parquet
+  (120 days, float32; candles ~10 MB). Back-fill: 240 Binance pages + 6 server day-files per kind per run (candles done in ~9 runs).
+  READY = 30 complete days for 8 coins per source. Tests (when a source turns ready, then weekly; ~6 s): pre-registered battery
+  (ignition follow, book imbalance, liquidation fade/follow, premium fade), setting chosen on the older 2/3 of days, judged once on the
+  newest 1/3, next-bar entry, costs 0.15% BTC/ETH 0.25% others; pass = 40+ unseen trades, mean > 0, day-bootstrap low bound > 0 at
+  5%/families, all 3 slices > 0. Pass -> R["flowlab"]["rules"] paper account ($500), traded by the fast lane (rm/fast.py, AFTER
+  realcopy) on 1-minute prices; retires itself after 40 trades with a negative mean. Never touches the real account or the Arbiter.
+  Build board shows a "Flow lab" panel. First real verdict (local run on 119 days): ignition NOT proven (123 unseen trades, -0.185%
+  each after costs), the same as the Dec 10 trend study. Book/liquidation/premium families test themselves once the server data back-fills.
 
 ## Open items (in priority order)
 1. **After-shock study**: built (step 3 above); it re-grades every hour. Nothing to do until a situation is proven and earns a

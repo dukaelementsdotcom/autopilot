@@ -22,6 +22,10 @@ def main():
         print("real account failed:", str(e)[:200]); X = R.setdefault("real", {})
         if X.get("error") != str(e)[:200]: res["booked"] = (res.get("booked") or 0) + 1      # a NEW error is saved so it shows (the same one is not re-saved every 5 min)
         X["error"] = str(e)[:200]; X["errorAt"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
+    try:                                                      # owner, Dec 10: paper trades of flow-lab rules that passed their unseen-days test
+        from . import flowlab; fl = flowlab.trade(R, print)
+        if fl: print("flow lab:", fl[:6]); res["booked"] = (res.get("booked") or 0) + len(fl)
+    except Exception as e: print("flow lab failed:", str(e)[:200])
     n_open = len(R["acct"].get("open", [])) + sum(len(c["acct"].get("open", [])) for c in (R.get("chal") or {}).values() if c.get("acct"))
     if not res.get("booked") and not res.get("stopsMoved"):
         if n_open and not res.get("watching") and "error" not in res: print("fast lane: the server was restarted; handing it the open trades again:", guard.sync(R, print))
