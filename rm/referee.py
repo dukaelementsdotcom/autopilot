@@ -277,6 +277,10 @@ def step(mem, J, now_iso, log=print, problems=None):
             from . import specialists; specialists.manage_pairs(J, AA, newest)
         if AA.get("runs"):
             from . import specialists; specialists.manage_runs(J, AA, newest)
+    try:                                                               # owner, Dec 10: re-grade exits booked before the fill (once, resumes each run)
+        from . import regrade; rg = regrade.run(R, log)
+        if not rg.get("finished"): log(f"referee: re-grade in progress, {rg.get('pending')} trades left")
+    except Exception as e: log(f"referee: re-grade failed: {e}")
     # 2) look for trades in the hours that arrived since the last run
     if B is not None and newest > A["lastT"]:
         live = liquid_coins(J)
@@ -686,9 +690,9 @@ def _open(J, B, A, i, best, stp, be, S, pos, votes_, now_iso, R=None, cfg=None, 
     if ctx is not None:                                       # honest timing: fill at the live price at decision time, not the hour's open
         if ctx.get("live") is None:
             from .account import live_prices
-            ctx["live"] = live_prices(set(J.coin[np.flatnonzero(J.t == J.t[i])].tolist())) or {}
+            ctx["live"] = live_prices(set(J.coin[np.flatnonzero(J.t == J.t[i])].tolist())) or {}; ctx["liveAt"] = int(time.time())
         lp = ctx["live"].get(str(J.coin[i]))
-        if lp and abs(lp / e - 1) < 0.05: e, via = float(lp), "live price"
+        if lp and abs(lp / e - 1) < 0.05: e, via = float(lp), "live price"; ctx["ft"] = int(ctx.get("liveAt") or time.time())
     if cfg.get("_entry"): e, via = float(cfg["_entry"]), "limit order at a key level"      # sniper: a resting limit order filled at its level
     mult = ((R or {}).get("adapt") or {}).get(name, {}).get("riskMult", 1.0)
     risk = RISK["A" if g in ("A", "S") else "B"] * mult
@@ -720,7 +724,7 @@ def _open(J, B, A, i, best, stp, be, S, pos, votes_, now_iso, R=None, cfg=None, 
     p = {"coin": str(J.coin[i]), "side": "LONG" if sd > 0 else "SHORT", "sd": sd, "t": int(J.t[i]), "entry": e, "grade": g, "prob": round(prob, 3), "be": round(be, 3),
          "stop": e * (1 - sd * stp), "target": e * (1 + sd * T), "tgtPct": T, "maxHold": (min(int(Hz) + 24, 12) if (cfg or {}).get("cap12") else int(Hz) + 24), "stopPct": round(stp, 4), "lev": lev, "units": [[e, notional]],
          "margin": round(margin, 2), "realized": 0.0, "best": e, "half": False, "added": False, "notional": round(notional, 2), "avgEntry": e, "mark": e, "card": card,
-         "fams": fams, "row": int(i), "lastBar": int(J.t[i]), "fill": via, "cfg": {k: v for k, v in cfg.items() if v != CHAMP_DEFAULT.get(k)}, "lock": bool(cfg.get("lock")), "timestop": bool(cfg.get("timestop")), **({"steps": _steps_of(cfg, float(J.dvol[i])), "sl3": float(cfg.get("sl3") or 0.01)} if cfg.get("steps") else {}), "riskPct": round(notional * stp / max(1e-9, eq) * 100, 2), **({"tier": tier} if tier else {})}
+         "fams": fams, "row": int(i), "lastBar": int(J.t[i]), "fill": via, **({"ft": int(ctx["ft"])} if via == "live price" and ctx and ctx.get("ft") else {}), "cfg": {k: v for k, v in cfg.items() if v != CHAMP_DEFAULT.get(k)}, "lock": bool(cfg.get("lock")), "timestop": bool(cfg.get("timestop")), **({"steps": _steps_of(cfg, float(J.dvol[i])), "sl3": float(cfg.get("sl3") or 0.01)} if cfg.get("steps") else {}), "riskPct": round(notional * stp / max(1e-9, eq) * 100, 2), **({"tier": tier} if tier else {})}
     if R is not None:
         from . import integrity as IG
         IG.audit(R, "risk_tier", f"{p['coin']}, {p['side']}, edge {prob - be:+.3f}, tier {tier or ('bold' if cfg.get('size') == 'bold' else 'grade ' + str(g))}, risk_pct {p['riskPct']}, "
@@ -858,12 +862,70 @@ def _close(A, p, px, how, t, part=1.0):
                         "hitTarget": bool(p["half"]), "exitPx": px, "roe": round(p["realized"] / max(1e-9, p["margin"]) * 100, 1), "pct": round(p["sd"] * (px / p["entry"] - 1) * 100, 2)})
     A["curve"].append([t, A["cash"]])
 
+FILL_LAG = 20 * 60        # trades opened before Dec 10 have no fill time: the hourly run fills about 20 minutes into the entry hour
+
+def _decided_at(A, p):
+    """the minute the account logged its decision for this trade (UTC), if it did"""
+    import calendar
+    for d in reversed((A or {}).get("decisions") or []):
+        if d.get("coin") == p.get("coin") and int(d.get("t") or -1) == int(p["t"]) and d.get("at"):
+            try: return calendar.timegm(time.strptime(str(d["at"])[:16], "%Y-%m-%d %H:%M"))
+            except Exception: return None
+    return None
+
+def fill_time(p, A=None):
+    """when a live-price trade was really filled (None: it filled at the hour's open, so the whole hour counts).
+    Recorded since Dec 10; before that the minute of the logged decision, else about 20 minutes into the entry hour."""
+    if p.get("fill") != "live price": return None
+    if p.get("ft"): return int(p["ft"])
+    d = _decided_at(A, p)
+    if d and p["t"] + H <= d < p["t"] + 3 * H: return d + 30
+    return int(p["t"] + H + FILL_LAG)
+
+_MIN_CACHE = {}
+def _minutes_after(coin, ft, end, close_ref=None):
+    """(high, low) of the 1-minute prices from the first full minute after the fill to the end of the hour, from Binance's public
+    data (spot prices, shifted onto the futures level by the hour's close). None = could not be fetched; (None, None) = no whole
+    minute left after the fill."""
+    t0 = (int(ft) // 60 + 1) * 60
+    if t0 >= end: return (None, None)
+    key = (coin, t0, end)
+    if key in _MIN_CACHE: return _MIN_CACHE[key]
+    import requests
+    tries = [(coin, 1.0)] + ([(coin[4:], 1000.0)] if coin.startswith("1000") else [])     # spot may list 1000PEPE as PEPE
+    out = None
+    for sym, mul in tries:
+        try:
+            r = requests.get("https://data-api.binance.vision/api/v3/klines", params={"symbol": f"{sym}USDT", "interval": "1m", "startTime": t0 * 1000,
+                             "endTime": end * 1000 - 1, "limit": 1000}, timeout=15)
+            k = r.json() if r.ok else None
+        except Exception: k = None
+        if not (isinstance(k, list) and k): continue
+        hi = max(float(x[2]) for x in k) * mul; lo = min(float(x[3]) for x in k) * mul; last = float(k[-1][4]) * mul
+        if not (close_ref and last and abs(close_ref / last - 1) < 0.02): continue        # not the same price level: never trust it
+        f = close_ref / last; out = (hi * f, lo * f); break
+    _MIN_CACHE[key] = out
+    return out
+
 def _manage(J, B, p, A, newest):
-    """replay the new hours of an open trade: stop, half at target + break-even, evidence-based hold/close, one add, max hold"""
+    """replay the new hours of an open trade: stop, half at target + break-even, evidence-based hold/close, one add, max hold.
+    The entry hour counts only from the fill on (owner, Dec 10: the whole hour let prices from BEFORE a live entry book phantom exits)."""
     T, O, Hh, Ll, Cc = J._bars(p["coin"]); sd = p["sd"]
-    j = int(np.searchsorted(T, p.get("lastBar", p["t"] - H) + H))
+    j = int(np.searchsorted(T, p.get("lastBar", p["t"] - H) + H)); ft = fill_time(p, A)
     while j < len(T) and T[j] <= newest:
         t = int(T[j]); hi, lo = Hh[j], Ll[j]
+        if ft and ft >= t + H: p["lastBar"] = t; j += 1; continue  # the whole hour came before the fill (a late run): nothing to judge
+        if ft and t < ft < t + H:                                 # the entry hour: only what happened after the fill
+            m = _minutes_after(p["coin"], ft, t + H, float(Cc[j]))
+            if m is None and int(p.get("minTries", 0)) < 3:
+                p["minTries"] = int(p.get("minTries", 0)) + 1; return          # no minute prices yet: judge this hour next run, never guess
+            if m == (None, None): hi = lo = float(Cc[j]); p["entryHour"] = "judged on its close (filled in its last minute)"
+            elif m is None:                                       # still no minute prices: a stop anywhere in the hour counts (never miss
+                p["entryHour"] = "no minute prices: stop on the whole hour, target on the close"     # a real stop), a target only on the close
+                if (sd > 0 and lo <= p["stop"]) or (sd < 0 and hi >= p["stop"]):
+                    _close(A, p, p["stop"], "stop" if not p["half"] else "break-even / trailing stop", t + H); return
+                hi = lo = float(Cc[j])
+            else: hi, lo = max(m[0], float(Cc[j])), min(m[1], float(Cc[j])); p["entryHour"] = "minute prices after the fill"
         if (sd > 0 and lo <= p["stop"]) or (sd < 0 and hi >= p["stop"]):
             _close(A, p, p["stop"], "stop" if not p["half"] else "break-even / trailing stop", t + H); return
         if not p["half"] and ((sd > 0 and hi >= p["target"]) or (sd < 0 and lo <= p["target"])):

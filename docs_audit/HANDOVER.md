@@ -1,6 +1,6 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-10 03:00 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-10 11:00 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 ## What Volvox is
@@ -116,6 +116,9 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   came back) closed at Blitz's exit with -$0.64. Checked with OKX 1-minute prices: of 10 Blitz exits inside the entry hour, 7 were
   impossible after the real entry (6 phantom targets ~ +$437 paper, 1 phantom stop). Fix = live-trading change (`referee._manage`):
   owner decision pending.
+- **Entry-hour look-ahead FIXED (Dec 10, owner)**: referee._manage judges a live-entry trade's entry hour only on 1-minute prices after
+  the fill (fill time recorded; older trades use the decision minute). rm/regrade.py re-grades past full exits once (Blitz: 5 phantom
+  exits, -$621; two-part exits in other accounts counted, not changed). Reviewed (ESCALATIONS.md).
 - **Dec 10 night (owner asleep, asked: build the breakout longs, schedule a morning check, think outside the box)**:
   orb-long and donchian-long racing (rm/longs.py, tests); past-year test says both lose after costs
   (docs_audit/studies/breakout_longs_2026-12-10.md). Ideas doc for the owner: "Volvox: ideas to sharpen the Arbiter"
@@ -142,13 +145,7 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 2. One "Market climate" dashboard panel with three parts: Weather (climate model), Calendar (events), Alarms (shocks; the card now sits
    under the climate panel on the Regime tab).
 3. Owner action: add the free API keys as GitHub secrets: FRED_API_KEY, ETHERSCAN_KEY, TRONSCAN_KEY (optional). A reminder is scheduled.
-4. **Owner decision: fix Blitz's entry-hour look-ahead** (see FOUND above): judge the entry hour only on prices after the live fill
-   (1-minute data) and re-grade Blitz's record. Needs a tier-3 review. Watch v2: at 15:30 UTC the squeeze guard was ON (short
-   liquidations 6.7x, 94% shorts) and the Fed window opens before 19:00 UTC: no new shorts; longs need 10 moves (4 so far).
-4a. Keys (Dec 9): owner saved ETH_API_KEY / TRX_API_KEY / FRED key (workflow maps them). TRX_API_KEY is rejected by TronGrid (401,
-   probably a TronScan key): collector falls back to keyless; owner can create a free TronGrid key (trongrid.io) and save it as TRX_API_KEY.
-   Etherscan USDC history is catching up (3000 events per run). NEW health warning: `stables_mints.parquet` has no user -> wire the
-   mints/burns into the full-data Arbiter / climate ("no islands").
+4. Look-ahead: done Dec 10 (see above). Watch the first runs: re-grade log lines, Blitz equity drop, entry-hour notes.
 4b. REAL test (running since Dec 9, $6.12 start; HBAR -$0.27 at Blitz's time limit, NEAR -$0.64; SOL short open at 15:31 UTC): owner adds the API key (IP 13.48.108.50, Futures on, withdrawals off) + secrets, 3 USDT in the Futures wallet, One-way mode.
    Server must run the new server.js (`/real/fwd`): run "server check" workflow (step 8: 404 = old code -> owner runs
    `sudo /usr/local/bin/relay-update` via EC2 Instance Connect in the AWS console). Follow-ups: HTTPS on the server; is 13.48.108.50 an Elastic IP

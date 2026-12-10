@@ -82,3 +82,19 @@
 - Changed the change: yes. The part the limit did not close is labelled by its own price; booking waits up to 3 runs for Binance's P&L;
   the stop is checked on Binance whenever stop and trigger exist. No server change needed (POST/GET /fapi/v1/order already allowed).
   Tests 35/35 (168 total).
+
+## 2026-12-10 · Entry-hour look-ahead fix (referee._manage) + one-time re-grade of past records (owner: "huge problem, fix it")
+- Why: every paper account judged a live-entry trade's entry hour on the whole hour, so stops/targets touched BEFORE the fill were
+  booked (NEAR Dec 9, JUP Dec 10: phantom Blitz wins; the real copy, which follows Blitz's exits, lost both times).
+- Fix: fill time recorded (when the live prices were fetched); older trades use the logged decision minute, else +20 min; the entry
+  hour is judged on Binance 1-minute prices after the fill (spot, rescaled to the futures close; refused if >2% apart; 1000-coins
+  tried both ways); no minute prices -> wait up to 3 runs, then a stop anywhere in the hour counts, a target only on the close.
+  rm/regrade.py corrects past full exits once (replay on 1-minute prices: stop, target, time limit).
+- Reviewer: Opus 5.5 (tier-3 substitute), read-only, diff + tests + 5 questions.
+- Found: HIGH re-grade skipped two-part exits (half, then the rest) while the dashboard said "every exit was checked"; MEDIUM: unscaled
+  spot prices when the 2% check failed; a frozen trade could miss a real stop; fixed :20 fill estimate (real decision minutes exist);
+  re-grade closed trades at "now" before their time limit; unbounded run time; hitTarget meaning changed. LOWs: minutes between the
+  price fetch and the fill; 1000-coin spot names; other whole-bar paths (sniper, runs: both parked).
+- Changed the change: yes, all HIGH/MEDIUM fixed (two-part exits now counted and stated as not re-graded); tests 192 pass. Dry run on
+  real state: Blitz 11 entry-hour full exits checked, 6 real, 5 phantom, correction -$621; champion 11, active 5, events-aware 2
+  two-part exits not re-graded. Not fixed: archived records (trimmed) and the tradefeatures archive keep the old exits.

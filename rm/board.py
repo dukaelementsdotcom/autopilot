@@ -109,6 +109,9 @@ def _ideas(R, path):
 def build(mem, root=".", now=None):
     now = now or dt.datetime.utcnow(); R = mem.get("referee") or {}
     h = _handover(os.path.join(root, "docs_audit", "HANDOVER.md"))
-    return {"at": now.strftime("%Y-%m-%d %H:%M UTC"), "handoverUpdated": h["updated"], "live": _live(R, now), "racing": _racing(R, now),
+    rg = R.get("regradeDec10") or {}
+    regrade = {"finished": rg.get("finished"), "pending": rg.get("pending"),
+               "accounts": {k: v for k, v in (rg.get("accounts") or {}).items() if v.get("checked") or v.get("twoPart")}} if rg else None
+    return {"at": now.strftime("%Y-%m-%d %H:%M UTC"), "handoverUpdated": h["updated"], "live": _live(R, now), "regrade": regrade, "racing": _racing(R, now),
             "waiting": h["waiting"], "next": h["next"], "retired": _retired(R),
             "ideas": _ideas(R, os.path.join(os.path.dirname(__file__), "idea_board.json"))}
