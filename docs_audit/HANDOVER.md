@@ -1,6 +1,6 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-10 19:50 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-10 16:45 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 ## What Volvox is
@@ -171,6 +171,8 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   realcopy) on 1-minute prices; retires itself after 40 trades with a negative mean. Never touches the real account or the Arbiter.
   Build board shows a "Flow lab" panel. First real verdict (local run on 119 days): ignition NOT proven (123 unseen trades, -0.185%
   each after costs), the same as the Dec 10 trend study. Book/liquidation/premium families test themselves once the server data back-fills.
+  GAP (owner asked, Dec 10): NOTHING connects the lab to the Arbiter yet. A passed rule only paper-trades in R["flowlab"]. Bridge proposed:
+  flow as a confirmation filter on the Arbiter's scored calls (ledger), then a contestant in the normal race. Awaiting the owner's go.
 
 ## Open items (in priority order)
 1. **After-shock study**: built (step 3 above); it re-grades every hour. Nothing to do until a situation is proven and earns a
