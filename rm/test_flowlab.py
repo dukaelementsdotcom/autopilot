@@ -105,3 +105,131 @@ def test_a_losing_rule_retires_itself():
     A["closed"] = [{"pct": -0.1}] * 40
     out = FL.trade(R, log=lambda *a: None, now=T0, fetch=lambda coin, rule: (None, []))
     assert R["flowlab"]["rules"]["ignition"]["retired"] and any("retired" in o for o in out)
+
+
+# ── the bridge to the Arbiter ────────────────────────────────────────────────────────────────────────
+def _calls(kl, edge, seed=0, per_day=40):
+    """scored Arbiter calls on the hour; with edge > 0, calls the last 15 minutes moved clearly against end worse"""
+    rng = np.random.default_rng(seed); fr = {c: FL._with_derived(FL.frame(c, kl)) for c in sorted(set(kl.coin))}; out = []
+    t_first = T0 + 3 * DAY; t_last = int(kl.t.max()) - DAY
+    for t in range(t_first, t_last, DAY):
+        for k in range(per_day):
+            c = rng.choice(list(fr)); h = t + int(rng.integers(0, 24)) * 3600; side = rng.choice(["long", "short"]); s = 1 if side == "long" else -1
+            z = s * FL._confirm_val(fr[c], "z3", h); day_luck = np.sin(h / DAY) * 0.01
+            r = rng.normal(0.002 + day_luck, 0.02) - (edge if np.isfinite(z) and z <= -1.0 else 0.0)
+            out.append({"t": h, "coin": c, "side": side, "ret": r, "y": int(r > 0)})
+    return out, fr
+
+def test_bridge_reading_uses_only_the_bar_that_closed_at_the_calls_hour():
+    t = T0 + np.arange(4) * STEP
+    f = pd.DataFrame({"z3": [1.0, 2.0, 3.0, 4.0]}, index=t)
+    assert FL._confirm_val(f, "z3", T0 + 2 * STEP) == 2.0                    # the call at T0+10min reads the bar T0+5..10, never T0+10..15
+    assert np.isnan(FL._confirm_val(f, "z3", T0))                            # no closed bar: no reading
+
+def test_bridge_exam_passes_a_real_confirmation_and_the_contestant_skips_those_calls():
+    kl = market(days=45, edge=0.0, seed=4); calls, fr = _calls(kl, edge=0.02, seed=4)
+    res = FL.confirm_exam(calls, fr, {"kl": {"ready": True}})
+    assert res["passed"], res
+    assert res["rule"]["feat"] in ("trend15", "trend30", "trend60")
+    R = {"flowlab": {"confirm": res, "confirmAdmitted": "x"}}; sk = FL.confirm_skip(R, [c["coin"] for c in calls[:400]], [c["t"] for c in calls[:400]], "long", frames=fr)
+    z = np.array([FL._confirm_val(fr[c["coin"]], res["rule"]["col"], c["t"]) for c in calls[:400]])
+    assert (sk == (np.isfinite(z) & (z <= -res["rule"]["thr"]))).all() and sk.any()
+
+def test_bridge_exam_fails_on_noise_and_a_failed_exam_never_skips():
+    kl = market(days=45, edge=0.0, seed=6); calls, fr = _calls(kl, edge=0.0, seed=6)
+    res = FL.confirm_exam(calls, fr, {"kl": {"ready": True}})
+    assert not res["passed"]
+    assert not FL.confirm_skip({"flowlab": {"confirm": res}}, ["BTC"], [T0 + 10 * DAY], "long", frames=fr).any()
+    assert not FL.confirm_skip({}, ["BTC"], [T0], "short").any()
+
+def test_bridge_waits_for_enough_calls():
+    assert "waiting" in FL.confirm_exam([], {}, {})["verdict"]
+
+def test_contestant_races_only_while_its_exam_is_passed():
+    from rm import challengers as CH
+    R = {"flowlab": {"confirm": {"passed": False, "verdict": "not proven: x"}}}
+    CH.sync(R, None, log=lambda *a: None)
+    assert "flow-confirm" not in R["chal"] and "waiting for the flow lab's exam" in R["chalRejected"]["flow-confirm"]
+    R["flowlab"]["confirmAdmitted"] = "2026-12-10 15:00"; CH.sync(R, None, log=lambda *a: None)
+    assert R["chal"]["flow-confirm"]["change"] == {"flowconfirm": True} and R["chal"]["flow-confirm"]["kind"] == "policy"
+    cfg = CH.cfg_of(R, "flow-confirm"); champ = CH.cfg_of(R, "champion")
+    assert cfg == {**champ, "flowconfirm": True}                              # exactly the main Arbiter (upgrades included) plus the filter
+    born = R["chal"]["flow-confirm"]["born"]; CH.sync(R, None, log=lambda *a: None)
+    assert R["chal"]["flow-confirm"]["born"] == born                          # once admitted it stays: the race decides, the exam does not flip it
+
+def test_real_grading_filters_only_the_contestant_and_a_lab_failure_only_stops_it(monkeypatch):
+    import types
+    from rm import referee as RF, challengers as CH
+    monkeypatch.setattr(RF, "stop_pct", lambda d: np.full(len(np.atleast_1d(d)), 0.04))
+    n = 4; rows = np.arange(n); hrs = T0 + 10 * DAY + rows * 3600
+    J = types.SimpleNamespace(t=hrs, dvol=np.full(n, 0.02), coin=np.array(["BTC", "ETH", "BTC", "PEPE"]))
+    fams = {f"f{k}": np.full(n, 0.70) for k in range(4)}
+    S = {"short": {"prob": np.full(n, 0.95), "fams": fams, "unfamiliar": np.zeros(n, bool)}}
+    B = {"sides": {"short": {"margin": 0.12, "base": 0.62, "order": [], "live": True}}}
+    fr = {"BTC": pd.DataFrame({"z3": [3.0, -3.0]}, index=[hrs[0] - STEP, hrs[2] - STEP]),      # BTC rising hard at call 0 (against a short), falling at call 2
+          "ETH": pd.DataFrame({"z3": [0.1]}, index=[hrs[1] - STEP])}
+    monkeypatch.setattr(FL, "_live_frames", lambda col: fr)
+    R = {"flowlab": {"confirm": {"passed": True, "rule": {"feat": "trend15", "col": "z3", "thr": 1.0}}, "confirmAdmitted": "x"}}
+    champ = RF._cands(J, B, R, None, CH.cfg_of(R, "champion"), rows, S, {})["short"]["grade"]
+    me = RF._cands(J, B, R, None, CH.cfg_of({"chal": {"flow-confirm": {"change": {"flowconfirm": True}}}}, "flow-confirm"), rows, S, {})["short"]["grade"]
+    assert all(g is not None for g in champ)                                  # the main Arbiter is untouched
+    assert me[0] is None and list(me[1:]) == list(champ[1:])                  # only the call the flow points against is skipped; no reading (PEPE) = kept
+    def boom(col): raise OSError("disk")
+    monkeypatch.setattr(FL, "_live_frames", boom)                            # a lab failure skips nothing: the contestant equals the Arbiter
+    assert list(RF._cands(J, B, R, None, CH.cfg_of({"chal": {"flow-confirm": {"change": {"flowconfirm": True}}}}, "flow-confirm"), rows, S, {})["short"]["grade"]) == list(champ)
+    assert all(g is not None for g in RF._cands(J, B, R, None, CH.cfg_of(R, "champion"), rows, S, {})["short"]["grade"])
+
+
+def test_exam_uses_only_calls_the_arbiter_could_take(monkeypatch):
+    from rm import archive
+    monkeypatch.setattr(archive, "read", lambda name: [])
+    led = [{"t": T0, "coin": "BTC", "side": "long", "y": 1, "ret": 0.02, "prob": 0.70, "need": 0.75, "unf": False},      # within 10 points of the bar: in
+           {"t": T0, "coin": "BTC", "side": "short", "y": 0, "ret": -0.04, "prob": 0.40, "need": 0.75, "unf": False},    # far below: out
+           {"t": T0, "coin": "BTC", "side": "long", "y": 1, "ret": 0.02, "prob": 0.90, "need": 0.75, "unf": True},       # unfamiliar: out
+           {"t": T0, "coin": "PEPE", "side": "long", "y": 1, "ret": 0.02, "prob": 0.90, "need": 0.75, "unf": False},     # not a lab coin: out
+           {"t": T0, "coin": "ETH", "side": "long", "y": 1, "ret": float("nan"), "prob": 0.90, "need": 0.75},            # broken result: out
+           {"t": T0, "coin": "ETH", "side": "long", "y": None, "ret": None, "prob": 0.90, "need": 0.75}]                 # not scored yet: out
+    assert [x["side"] for x in FL.scored_calls({"ledger": led})] == ["long"] and len(FL.scored_calls({"ledger": led})) == 1
+
+def test_calls_without_any_reading_do_not_set_the_split():
+    f = pd.DataFrame({"z3": [2.0]}, index=[T0 + 50 * DAY - STEP])
+    calls = [{"t": T0 + d * DAY, "coin": "BTC", "side": "long", "ret": 0.01} for d in range(60)]
+    rows = FL.confirm_rows(calls, {"BTC": FL._with_derived(f)}, ["trend15"])
+    assert [r[0] for r in rows] == [T0 + 50 * DAY]
+
+def test_gain_counts_a_day_once_with_both_sides_and_is_minus_the_skipped_returns():
+    rows = [(T0 + 3600, "long", -0.03, {"trend15": -2.0}), (T0 + 3600, "short", 0.03, {"trend15": 2.0}), (T0 + 7200, "long", 0.01, {"trend15": 0.0}),
+            (T0 + DAY, "short", 0.02, {"trend15": -2.0})]
+    g, kept, sk = FL._gain_days(rows, "trend15", 1.0)
+    assert g == [(T0, 0.03), (T0 + DAY, -0.02)] and kept == 2 and sk == 2
+
+def test_each_look_tightens_the_bar_and_a_pass_is_final(monkeypatch):
+    monkeypatch.setattr(FL, "scored_calls", lambda R: calls)
+    kl = market(days=45, edge=0.0, seed=4); calls, fr = _calls(kl, edge=0.02, seed=4)
+    R = {"flowlab": {"ready": {"kl": {"ready": True}}}}
+    r1 = FL.run_confirm(R, log=lambda *a: None, now=T0, frames=fr)
+    assert r1["looks"] == 1 and r1["alpha"] == 0.05 and r1["passed"] and FL.admitted(R)
+    assert FL.run_confirm(R, log=lambda *a: None, now=T0, frames=fr) is R["flowlab"]["confirm"] and R["flowlab"]["confirmLooks"] == 1
+    R2 = {"flowlab": {"ready": {"kl": {"ready": True}}, "confirmLooks": 9}}
+    assert FL.run_confirm(R2, log=lambda *a: None, now=T0, frames=fr)["alpha"] == 0.005
+    monkeypatch.setattr(FL, "scored_calls", lambda R: [])
+    R3 = {"flowlab": {}}; FL.run_confirm(R3, log=lambda *a: None, now=T0, frames={}); assert R3["flowlab"]["confirmLooks"] == 0    # waiting: no look used
+
+def test_the_race_can_promote_a_filter_that_earns_more_with_fewer_trades(monkeypatch):
+    from rm import challengers as CH, archive, integrity as IG
+    monkeypatch.setattr(archive, "read", lambda name: [])
+    monkeypatch.setattr(IG, "seq_decision", lambda nb, t, days, racing: ("promote", "crossed") if t > 0 else ("futility", "behind"))
+    monkeypatch.setattr(IG, "audit", lambda *a, **k: None)
+    def led(filter_good):
+        out = []
+        for k in range(60):                                                   # 60 separate 6-hour windows over 15 days
+            t = T0 + k * 6 * 3600; bad = k % 3 == 0; r = -0.04 if bad else 0.02
+            skip = bad if filter_good else not bad                             # a good filter skips the losers, a bad one the winners
+            out.append({"t": t, "coin": "BTC", "side": "short", "y": int(r > 0), "ret": r,
+                        "cp": {"champion": {"p": 0.7, "g": "A"}, "flow-confirm": {"p": 0.7, "g": None if skip else "A"}}})
+        return out
+    for good in (True, False):
+        R = {"ledger": led(good), "chal": {"flow-confirm": {"kind": "policy", "born": "2026-01-01 00:00", "change": {"flowconfirm": True}}}, "acct": {}}
+        res = CH.evaluate(R, log=lambda *a: None)["flow-confirm"]
+        assert res["me"]["aPerDay"] < res["champion"]["aPerDay"]             # fewer trades by design
+        assert bool(res["better"]) == good, res                              # promoted only when it earns more per day

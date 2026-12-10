@@ -24,7 +24,9 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 ## The owner's standing rules (never break)
 - Free only: no paid data or hosting until Volvox makes money ("then I pay any amount"). Storage stays inside free tiers (GitHub, AWS).
 - No Telegram alerts at all.
-- **No islands**: every pipeline must feed the Arbiter or be visibly on its way to graduating into it.
+- **No islands** (owner, repeated Dec 10: "from now on do not create anything without thinking of the pipeline of connecting it to the
+  arbiter...otherwise whats the point"): every new build is designed WITH its path into the Arbiter (normally: exam -> contestant in
+  the race -> promotion test -> owner's Approve). No path = don't build it. State the path when proposing anything.
 - Nothing changes live trading by itself: promotions queue under "Needs you" with Approve / Decline (GitHub issue -> `owner_decision.yml` -> `rm/approvals.json`).
 - Changes to live-trading code get an independent review first (Opus as the tier-3 substitute; log in `docs_audit/ESCALATIONS.md`). See `docs_audit/ORCHESTRATION.md`.
 - "Build them, make no mistake"; don't waste time on unpromising ideas (retire them, keep records).
@@ -171,8 +173,19 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   realcopy) on 1-minute prices; retires itself after 40 trades with a negative mean. Never touches the real account or the Arbiter.
   Build board shows a "Flow lab" panel. First real verdict (local run on 119 days): ignition NOT proven (123 unseen trades, -0.185%
   each after costs), the same as the Dec 10 trend study. Book/liquidation/premium families test themselves once the server data back-fills.
-  GAP (owner asked, Dec 10): NOTHING connects the lab to the Arbiter yet. A passed rule only paper-trades in R["flowlab"]. Bridge proposed:
-  flow as a confirmation filter on the Arbiter's scored calls (ledger), then a contestant in the normal race. Awaiting the owner's go.
+  BRIDGE TO THE ARBITER (built Dec 10 after the owner caught the gap; independent review same day, all findings fixed):
+  flowlab.confirm_exam on the Arbiter's NEAR-THE-BAR calls (scored, familiar, prob >= need - 10 pts, lab coins; archive + ledger).
+  Reading = the 5-min bar that closed at the call's hour t, signed (+ agrees); rule "skip when <= -thr"; readings trend15/30/60, flow30,
+  book, premium (last two once ready); rows with no reading dropped before the split. Chosen on the older 2/3 of days; 2-day gap; judged
+  on the rest. Evidence per DAY (both sides together) = minus the sum of the skipped calls' returns (the race's own measure); day bootstrap
+  at alpha 0.05/looks (each exam = one look). Pass -> R["flowlab"]["confirmAdmitted"] (sticky: from then on the race decides, its futility
+  rule removes it like any contestant) -> challengers.sync admits "flow-confirm" = cfg_of champion WITH upgrades + flowconfirm.
+  referee._cands applies flowlab.confirm_skip LAST; a lab error skips nothing. challengers.FILTERS: a filter is promotable when its
+  profit per day beats the champion's (not trades per day). IF EVER PROMOTED: Blitz (shorts._entry_cfg) and the real copy follow the
+  champion's settings, so they would inherit the filter: the approval card must say so.
+  Real exam now (local): NOT proven: 332 near-the-bar calls in 21 days, only 9 skipped on the unseen days (and those mostly won).
+  (A first version "passed" on all 2,688 scanned candidates with mirrored long/short counted twice: the review caught it.)
+  BOTTLENECK: only 12 coins (the Arbiter scans ~70). Next step: hourly readings for every scanned coin (light store), ~6x the evidence.
 
 ## Open items (in priority order)
 1. **After-shock study**: built (step 3 above); it re-grades every hour. Nothing to do until a situation is proven and earns a

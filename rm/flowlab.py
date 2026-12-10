@@ -281,6 +281,8 @@ def maybe_test(R, log=print, now=None, time_left=1e9):
     t0 = time.time(); fr = load_frames(); res = run_battery(fr, list(BATTERY), ready, log)
     L["tests"] = res; L["testedAt"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime(now)); L["testedT"] = now; L["wasReady"] = {k: v.get("ready") for k, v in ready.items()}
     L["testSecs"] = round(time.time() - t0, 1)
+    try: run_confirm(R, log, now, frames={c: _with_derived(f) for c, f in fr.items()})
+    except Exception as e: log(f"flow lab bridge exam failed: {str(e)[:160]}")
     for fam, v in res.items():
         if v.get("passed") and fam not in (L.get("rules") or {}):
             L.setdefault("rules", {})[fam] = {"family": fam, "params": v["params"], "exit": v["exit"], "passedAt": L["testedAt"], "test": v["test"], "what": BATTERY[fam]["what"],
@@ -370,3 +372,126 @@ def trade(R, log=print, now=None, fetch=None):
             rule["retired"] = f"{time.strftime('%Y-%m-%d', time.gmtime(now))}: {len(cl)} live trades, average {np.mean([c['pct'] for c in cl]):+.3f}% after costs"
             out.append({"rule": fam, "retired": rule["retired"]})
     return out
+
+# ── 5. THE BRIDGE TO THE ARBITER (owner, Dec 10: "do not create anything without thinking of the pipeline of connecting it to the
+#    Arbiter") ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+# A flow reading as a CONFIRMATION of the Arbiter's own calls: skip a call when the short-term flow points clearly against it.
+# A filter only removes trades, so it adds no trading costs. Path: (a) EXAM on every scored call the Arbiter made on these coins
+# (archive + ledger), the reading taken from the 5-minute bars that had CLOSED by the call's hour (the call is priced at that hour's
+# open; nothing later is used), judged WITHIN the same side and day (the day itself decides most of the outcome, Dec 10 study), setting
+# chosen on the older two thirds of the days, judged once on the newest third; (b) a pass admits the contestant "flow-confirm" to the
+# normal race (rm/challengers.py): the Arbiter's grades with those calls removed, scored on the same live calls; (c) the race's own
+# promotion test (and the owner's Approve) decides whether it becomes the Arbiter. A later exam that fails takes it out of the race.
+# Each candidate reading, signed so that + means "agrees with the call" (long: up / buying; short: down / selling):
+CONFIRM = {
+    "trend15": ("z3", (0.5, 1.0, 2.0), "the last 15 minutes' move (in normal moves)"),
+    "trend30": ("z6", (0.5, 1.0, 2.0), "the last 30 minutes' move"),
+    "trend60": ("z12", (0.5, 1.0, 2.0), "the last hour's move"),
+    "flow30": ("flc6", (0.02, 0.05, 0.10), "aggressive buying vs selling over 30 minutes"),
+    "book": ("imbz", (1.0, 2.0), "order-book tilt (vs its normal)"),
+    "premium": ("premn", (1.0, 2.0), "futures premium (vs its normal; a stretched premium counts against the stretched side)"),
+}
+CONFIRM_NEEDS = {"book": "book", "premium": "prem"}
+CONFIRM_MIN = {"calls": 300, "kept": 40, "skipped": 20, "maxSkip": 0.6}
+EMBARGO_DAYS = 2                       # a call's result takes up to 48 h: the first 2 days after the cut are left out of the unseen part
+
+def _confirm_val(f, col, t):
+    """the reading for a call priced at the open of hour t: the bar that closed at t (it started at t - 5 min)"""
+    if f is None or not len(f) or col not in f: return np.nan
+    try: return float(f.at[int(t) - STEP, col])
+    except KeyError: return np.nan
+
+def _with_derived(f):
+    if f is None or not len(f): return f
+    if "fl6" in f: f["flc6"] = f["fl6"] - 0.5
+    if "premz" in f: f["premn"] = -f["premz"]                # a high premium (crowded longs) counts AGAINST longs, for shorts
+    return f
+
+def scored_calls(R):
+    """the calls the Arbiter could take (review, Dec 10): scored, on the lab's coins, familiar, and within 10 points of its bar (the same
+    evidence set rm/referee.adapt uses). Not every scanned candidate: most of those are never near a trade."""
+    from . import archive
+    return [x for x in archive.read("ledger") + (R.get("ledger") or []) if x.get("y") is not None and x.get("coin") in COINS and not x.get("unf")
+            and x.get("ret") is not None and np.isfinite(float(x["ret"])) and float(x.get("prob", 0)) >= float(x.get("need", 1)) - 0.10]
+
+def confirm_rows(calls, frames, feats=None):
+    """[(t, side, ret, {feature: signed reading})]; a call with no reading for any tested feature is dropped (it would only fill days)"""
+    feats = feats or list(CONFIRM); out = []
+    for x in calls:
+        f = frames.get(x["coin"]); r = x.get("ret")
+        if f is None or r is None or not np.isfinite(float(r)): continue
+        s = 1 if x["side"] == "long" else -1
+        v = {k: s * _confirm_val(f, CONFIRM[k][0], x["t"]) for k in feats}
+        if any(np.isfinite(a) for a in v.values()): out.append((int(x["t"]), x["side"], float(r), v))
+    return out
+
+def _gain_days(rows, feat, thr):
+    """per DAY (both sides together: a coin-hour's long and short are mirror images): what not taking the skipped calls changes,
+    = minus the sum of their returns (the race's own measure: the profit of the calls taken). And counts."""
+    D = {}; kept = skipped = 0
+    for t, side, r, v in rows:
+        x = v.get(feat); skip = x is not None and np.isfinite(x) and x <= -thr
+        D[t // DAY] = D.get(t // DAY, 0.0) - (r if skip else 0.0); skipped += skip; kept += not skip
+    return sorted((d * DAY, g) for d, g in D.items()), kept, skipped
+
+def confirm_exam(calls, frames, ready, log=print, looks=1):
+    feats = [k for k in CONFIRM if not CONFIRM_NEEDS.get(k) or (ready.get(CONFIRM_NEEDS[k]) or {}).get("ready")]
+    rows = confirm_rows(calls, frames, feats)
+    if len(rows) < CONFIRM_MIN["calls"]: return {"passed": False, "verdict": f"waiting: {len(rows)} of the Arbiter's near-the-bar calls have a reading (needs {CONFIRM_MIN['calls']})", "calls": len(rows)}
+    days = sorted({t // DAY for t, *_ in rows}); cut = days[len(days) * 2 // 3] * DAY; t_te = cut + EMBARGO_DAYS * DAY
+    tr = [x for x in rows if x[0] < cut]; te = [x for x in rows if x[0] >= t_te]; best = None
+    alpha = 0.05 / max(1, looks)                                             # every exam is one more look: the bar tightens with each
+    for k in feats:
+        for thr in CONFIRM[k][1]:
+            g, kept, sk = _gain_days(tr, k, thr)
+            if sk < 10 or sk > CONFIRM_MIN["maxSkip"] * (kept + sk): continue
+            v = np.array([x for _, x in g]); sc = float(v.mean() / (v.std(ddof=1) / np.sqrt(len(v)))) if len(v) > 5 and v.std(ddof=1) > 0 else 0.0
+            if best is None or sc > best[0]: best = (sc, k, thr, kept, sk, float(v.mean()))
+    base = {"calls": len(rows), "trainDays": sum(1 for d in days if d * DAY < cut), "testDays": sum(1 for d in days if d * DAY >= t_te), "tested": feats, "looks": looks, "alpha": round(alpha, 4)}
+    if best is None: return {**base, "passed": False, "verdict": "no reading skipped a sensible share of calls on the older days"}
+    _, k, thr, kn, skn, m = best
+    g, kept, sk = _gain_days(te, k, thr); v = np.array([x for _, x in g]); share = sk / max(1, kept + sk)
+    rng = np.random.default_rng(0); bs = [v[rng.integers(0, len(v), len(v))].mean() for _ in range(4000)] if len(v) >= 3 else [-1]
+    low = float(np.quantile(bs, alpha)); edges = np.linspace(t_te, (days[-1] + 1) * DAY, 4)
+    sl = [float(np.mean([x for t, x in g if a <= t < b])) if any(a <= t < b for t, _ in g) else -1.0 for a, b in zip(edges[:-1], edges[1:])]
+    mean = float(v.mean()) if len(v) else -1.0
+    ok = kept >= CONFIRM_MIN["kept"] and sk >= CONFIRM_MIN["skipped"] and share <= CONFIRM_MIN["maxSkip"] and mean > 0 and low > 0 and all(s_ > 0 for s_ in sl)
+    why = ("PASSED: the contestant 'flow-confirm' joins the race" if ok else "not proven: " + (
+        "too few calls on the unseen days" if kept < CONFIRM_MIN["kept"] or sk < CONFIRM_MIN["skipped"] else "skips too many calls" if share > CONFIRM_MIN["maxSkip"] else
+        "the skipped calls did not lose money on the unseen days" if mean <= 0 else "could be luck (the day-bootstrap lower bound is below zero)" if low <= 0 else "did not help in every part of the unseen period"))
+    return {**base, "passed": bool(ok), "rule": {"feat": k, "col": CONFIRM[k][0], "thr": thr, "what": CONFIRM[k][2]},
+            "train": {"kept": kn, "skipped": skn, "gainPctPerDay": round(m * 100, 3)},
+            "test": {"kept": kept, "skipped": sk, "gainPctPerDay": round(mean * 100, 3), "lowPct": round(low * 100, 3), "slices": [round(s_ * 100, 3) for s_ in sl]}, "verdict": why}
+
+def admitted(R):
+    return bool((R.get("flowlab") or {}).get("confirmAdmitted"))
+
+def run_confirm(R, log=print, now=None, frames=None):
+    """exam until it passes once; from then on the RACE decides (its futility rule removes it, like every contestant), so the exam does not
+    flip it in and out (that would lose its record) nor get unlimited tries (each look tightens the bar)"""
+    now = int(now or time.time()); L = R.setdefault("flowlab", {})
+    if admitted(R): log("flow lab -> Arbiter bridge: flow-confirm is in the race; the race decides"); return L.get("confirm")
+    L["confirmLooks"] = int(L.get("confirmLooks") or 0) + 1
+    res = confirm_exam(scored_calls(R), frames if frames is not None else {c: _with_derived(f) for c, f in load_frames().items()}, L.get("ready") or {}, log, looks=L["confirmLooks"])
+    res["at"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime(now)); L["confirm"] = res
+    if res["passed"]: L["confirmAdmitted"] = res["at"]
+    if "waiting" in res["verdict"]: L["confirmLooks"] -= 1                    # not enough calls yet: no look was taken
+    log(f"flow lab -> Arbiter bridge: {res['verdict']}")
+    return res
+
+# live use by the contestant (rm/referee.py _cands): one load per run, only the rule's column, the same reading the exam used
+_LIVE = {"key": None, "col": None, "frames": {}}
+def _live_frames(col):
+    key = tuple(os.path.getmtime(KEEP(f"rec5m_{k}.parquet")) if os.path.exists(KEEP(f"rec5m_{k}.parquet")) else 0 for k in ("kl", "book", "liq", "prem"))
+    if (key, col) != (_LIVE["key"], _LIVE["col"]):
+        _LIVE.update(key=key, col=col, frames={})                           # a failed load is not retried within the run (same files)
+        _LIVE["frames"] = {c: f[[col]] for c, f in ((c, _with_derived(f)) for c, f in load_frames().items()) if col in f}
+    return _LIVE["frames"]
+
+def confirm_skip(R, coins, ts, side, frames=None):
+    """True where the rule says: skip this call (the flow points clearly against it). No rule, or no reading: never skip."""
+    c_ = (R.get("flowlab") or {}).get("confirm") or {}; rule = c_.get("rule"); n = len(coins)
+    if not rule or not admitted(R): return np.zeros(n, bool)
+    fr = frames if frames is not None else _live_frames(rule["col"]); s = 1 if side == "long" else -1
+    v = np.array([s * _confirm_val(fr.get(str(c)), rule["col"], int(t)) for c, t in zip(coins, ts)])
+    return np.isfinite(v) & (v <= -rule["thr"])

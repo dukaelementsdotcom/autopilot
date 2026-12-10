@@ -476,6 +476,11 @@ def _cands(J, B, R, Hd, cfg, rows, S, REG):
             rel = np.where(~unf & (prob >= bb) & (sup >= 2) & (ag <= 1), "B", None)
             g = np.where(np.array([x is None for x in g]), rel, g)
         if v2 is not None: g = np.where(v2["blocked"], None, g)     # side-first: a side switched off (live record / market state) gives no calls
+        if cfg.get("flowconfirm"):                                 # owner, Dec 10: the flow lab's bridge; skip calls the short-term flow points clearly against (rm/flowlab.py); LAST, so nothing re-adds them
+            try:
+                from . import flowlab
+                g = np.where(flowlab.confirm_skip(R, J.coin[rows], J.t[rows], name), None, g)
+            except Exception: pass                                 # a lab failure skips nothing (the calls stand as the Arbiter graded them)
         out[name] = {"prob": prob, "pt": ptarget, "T": T, "Hz": Hz, "ev": ev, "grade": g, "stop": stp, "be": be}
     return out
 
@@ -1327,7 +1332,7 @@ def _ledger_add(J, B, R, rows, S, REG=None, Hd=None, V=None):
     if not len(pos_new): return
     sub = rows[pos_new]; Ssub = {n: {"prob": np.asarray(v["prob"])[pos_new], "fams": {f: np.asarray(x)[pos_new] for f, x in v["fams"].items()},
                                      "unfamiliar": np.asarray(v["unfamiliar"])[pos_new]} for n, v in S.items()}
-    cfgs = {"champion": CH.cfg_of(R, "champion")}; cfgs.update({n: CH.cfg_of(R, n) for n, c in (R.get("chal") or {}).items() if c.get("kind") == "odds" or any(k in c.get("change", {}) for k in ("odds", "shape", "doubt", "cointrust", "rules", "lowbar", "curious", "curiousSide", "statebar", "gate", "bestofday"))})
+    cfgs = {"champion": CH.cfg_of(R, "champion")}; cfgs.update({n: CH.cfg_of(R, n) for n, c in (R.get("chal") or {}).items() if c.get("kind") == "odds" or any(k in c.get("change", {}) for k in ("odds", "shape", "doubt", "cointrust", "rules", "lowbar", "curious", "curiousSide", "statebar", "gate", "bestofday", "flowconfirm"))})
     K = {n: _cands(J, B, R, Hd, c, sub, Ssub, REG or {}) for n, c in cfgs.items()}
     for k in range(len(sub)):
         i = int(sub[k]); stp = float(stop_pct(J.dvol[i])); be = breakeven(stp)

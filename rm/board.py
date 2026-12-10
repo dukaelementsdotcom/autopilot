@@ -115,7 +115,8 @@ def _lab(R):
         A = r.get("acct") or {}; cl = A.get("closed") or []
         rules.append({"family": fam, "what": r.get("what"), "passedAt": r.get("passedAt"), "retired": r.get("retired"), "equity": A.get("cash"), "start": A.get("start"),
                       "trades": len(cl), "won": sum(1 for c in cl if (c.get("pct") or 0) > 0), "open": sorted((A.get("open") or {}).keys())})
-    return {"ready": L.get("ready"), "collected": (L.get("collected") or {}).get("at"), "testedAt": L.get("testedAt"), "tests": L.get("tests"), "rules": rules}
+    return {"ready": L.get("ready"), "collected": (L.get("collected") or {}).get("at"), "testedAt": L.get("testedAt"), "tests": L.get("tests"), "rules": rules,
+            "bridge": L.get("confirm"), "racing": "flow-confirm" in (R.get("chal") or {}), "why": (R.get("chalRejected") or {}).get("flow-confirm")}
 
 
 def build(mem, root=".", now=None):

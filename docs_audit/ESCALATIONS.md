@@ -116,3 +116,14 @@
   wrong-time ones (alarm on the dashboard), treats firing/fired as handled. Tests: 55 copier, 94 server checks, 212 total.
 - Still open (owner): HTTPS on the server (the relay key travels in plain HTTP); the hourly and 5-minute runs can overlap (pre-existing);
   putting the Binance secret on the server is the owner's decision (server compromise = full trading access).
+
+## 2026-12-10: flow lab -> Arbiter bridge (flow-confirm contestant)
+- Why: change to rm/referee.py grading (_cands) and the race (rm/challengers.py); owner: "make no mistakes".
+- Reviewer: independent (Opus substitute); got code, diff, tests and questions, not the author's conclusion.
+- Found: no look-ahead; champion/Active/Blitz/real untouched today. But: (1) exam ran on all scanned candidates, not the Arbiter's
+  takeable calls; (2) contestant could never be promoted (filter always has fewer A calls; also lacked the champion's upgrades);
+  (3) mirrored long/short blocks overstated the bootstrap; (4) rows without readings would empty the training part as the ledger grows;
+  (5) after a promotion a lab error would have blocked all champion/Blitz entries; (6) repeated weekly exams uncorrected; (7) leaving the
+  race lost its record; plus metric mismatch, no gap at the cut, NaN returns, memory use, a no-op test assertion.
+- Changed the change: yes, all fixed (see HANDOVER "BRIDGE TO THE ARBITER"). With the fixes the real exam no longer passes (it had
+  passed only because of (1) and (3)).

@@ -50,6 +50,7 @@ def registry(B=None):
                                 "donchian-long": "20-hour breakout long (owner, Dec 10): the first hourly close above the 20-hour high, only with the coin and Bitcoin trending up; stop under the 10-hour low, target 2x the risk, 48 h max"}[k_], "policy")
     reg["tide"] = ({"tide": True}, "Market-type reader 'tide': shorts only while the market is falling and longs only while it is rising, read from a weekly view (Bitcoin's averages, breadth, stocks, the dollar) AND a daily view (Bitcoin today, how many coins are up, buying vs selling, the Coinbase premium) that must agree for 12 hours; otherwise it stands aside", "policy")
     reg["tide-mix"] = ({"tide": "mix"}, "Market-type mix (past-years test Nov 17, 7 periods): shorts whenever the weekly view is not rising (+3.4%/month, 6 of 7 periods positive) and longs only when the weekly AND daily views both say rising (+1.0%/month, 5 of 7 positive: the first long rule positive in most periods)", "policy")
+    reg["flow-confirm"] = ({"flowconfirm": True}, "Flow confirmation (flow lab, owner Dec 10): the Arbiter's own calls, minus those the short-term flow points clearly against (the reading and its threshold come from the lab's exam on the Arbiter's past calls; only on the lab's 12 liquid coins)", "policy")
     reg["gate"] = ({"gate": True}, "Trend gate: no shorts while the Compass trend reader says the market is rising. Over 7 past periods: +3.4% a month on average vs +2.0% without it, and the worst period improved from -11.9% to -2.0% a month", "policy")
     reg["trend2"] = ({"trend": "v2"}, "Compass trend reader: market direction from many views that must agree (Bitcoin's 20/50/200-day trends, breadth across coins, stocks, the dollar), five states incl. sideways, smoothed so noise cannot flip it", "policy")
     reg["pairs"] = ({"spec": "pairs"}, "Pair trades: long the coin it likes most, short the one it dislikes most, among coins that move together (the market's swings cancel; tight stop even in wild markets)", "policy")
@@ -99,6 +100,7 @@ def registry(B=None):
 
 WITNESSES = {}          # filled by witnesses.py (new evidence trained as an extra family)
 
+FILTERS = ("flow-confirm",)           # contestants that only REMOVE the main Arbiter's calls (review, Dec 10): judged on profit per day, not on trades per day
 UPGRADES = {"relaxedBar": True}     # owner, Nov 30: the cautious Arbiter upgraded to the relaxed grade bar (prob above break-even, 2+ families for, at most 1 against; graded B). Champion only.
 PARKED = {"blitz-decay": "removed Dec 2 (owner): its time-decay exit was not what the owner asked for; the record is kept",
           "curious": "same trades as the champion family (identical account, equity 514.73)",
@@ -157,6 +159,7 @@ def cfg_of(R, name):
     if name == "champion": return {**base, **UPGRADES}
     if name == "previous": return {**dict((R.get("champ") or {}).get("prev") or CHAMP), **UPGRADES}      # owner, Dec 8 (review): the old Arbiter exactly
     ch = (R.get("chal") or {}).get(name, {}).get("change") or (registry().get(name, ({},))[0])
+    if name == "flow-confirm": return {**base, **UPGRADES, **ch}    # review Dec 10: exactly the main Arbiter (with its upgrades) minus the skipped calls
     if name == "active":                                      # owner, Dec 9: the Active Arbiter itself is changed to v2 (referee.V2_NOTE)
         from .referee import V2_CFG; return {**base, **ch, **V2_CFG}
     return {**base, **ch}
@@ -183,6 +186,8 @@ def sync(R, B, log=print, Hd=None):
     if not sb: rej["statebar"] = "waiting for its plan and exam"
     elif not sb.get("plan") or not sb.get("exam") or (sb["exam"]["monthly"] <= ((sb.get("todayExam") or {}).get("monthly") or 0)):
         rej["statebar"] = f"failed its final exam: {(sb.get('exam') or {}).get('monthly')}%/month vs today's {(sb.get('todayExam') or {}).get('monthly')}%/month"
+    fc = (R.get("flowlab") or {}).get("confirm") or {}             # the flow lab's bridge: races only while its exam on the Arbiter's past calls is passed
+    if not (R.get("flowlab") or {}).get("confirmAdmitted"): rej["flow-confirm"] = "waiting for the flow lab's exam: " + (fc.get("verdict") or "not run yet")
     gr = R.get("guardRule") or {}
     if not any((gr.get(n) or {}).get("x") for n in ("long", "short")): rej["shock"] = "shock memory found no exit rule that beats holding" if gr else "waiting for the shock memory"
     now_ = time.time()
@@ -456,7 +461,8 @@ def evaluate(R, log=print):
         # a second pre-set boundary gives up on contestants that are clearly not better. Counted in separate market moves only.
         from . import integrity as IG
         decision, state = IG.seq_decision(nb, tstat, days, racing)
-        if pol: side_ok = s["aPerDay"] >= c["aPerDay"] and s["cal"] <= max(c["cal"], 0.03) + 0.02
+        if n in FILTERS: side_ok = s["profitPerDay"] > c["profitPerDay"] and s["cal"] <= max(c["cal"], 0.03) + 0.02   # a filter takes fewer trades by design: it must earn more per day
+        elif pol: side_ok = s["aPerDay"] >= c["aPerDay"] and s["cal"] <= max(c["cal"], 0.03) + 0.02
         else: side_ok = s["aPerDay"] >= c["aPerDay"] and s["cal"] <= c["cal"] + 0.01 and s["profitPerDay"] >= c["profitPerDay"]
         better = decision == "promote" and side_ok
         if decision == "promote" and not side_ok: state = "lead proven, but it finds fewer Grade A trades or its odds are less honest"
