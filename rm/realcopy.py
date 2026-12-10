@@ -95,7 +95,7 @@ def check_timers(X, srv):
     for p in X["pos"].values():
         cid = p.get("cid"); t = there.get(cid)
         if t and int(t.get("at") or 0) != int(p.get("tEnd") or 0) * 1000:          # a timer for another time: never ours to keep
-            timer({"cancel": cid}); t = None; out.append({"timerWrongTime": cid, "alarm": True}); X["alarm"] = f"{time.strftime('%Y-%m-%d %H:%M', time.gmtime())}: a time limit on the server had the wrong time ({cid}); cancelled and set again"
+            timer({"cancel": cid}); t = None; out.append({"timerWrongTime": cid, "alarm": True}); X["alarm"] = f"{time.strftime('%Y-%m-%d %H:%M', time.gmtime())}: a time limit on the server had the wrong time ({cid}); cancelled and set again"; X["alarmAt"] = int(time.time())
         ok = bool(srv.get("armed") and (t or cid in busy))               # firing or already fired counts as handled (no double close)
         if p.get("timer") is not None or ok: p.setdefault("timer", {})["armed"] = ok
     return out
@@ -326,6 +326,7 @@ def run(R, log=print, now=None):
         X["error"] = "the account is in Multi-Assets mode: switch Binance Futures to Single-Asset mode (Settings > Asset mode)"; X["at"] = stamp
         return {"actions": [], "changed": before != (X.get("error"), X.get("paused"))}
     B = _blitz_open(R); live_ids = {_pid(p) for p in B}
+    if X.get("alarm") and now - int(X.get("alarmAt") or 0) > 86400: X.pop("alarm", None); X.pop("alarmAt", None)     # an alarm is shown for a day
     if X["pos"] or X.get("timersSeen"):                         # the server's own list decides whether a time limit is armed
         srv = timer(); done += check_timers(X, srv); X["timersSeen"] = bool(srv and srv.get("timers"))
 

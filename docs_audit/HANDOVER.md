@@ -116,6 +116,10 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   came back) closed at Blitz's exit with -$0.64. Checked with OKX 1-minute prices: of 10 Blitz exits inside the entry hour, 7 were
   impossible after the real entry (6 phantom targets ~ +$437 paper, 1 phantom stop). Fix = live-trading change (`referee._manage`):
   owner decision pending.
+- **E-mail alarms only for money/trading (Dec 10, owner)**: rm/health.py CRITICAL list (REAL account in control, kill switch, live
+  data, live relay, server guard, fast lane, run time). New check "REAL account in control" (error, alarm, pause, a position without its
+  stop/target on Binance, copy not run for 20 min -> FAIL = e-mail at once; time limit not armed on the server -> WARN). Research data
+  checks stay on the dashboard. The daily e-mails Nov 24 - Dec 10 were all research data checks.
 - **REAL account in sync to the second (Dec 10, owner's top priority)**: server timer closes the session time limit at the exact
   second (close-only, own-entry check, time bound to the signal hour); Binance's resting orders + the timer decide every Blitz exit;
   the paper takes the real fill/exit; GitHub = fallback. Reviewed twice (ESCALATIONS.md). Needs the owner: `sudo /usr/local/bin/relay-update`

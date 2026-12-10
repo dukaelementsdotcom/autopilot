@@ -7,6 +7,9 @@ import os, json, time, resource, datetime as dt, numpy as np, pandas as pd
 from . import config as C
 
 H = 3600
+CRITICAL = ("REAL account in control", "referee kill switch", "no live-data outages", "live data fresh", "live relay answers", "server guard",
+            "fast lane runs", "run finishes in time")      # owner, Dec 10: only these can send an e-mail (money and trading); everything else is shown on the dashboard
+
 def _utc(t): return dt.datetime.utcfromtimestamp(int(t)).strftime("%Y-%m-%d %H:%M") if t else None
 
 def _freshness(J):
@@ -175,6 +178,20 @@ def write(mem, J, timings, problems, live, t0, log=print):
     except Exception: pass
     chk("referee brain trained and recent", age is not None and age < 9, warn=age is not None and age < 15, detail=f"trained {RM.get('trainedAt')} ({R.get('trainNote')})")
     chk("referee kill switch", not RA.get("paused"), detail=RA.get("paused") or "not triggered")
+    X = R.get("real") or {}                                # owner, Dec 10: the real money is the first thing an alarm is for
+    if X.get("mode"):
+        bad, soft = [], []
+        if X.get("error"): bad.append(f"problem ({X.get('errorAt')}): {X['error']}")
+        if X.get("alarm"): bad.append(f"alarm: {X['alarm']}")
+        if X.get("paused"): bad.append(f"paused: {X['paused']}")
+        for s_, p_ in (X.get("pos") or {}).items():
+            if p_.get("closing"): bad.append(f"{s_}: being closed because its stop could not be placed")
+            elif not p_.get("opening") and not (p_.get("stopRef") and p_.get("tgtRef")): bad.append(f"{s_}: its stop or target is not on Binance")
+            if p_.get("tEnd") and not (p_.get("timer") or {}).get("armed"): soft.append(f"{s_}: time limit closed by GitHub, not to the second ({(p_.get('timer') or {}).get('why') or 'not armed'})")
+        try: age_m = (dt.datetime.utcnow() - dt.datetime.strptime(X.get("at") or "", "%Y-%m-%d %H:%M")).total_seconds() / 60
+        except Exception: age_m = None
+        if age_m is not None and age_m > 20: bad.append(f"the real copy has not run for {age_m:.0f} minutes (it should run every 5)")
+        chk("REAL account in control", not bad and not soft, warn=not bad, detail="; ".join(bad + soft) or f"${X.get('equity')}; {len(X.get('pos') or {})} open, all protected on Binance")
     ai = mem.get("aiStatus") or {}
     last_ok = bool(ai.get("last")) and ai["last"][-1].get("ok")          # one model failing is fine when the fallback model answered
     chk("AI (Groq) answers", not ai or ai.get("ok", True) or last_ok, warn=True, detail=json.dumps(ai)[:200] if ai else "no AI calls recorded this run")
@@ -208,18 +225,22 @@ def write(mem, J, timings, problems, live, t0, log=print):
     hist[0]["alertLevel"] = "FAIL" if any(c["status"] == "FAIL" for c in now_bad) else "WARN" if now_bad else "OK"
     from .overseer import API_CHECKS
     hist[0]["apiBad"] = sorted(c["check"] for c in checks if c["status"] != "OK" and c["check"].startswith(API_CHECKS))
-    try:      # an e-mail only when it matters: health red (FAIL) in 3 runs in a row, the same outside service failing for 6 runs, or the kill switch
-        last = [h.get("alertLevel", "OK") for h in hist[:12]]; why = None
-        if len(last) >= 3 and all(x == "FAIL" for x in last[:3]): why = "health red (FAIL) in the last 3 runs"
+    # owner, Dec 10: e-mails ONLY for what can cost money or stop trading (CRITICAL); research data checks stay on the dashboard
+    hist[0]["critLevel"] = "FAIL" if any(c["status"] == "FAIL" and c["check"].startswith(CRITICAL) for c in now_bad) else "OK"
+    real_bad = next((c for c in checks if c["check"] == "REAL account in control" and c["status"] == "FAIL"), None)
+    try:      # an e-mail: the real account out of control (at once), a trading-critical check red 3 runs in a row, a trading-critical outside service failing for 6 runs, or the kill switch
+        last = [h.get("critLevel", "OK") for h in hist[:12]]; why = None
+        if real_bad: why = "the REAL account needs you: " + real_bad["detail"][:160]
+        elif len(last) >= 3 and all(x == "FAIL" for x in last[:3]): why = "a trading-critical check has been red for 3 runs"
         else:
-            stuck = set(hist[0]["apiBad"])
+            stuck = {a_ for a_ in hist[0]["apiBad"] if a_.startswith(CRITICAL)}
             for h in hist[1:6]: stuck &= set(h.get("apiBad") or [])
-            if len(hist) >= 6 and stuck: why = "an outside service has been failing for 6 runs: " + ", ".join(sorted(stuck))
+            if len(hist) >= 6 and stuck: why = "a trading-critical outside service has been failing for 6 runs: " + ", ".join(sorted(stuck))
         if RA.get("killed") and not mem.get("killAlerted"): why = "the kill switch tripped: " + str(RA["killed"].get("reason")); mem["killAlerted"] = RA["killed"].get("at")
         if not RA.get("killed"): mem.pop("killAlerted", None)
         if why and mem.get("alertedFor") != why + snap["at"][:10]:          # at most one alert per reason per day
             mem["alertedFor"] = why + snap["at"][:10]
-            msg = f"Volvox needs a look: {why}.\n" + "\n".join(f"{c['check']}: {c['status']} - {c['detail']}" for c in checks if c["status"] != "OK")
+            msg = f"Volvox needs a look: {why}.\n" + "\n".join(f"{c['check']}: {c['status']} - {c['detail']}" for c in checks if c["status"] != "OK" and c["check"].startswith(CRITICAL))
             if os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"):
                 import html as _h; from .report import _send; _send("⚠️ " + _h.escape(msg)[:3900], log)    # Telegram instead of a failed-run e-mail
             else: open("alert.txt", "w").write(msg)
