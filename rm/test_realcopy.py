@@ -48,7 +48,7 @@ class FakeBinance:
             if self.one_closeall and p.get("closePosition") and any(o[1].get("closePosition") for o in self.orders if o[0] != "MARKET" and o[0] != "CANCEL"):
                 raise IOError("HTTP 400 /fapi/v1/order: {'code': -4130, 'msg': 'An open stop or take profit order with GTE and closePosition in the direction is existing.'}")
             p = dict(p); p["_id"] = len(self.orders) + 100; self.orders.append((p["type"], p)); return {"orderId": p["_id"]}
-        if path == "/fapi/v1/income": return [{"incomeType": "REALIZED_PNL", "income": self.pnl}, {"incomeType": "COMMISSION", "income": "-0.01"}]
+        if path == "/fapi/v1/income": return [{"incomeType": "REALIZED_PNL", "income": self.pnl, **({"time": self.ptime} if getattr(self, "ptime", None) else {})}, {"incomeType": "COMMISSION", "income": "-0.01"}]
         if path in ("/fapi/v1/allOpenOrders", "/fapi/v1/algoOpenOrders"):
             for o in self.orders:
                 if o[0] in ("STOP_MARKET", "TAKE_PROFIT_MARKET", "LIMIT"): o[1]["_gone"] = True
@@ -58,10 +58,22 @@ class FakeBinance:
 def blitz(t, coin="HBAR", side="SHORT", entry=0.0471, stop=0.0487, target=0.04657):
     return {"chal": {"blitz": {"acct": {"open": [{"coin": coin, "side": side, "t": t, "entry": entry, "stop": stop, "target": target, "lev": 20, "maxHold": 5, "cfg": {"_budget": 0.3}}]}}}}
 
+class FakeTimer:
+    """the own server's /real/timer"""
+    def __init__(self, armed=True): self.armed = armed; self.timers = {}; self.done = {}; self.cancels = []; self.down = False
+    def __call__(self, body=None):
+        if self.down: return None
+        if body is None: return {"armed": self.armed, "timers": list(self.timers.values()), "done": self.done}
+        if body.get("cancel"): self.cancels.append(body["cancel"]); self.timers.pop(body["cancel"], None); return {"ok": True}
+        self.timers[body["cid"]] = dict(body); return {"ok": True, "armed": self.armed}
+    def fire(self, fb, cid, px_ms):
+        t = self.timers.pop(cid); fb.held.pop(t["symbol"], None); self.done[cid] = {"result": "closed", "firedAt": px_ms, "at": t["at"]}
+
 @pytest.fixture
 def env(monkeypatch):
     monkeypatch.setenv("BINANCE_REAL_KEY", "k"); monkeypatch.setenv("BINANCE_REAL_SECRET", "s"); RC._INFO.clear()
     def use(fb): monkeypatch.setattr(RC, "req", fb); return fb
+    monkeypatch.setattr(RC, "timer", FakeTimer(armed=False))         # default: the server holds no Binance key (old behaviour)
     yield use
     RC._INFO.clear()
 
@@ -270,8 +282,9 @@ def test_stop_exit_is_named_and_priced(env):
 
 def test_market_close_shows_a_price_not_None(env):
     t = 1_800_000_000 // H * H; fb = env(FakeBinance(pnl="-0.10")); R = blitz(t)
-    RC.run(R, log=lambda *a: None, now=t + H + 60); RC.run(R, log=lambda *a: None, now=t + 5 * H + 120)
-    c = R["real"]["closed"][-1]; assert "None" not in c["how"] and c["exit"] and c["exit"] > 0.0471      # short lost: exit above entry
+    RC.run(R, log=lambda *a: None, now=t + H + 60); fb.mark = 0.0480                 # the price rose against the short
+    RC.run(R, log=lambda *a: None, now=t + 5 * H + 120)
+    c = R["real"]["closed"][-1]; assert "None" not in c["how"] and c["exit"] == 0.048        # GitHub's own close: its actual fill price
 
 def test_lost_limit_is_placed_again_with_a_new_id(env):
     now = 1_800_000_000; fb = env(FakeBinance()); R = blitz(now - H)
@@ -320,3 +333,151 @@ def test_old_position_gets_a_limit_and_its_stop_is_still_checked(env):
     [o for o in fb.orders if o[0] == "STOP_MARKET"][0][1]["_gone"] = True                       # and its stop vanished
     RC.run(R, log=lambda *a: None, now=now + 300)
     assert len(_o(fb, "STOP_MARKET")) == 2 and R["real"]["pos"]["HBARUSDT"].get("limRef")
+
+
+# ---- owner, Dec 10: "in sync to the second", "nothing outside our control"
+def _rich(t, **kw):
+    """a Blitz paper trade as the referee keeps it"""
+    p = {"coin": "HBAR", "side": "SHORT", "sd": -1, "t": t, "entry": 0.0471, "stop": 0.0487, "target": 0.04657, "lev": 20, "maxHold": 5, "cfg": {"_budget": 0.3},
+         "units": [[0.0471, 600.0]], "realized": 0.0, "margin": 30.0, "half": False, "fullExit": True, "best": 0.0471, "added": False}
+    p.update(kw); return p
+
+def _R(t, **kw):
+    return {"chal": {"blitz": {"acct": {"open": [_rich(t, **kw)], "closed": [], "cash": 1000.0, "equity": 1000.0, "curve": []}}}}
+
+def test_entry_hands_the_server_the_exact_time_limit(env, monkeypatch):
+    T = FakeTimer(); monkeypatch.setattr(RC, "timer", T); t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = blitz(t)
+    out = RC.run(R, log=lambda *a: None, now=t + H + 60)
+    p = R["real"]["pos"]["HBARUSDT"]; tm = T.timers[p["cid"]]
+    assert p["tEnd"] == t + 5 * H and tm["at"] == (t + 5 * H) * 1000 and tm["side"] == "SHORT" and tm["symbol"] == "HBARUSDT" and tm["qty"] == p["qty"]
+    assert p["timer"]["armed"] and out["actions"][0]["timer"] is True
+
+def test_server_closes_at_the_second_and_github_does_not_race_it(env, monkeypatch):
+    T = FakeTimer(); monkeypatch.setattr(RC, "timer", T); t = 1_800_000_000 // H * H; fb = env(FakeBinance(pnl="0.30")); R = blitz(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60); cid = R["real"]["pos"]["HBARUSDT"]["cid"]; n0 = len(fb.orders)
+    out = RC.run(R, log=lambda *a: None, now=t + 5 * H + 30)                     # time is up, the server has not answered yet
+    assert any("serverTimer" in a for a in out["actions"]) and len(fb.orders) == n0 and "HBARUSDT" in R["real"]["pos"]
+    T.fire(fb, cid, (t + 5 * H) * 1000 + 180)
+    RC.run(R, log=lambda *a: None, now=t + 5 * H + 300)
+    c = R["real"]["closed"][-1]; assert "server" in c["how"] and "to the second" in c["how"] and not any(o[0] == "MARKET" and o[1].get("reduceOnly") for o in fb.orders)
+
+def test_server_missed_github_closes_after_the_grace(env, monkeypatch):
+    T = FakeTimer(); monkeypatch.setattr(RC, "timer", T); t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = blitz(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60)
+    RC.run(R, log=lambda *a: None, now=t + 5 * H + RC.TIMER_GRACE + 1)
+    assert not R["real"]["pos"] and "server missed it" in R["real"]["closed"][-1]["how"]
+
+def test_without_a_server_key_github_closes_at_once(env):
+    t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = blitz(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60); RC.run(R, log=lambda *a: None, now=t + 5 * H + 5)
+    assert not R["real"]["pos"] and "closed by GitHub" in R["real"]["closed"][-1]["how"]
+
+def test_paper_target_first_does_not_force_the_real_trade_out(env, monkeypatch):
+    T = FakeTimer(); monkeypatch.setattr(RC, "timer", T); t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = blitz(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60); n0 = len(fb.orders)
+    A = R["chal"]["blitz"]["acct"]; b = A["open"].pop(); A["closed"] = [{**b, "how": "target +1.1% (full exit, to the minute)", "usd": 5.0}]
+    out = RC.run(R, log=lambda *a: None, now=t + H + 400)
+    assert "HBARUSDT" in R["real"]["pos"] and len(fb.orders) == n0 and any("paperClosedFirst" in a for a in out["actions"])
+
+def test_paper_closed_for_another_reason_closes_the_real_trade(env):
+    t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = blitz(t); RC.run(R, log=lambda *a: None, now=t + H + 60)
+    A = R["chal"]["blitz"]["acct"]; b = A["open"].pop(); A["closed"] = [{**b, "how": "evidence: move fading", "usd": 1.0}]
+    RC.run(R, log=lambda *a: None, now=t + H + 400)
+    assert not R["real"]["pos"] and R["real"]["closed"][-1]["how"] == "closed with Blitz"
+
+def test_lost_paper_record_closes_the_real_trade(env):
+    t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = blitz(t); RC.run(R, log=lambda *a: None, now=t + H + 60)
+    R["chal"]["blitz"]["acct"]["open"] = []                                       # neither open nor closed: we lost track -> out
+    RC.run(R, log=lambda *a: None, now=t + H + 400); assert not R["real"]["pos"]
+
+def test_booking_cancels_the_timer(env, monkeypatch):
+    T = FakeTimer(); monkeypatch.setattr(RC, "timer", T); t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = blitz(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60); cid = R["real"]["pos"]["HBARUSDT"]["cid"]; fb.held.pop("HBARUSDT")   # its stop filled on Binance
+    RC.run(R, log=lambda *a: None, now=t + 2 * H); assert cid in T.cancels and cid not in T.timers
+
+def test_old_position_gets_its_time_limit_from_its_id(env, monkeypatch):
+    T = FakeTimer(); monkeypatch.setattr(RC, "timer", T); t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = blitz(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60); p = R["real"]["pos"]["HBARUSDT"]; [p.pop(k) for k in ("tEnd", "timer")]; T.timers.clear()
+    RC.run(R, log=lambda *a: None, now=t + H + 400); assert p["tEnd"] == t + 5 * H and p["cid"] in T.timers
+
+def test_paper_takes_the_real_fill_and_exit_when_still_open(env, monkeypatch):
+    T = FakeTimer(); monkeypatch.setattr(RC, "timer", T); t = 1_800_000_000 // H * H
+    fb = env(FakeBinance(pnl=str(round((0.0471 - 0.0466) * 382, 6)))); R = _R(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60); fb.held.pop("HBARUSDT")
+    out = RC.run(R, log=lambda *a: None, now=t + 2 * H)
+    A = R["chal"]["blitz"]["acct"]; c = A["closed"][-1]; real = R["real"]["closed"][-1]
+    assert not A["open"] and c["entry"] == real["fill"] and abs(c["exit"] - real["exit"]) < 1e-6 and c["how"].endswith("(real account)") and c["exitT"] == t + 2 * H
+    assert any((a.get("sync") or {}).get("paper") == "closed at the real exit" for a in out["actions"])
+
+def test_paper_closed_first_is_rebooked_at_the_real_prices_once(env, monkeypatch):
+    T = FakeTimer(); monkeypatch.setattr(RC, "timer", T); t = 1_800_000_000 // H * H
+    fb = env(FakeBinance(pnl=str(round((0.0471 - 0.0480) * 382, 6)))); R = _R(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60)
+    A = R["chal"]["blitz"]["acct"]; b = A["open"].pop()
+    A["closed"] = [{**b, "how": "target +1.1% (full exit, to the minute)", "exit": 0.04657, "usd": 5.0, "notional": 600.0}]; A["cash"] = 1005.0
+    RC.run(R, log=lambda *a: None, now=t + H + 400); fb.held.pop("HBARUSDT")        # paper booked the target; the real limit never filled
+    RC.run(R, log=lambda *a: None, now=t + 3 * H)
+    c = A["closed"][-1]; ex = R["real"]["closed"][-1]["exit"]; fill = R["real"]["closed"][-1]["fill"]
+    new = round(600 * -1 * (ex / fill - 1) - 600 * 0.0025, 2)
+    assert c["realSynced"] and c["paper"]["usd"] == 5.0 and c["usd"] == new and A["cash"] == round(1005.0 + new - 5.0, 2) and new < 0
+    cash = A["cash"]; RC.sync_paper(R, {**R["real"]["closed"][-1], "pid": "HBAR|%d" % t}, ex, "x", t); assert A["cash"] == cash     # never twice
+
+
+# ---- review (Dec 10) of the sync change
+def test_paper_exit_with_a_moved_stop_is_not_trusted_to_the_old_real_stop(env, monkeypatch):
+    T = FakeTimer(); monkeypatch.setattr(RC, "timer", T); t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = blitz(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60)
+    A = R["chal"]["blitz"]["acct"]; b = A["open"].pop(); A["closed"] = [{**b, "stop": 0.0472, "how": "stop", "usd": -1.0}]   # paper moved its stop and exited there
+    RC.run(R, log=lambda *a: None, now=t + H + 400)
+    assert not R["real"]["pos"] and R["real"]["closed"][-1]["how"] == "closed with Blitz"
+
+def test_a_timer_the_server_lost_is_armed_again_and_strays_cancelled(env, monkeypatch):
+    T = FakeTimer(); monkeypatch.setattr(RC, "timer", T); t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = blitz(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60); cid = R["real"]["pos"]["HBARUSDT"]["cid"]
+    T.timers.clear(); T.timers["vx-OLD-1"] = {"cid": "vx-OLD-1", "symbol": "HBARUSDT", "at": 1}           # server restarted without ours; a stray one
+    out = RC.run(R, log=lambda *a: None, now=t + H + 400)
+    assert cid in T.timers and "vx-OLD-1" not in T.timers and any(a.get("timerCancelled") == "vx-OLD-1" for a in out["actions"])
+
+def test_unarmed_timer_is_retried_every_run(env, monkeypatch):
+    T = FakeTimer(armed=False); monkeypatch.setattr(RC, "timer", T); t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = blitz(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60); p = R["real"]["pos"]["HBARUSDT"]; assert not p["timer"]["armed"] and "no Binance key" in p["timer"]["why"]
+    T.armed = True; RC.run(R, log=lambda *a: None, now=t + H + 400); assert p["timer"]["armed"]
+
+def test_paper_gets_binance_own_close_time(env, monkeypatch):
+    T = FakeTimer(); monkeypatch.setattr(RC, "timer", T); t = 1_800_000_000 // H * H
+    fb = env(FakeBinance(pnl=str(round((0.0471 - 0.0466) * 382, 6)))); fb.ptime = (t + H + 1234) * 1000; R = _R(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60); fb.held.pop("HBARUSDT")
+    RC.run(R, log=lambda *a: None, now=t + 3 * H)
+    assert R["chal"]["blitz"]["acct"]["closed"][-1]["exitT"] == t + H + 1234
+
+def test_github_close_syncs_the_paper_with_its_fill(env, monkeypatch):
+    t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = _R(t); RC.run(R, log=lambda *a: None, now=t + H + 60)
+    A = R["chal"]["blitz"]["acct"]; b = A["open"].pop(); A["closed"] = [{**b, "how": "evidence: move fading", "exit": 0.0469, "usd": 1.0, "notional": 600.0}]
+    RC.run(R, log=lambda *a: None, now=t + H + 400)
+    c = A["closed"][-1]; assert c["realSynced"] and c["how"] == "closed with Blitz (real account)" and abs(c["exit"] / R["real"]["closed"][-1]["exit"] - 1) < 1e-5
+
+def test_infrastructure_close_leaves_the_paper_alone(env, monkeypatch):
+    t = 1_800_000_000 // H * H; fb = env(FakeBinance(fail_stop=True)); R = _R(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60)
+    assert R["real"]["closed"][-1]["how"].startswith("closed at once") and R["chal"]["blitz"]["acct"]["open"]
+
+def test_server_down_at_the_due_time_github_closes_after_the_grace(env, monkeypatch):
+    T = FakeTimer(); monkeypatch.setattr(RC, "timer", T); t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = blitz(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60); T.down = True              # the timer endpoint is unreachable, orders still go through
+    RC.run(R, log=lambda *a: None, now=t + 5 * H + 30); assert "HBARUSDT" in R["real"]["pos"]
+    RC.run(R, log=lambda *a: None, now=t + 5 * H + RC.TIMER_GRACE + 5); assert not R["real"]["pos"]
+
+def test_a_timer_with_the_wrong_time_is_replaced_and_alarmed(env, monkeypatch):
+    T = FakeTimer(); monkeypatch.setattr(RC, "timer", T); t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = blitz(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60); cid = R["real"]["pos"]["HBARUSDT"]["cid"]
+    T.timers[cid]["at"] = (t + 2 * H) * 1000                                     # someone moved it earlier
+    out = RC.run(R, log=lambda *a: None, now=t + H + 400)
+    assert T.timers[cid]["at"] == (t + 5 * H) * 1000 and R["real"]["alarm"] and any(a.get("timerWrongTime") == cid for a in out["actions"])
+
+def test_a_firing_timer_counts_as_handled(env, monkeypatch):
+    T = FakeTimer(); monkeypatch.setattr(RC, "timer", T); t = 1_800_000_000 // H * H; fb = env(FakeBinance()); R = blitz(t)
+    RC.run(R, log=lambda *a: None, now=t + H + 60); cid = R["real"]["pos"]["HBARUSDT"]["cid"]; n0 = len(fb.orders)
+    T.timers.pop(cid); orig = T.__call__
+    monkeypatch.setattr(RC, "timer", lambda body=None: {**orig(body), "firing": [cid]} if body is None else orig(body))
+    RC.run(R, log=lambda *a: None, now=t + 5 * H + 1)                            # the server is closing it right now
+    assert "HBARUSDT" in R["real"]["pos"] and len(fb.orders) == n0

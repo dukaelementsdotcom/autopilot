@@ -2,6 +2,7 @@
 // Network is faked (fetch, WebSocket, https.request, long timers, the clock), the recorder directory is temporary. No dependencies.
 process.env.RELAY_KEY = "test-key-123"; process.env.RELAY_TEST_OFFLINE = "1";
 process.env.REC_DIR = require("fs").mkdtempSync(require("path").join(require("os").tmpdir(), "rec-"));
+process.env.REAL_TIMER_FILE = require("path").join(require("os").tmpdir(), "rt-" + process.pid + ".json");
 process.env.PORT = String(20000 + Math.floor(Math.random() * 20000));
 const assert = require("assert"), fs = require("fs"), path = require("path"), http = require("http"), https = require("https"), zlib = require("zlib"), EventEmitter = require("events");
 const realFetch = globalThis.fetch;
@@ -41,8 +42,20 @@ async function fakeFetch(url, opts) {
   if (url.includes("/futures/data/")) return json([]);
   if (url.includes("ipinfo.io")) return json({ country: "SE" });
   if (url.includes("fapi/v1/time")) return json({ serverTime: 1 });
+  if ((m = /fapi\.binance\.com(\/fapi\/v[12]\/(positionRisk|order|allOrders|allOpenOrders|algoOpenOrders))\?(.*)$/.exec(url))) {      // signed REAL endpoints (timer)
+    const q = new URLSearchParams(m[3]); const method = (opts && opts.method) || "GET"; REALF.calls.push({ method, path: m[1], q });
+    const sig = require("crypto").createHmac("sha256", "sec-xyz").update(m[3].replace(/&signature=[0-9a-f]+$/, "")).digest("hex");
+    if (q.get("signature") !== sig || (opts.headers || {})["X-MBX-APIKEY"] !== "key-abc") return json({ code: -1022, msg: "bad signature" }, 400);
+    if (m[2] === "positionRisk") { const v = REALF.amts.length > 1 ? REALF.amts.shift() : REALF.amts[0]; return json([{ symbol: q.get("symbol"), positionAmt: String(v) }]); }
+    if (m[2] === "allOrders") return json(REALF.orders);
+    if (m[2] === "order" && method === "GET") { const o = REALF.orders.find((x) => x.clientOrderId === q.get("origClientOrderId")); return o ? json(o) : json({ code: -2013 }, 400); }
+    if (m[2] === "order") { if (REALF.failOrder) return json({ code: -2019 }, 400); return json({ orderId: 7, avgPrice: "3.85", executedQty: q.get("quantity"), status: "FILLED" }); }
+    return json({ code: 200 });
+  }
   throw new Error("unexpected url " + url);
 }
+const REALF = { calls: [], amts: [0], orders: [], failOrder: false };
+const entryOrder = (cid, side, t0, qty = "8") => ({ clientOrderId: cid, status: "FILLED", side, reduceOnly: false, closePosition: false, updateTime: t0, time: t0, executedQty: qty });
 class FakeWS {
   constructor(url) { this.url = url; this.readyState = 0; this.sent = []; this.closed = false; log.sockets.push(this); }
   send(x) { if (this.readyState !== 1) throw new Error("not open"); this.sent.push(x); }
@@ -214,6 +227,61 @@ const readJsonl = (kind) => { const d = path.join(process.env.REC_DIR, new Date(
   t("old days gzipped, >120 days deleted", left.length <= 122 && left.length >= 120 && fs.existsSync(path.join(root, left.sort()[1], "depth.jsonl.gz")), left.length);
   t("effective retention reported", S.REC.mbPerDay != null && fs.readdirSync(root).length > 0);
   const sys = (await (await get("/rec/status")).json()).sys; t("sys reports keepEff / mbPerDay", sys.keepEff >= 7 && sys.keepEff <= 120 && "mbPerDay" in sys, sys);
+  // ── REAL time limits to the second (Dec 10): close-only, only the copier's own position, secret read on the server, never sent ──
+  const tpost = (b) => realFetch(base + "/real/timer", { method: "POST", headers: { "x-relay-key": "test-key-123" }, body: JSON.stringify(b) });
+  const SIG = Math.floor((Date.now() - 3600e3 - 600e3) / 3600e3) * 3600;           // Blitz's signal hour (seconds)
+  const T0 = Date.now() - 600e3;                                                     // entry filled 10 minutes ago
+  const C1 = "vx-UNI-" + SIG;
+  t("timer needs the key", (await realFetch(base + "/real/timer")).status === 403);
+  t("timer reports not armed without a Binance key", (await (await get("/real/timer")).json()).armed === false);
+  t("no Binance key: nothing armed", (await (await tpost({ cid: "vx-UNI-1", symbol: "UNIUSDT", side: "SHORT", at: T0 + 5 * 3600e3, qty: 8 })).json()).armed === false && !S.REALT.timers["vx-UNI-1"]);
+  process.env.REAL_KEY = "key-abc"; process.env.REAL_SECRET = "sec-xyz";
+  t("timer armed with a key", (await (await get("/real/timer")).json()).armed === true);
+  REALF.orders = [entryOrder(C1, "SELL", T0)];
+  const at1 = (SIG + 5 * 3600) * 1000;
+  for (const bad of [{ cid: C1, symbol: "UNI", side: "SHORT", at: at1, qty: 8 }, { cid: C1, symbol: "UNIUSDT", side: "BUY", at: at1, qty: 8 },
+                     { cid: C1, symbol: "UNIUSDT", side: "SHORT", at: Date.now() + 9 * 86400e3, qty: 8 }, { cid: "x y;", symbol: "UNIUSDT", side: "SHORT", at: at1, qty: 8 },
+                     { cid: C1, symbol: "UNIUSDT", side: "SHORT", at: at1 }])
+    t("bad timer refused " + JSON.stringify(bad).slice(0, 70), (await tpost(bad)).status === 400);
+  t("forged id (no such entry on Binance) refused", (await tpost({ cid: "vx-FAKE-1", symbol: "UNIUSDT", side: "SHORT", at: at1, qty: 8 })).status >= 400 && !S.REALT.timers["vx-FAKE-1"]);
+  t("time too soon after the entry refused", (await tpost({ cid: C1, symbol: "UNIUSDT", side: "SHORT", at: Date.now() + 1000, qty: 8 })).status === 409 && !S.REALT.timers[C1]);
+  t("wrong side for the entry refused", (await tpost({ cid: C1, symbol: "UNIUSDT", side: "LONG", at: at1, qty: 8 })).status === 409);
+  t("more than the entry's quantity refused", (await tpost({ cid: C1, symbol: "UNIUSDT", side: "SHORT", at: at1, qty: 9 })).status === 409);
+  const ok1 = await (await tpost({ cid: C1, symbol: "UNIUSDT", side: "SHORT", at: at1, qty: 8, step: 1 })).json();
+  t("timer armed for the copier's own entry", ok1.ok && ok1.armed && S.REALT.timers[C1].at === at1, ok1);
+  t("re-sending the same timer keeps one", (await tpost({ cid: C1, symbol: "UNIUSDT", side: "SHORT", at: at1, qty: 8, step: 1 })).status === 200 && Object.keys(S.REALT.timers).length === 1);
+  t("a time that is not the signal hour + whole hours refused", (await tpost({ cid: "vx-ETH-" + SIG, symbol: "ETHUSDT", side: "SHORT", at: at1 + 60e3, qty: 1 })).status >= 400);
+  t("a set time can never be moved (e.g. to now)", (await tpost({ cid: C1, symbol: "UNIUSDT", side: "SHORT", at: at1 - 3600e3, qty: 8 })).status === 409 && S.REALT.timers[C1].at === at1);
+  t("timer saved for a restart (atomic file)", JSON.parse(fs.readFileSync(S.REALT.file, "utf8")).timers[0].cid === C1 && !fs.existsSync(S.REALT.file + ".tmp"));
+  await tpost({ cancel: C1 });
+  t("cancel then re-arm earlier: refused (time bound to the signal hour)", (await tpost({ cid: C1, symbol: "UNIUSDT", side: "SHORT", at: T0 + 46 * 60e3, qty: 8 })).status === 409 && !S.REALT.timers[C1]);
+  t("re-armed at its true time", (await (await tpost({ cid: C1, symbol: "UNIUSDT", side: "SHORT", at: at1, qty: 8, step: 1 })).json()).armed === true);
+  REALF.amts = [-8, 0]; REALF.calls.length = 0; await S.realFire(C1);
+  const d1 = S.REALT.done[C1]; const ord = REALF.calls.find((c) => c.path === "/fapi/v1/order" && c.method === "POST");
+  t("fires: reduce-only market BUY for the short's size", d1.result === "closed" && ord && ord.q.get("side") === "BUY" && ord.q.get("type") === "MARKET" && ord.q.get("reduceOnly") === "true" && ord.q.get("quantity") === "8", d1);
+  t("then (flat) cancels the coin's resting orders (both kinds)", REALF.calls.filter((c) => c.method === "DELETE").map((c) => c.path).join() === "/fapi/v1/allOpenOrders,/fapi/v1/algoOpenOrders");
+  t("records the fill and its time", d1.px === 3.85 && d1.firedAt > 0 && !S.REALT.timers[C1]);
+  t("a done timer is never armed again", (await (await tpost({ cid: C1, symbol: "UNIUSDT", side: "SHORT", at: at1, qty: 8 })).json()).done.result === "closed" && !S.REALT.timers[C1]);
+  // a stale timer of an older trade, the position now belongs to a newer copy (or to the owner): refused
+  REALF.orders = [entryOrder("vx-UNI-old", "SELL", T0 - 7200e3), entryOrder("vx-UNI-new", "SELL", T0)]; REALF.amts = [-8]; REALF.calls.length = 0;
+  S.realArm({ cid: "vx-UNI-old", symbol: "UNIUSDT", side: "SHORT", at: Date.now() + 1e6, qty: 8, step: 1 }); await S.realFire("vx-UNI-old");
+  t("stale timer never closes a newer position", S.REALT.done["vx-UNI-old"].result.startsWith("refused: the open position was not opened by this copy") && !REALF.calls.some((c) => c.path === "/fapi/v1/order" && c.method === "POST"));
+  REALF.orders = [entryOrder("vx-UNI-new", "SELL", T0 - 7200e3), { ...entryOrder("web_hand", "SELL", T0) }]; REALF.calls.length = 0;
+  S.realArm({ cid: "vx-UNI-new", symbol: "UNIUSDT", side: "SHORT", at: Date.now() + 1e6, qty: 8, step: 1 }); await S.realFire("vx-UNI-new");
+  t("a position added to by hand is refused", S.REALT.done["vx-UNI-new"].result.startsWith("refused") && !REALF.calls.some((c) => c.path === "/fapi/v1/order" && c.method === "POST"));
+  REALF.orders = [entryOrder("vx-UNI-2", "SELL", T0)]; S.realArm({ cid: "vx-UNI-2", symbol: "UNIUSDT", side: "SHORT", at: Date.now() + 1e6, qty: 8, step: 1 }); REALF.amts = [0]; REALF.calls.length = 0; await S.realFire("vx-UNI-2");
+  t("nothing open: no order", S.REALT.done["vx-UNI-2"].result.startsWith("nothing open") && !REALF.calls.some((c) => c.path === "/fapi/v1/order" && c.method === "POST"));
+  REALF.orders = [entryOrder("vx-UNI-3", "SELL", T0)]; S.realArm({ cid: "vx-UNI-3", symbol: "UNIUSDT", side: "SHORT", at: Date.now() + 1e6, qty: 8, step: 1 }); REALF.amts = [5]; REALF.calls.length = 0; await S.realFire("vx-UNI-3");
+  t("other side open: refused, no order", S.REALT.done["vx-UNI-3"].result.startsWith("refused") && !REALF.calls.some((c) => c.path === "/fapi/v1/order" && c.method === "POST"));
+  REALF.orders = [entryOrder("vx-UNI-4", "SELL", T0, "3")]; S.realArm({ cid: "vx-UNI-4", symbol: "UNIUSDT", side: "SHORT", at: Date.now() + 1e6, qty: 8, step: 1 }); REALF.amts = [-8, -5]; REALF.calls.length = 0; await S.realFire("vx-UNI-4");
+  t("never closes more than the copy's own entry", REALF.calls.find((c) => c.path === "/fapi/v1/order" && c.method === "POST").q.get("quantity") === "3");
+  t("not flat afterwards: its stop and target are KEPT", S.REALT.done["vx-UNI-4"].result.startsWith("partly closed") && !REALF.calls.some((c) => c.method === "DELETE"));
+  REALF.orders = [entryOrder("vx-UNI-5", "SELL", T0)]; S.realArm({ cid: "vx-UNI-5", symbol: "UNIUSDT", side: "SHORT", at: Date.now() + 1e6, qty: 8, step: 1 }); REALF.amts = [-8]; REALF.failOrder = true; REALF.calls.length = 0; await S.realFire("vx-UNI-5"); REALF.failOrder = false;
+  t("a failed close is recorded and keeps the stop (GitHub's fallback closes it)", S.REALT.done["vx-UNI-5"].result.startsWith("failed") && !REALF.calls.some((c) => c.method === "DELETE"));
+  REALF.orders = [entryOrder("vx-UNI-7", "SELL", T0)]; REALF.amts = [-8, 0]; S.realArm({ cid: "vx-UNI-7", symbol: "UNIUSDT", side: "SHORT", at: Date.now() + 40, qty: 8, step: 1 }); await new Promise((r) => rSetTimeout(r, 400));
+  const d7 = S.REALT.done["vx-UNI-7"]; t("an armed timer fires by itself at its time", d7 && d7.result === "closed" && d7.firedAt >= d7.at && d7.firedAt - d7.at < 300, d7);
+  S.realArm({ cid: "vx-UNI-9", symbol: "UNIUSDT", side: "SHORT", at: Date.now() + 1e6, qty: 8 }); S.realArm({ cid: "vx-ETH-1", symbol: "ETHUSDT", side: "SHORT", at: Date.now() + 1e6, qty: 1 });
+  await tpost({ cancel: "vx-UNI-9" }); t("cancel removes only that timer", !S.REALT.timers["vx-UNI-9"] && S.REALT.timers["vx-ETH-1"]);
   console.log(pass + " checks passed" + (process.exitCode ? ", SOME FAILED" : ""));
   fs.rmSync(root, { recursive: true, force: true }); process.exit(process.exitCode || 0);
 })().catch((e) => { console.error("TEST CRASH", e); process.exit(1); });

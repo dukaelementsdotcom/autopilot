@@ -98,3 +98,21 @@
 - Changed the change: yes, all HIGH/MEDIUM fixed (two-part exits now counted and stated as not re-graded); tests 192 pass. Dry run on
   real state: Blitz 11 entry-hour full exits checked, 6 real, 5 phantom, correction -$621; champion 11, active 5, events-aware 2
   two-part exits not re-graded. Not fixed: archived records (trimmed) and the tradefeatures archive keep the old exits.
+
+## 2026-12-10 · REAL account in sync to the second (owner: "highest priority ... no loopholes")
+- Change: (1) the own server executes Blitz's session time limit at the exact second (setTimeout; Binance key read from its root-only
+  /etc/relay.env; close-only); GitHub closes only as a fallback 120 s later or at once when the server has no key. (2) A paper exit by
+  stop/target/time no longer force-closes the real trade when the real stop/target are the paper's final ones: Binance's resting orders
+  and the timer close it. (3) The paper copy takes the real fill and the real exit (price, Binance's close time). (4) The real copy runs
+  right after Blitz decides in the hourly run.
+- Reviewer: Opus 5.5 (tier-3 substitute), adversarial, two passes.
+- Pass 1 found: HIGH the relay key (plain HTTP) could close positions through the timer; MEDIUM the server cancelled the stop without
+  checking the position was flat; paper exit trusted with a moved stop; GitHub trusted its own "armed" flag; stale timers could close a
+  later position; wrong exit time. Pass 2 found: MEDIUM cancel + re-arm earlier still possible; LOWs (double close during a firing,
+  partial-fill exit price, overlapping hourly/fast runs, labels).
+- Changed the change: yes. Server closes only a position whose newest filled entry order carries the timer's id; time bound to the
+  signal hour (+4..12 whole hours) and never moved; qty required, never above the entry; stop/target removed only when flat; atomic
+  save; restart re-arms only recent timers. GitHub reads the server's timer list every run, re-arms missing ones, cancels strays and
+  wrong-time ones (alarm on the dashboard), treats firing/fired as handled. Tests: 55 copier, 94 server checks, 212 total.
+- Still open (owner): HTTPS on the server (the relay key travels in plain HTTP); the hourly and 5-minute runs can overlap (pre-existing);
+  putting the Binance secret on the server is the owner's decision (server compromise = full trading access).

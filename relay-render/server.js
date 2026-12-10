@@ -366,6 +366,82 @@ function guardTick(mids) {
   GUARD.events = GUARD.events.filter((e) => e.t > now - 3 * 86400);
 }
 
+// ---- REAL account time limits to the second (owner, Dec 10: "in sync to the second", "nothing outside our control") ----------
+// GitHub's schedule runs minutes late, so Blitz's session time limit is executed HERE, at the exact second. The Binance secret is read
+// from this server's own root-only environment (REAL_KEY / REAL_SECRET in /etc/relay.env); it is never sent over the network.
+// Safety (review Dec 10): this code can ONLY CLOSE, and only a position that the copier itself opened:
+//   - at firing, the newest FILLED entry order of that coin (not reduce-only, on the timer's side) must carry the timer's id;
+//     a stale timer, a forged timer or a position opened by hand is refused
+//   - it closes at most the timer's quantity, reduce-only; it removes the stop and target only after re-reading a flat position
+//   - a timer's time can never be moved once set, and must be 45 minutes to 15 hours after its entry order (Blitz holds 4-12 hours from its signal hour; the entry comes up to 3 hours after it)
+const REALT = { timers: {}, done: {}, firing: new Set(), file: process.env.REAL_TIMER_FILE || "/var/lib/volvox/real_timers.json", saveError: null };
+function realCreds() {
+  const k = process.env.REAL_KEY || "", s = process.env.REAL_SECRET || "";
+  return k && s ? { k, s } : null;
+}
+function realSave() {
+  try { fs.mkdirSync(path.dirname(REALT.file), { recursive: true }); const tmp = REALT.file + ".tmp";
+    fs.writeFileSync(tmp, JSON.stringify({ timers: Object.values(REALT.timers).map(({ h, ...t }) => t), done: REALT.done })); fs.renameSync(tmp, REALT.file); REALT.saveError = null; }
+  catch (e) { REALT.saveError = String(e).slice(0, 160); }
+}
+async function realSigned(method, p, params) {
+  const c = realCreds(); if (!c) throw new Error("no Binance key on this server");
+  const q = new URLSearchParams({ ...params, recvWindow: "10000", timestamp: String(Date.now()) }).toString();
+  const sig = require("crypto").createHmac("sha256", c.s).update(q).digest("hex");
+  const r = await fetch(`https://fapi.binance.com${p}?${q}&signature=${sig}`, { method, headers: { "X-MBX-APIKEY": c.k }, signal: AbortSignal.timeout(15000) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(`${r.status} ${p}: ${JSON.stringify(j).slice(0, 160)}`); return j;
+}
+const qtyFmt = (q, step) => { const d = Math.max(0, Math.round(-Math.log10(step))); return (Math.floor(q / step + 1e-9) * step).toFixed(d); };
+async function realOwner(t) {
+  // the newest filled order that OPENED (or added to) a position on the timer's side in this coin: it must be the copier's own entry
+  const want = t.side === "SHORT" ? "SELL" : "BUY";
+  const orders = await realSigned("GET", "/fapi/v1/allOrders", { symbol: t.symbol, limit: "50" });
+  const opens = (orders || []).filter((o) => o.status === "FILLED" && !o.reduceOnly && !o.closePosition && o.side === want).sort((a, b) => (+a.updateTime || 0) - (+b.updateTime || 0));
+  return opens.length ? opens[opens.length - 1] : null;
+}
+async function realFire(cid) {
+  const t = REALT.timers[cid]; if (!t || REALT.firing.has(cid)) return; REALT.firing.add(cid); delete REALT.timers[cid];
+  const out = { cid, symbol: t.symbol, at: t.at, firedAt: Date.now() };
+  try {
+    const own = await realOwner(t);
+    const pos = (await realSigned("GET", "/fapi/v2/positionRisk", { symbol: t.symbol })).find((x) => x.symbol === t.symbol) || {};
+    const amt = +pos.positionAmt || 0, want = t.side === "SHORT" ? -1 : 1;
+    if (!amt) out.result = "nothing open (already closed by its stop or target)";
+    else if (Math.sign(amt) !== want) out.result = "refused: the open position is on the other side";
+    else if (!own || own.clientOrderId !== cid) out.result = "refused: the open position was not opened by this copy (" + (own ? own.clientOrderId : "no entry order") + ")";
+    else {
+      const q = Math.min(Math.abs(amt), +t.qty, +own.executedQty || 0);
+      const o = await realSigned("POST", "/fapi/v1/order", { symbol: t.symbol, side: want < 0 ? "BUY" : "SELL", type: "MARKET", quantity: qtyFmt(q, +t.step || 0.001), reduceOnly: "true", newOrderRespType: "RESULT" });
+      out.px = +o.avgPrice || null; out.qty = +o.executedQty || 0; out.orderId = o.orderId; out.status = o.status;
+      const after = (await realSigned("GET", "/fapi/v2/positionRisk", { symbol: t.symbol })).find((x) => x.symbol === t.symbol) || {};
+      if (!(+after.positionAmt)) {
+        out.result = "closed";
+        for (const p2 of ["/fapi/v1/allOpenOrders", "/fapi/v1/algoOpenOrders"]) { try { await realSigned("DELETE", p2, { symbol: t.symbol }); } catch (e) { out.cancelError = String(e).slice(0, 100); } }
+      } else out.result = "partly closed: " + after.positionAmt + " still open, its stop and target kept (GitHub closes the rest)";
+    }
+  } catch (e) { out.result = "failed: " + String(e).slice(0, 200); }
+  REALT.firing.delete(cid); REALT.done[cid] = out; const keys = Object.keys(REALT.done); if (keys.length > 50) delete REALT.done[keys[0]]; realSave();
+}
+function realArm(t) {
+  const old = REALT.timers[t.cid]; if (old && old.h) clearTimeout(old.h);
+  REALT.timers[t.cid] = { ...t, h: setTimeout(() => realFire(t.cid), Math.max(0, t.at - Date.now())) };
+}
+async function realArmChecked(j) {
+  // a new timer: its entry order must exist on Binance, be filled, on the timer's side, and the time 3.5-13 hours after it
+  const o = await realSigned("GET", "/fapi/v1/order", { symbol: j.symbol, origClientOrderId: j.cid });
+  const want = j.side === "SHORT" ? "SELL" : "BUY";
+  if (!o || o.status !== "FILLED" || o.side !== want || o.reduceOnly) return "its entry order is not a filled " + want + " on Binance";
+  const t0 = +o.updateTime || +o.time || 0;
+  if (!(j.at >= t0 + 0.75 * 3600e3 && j.at <= t0 + 15 * 3600e3)) return "its time is not 45 minutes to 15 hours after the entry";
+  const sig = /-(\d{9,11})$/.exec(j.cid);                                  // the id ends with Blitz's signal hour: the limit is that hour + 4..12 whole hours
+  const k = sig ? (j.at / 1000 - +sig[1]) / 3600 : NaN;
+  if (!(Number.isInteger(k) && k >= 4 && k <= 12)) return "its time is not its signal hour plus 4-12 whole hours";
+  if (!(+j.qty > 0 && +j.qty <= (+o.executedQty || 0) * 1.0001)) return "its quantity is missing or larger than the entry";
+  realArm({ cid: j.cid, symbol: j.symbol, side: j.side, at: +j.at, qty: +j.qty, step: +j.step || 0.001, entryAt: t0 }); realSave(); return null;
+}
+if (!TEST) { try { const j = JSON.parse(fs.readFileSync(REALT.file, "utf8")); REALT.done = j.done || {};       // a restart re-arms; one due within the last hour fires at once
+  for (const t of j.timers || []) if (t.at > Date.now() - 3600e3) realArm(t); } catch (e) {} }
+
 process.on("unhandledRejection", (e) => { REC.errors++; REC.lastError = "unhandled: " + String(e).slice(0, 150); });
 process.on("uncaughtException", (e) => { REC.errors++; REC.lastError = "uncaught: " + String(e).slice(0, 150); });
 
@@ -446,6 +522,26 @@ const httpServer = http.createServer(async (req, res) => {
       r2.on("error", (e) => { res.statusCode = 502; res.end(JSON.stringify({ msg: String(e) })); }); r2.on("timeout", () => r2.destroy(new Error("timeout"))); r2.end(); });
     return;
   }
+  if (u.pathname === "/real/timer") {               // owner, Dec 10: arm / cancel / read the exact-second time limits (close-only; see realFire)
+    res.setHeader("content-type", "application/json");
+    if (!process.env.RELAY_KEY) { res.statusCode = 403; res.end(JSON.stringify({ msg: "this server has no relay key: timers refused" })); return; }
+    if (req.method === "GET") { res.end(JSON.stringify({ armed: !!realCreds(), now: Date.now(), timers: Object.values(REALT.timers).map(({ h, ...t }) => t), firing: [...REALT.firing], done: REALT.done, saveError: REALT.saveError })); return; }
+    let body = ""; req.on("data", (c) => { body += c; if (body.length > 1e4) req.destroy(); });
+    req.on("end", async () => { let j; try { j = JSON.parse(body); } catch (e) { res.statusCode = 400; res.end("{}"); return; }
+      if (j.cancel) { const t = REALT.timers[j.cancel]; if (t && t.h) clearTimeout(t.h); delete REALT.timers[j.cancel]; realSave(); res.end(JSON.stringify({ ok: true })); return; }
+      if (!/^[A-Z0-9]{2,20}USDT$/.test(j.symbol || "") || !["LONG", "SHORT"].includes(j.side) || !(+j.at > Date.now() - 3600e3 && +j.at < Date.now() + 2 * 86400e3) || !/^[\w|-]{3,40}$/.test(j.cid || "") || !(+j.qty > 0)) {
+        res.statusCode = 400; res.end(JSON.stringify({ msg: "bad timer" })); return; }
+      if (!realCreds()) { res.end(JSON.stringify({ ok: true, armed: false })); return; }
+      const cur = REALT.timers[j.cid];
+      if (REALT.done[j.cid] || REALT.firing.has(j.cid)) { res.end(JSON.stringify({ ok: true, armed: true, done: REALT.done[j.cid] || { result: "firing" } })); return; }
+      if (cur) { const same = cur.at === +j.at && cur.symbol === j.symbol && cur.side === j.side;          // a set time is never moved
+        res.statusCode = same ? 200 : 409; res.end(JSON.stringify({ ok: same, armed: same, msg: same ? undefined : "a timer with this id is already set for another time" })); return; }
+      try { const why = await realArmChecked(j);
+        if (why) { res.statusCode = 409; res.end(JSON.stringify({ ok: false, armed: false, msg: why })); return; }
+        res.end(JSON.stringify({ ok: true, armed: true })); }
+      catch (e) { res.statusCode = 502; res.end(JSON.stringify({ ok: false, armed: false, msg: String(e).slice(0, 160) })); } });
+    return;
+  }
   if (u.pathname === "/real/fwd" && req.method === "POST") {      // owner, Dec 9: REAL futures, Blitz copy. Forwards an already-signed request (the secret never comes here);
     // the Binance key accepts only this server's address. Only the futures endpoints the copier uses are allowed (no transfers, no withdrawals).
     const OK = new Set(["GET /fapi/v2/account", "GET /fapi/v1/positionSide/dual", "GET /fapi/v1/exchangeInfo", "GET /fapi/v1/premiumIndex", "GET /fapi/v1/income", "GET /fapi/v1/order", "GET /fapi/v1/openOrders", "GET /fapi/v1/openAlgoOrders", "GET /fapi/v1/multiAssetsMargin",
@@ -463,4 +559,4 @@ const httpServer = http.createServer(async (req, res) => {
   try { await handler(req, res); } catch (e) { res.statusCode = 500; res.end(JSON.stringify({ error: String(e) })); }
 });
 const server = httpServer.listen(process.env.PORT || 10000);
-if (TEST) module.exports = { REC, COINS, X_COINS, depthTick, depthXTick, flushLiq, housekeep, fundingTick, liqXBuf, liqBuf, venueSocks, server, bookRow, guardTick, XI };   // tests only
+if (TEST) module.exports = { REALT, realArm, realFire, realCreds, realArmChecked, REC, COINS, X_COINS, depthTick, depthXTick, flushLiq, housekeep, fundingTick, liqXBuf, liqBuf, venueSocks, server, bookRow, guardTick, XI };   // tests only

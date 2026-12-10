@@ -1,6 +1,6 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-10 12:30 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-10 14:30 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 ## What Volvox is
@@ -116,6 +116,10 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   came back) closed at Blitz's exit with -$0.64. Checked with OKX 1-minute prices: of 10 Blitz exits inside the entry hour, 7 were
   impossible after the real entry (6 phantom targets ~ +$437 paper, 1 phantom stop). Fix = live-trading change (`referee._manage`):
   owner decision pending.
+- **REAL account in sync to the second (Dec 10, owner's top priority)**: server timer closes the session time limit at the exact
+  second (close-only, own-entry check, time bound to the signal hour); Binance's resting orders + the timer decide every Blitz exit;
+  the paper takes the real fill/exit; GitHub = fallback. Reviewed twice (ESCALATIONS.md). Needs the owner: `sudo /usr/local/bin/relay-update`
+  and REAL_KEY / REAL_SECRET in /etc/relay.env (until then GitHub closes time limits as before). Open: HTTPS; overlapping runs.
 - **Ideas 1-4 and 6 tested (Dec 10, owner: "working system by the end of the week")**, docs_audit/studies/:
   maker entries save nothing (fills miss exactly the winners); fact-checker complete (later hours already judged to the minute by
   the server); jury adds nothing (the 3 judges always agree on traded calls); error model has no within-day skill (maybe a day-level

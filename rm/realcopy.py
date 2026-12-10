@@ -63,6 +63,72 @@ def req(method, path, signed=True, **params):
     if r.status_code >= 400: raise IOError(f"HTTP {r.status_code} {path}: {str(j)[:200]}")
     return j
 
+TIMER_GRACE = 120            # seconds: if the server's exact-second time limit has not closed it by then, GitHub closes it (fallback)
+OWN_EXITS = ("stop", "target", "time", "break-even")     # Blitz exits that Binance's resting orders or the server's timer carry out themselves
+
+def timer(body=None):
+    """the own server's exact-second time limits (owner, Dec 10). GET with body None; POST arms or cancels. None if unreachable."""
+    via = os.environ.get("RM_OWN_RELAY", "").strip()
+    if not via: return None
+    base = via.split("/api/")[0].rstrip("/"); h = {"x-relay-key": os.environ.get("RM_RELAY_KEY", "")}
+    try:
+        r = S.post(base + "/real/timer", json=body, headers=h, timeout=15) if body is not None else S.get(base + "/real/timer", headers=h, timeout=15)
+        return r.json() if r.status_code < 400 else None
+    except Exception: return None
+
+def _arm(sym, p, I):
+    """hand the server this position's time limit (the second Blitz's paper exits at); returns True if the server will do it"""
+    if not p.get("tEnd"): return False
+    a = timer({"cid": p["cid"], "symbol": sym, "side": p["side"], "at": int(p["tEnd"]) * 1000, "qty": p["qty"], "step": I.get("step", 0.001)})
+    ok = bool(a and a.get("ok") and a.get("armed"))
+    p["timer"] = {"at": int(p["tEnd"]), "armed": ok, "sentAt": int(time.time()), **({} if ok else {"why": (a or {}).get("msg") or ("the server has no Binance key" if a else "the server did not answer")})}
+    return ok
+
+def check_timers(X, srv):
+    """every run (review Dec 10): the server's real timers decide. Ours missing or different -> not armed (re-armed below);
+    timers on the server that belong to no open copy are cancelled, so none can outlive its trade."""
+    if srv is None: return []
+    out = []; mine = {p.get("cid"): p for p in X["pos"].values()}; there = {t.get("cid"): t for t in srv.get("timers") or []}
+    for cid, t in there.items():
+        if cid not in mine: timer({"cancel": cid}); out.append({"timerCancelled": cid})
+    busy = set(srv.get("firing") or []) | set((srv.get("done") or {}).keys())
+    for p in X["pos"].values():
+        cid = p.get("cid"); t = there.get(cid)
+        if t and int(t.get("at") or 0) != int(p.get("tEnd") or 0) * 1000:          # a timer for another time: never ours to keep
+            timer({"cancel": cid}); t = None; out.append({"timerWrongTime": cid, "alarm": True}); X["alarm"] = f"{time.strftime('%Y-%m-%d %H:%M', time.gmtime())}: a time limit on the server had the wrong time ({cid}); cancelled and set again"
+        ok = bool(srv.get("armed") and (t or cid in busy))               # firing or already fired counts as handled (no double close)
+        if p.get("timer") is not None or ok: p.setdefault("timer", {})["armed"] = ok
+    return out
+
+def _paper(R):
+    return (((R.get("chal") or {}).get("blitz") or {}).get("acct")) or None
+
+NO_SYNC = ("closed at once",)       # an infrastructure failure (the stop could not be placed) is not the strategy's exit: Blitz keeps its own
+
+def sync_paper(R, p, ex, how, closed_t):
+    """owner, Dec 10: the real account is the truth. Blitz's paper copy of this trade takes the REAL fill and the REAL exit (price and
+    time), so the two can never tell different stories. Open paper trade -> closed now at the real exit; already closed -> re-booked."""
+    from . import referee as RF, config as C
+    A = _paper(R)
+    if not A or not p.get("fill") or not ex or str(how).startswith(NO_SYNC): return None
+    sd = 1 if p["side"] == "LONG" else -1; fill = float(p["fill"]); lab = f"{how} (real account)"
+    b = next((x for x in A.get("open") or [] if _pid(x) == p["pid"]), None)
+    if b is not None:
+        n = RF._size(b); b["paperEntry"] = b.get("paperEntry", b["entry"]); b["entry"] = fill; b["units"] = [[fill, n]]
+        RF._close(A, b, float(ex), lab, int(closed_t)); A["equity"] = A["cash"]
+        return {"paper": "closed at the real exit", "coin": p["coin"]}
+    c = next((x for x in reversed(A.get("closed") or []) if _pid(x) == p["pid"] and not x.get("realSynced")), None)
+    if c is None: return None
+    n = float(c.get("notional") or 0)
+    if not n: return None
+    new = round(n * sd * (float(ex) / fill - 1) - n * C.FEE, 2); old = float(c.get("usd") or 0); delta = round(new - old, 2)
+    c["paper"] = {k: c.get(k) for k in ("entry", "exit", "exitT", "how", "usd")}
+    c.update({"entry": fill, "exit": float(ex), "exitPx": float(ex), "exitT": int(closed_t), "how": lab, "usd": new, "realSynced": True,
+              "pct": round(sd * (float(ex) / fill - 1) * 100, 2), "hitTarget": lab.startswith("target"),
+              "roe": round(new / max(1e-9, float(c.get("margin") or 0)) * 100, 1) if c.get("margin") else c.get("roe")})
+    A["cash"] = round(A["cash"] + delta, 2); A["equity"] = round(float(A.get("equity") or A["cash"]) + delta, 2)
+    return {"paper": "re-booked at the real prices", "coin": p["coin"], "delta": delta}
+
 _INFO = {}
 def info(sym):
     if not _INFO:
@@ -127,6 +193,7 @@ def _income(sym, t0ms, parts=False):
     tot = round(sum(float(x["income"]) for x in rows if x.get("incomeType") in ("REALIZED_PNL", "COMMISSION", "FUNDING_FEE", "INSURANCE_CLEAR")), 4)
     pnl = sum(float(x["income"]) for x in rows if x.get("incomeType") == "REALIZED_PNL")
     has = any(x.get("incomeType") == "REALIZED_PNL" for x in rows)
+    if parts == "time": return max((int(x.get("time") or 0) for x in rows if x.get("incomeType") == "REALIZED_PNL"), default=0) // 1000 or None
     return (tot, pnl if has else None) if parts else tot
 
 def _posted(sym, t0ms):
@@ -205,8 +272,11 @@ def _protect(sym, p, I, qty=None):
         p["error"] = "stop / target could not be placed: " + str(e)[:140]; p["closing"] = True
         return "unprotected -> closing"
 
-def _book(X, sym, p, stamp, how):
-    usd, pnl = _income(sym, p["t0ms"], parts=True); ex = _exit_px(p, pnl)
+def _book(X, sym, p, stamp, how, R=None, now=None, px=None):
+    usd, pnl = _income(sym, p["t0ms"], parts=True); ex = float(px) if px else _exit_px(p, pnl)     # GitHub's own close: its fill price
+    fired = ((timer() or {}).get("done") or {}).get(p.get("cid") or "") if p.get("timer") else None
+    if how == "BINANCE" and fired and fired.get("result") == "closed":                 # the server closed it at the time limit, to the second
+        how = f"time limit (server, at {time.strftime('%H:%M:%S', time.gmtime(int(fired['firedAt']) / 1000))} UTC, to the second)"
     if how == "BINANCE" and ex:                                  # Binance closed it: which order did it
         lim = None
         if p.get("limCid"):
@@ -222,7 +292,14 @@ def _book(X, sym, p, stamp, how):
     rec = {**{k: p.get(k) for k in ("coin", "side", "qty", "fill", "lev", "margin", "stop", "target", "at")}, "closedAt": stamp, "how": how, "usd": usd,
            "exit": round(ex, sig) if ex else None}
     X["closed"] = (X.get("closed") or [])[-200:] + [rec]; X["pos"].pop(sym, None)
-    return {"close": sym, "how": how, "usd": usd}
+    if p.get("timer"): timer({"cancel": p["cid"]})                 # its time limit must never fire on a later position
+    out = {"close": sym, "how": how, "usd": usd}
+    if R is not None and ex:
+        t_close = (int(fired["firedAt"]) // 1000 if fired and fired.get("result") == "closed" else
+                   (None if px else _income(sym, p["t0ms"], parts="time")) or int(now or time.time()))           # Binance's own close time
+        try: out["sync"] = sync_paper(R, p, ex, how, t_close)
+        except Exception as e: out["sync"] = {"error": str(e)[:120]}
+    return out
 
 def run(R, log=print, now=None):
     """one pass: adopt / protect / exit own positions, then at most one entry, then the account status.
@@ -249,6 +326,8 @@ def run(R, log=print, now=None):
         X["error"] = "the account is in Multi-Assets mode: switch Binance Futures to Single-Asset mode (Settings > Asset mode)"; X["at"] = stamp
         return {"actions": [], "changed": before != (X.get("error"), X.get("paused"))}
     B = _blitz_open(R); live_ids = {_pid(p) for p in B}
+    if X["pos"] or X.get("timersSeen"):                         # the server's own list decides whether a time limit is armed
+        srv = timer(); done += check_timers(X, srv); X["timersSeen"] = bool(srv and srv.get("timers"))
 
     # 1) own positions: adopt a lost entry answer, keep them protected, exit with Blitz
     for sym, p in list(X["pos"].items()):
@@ -259,37 +338,55 @@ def run(R, log=print, now=None):
                 p.pop("opening"); p["qty"] = abs(amt); p["fill"] = float(o.get("avgPrice") or 0) or None; done.append({"adopted": sym})
             elif o is None or o.get("status") in ("CANCELED", "EXPIRED", "REJECTED"):
                 X["pos"].pop(sym); done.append({"entryNeverFilled": sym}); continue
-            elif not amt: done.append(_book(X, sym, p, stamp, "BINANCE")); continue
+            elif not amt: done.append(_book(X, sym, p, stamp, "BINANCE", R, now)); continue
             else: continue                                       # still unknown: look again next run
         if amt == 0:
             if not _posted(sym, p["t0ms"]) and int(p.get("waitN") or 0) < 3:     # Binance has not posted the result yet: book it next run
                 p["waitN"] = int(p.get("waitN") or 0) + 1; cancel_all(sym); done.append({"waitingForResult": sym}); continue
             how = "LIQUIDATED by Binance" if _liquidated(sym, p["t0ms"]) else "BINANCE"
-            done.append(_book(X, sym, p, stamp, how)); cancel_all(sym); continue
+            cancel_all(sym); done.append(_book(X, sym, p, stamp, how, R, now)); continue
         b = next((x for x in B if _pid(x) == p["pid"]), None)
         mh = int((b or {}).get("maxHold") or p.get("maxHold") or 0)
-        if b is not None and mh and now >= int(b["t"]) + mh * H and not p.get("closing"):
-            p["timeUp"] = True                                   # Blitz's time limit has passed: the paper exits at that hour's close, the real one now (not at the next hourly run)
+        if not p.get("tEnd") and mh: p["tEnd"] = int(str(p["pid"]).split("|")[1]) + mh * H     # the second Blitz's paper exits at (end of its last hour)
+        if p.get("tEnd") and now >= p["tEnd"] and not p.get("closing") and not p.get("timeUp"):
+            if (p.get("timer") or {}).get("armed") and now < p["tEnd"] + TIMER_GRACE:
+                done.append({"serverTimer": sym, "due": p["tEnd"]}); continue          # the server closes it at that exact second
+            p["timeUp"] = True                                   # no timer on the server, or it missed: GitHub closes it now (fallback)
+            if (p.get("timer") or {}).get("armed"): p["timerMissed"] = True
         if b is not None and not p.get("closing") and not p.get("timeUp") and (abs(b["stop"] - p["stop"]) > 1e-12 or abs(b["target"] - p["target"]) > 1e-12):
             if cancel_all(sym):                                  # Blitz moved its stop or target: the real orders follow
                 p["stop"], p["target"] = b["stop"], b["target"]; [p.pop(k, None) for k in ("stopRef", "tgtRef", "limRef")]; done.append({"follow": sym, "stop": p["stop"], "target": p["target"]})
         if not p.get("fill") and p.get("cid"):                    # fill price still unknown (answer came early): read it once more
             try: p["fill"] = float((_lookup(sym, p["cid"]) or {}).get("avgPrice") or 0) or None
             except IOError: pass
-        if p["pid"] in live_ids and not p.get("closing") and not p.get("timeUp"):
+        own = None                                               # the paper trade closed: was it an exit the real orders carry out themselves?
+        if p["pid"] not in live_ids:
+            A_ = _paper(R) or {}; c_ = next((x for x in reversed(A_.get("closed") or []) if _pid(x) == p["pid"]), None)
+            own = (c_ is not None and str(c_.get("how") or "").startswith(OWN_EXITS)             # an exit the real orders carry out themselves,
+                   and abs(float(c_.get("stop") or 0) - float(p["stop"])) <= 1e-12 * max(1.0, abs(float(p["stop"])))      # and only if the real stop and target
+                   and abs(float(c_.get("target") or 0) - float(p["target"])) <= 1e-12 * max(1.0, abs(float(p["target"]))))  # are the paper's final ones
+        if (p["pid"] in live_ids or own) and not p.get("closing") and not p.get("timeUp"):
+            if own and not p.get("paperClosed"): p["paperClosed"] = True; done.append({"paperClosedFirst": sym, "note": "the real orders on Binance close it"})
             lost = _verify(sym, p) if (p.get("stopRef") and p.get("tgtRef")) else []    # the stop is checked on Binance even while the limit is being (re)placed
             if lost == ["limRef"] and abs(amt) < p["qty"] * 0.999:
                 p["limOff"] = "the limit order filled in part; the rest closes at the take-profit trigger or the stop"; lost = []   # not a missing order
             if lost: done.append({"missingOnBinance": sym, "orders": lost})
-            if all(p.get(k) for k in needs(p)): continue          # open, protected (checked on Binance), Blitz still holds it
+            if all(p.get(k) for k in needs(p)):
+                tm = p.get("timer") or {}
+                if p.get("tEnd") and now < p["tEnd"] and not tm.get("armed"):
+                    done.append({"timer": sym, "armed": _arm(sym, p, I)})                      # (re)hand the server its time limit
+                continue                                             # open, protected (checked on Binance), Blitz still holds it
             done.append({"protect": sym, "result": _protect(sym, p, I, qty=min(abs(amt), p["qty"]))})
-            if not p.get("closing"): continue
+            if not p.get("closing"):
+                if p.get("tEnd") and now < p["tEnd"]: done.append({"timer": sym, "armed": _arm(sym, p, I)})
+                continue
         try: px = _market(sym, "BUY" if amt < 0 else "SELL", min(abs(amt), p["qty"]), I["step"], reduce=True)    # close FIRST, then cancel
         except IOError as e:
             p["error"] = "close failed, retried next run: " + str(e)[:140]; done.append({"closeFailed": sym}); continue
         how = ("closed at once (its stop could not be placed)" if p.get("closing") else
-               f"time limit ({mh}h, same as Blitz)" if p.get("timeUp") else "closed with Blitz")
-        cancel_all(sym); done.append(_book(X, sym, p, stamp, how))
+               (f"time limit ({mh}h; the server missed it, GitHub closed it)" if p.get("timerMissed") else f"time limit ({mh}h, same as Blitz; closed by GitHub)") if p.get("timeUp")
+               else "closed with Blitz")
+        cancel_all(sym); done.append(_book(X, sym, p, stamp, how, R, now, px=px))
     if done: acc, wallet, avail, held = _account()            # balances after the exits (the kill switch and the size use these)
 
     # 2) kill switch (floor fixed in code; a resume needs the owner's approval newer than the pause)
@@ -325,7 +422,8 @@ def run(R, log=print, now=None):
             if "-4046" not in str(e): raise                     # -4046 = it is already cross
         req("POST", "/fapi/v1/leverage", symbol=sym, leverage=lev)
         p = {"pid": pid, "cid": cid, "coin": b["coin"], "side": b["side"], "qty": qty, "fill": None, "lev": lev, "margin": round(wallet * budget, 4),
-             "stop": b["stop"], "target": b["target"], "maxHold": b.get("maxHold"), "at": stamp, "t0ms": int(time.time() * 1000) - 1000, "paperEntry": b.get("entry"), "opening": True}
+             "stop": b["stop"], "target": b["target"], "maxHold": b.get("maxHold"), "at": stamp,
+             **({"tEnd": int(b["t"]) + int(b["maxHold"]) * H} if b.get("maxHold") else {}), "t0ms": int(time.time() * 1000) - 1000, "paperEntry": b.get("entry"), "opening": True}
         X["pos"][sym] = p; X["copied"] = (X.get("copied") or [])[-50:] + [pid]      # recorded BEFORE the order: a lost answer is adopted next run
         try: p["fill"] = _market(sym, "BUY" if sd > 0 else "SELL", qty, I["step"], cid=cid)
         except IOError as e:
@@ -334,11 +432,12 @@ def run(R, log=print, now=None):
         if not p["fill"]:                                        # Binance's answer may come before the average price is known: read it from the order
             try: p["fill"] = float((_lookup(sym, cid) or {}).get("avgPrice") or 0) or None
             except IOError: pass
-        r = _protect(sym, p, I); done.append({"open": sym, "side": b["side"], "qty": qty, "fill": p["fill"], "protect": r})
+        r = _protect(sym, p, I); done.append({"open": sym, "side": b["side"], "qty": qty, "fill": p["fill"], "protect": r,
+                                              **({"timer": _arm(sym, p, I)} if not p.get("closing") and p.get("tEnd") else {})})
         if p.get("closing"):
             try: _market(sym, "SELL" if sd > 0 else "BUY", qty, I["step"], reduce=True)
             except IOError as e: p["error"] += f"; close failed, retried next run: {str(e)[:100]}"; break
-            cancel_all(sym); done.append(_book(X, sym, p, stamp, "closed at once (its stop could not be placed)"))
+            cancel_all(sym); done.append(_book(X, sym, p, stamp, "closed at once (its stop could not be placed)", R, now))
         break
 
     # 4) status for the dashboard
