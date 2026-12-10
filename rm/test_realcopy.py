@@ -13,13 +13,14 @@ class FakeBinance:
         self.calls.append((method, path, p))
         if path == "/fapi/v2/account":
             return {"totalWalletBalance": str(self.wallet), "availableBalance": str(self.wallet),
-                    "positions": [{"symbol": s, "positionAmt": str(a), "unrealizedProfit": "0"} for s, a in self.held.items()]}
+                    "positions": [{"symbol": s, "positionAmt": str(a), "unrealizedProfit": "0", "entryPrice": str(getattr(self, "entry", {}).get(s, self.mark))} for s, a in self.held.items()]}
         if path == "/fapi/v1/positionSide/dual": return {"dualSidePosition": self.dual}
         if path == "/fapi/v1/multiAssetsMargin": return {"multiAssetsMargin": getattr(self, "multi", False)}
         if path == "/fapi/v1/openOrders":
             live = [o for o in self.orders if o[0] in ("STOP_MARKET", "TAKE_PROFIT_MARKET", "LIMIT") and not o[1].get("_gone") and o[1].get("symbol", p.get("symbol")) == p.get("symbol", o[1].get("symbol"))]
             return [{"orderId": o[1]["_id"], "type": o[0], "side": o[1].get("side"), "stopPrice": o[1].get("stopPrice", "0"), "price": o[1].get("price", "0"),
                      "clientOrderId": o[1].get("newClientOrderId", ""), "reduceOnly": True} for o in live]
+        if path == "/fapi/v1/allOrders" and getattr(self, "no_history", False): raise IOError("HTTP 400 /fapi/v1/allOrders: {'msg': 'path not allowed'}")
         if path == "/fapi/v1/allOrders":
             return [dict(o, clientOrderId=c) for c, o in self.by_cid.items() if o.get("symbol") == p["symbol"]] + list(getattr(self, "foreign", []))
         if path == "/fapi/v1/openAlgoOrders": return []
@@ -612,3 +613,22 @@ def test_review_a_booked_trade_is_never_adopted_again(env, monkeypatch):
     R["real"]["closed"] = [{"coin": "HBAR", "cid": cid, "how": "target"}]
     RC.run(R, log=lambda *a: None, now=now + 300)
     assert not R["real"]["pos"] and "HBARUSDT" in fb.held
+
+
+# the own server does not forward /fapi/v1/allOrders (Dec 11): ownership by exact match with our entry order, looked up by its ID
+def test_without_order_history_our_exact_position_is_readopted(env, monkeypatch):
+    tm = FakeTimer(armed=True); monkeypatch.setattr(RC, "timer", tm)
+    t = (1_800_000_000 // 86400) * 86400 + 19 * H; now = t + H + 1800
+    fb, R = _lost(env, now, t); fb.no_history = True; tm.timers.clear()
+    RC.run(R, log=lambda *a: None, now=now + 300)
+    p = R["real"]["pos"]["HBARUSDT"]; assert p["adopted"] and p["tEnd"] == t + 4 * H and tm.timers[p["cid"]]["at"] == (t + 4 * H) * 1000
+
+def test_without_order_history_a_changed_position_is_never_touched(env, monkeypatch):
+    monkeypatch.setattr(RC, "timer", FakeTimer(armed=True))
+    t = (1_800_000_000 // 86400) * 86400 + 19 * H; now = t + H + 1800
+    for change in ("size", "price"):
+        RC._INFO.clear(); fb, R = _lost(env, now, t); fb.no_history = True
+        if change == "size": fb.held["HBARUSDT"] -= 10                          # someone added 10 by hand
+        else: fb.entry = {"HBARUSDT": 0.0480}                                     # average entry differs: not our order alone
+        n = len(fb.orders); RC.run(R, log=lambda *a: None, now=now + 300)
+        assert not R["real"]["pos"] and not [o for o in fb.orders[n:] if o[0] != "CANCEL"] and R["real"]["alarm"], change

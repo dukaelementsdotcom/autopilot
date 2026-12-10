@@ -249,6 +249,26 @@ def _pid(p): return f"{p['coin']}|{int(p['t'])}"
 CID_RE = re.compile(r"vx-([A-Z0-9]+)-(\d{9,11})")
 ADOPT_MAX_AGE = 14 * H       # a Volvox position never lives past 12h (session cap) + its signal hour: anything older is not adopted
 
+def _probe(sym, acc, amt, open_side, now):
+    """without the order history: look up OUR entry order by its ID for every signal hour of the last ADOPT_MAX_AGE, and accept it only
+    if the position is EXACTLY that order: same size (within one lot step) and the same average entry price (to 1e-6). A manual add, a
+    partial change or a mix breaks the match, and then nothing is adopted (alarm). Returns a one-order 'history' or []."""
+    coin = sym[:-4]; pos = next((x for x in acc.get("positions") or [] if x.get("symbol") == sym), {}) or {}
+    try: entry_px = float(pos.get("entryPrice") or 0)
+    except (TypeError, ValueError): entry_px = 0.0
+    if not entry_px: return []
+    step = (info(sym) or {}).get("step", 0.0)
+    for k in range(0, ADOPT_MAX_AGE // H + 1):
+        t = (int(now) // H - k) * H; cid = f"vx-{coin}-{t}"[:36]
+        try: o = _lookup(sym, cid)
+        except IOError: return []
+        if not o or o.get("side", open_side) != open_side: continue
+        q = float(o.get("executedQty") or 0); px = float(o.get("avgPrice") or 0)
+        if abs(q - abs(amt)) <= max(step, 1e-12) * 0.5 and px and abs(px / entry_px - 1) <= 1e-6:
+            return [dict(o, clientOrderId=cid, side=open_side, reduceOnly=False, closePosition=False, updateTime=o.get("updateTime") or t * 1000)]
+        return []                                                # our newest entry, but the position is not exactly it: not adopted
+    return []
+
 def adopt(X, acc, held, now, stamp, srv=None, paper_open=None):
     """Dec 11 (owner: "ARB is open on my Binance account but is it in sync with Volvox?"): a position Volvox opened can lose its record
     (a run that crashed before saving, or an older saved state). BINANCE is the record: for every open position missing from X["pos"],
@@ -260,9 +280,10 @@ def adopt(X, acc, held, now, stamp, srv=None, paper_open=None):
         if sym in X["pos"]: continue
         sd = 1 if amt > 0 else -1; side = "LONG" if sd > 0 else "SHORT"; open_side = "BUY" if sd > 0 else "SELL"; close_side = "SELL" if sd > 0 else "BUY"
         try:
-            orders = req("GET", "/fapi/v1/allOrders", symbol=sym, limit=100)
             oo = req("GET", "/fapi/v1/openOrders", symbol=sym); aa = req("GET", "/fapi/v1/openAlgoOrders", symbol=sym)
         except IOError: continue                                 # asked again next run
+        try: orders = req("GET", "/fapi/v1/allOrders", symbol=sym, limit=100)
+        except IOError: orders = _probe(sym, acc, amt, open_side, now)   # the server does not forward the order history (yet): exact-match proof
         if not all(isinstance(x, list) and all(isinstance(y, dict) for y in x) for x in (orders, oo, aa)): continue     # an odd answer: ask again next run
         opens = [o for o in orders if float(o.get("executedQty") or 0) > 0 and o.get("side") == open_side            # ANY order that opened something,
                  and str(o.get("reduceOnly")).lower() != "true" and str(o.get("closePosition")).lower() != "true"]       # whatever its status (review: a part fill)

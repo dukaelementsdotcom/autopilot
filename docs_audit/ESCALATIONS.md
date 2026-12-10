@@ -144,3 +144,4 @@
   adopted and closed at market; CRITICAL missing stop + closed paper trade -> TypeError aborting run() every run; IMPORTANT odd relay
   answers crash adopt; IMPORTANT unparsed algo fields -> needless market close. Minor: tick-rounding re-place, alarm churn, restore sizing.
 - Changed the change: yes, all four fixed + regression tests; second pass: "ship".
+- Second fix (same day): the own server does not forward GET /fapi/v1/allOrders (allowlist); adopt() falls back to _probe: our entry looked up by ID for each hour of the last 14h, accepted only if the position is EXACTLY it (size within half a lot step, entry price within 1e-6). Reviewer: ship. allOrders added to the server allowlist (deploys with the daily self-update).
