@@ -1,6 +1,6 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-10 11:00 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-10 12:30 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 ## What Volvox is
@@ -116,6 +116,12 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   came back) closed at Blitz's exit with -$0.64. Checked with OKX 1-minute prices: of 10 Blitz exits inside the entry hour, 7 were
   impossible after the real entry (6 phantom targets ~ +$437 paper, 1 phantom stop). Fix = live-trading change (`referee._manage`):
   owner decision pending.
+- **Ideas 1-4 and 6 tested (Dec 10, owner: "working system by the end of the week")**, docs_audit/studies/:
+  maker entries save nothing (fills miss exactly the winners); fact-checker complete (later hours already judged to the minute by
+  the server); jury adds nothing (the 3 judges always agree on traded calls); error model has no within-day skill (maybe a day-level
+  climate signal); options targets add nothing over volatility-sized targets, which beat fixed ones in a falling month ->
+  new contestant "vol-target" (the Arbiter with target = 1 normal daily move). Biggest gap found: only ~1 month of scored calls,
+  all one market mood.
 - **Entry-hour look-ahead FIXED (Dec 10, owner)**: referee._manage judges a live-entry trade's entry hour only on 1-minute prices after
   the fill (fill time recorded; older trades use the decision minute). rm/regrade.py re-grades past full exits once (Blitz: 5 phantom
   exits, -$621; two-part exits in other accounts counted, not changed). Reviewed (ESCALATIONS.md).

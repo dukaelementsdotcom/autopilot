@@ -639,7 +639,8 @@ def _trade(J, B, R, Hd, A, cfg, rows, S, REG, V, now_iso, newest, ctx, log=print
         if not best: continue
         if guard and not _guard_ok(A, best[0], str(J.coin[i]), K[best[0]]["stop"][pos], ctx): continue
         _open(J, B, A, i, best, float(K[best[0]]["stop"][pos]), float(K[best[0]]["be"][pos]), S, pos, V.get(i, []), now_iso, R, ({**cfg, "_budget": min(ACTIVE_TRADE, room)} if active else cfg),
-              T=float(K[best[0]]["T"][pos]), Hz=int(K[best[0]]["Hz"][pos]), ctx=ctx)
+              T=(float(np.clip(cfg["volTarget"] * J.dvol[i], 0.004, 0.08)) if cfg.get("volTarget") and np.isfinite(J.dvol[i]) else float(K[best[0]]["T"][pos])),
+              Hz=int(K[best[0]]["Hz"][pos]), ctx=ctx)
         if A["open"] and A["open"][-1]["t"] == int(J.t[i]) and A["open"][-1]["coin"] == str(J.coin[i]): A["open"][-1]["regime"] = REG.get(int(J.t[i]))
 
 def _guard_ok(A, side, coin, stp, ctx):
