@@ -116,6 +116,10 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   came back) closed at Blitz's exit with -$0.64. Checked with OKX 1-minute prices: of 10 Blitz exits inside the entry hour, 7 were
   impossible after the real entry (6 phantom targets ~ +$437 paper, 1 phantom stop). Fix = live-trading change (`referee._manage`):
   owner decision pending.
+- **Ideas 7, 8, 10 tested (Dec 10 afternoon)**, docs_audit/studies/: 7 no flippable loser; 8 no edge fading/following macro-release
+  moves (532 events since 2017); 10 SURVIVAL: the real size (6x the wallet per trade) is the danger: a full stop = -26% of the wallet,
+  a crash stop with 4-6% slip = -50..62% (kill floor in one trade); Blitz breaks even only below ~15% full stops (0 in 72 so far).
+  Owner decision pending: pass rules + size per trade (2-3x the wallet keeps a crash stop at -20..30%).
 - **Own server facts (Dec 10)**: it runs the FIRST setup (v1): code updates itself daily via /etc/cron.daily/relay-update (run it by
   hand to update at once; /usr/local/bin/relay-update does NOT exist there); RELAY_KEY is in the systemd unit; the Binance key for the
   exact-second timer is in /etc/relay-real.env (root-only) loaded by the drop-in /etc/systemd/system/relay.service.d/real.conf.
