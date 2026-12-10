@@ -116,6 +116,12 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   came back) closed at Blitz's exit with -$0.64. Checked with OKX 1-minute prices: of 10 Blitz exits inside the entry hour, 7 were
   impossible after the real entry (6 phantom targets ~ +$437 paper, 1 phantom stop). Fix = live-trading change (`referee._manage`):
   owner decision pending.
+- **Own server facts (Dec 10)**: it runs the FIRST setup (v1): code updates itself daily via /etc/cron.daily/relay-update (run it by
+  hand to update at once; /usr/local/bin/relay-update does NOT exist there); RELAY_KEY is in the systemd unit; the Binance key for the
+  exact-second timer is in /etc/relay-real.env (root-only) loaded by the drop-in /etc/systemd/system/relay.service.d/real.conf.
+  Timer confirmed armed Dec 10 10:29 UTC (ZEC short, time limit 13:00 UTC). Owner showed the key/secret in a screenshot: rotate the
+  key (new key IP-restricted to 13.48.108.50, Futures on, withdrawals off; update GitHub secrets BINANCE_REAL_KEY/SECRET and
+  /etc/relay-real.env, restart relay, delete the old key).
 - **E-mail alarms only for money/trading (Dec 10, owner)**: rm/health.py CRITICAL list (REAL account in control, kill switch, live
   data, live relay, server guard, fast lane, run time). New check "REAL account in control" (error, alarm, pause, a position without its
   stop/target on Binance, copy not run for 20 min -> FAIL = e-mail at once; time limit not armed on the server -> WARN). Research data
