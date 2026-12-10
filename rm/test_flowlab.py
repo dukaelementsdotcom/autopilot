@@ -233,3 +233,102 @@ def test_the_race_can_promote_a_filter_that_earns_more_with_fewer_trades(monkeyp
         res = CH.evaluate(R, log=lambda *a: None)["flow-confirm"]
         assert res["me"]["aPerDay"] < res["champion"]["aPerDay"]             # fewer trades by design
         assert bool(res["better"]) == good, res                              # promoted only when it earns more per day
+
+
+# ── Dec 11: readings for every coin the Arbiter scans ──────────────────────────────────────────────
+def _minutes(days=6, seed=7):
+    rng = np.random.default_rng(seed); n = days * 1440; c = 100 * np.exp(np.cumsum(rng.normal(0, 0.0008, n))); o = np.r_[100, c[:-1]]
+    v = rng.uniform(5, 15, n); return [[T0 + 60 * i, o[i], max(o[i], c[i]) * 1.0003, min(o[i], c[i]) * 0.9997, c[i], v[i], v[i] * rng.uniform(0.3, 0.7)] for i in range(n)]
+
+def test_readings_built_run_by_run_equal_the_full_history(monkeypatch, tmp_path):
+    from rm import config as C
+    monkeypatch.setattr(C, "STATE_DIR", str(tmp_path)); M = _minutes()
+    def fake(coin, start, end, pages):
+        rows = [m for m in M if start <= m[0] < end][: 1000 * pages]; return rows, max(1, -(-len(rows) // 1000)) if rows else 0
+    monkeypatch.setattr(FL, "_klines", fake)
+    end0 = T0 + 6 * DAY
+    monkeypatch.setattr(FL, "KEEP_DAYS", 6)
+    for k in range(1, 25):                                                    # 24 runs, 3 pages each: back-fill, then hour by hour
+        FL.collect_readings(T0 + min(6 * DAY, k * 6 * 3600) + 17 * 60, pages=3, coins=["BTC"])
+    got = FL._load("read"); got = got[got.coin == "BTC"].set_index("t")
+    full = FL.hourly_readings("BTC", FL.kl_5m([m for m in M if m[0] < end0]), 0).set_index("t")
+    common = got.index.intersection(full.index); assert len(common) >= 100
+    for c in FL.READ_COLS:
+        a, b = got.loc[common, c].values.astype(float), full.loc[common, c].values.astype(float)
+        ok = np.isfinite(b); assert (np.isfinite(a) == ok).all(), c
+        assert np.allclose(a[ok], b[ok], rtol=1e-3, atol=1e-3), c
+    assert len(FL._load("buf")) <= (FL.BUF_DAYS * 288 + 2)                    # only the 2-day buffer is kept as 5-minute bars
+
+def test_reading_frames_align_with_the_exam_and_the_live_filter(monkeypatch):
+    read = pd.DataFrame({"coin": ["SOL", "SOL"], "t": [T0 + 3600, T0 + 7200], "z3": [2.0, -2.0], "z6": [0.0, 0.0], "z12": [0.0, 0.0], "flc6": [0.1, -0.1]})
+    fr = FL.reading_frames(read=read, book=pd.DataFrame(), prem=pd.DataFrame())
+    assert FL._confirm_val(fr["SOL"], "z3", T0 + 3600) == 2.0 and FL._confirm_val(fr["SOL"], "flc6", T0 + 7200) == -0.1
+    R = {"flowlab": {"confirm": {"passed": True, "rule": {"feat": "trend15", "col": "z3", "thr": 1.0}}, "confirmAdmitted": "x"}}
+    assert list(FL.confirm_skip(R, ["SOL", "SOL"], [T0 + 3600, T0 + 7200], "short", frames=fr)) == [True, False]
+
+def test_every_scanned_coin_is_covered_and_odd_symbols_map():
+    from rm import config as C
+    sc = FL.scan_coins(); assert "LUNA" not in sc and "1000PEPE" in sc and len(sc) == len(C.COINS) - 3
+    assert FL.spot_sym("1000PEPE") == "PEPEUSDT" and FL.spot_sym("BTC") == "BTCUSDT"
+
+
+# ── review fixes, Dec 11 ─────────────────────────────────────────────────────────────────────────────
+def test_a_hanging_binance_api_never_holds_the_run(monkeypatch, tmp_path):
+    from rm import config as C
+    monkeypatch.setattr(C, "STATE_DIR", str(tmp_path)); calls = []
+    class Boom:
+        def get(self, *a, **k): calls.append(1); raise TimeoutError("hang")
+    monkeypatch.setattr(FL, "S", Boom())
+    out = FL.collect_readings(T0 + 200 * DAY, coins=["BTC", "ETH", "SOL", "XRP", "BNB", "ADA"])
+    assert len(calls) == 3 and out["hours"] == 0                                # stops after 3 failures, not one timeout per coin
+    t = __import__("time").time(); monkeypatch.setattr(FL, "S", Boom()); calls.clear()
+    FL.FETCH.update(deadline=t - 1, fails=0); assert FL._klines("BTC", 0, 10 ** 9, 5) == ([], 0) and not calls    # past the deadline: no call
+    FL.FETCH.update(deadline=None, fails=0)
+
+def test_coins_without_a_spot_market_are_skipped_and_retried_weekly(monkeypatch, tmp_path):
+    from rm import config as C
+    monkeypatch.setattr(C, "STATE_DIR", str(tmp_path)); seen = []
+    monkeypatch.setattr(FL, "_klines", lambda coin, s, e, p: (seen.append(coin), ([], 1))[1])
+    now = T0 + 200 * DAY
+    assert FL.collect_readings(now, coins=["KAS"])["noSpot"] == ["KAS"]
+    FL.collect_readings(now + DAY, coins=["KAS"]); assert seen == ["KAS"]     # skipped for a week
+    FL.collect_readings(now + 8 * DAY, coins=["KAS"]); assert seen == ["KAS", "KAS"]
+
+def test_an_unreadable_store_is_never_replaced_by_the_new_rows_alone(monkeypatch, tmp_path):
+    from rm import config as C
+    monkeypatch.setattr(C, "STATE_DIR", str(tmp_path)); import os
+    os.makedirs(tmp_path / "collect"); (tmp_path / "collect" / "rec5m_read.parquet").write_bytes(b"broken")
+    with pytest.raises(Exception): FL._store("read", pd.DataFrame({"coin": ["BTC"], "t": [T0], "z3": [1.0]}), T0)
+    assert (tmp_path / "collect" / "rec5m_read.parquet").read_bytes() == b"broken"
+
+def test_bridge_exam_waits_for_every_coin_then_runs_weekly(monkeypatch):
+    ran = []; monkeypatch.setattr(FL, "run_confirm", lambda R, log, now: ran.append(now) or {"verdict": "x"})
+    R = {"flowlab": {"ready": {"read": {"ready": False}}}}
+    assert FL.maybe_confirm(R, now=T0) is None and not ran
+    R["flowlab"]["ready"]["read"]["ready"] = True
+    FL.maybe_confirm(R, now=T0); FL.maybe_confirm(R, now=T0 + DAY); assert ran == [T0]
+    FL.maybe_confirm(R, now=T0 + 8 * DAY); assert ran == [T0, T0 + 8 * DAY]
+    R["flowlab"]["confirmAdmitted"] = "x"; FL.maybe_confirm(R, now=T0 + 30 * DAY); assert len(ran) == 2      # admitted: the race decides
+
+def test_read_is_not_ready_while_any_coin_is_behind(monkeypatch):
+    monkeypatch.setattr(FL, "collect_kl", lambda now, log: {}); monkeypatch.setattr(FL, "collect_server", lambda now, log: {})
+    monkeypatch.setattr(FL, "collect_readings", lambda now, log: {"hours": 5, "behind": 3})
+    monkeypatch.setattr(FL, "readiness", lambda now: {"read": {"ready": True, "need": "n"}})
+    R = {}; FL.collect(R, log=lambda *a: None, now=T0); assert not R["flowlab"]["ready"]["read"]["ready"] and "3 coins behind" in R["flowlab"]["ready"]["read"]["need"]
+    monkeypatch.setattr(FL, "collect_readings", lambda now, log: {"hours": 5, "behind": 0})
+    FL.collect(R, log=lambda *a: None, now=T0); assert R["flowlab"]["ready"]["read"]["ready"]
+
+def test_the_standalone_battery_does_not_rerun_because_readings_became_ready(monkeypatch):
+    monkeypatch.setattr(FL, "maybe_confirm", lambda *a, **k: None)
+    R = {"flowlab": {"ready": {"read": {"ready": True}, "kl": {"ready": False}}, "testedAt": "x", "testedT": T0}}
+    assert FL.maybe_test(R, log=lambda *a: None, now=T0 + DAY) is None
+
+def test_lab_files_are_not_auto_wired_as_witnesses():
+    from rm import livew
+    for f in ("rec5m_kl.parquet", "rec5m_buf.parquet", "rec5m_book.parquet", "rec5m_liq.parquet", "rec5m_prem.parquet", "rec5m_read.parquet"):
+        assert f in livew.KNOWN_COLLECT
+
+def test_live_readings_load_only_the_rules_column():
+    read = pd.DataFrame({"coin": ["SOL"], "t": [T0 + 3600], "z3": [2.0], "z6": [0.0], "z12": [0.0], "flc6": [0.1]})
+    fr = FL.reading_frames(read=read, book=pd.DataFrame(), prem=pd.DataFrame(), cols=["z3"])
+    assert list(fr["SOL"].columns) == ["z3"]

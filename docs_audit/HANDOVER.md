@@ -185,7 +185,27 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   champion's settings, so they would inherit the filter: the approval card must say so.
   Real exam now (local): NOT proven: 332 near-the-bar calls in 21 days, only 9 skipped on the unseen days (and those mostly won).
   (A first version "passed" on all 2,688 scanned candidates with mirrored long/short counted twice: the review caught it.)
-  BOTTLENECK: only 12 coins (the Arbiter scans ~70). Next step: hourly readings for every scanned coin (light store), ~6x the evidence.
+  WIDENED Dec 11 (owner approved): flowlab section 1b: hourly readings (z3/z6/z12/flc6) for EVERY coin in C.COINS minus C.DEAD
+  (51; KAS and TON have no Binance spot market -> rec5m_nospot.json, retried weekly; HYPE spot only since Sep 24) in collect/rec5m_read
+  (~4 MB), from a 2-day 5-minute buffer collect/rec5m_buf (identical to the full-history computation, tested). Back-fill 500 pages /
+  150 s per run (~18 runs); 3 failed fetches stop the run's fetching. Server book/liq/prem now for all coins, new coins re-filled once
+  from Nov 9 (rec5m_srvfill.json). "read" counts as ready only when EVERY coin is caught up; the bridge exam then runs (maybe_confirm),
+  weekly while not admitted; the standalone battery no longer re-runs because readings became ready. scored_calls = all scanned coins.
+  NOT wired as an auto-witness (livew.KNOWN_COLLECT lists every rec5m_* file): that would be a second route into the Arbiter and needs
+  its own review. Also fixes the Dec 10 health FAIL "data promises kept" (the auto-discovery had picked up the lab's back-filling files).
+  Independent review Dec 11: no look-ahead; fixed: 77 s per run -> 0.4 s (exam) / 0.02 s (live), fetch time budget, exam trigger timing,
+  unreadable store never overwritten, readings stored before the buffer moves on, server re-fill for new coins.
+
+- **Exit target test (owner, Dec 11: "are we leaving money on the table by exiting at 22.5%? would 30% / 1.5% cut the drawdown?")**:
+  replay of Blitz's 68 trades with published futures minutes (Nov 28 - Dec 9), each from its own fill (first minute trading at the
+  booked entry; older records have no fill time), own stop and session limit, only the target changed (replay agrees with the book in
+  61/68). Growth / worst drop: +0.8% 2.8x/14%; +1.125% (now) 3.3x/18%; +1.5% 2.6x/29%; +2% 1.5x/47%. Per trade +1.5% vs +1.125%: no
+  difference (90% range -0.7..+0.8% on margin; halves disagree). 29 of 38 target hits went on to +1.5%, 9 gave it back. Verdict: keep
+  +1.125%; a bigger target raises the drawdown. Script: /tmp only (not kept); re-run idea: docs_audit/studies if asked again.
+- **Why 40 coins (owner asked Dec 11)**: referee.TOP_LIQUID = 40: the Arbiter scores the 40 coins of C.COINS with the highest median
+  24h volume over 30 days (C.COINS = 54, 3 dead). Not a size limit (our ~$36 positions fit anywhere); it guards price quality (thin
+  coins: noisy prices, wicks through stops, wider spreads, delistings). The WIDE contestant (rm/wide.py) already races 22 extra coins with
+  a $3M/day floor. A "no top-40 cap" contestant is the natural test if the owner wants it (path: contestant -> race -> Approve).
 
 ## Open items (in priority order)
 1. **After-shock study**: built (step 3 above); it re-grades every hour. Nothing to do until a situation is proven and earns a

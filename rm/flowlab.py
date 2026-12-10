@@ -41,7 +41,11 @@ def _load(kind):
     except Exception: return pd.DataFrame()
 
 def _store(kind, new, now):
-    old = _load(kind); df = pd.concat([old, new]) if len(old) else new
+    p0 = KEEP(f"rec5m_{kind}.parquet")
+    if os.path.exists(p0):
+        old = pd.read_parquet(p0)                     # an unreadable file raises: it is never silently replaced by the new rows alone
+    else: old = pd.DataFrame()
+    df = pd.concat([old, new]) if len(old) else new
     if not len(df): return 0
     df = df.drop_duplicates(["coin", "t"], keep="last")
     for c in df.columns:
@@ -58,12 +62,17 @@ def kl_5m(rows):
     g = g[g.n == 5].drop(columns="n").rename(columns={"b": "t"})            # only complete bars
     return g
 
+def spot_sym(coin): return (coin[4:] if coin.startswith("1000") else coin) + "USDT"
+
+FETCH = {"deadline": None, "fails": 0}            # one run's Binance budget (review, Dec 11): a hanging API never holds the hourly run
+
 def _klines(coin, start, end, pages):
     out = []; s = int(start); used = 0
+    if FETCH["deadline"] and (time.time() > FETCH["deadline"] or FETCH["fails"] >= 3): return out, 0
     while s < end and used < pages:
         try:
-            k = S.get("https://data-api.binance.vision/api/v3/klines", params={"symbol": f"{coin}USDT", "interval": "1m", "startTime": s * 1000, "endTime": int(end) * 1000 - 1, "limit": 1000}, timeout=20).json()
-        except Exception: break
+            k = S.get("https://data-api.binance.vision/api/v3/klines", params={"symbol": spot_sym(coin), "interval": "1m", "startTime": s * 1000, "endTime": int(end) * 1000 - 1, "limit": 1000}, timeout=20).json()
+        except Exception: FETCH["fails"] += 1; used += 1; break
         used += 1
         if not isinstance(k, list) or not k: break
         out += [[int(x[0]) // 1000, float(x[1]), float(x[2]), float(x[3]), float(x[4]), float(x[5]), float(x[9])] for x in k]
@@ -71,6 +80,11 @@ def _klines(coin, start, end, pages):
     return out, used
 
 def collect_kl(now, log=print, pages=KL_PAGES_PER_RUN):
+    FETCH.update(deadline=time.time() + 120, fails=0)
+    try: return _collect_kl(now, log, pages)
+    finally: FETCH.update(deadline=None, fails=0)
+
+def _collect_kl(now, log=print, pages=KL_PAGES_PER_RUN):
     old = _load("kl"); last = old.groupby("coin").t.max().to_dict() if len(old) else {}; new = []; used = 0
     end = int(now) // STEP * STEP                                            # up to the last closed 5-minute bar
     for coin in COINS:
@@ -85,7 +99,7 @@ def agg_server(kind, rows):
     """the own server's minute rows -> 5-minute bars for COINS"""
     df = pd.DataFrame(rows)
     if not len(df) or "c" not in df: return pd.DataFrame()
-    df = df[df.c.isin(COINS)].copy()
+    df = df[df.c.isin(set(COINS) | set(scan_coins()))].copy()             # Dec 11: every coin the Arbiter scans (the bridge needs them all)
     if not len(df): return pd.DataFrame()
     df["t5"] = (df.t // STEP * STEP).astype("int64")
     if kind == "book":
@@ -102,6 +116,15 @@ def agg_server(kind, rows):
     return g.rename(columns={"c": "coin", "t5": "t"})
 
 SERVER_KINDS = {"book": "depth", "liq": "liq", "prem": "funding"}
+
+def _srvfill():
+    try: return json.load(open(KEEP("rec5m_srvfill.json")))
+    except Exception: return {}
+
+def _srvfill_set(kind, v):
+    d = _srvfill(); d[kind] = v if v else ""                     # "" = done (a later new coin starts a new pass only when the key is missing)
+    os.makedirs(KEEP(""), exist_ok=True)
+    with open(KEEP("rec5m_srvfill.json"), "w") as fh: json.dump(d, fh)
 SERVER_START = dt.date(2026, 11, 9)                                         # the recorder's first day
 
 def collect_server(now, log=print, days_per_run=SERVER_DAYS_PER_RUN):
@@ -112,6 +135,23 @@ def collect_server(now, log=print, days_per_run=SERVER_DAYS_PER_RUN):
     for kind, skind in SERVER_KINDS.items():
         try:
             old = _load(kind); last = int(old.t.max()) if len(old) else 0
+            fill = _srvfill().get(kind)
+            if fill is None and len(old) and not set(scan_coins()) <= set(old.coin): fill = SERVER_START.isoformat()    # new coins: one re-fill pass
+            if fill:
+                d0 = max(dt.date.fromisoformat(fill), today - dt.timedelta(days=KEEP_DAYS - 1))
+                days = [d0 + dt.timedelta(days=i) for i in range((today - d0).days + 1)][:days_per_run]; new = []
+                for d in days:
+                    r = _rec_get(base + "/rec/get", {"day": d.isoformat(), "kind": skind, "since": 0}, key)
+                    if r.status_code != 200 or not r.text.strip(): continue
+                    rows = []
+                    for l in r.text.splitlines():
+                        try: rows.append(json.loads(l))
+                        except Exception: pass
+                    g = agg_server(kind, rows)
+                    if len(g): new.append(g[g.t + STEP <= int(now) // STEP * STEP])
+                out[kind] = _store(kind, pd.concat(new), now) if new else 0
+                nxt = days[-1] + dt.timedelta(days=1) if days else today + dt.timedelta(days=1)
+                _srvfill_set(kind, None if nxt > today else nxt.isoformat()); continue
             first = max(SERVER_START, today - dt.timedelta(days=KEEP_DAYS - 1), dt.datetime.utcfromtimestamp(last).date() if last else SERVER_START)
             days = [first + dt.timedelta(days=i) for i in range((today - first).days + 1)][:days_per_run]
             new = []
@@ -135,18 +175,107 @@ def collect_server(now, log=print, days_per_run=SERVER_DAYS_PER_RUN):
 def collect(R, log=print, now=None):
     now = int(now or time.time()); L = R.setdefault("flowlab", {})
     out = {"kl": collect_kl(now, log)}; out.update(collect_server(now, log))
+    try: out["readings"] = collect_readings(now, log)
+    except Exception as e: out["readings"] = {"error": f"{type(e).__name__}: {str(e)[:120]}"}
     L["collected"] = {"at": time.strftime("%Y-%m-%d %H:%M", time.gmtime(now)), **{k: v for k, v in out.items()}}
-    L["ready"] = readiness(now); log(f"flow lab: collected {out}; ready: { {k: v['ready'] for k, v in L['ready'].items()} }")
+    L["ready"] = readiness(now)
+    rd = out.get("readings") or {}
+    if "read" in L["ready"] and (not isinstance(rd, dict) or rd.get("error") or rd.get("behind", 1) > 0):          # every coin caught up first
+        L["ready"]["read"]["ready"] = False; L["ready"]["read"]["need"] += f"; back-fill still running ({rd.get('behind', '?')} coins behind)"
+    log(f"flow lab: collected {out}; ready: { {k: v['ready'] for k, v in L['ready'].items()} }")
+    return out
+
+# ── 1b. hourly readings for EVERY coin the Arbiter scans (Dec 11, owner: widen the lab; the bridge's evidence) ────────────────────
+# Only what the bridge reads is kept: at each hour's open t, the readings of the 5-minute bar that closed at t. A 2-day buffer of
+# 5-minute bars per coin carries the rolling windows from run to run, so the numbers are the same as frame() over the full history.
+DEAD = set(C.DEAD)                                                # kept in the research panel for crash history only; not traded
+READ_COLS = ("z3", "z6", "z12", "flc6")
+BUF_DAYS = 2
+READ_PAGES_PER_RUN = 500                # ~110 s a run; all coins back-filled in ~18 hourly runs
+
+def scan_coins():
+    return [c for c in C.COINS if c not in DEAD]
+
+def hourly_readings(coin, bars, new_from):
+    """readings at every hour t whose closing bar (t - 5 min) is new (bar start >= new_from)"""
+    f = frame(coin, bars.assign(coin=coin))
+    if not len(f): return pd.DataFrame()
+    f = _with_derived(f); t_close = f.index.values + STEP
+    keep = (t_close % H == 0) & (f.index.values >= new_from)
+    r = f.loc[keep, list(READ_COLS)].copy(); r.insert(0, "t", t_close[keep].astype("int64")); r.insert(0, "coin", coin)
+    return r.reset_index(drop=True)
+
+READ_SECONDS = 150                                 # at most this long fetching per run
+
+def _nospot():
+    try: return json.load(open(KEEP("rec5m_nospot.json")))
+    except Exception: return {}
+
+def collect_readings(now, log=print, pages=READ_PAGES_PER_RUN, coins=None, seconds=READ_SECONDS):
+    end = int(now) // STEP * STEP; buf = _load("buf"); bufs = []; reads = []; used = 0; behind = []; ns = _nospot(); ns0 = dict(ns)
+    FETCH.update(deadline=time.time() + seconds, fails=0)
+    try:
+        for coin in coins or scan_coins():
+            b = buf[buf.coin == coin].drop(columns="coin") if len(buf) else pd.DataFrame()
+            if not len(b) and now - ns.get(coin, 0) < 7 * DAY: continue          # no spot market (KAS, TON): retried weekly
+            start = int(b.t.max()) + STEP if len(b) else end - KEEP_DAYS * DAY
+            if start < end and used < pages:
+                rows, u = _klines(coin, start, end, pages - used); used += u
+                if not rows and not len(b) and u and FETCH["fails"] == 0: ns[coin] = int(now)
+                g = kl_5m(rows)
+                if len(g):
+                    b = pd.concat([b, g]) if len(b) else g
+                    b = b.drop_duplicates("t", keep="last").sort_values("t").astype({"t": "int64", **{c: "float64" for c in ("o", "h", "l", "c", "v", "tb")}})
+                    reads.append(hourly_readings(coin, b, start))
+            if (len(b) and int(b.t.max()) + STEP < end - H) or (not len(b) and coin not in ns): behind.append(coin)
+            if len(b): bufs.append(b[b.t >= int(b.t.max()) - BUF_DAYS * DAY].assign(coin=coin))
+    finally: FETCH.update(deadline=None, fails=0)
+    n = _store("read", pd.concat(reads), now) if reads and any(len(r) for r in reads) else 0      # readings first: if this fails, the buffer
+    if bufs: _store_all("buf", pd.concat(bufs))                                                   # does not move on and they are recomputed
+    if ns != ns0:
+        os.makedirs(KEEP(""), exist_ok=True)
+        with open(KEEP("rec5m_nospot.json"), "w") as fh: json.dump(ns, fh)
+    return {"hours": n, "pages": used, "behind": len(behind), "behindCoins": behind[:12], "noSpot": sorted(ns)}
+
+def _store_all(kind, df):
+    """replace the whole file (the buffer is rebuilt every run)"""
+    for c in df.columns:
+        if c not in ("coin", "t") and df[c].dtype.kind == "f": df[c] = df[c].astype("float32")
+    df = df.astype({"t": "int64"}); os.makedirs(KEEP(""), exist_ok=True); p = KEEP(f"rec5m_{kind}.parquet")
+    df.reset_index(drop=True).to_parquet(p + ".tmp", index=False); os.replace(p + ".tmp", p)
+
+def reading_frames(read=None, book=None, prem=None, cols=None):
+    """per coin: a frame indexed like frame() (bar start = t - 5 min) holding the bridge's readings. cols: only these (live use)"""
+    want = set(cols) if cols else set(READ_COLS) | {"imbz", "premz"}
+    read = _load("read") if read is None else read
+    if not len(read): return {}
+    need_srv = {"imbz": ("book", "imb"), "premz": ("prem", "prem")}
+    srv = {}
+    for name, (kind, col) in need_srv.items():
+        if name in want or (name == "premz" and "premn" in want):
+            src = (_load(kind) if (book if kind == "book" else prem) is None else (book if kind == "book" else prem))
+            srv[name] = {c: g.set_index("t")[col].astype(float) for c, g in src.groupby("coin")} if len(src) else {}
+    out = {}; rc = [c for c in READ_COLS if c in want]
+    for coin, r in read.groupby("coin"):
+        f = pd.DataFrame({c: r[c].values.astype(float) for c in rc}, index=(r.t.values - STEP).astype("int64"))
+        for name, per in srv.items():
+            sv = per.get(coin)
+            if sv is None or not len(sv): continue
+            idx = np.arange(sv.index.min(), sv.index.max() + STEP, STEP); sv = sv.reindex(idx)
+            wk = 7 * BARS_DAY; z = (sv - sv.rolling(wk, min_periods=BARS_DAY).mean().shift(1)) / sv.rolling(wk, min_periods=BARS_DAY).std().shift(1)
+            f[name] = z.reindex(f.index).values
+        out[coin] = _with_derived(f)
     return out
 
 # ── 2. ready ─────────────────────────────────────────────────────────────────────────────────────────
 def readiness(now=None, frames=None):
     out = {}
-    for kind in ("kl", "book", "liq", "prem"):
+    for kind in ("kl", "book", "liq", "prem", "read"):
         df = (frames or {}).get(kind) if frames else _load(kind)
         if df is None or not len(df): out[kind] = {"ready": False, "coins": 0, "days": 0, "need": f"{MIN_DAYS} complete days for {MIN_COINS} coins"}; continue
+        if kind == "read": df = df[np.isfinite(df.z3.astype(float))]                 # an hour with no usable reading does not count
         d = df.assign(day=df.t // DAY).groupby(["coin", "day"]).size()
-        full = d[d >= 0.8 * BARS_DAY].groupby(level=0).size()
+        full = d[d >= 0.8 * (24 if kind == "read" else BARS_DAY)].groupby(level=0).size()      # readings: one per hour
         ok = int((full >= MIN_DAYS).sum()); best = int(full.sort_values(ascending=False).iloc[min(MIN_COINS, len(full)) - 1]) if len(full) else 0
         out[kind] = {"ready": ok >= MIN_COINS, "coins": ok, "days": best, "need": f"{MIN_DAYS} complete days for {MIN_COINS} coins"}
     return out
@@ -274,15 +403,15 @@ def load_frames():
 
 def maybe_test(R, log=print, now=None, time_left=1e9):
     now = int(now or time.time()); L = R.setdefault("flowlab", {}); ready = L.get("ready") or readiness(now)
-    newly = sorted(k for k, v in ready.items() if v.get("ready") and not (L.get("wasReady") or {}).get(k))
+    try: maybe_confirm(R, log, now, time_left)                                # the bridge has its own schedule (review, Dec 11)
+    except Exception as e: log(f"flow lab bridge exam failed: {str(e)[:160]}")
+    newly = sorted(k for k, v in ready.items() if k != "read" and v.get("ready") and not (L.get("wasReady") or {}).get(k))
     due = not L.get("testedAt") or now - int(L.get("testedT") or 0) >= RETEST_DAYS * DAY or newly
-    if not due or not any(v.get("ready") for v in ready.values()): return None
+    if not due or not any(v.get("ready") for k, v in ready.items() if k != "read"): return None
     if time_left < 10 * 60: log("flow lab: test postponed (not enough time this run)"); return None
     t0 = time.time(); fr = load_frames(); res = run_battery(fr, list(BATTERY), ready, log)
     L["tests"] = res; L["testedAt"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime(now)); L["testedT"] = now; L["wasReady"] = {k: v.get("ready") for k, v in ready.items()}
     L["testSecs"] = round(time.time() - t0, 1)
-    try: run_confirm(R, log, now, frames={c: _with_derived(f) for c, f in fr.items()})
-    except Exception as e: log(f"flow lab bridge exam failed: {str(e)[:160]}")
     for fam, v in res.items():
         if v.get("passed") and fam not in (L.get("rules") or {}):
             L.setdefault("rules", {})[fam] = {"family": fam, "params": v["params"], "exit": v["exit"], "passedAt": L["testedAt"], "test": v["test"], "what": BATTERY[fam]["what"],
@@ -408,10 +537,11 @@ def _with_derived(f):
     return f
 
 def scored_calls(R):
-    """the calls the Arbiter could take (review, Dec 10): scored, on the lab's coins, familiar, and within 10 points of its bar (the same
+    """the calls the Arbiter could take (review, Dec 10): scored, on every coin the lab reads (Dec 11: all scanned coins), familiar, and within 10 points of its bar (the same
     evidence set rm/referee.adapt uses). Not every scanned candidate: most of those are never near a trade."""
     from . import archive
-    return [x for x in archive.read("ledger") + (R.get("ledger") or []) if x.get("y") is not None and x.get("coin") in COINS and not x.get("unf")
+    sc = set(scan_coins())
+    return [x for x in archive.read("ledger") + (R.get("ledger") or []) if x.get("y") is not None and x.get("coin") in sc and not x.get("unf")
             and x.get("ret") is not None and np.isfinite(float(x["ret"])) and float(x.get("prob", 0)) >= float(x.get("need", 1)) - 0.10]
 
 def confirm_rows(calls, frames, feats=None):
@@ -463,6 +593,15 @@ def confirm_exam(calls, frames, ready, log=print, looks=1):
             "train": {"kept": kn, "skipped": skn, "gainPctPerDay": round(m * 100, 3)},
             "test": {"kept": kept, "skipped": sk, "gainPctPerDay": round(mean * 100, 3), "lowPct": round(low * 100, 3), "slices": [round(s_ * 100, 3) for s_ in sl]}, "verdict": why}
 
+def maybe_confirm(R, log=print, now=None, time_left=1e9):
+    """the bridge exam: once the readings for every scanned coin are complete (ready), then weekly while not admitted"""
+    now = int(now or time.time()); L = R.setdefault("flowlab", {})
+    if admitted(R) or not ((L.get("ready") or {}).get("read") or {}).get("ready"): return None
+    last = int(L.get("confirmT") or 0)
+    if last and now - last < RETEST_DAYS * DAY: return None
+    if time_left < 5 * 60: return None
+    res = run_confirm(R, log, now); L["confirmT"] = now; return res
+
 def admitted(R):
     return bool((R.get("flowlab") or {}).get("confirmAdmitted"))
 
@@ -472,7 +611,7 @@ def run_confirm(R, log=print, now=None, frames=None):
     now = int(now or time.time()); L = R.setdefault("flowlab", {})
     if admitted(R): log("flow lab -> Arbiter bridge: flow-confirm is in the race; the race decides"); return L.get("confirm")
     L["confirmLooks"] = int(L.get("confirmLooks") or 0) + 1
-    res = confirm_exam(scored_calls(R), frames if frames is not None else {c: _with_derived(f) for c, f in load_frames().items()}, L.get("ready") or {}, log, looks=L["confirmLooks"])
+    res = confirm_exam(scored_calls(R), frames if frames is not None else reading_frames(), L.get("ready") or {}, log, looks=L["confirmLooks"])
     res["at"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime(now)); L["confirm"] = res
     if res["passed"]: L["confirmAdmitted"] = res["at"]
     if "waiting" in res["verdict"]: L["confirmLooks"] -= 1                    # not enough calls yet: no look was taken
@@ -482,10 +621,10 @@ def run_confirm(R, log=print, now=None, frames=None):
 # live use by the contestant (rm/referee.py _cands): one load per run, only the rule's column, the same reading the exam used
 _LIVE = {"key": None, "col": None, "frames": {}}
 def _live_frames(col):
-    key = tuple(os.path.getmtime(KEEP(f"rec5m_{k}.parquet")) if os.path.exists(KEEP(f"rec5m_{k}.parquet")) else 0 for k in ("kl", "book", "liq", "prem"))
+    key = tuple(os.path.getmtime(KEEP(f"rec5m_{k}.parquet")) if os.path.exists(KEEP(f"rec5m_{k}.parquet")) else 0 for k in ("read", "book", "prem"))
     if (key, col) != (_LIVE["key"], _LIVE["col"]):
         _LIVE.update(key=key, col=col, frames={})                           # a failed load is not retried within the run (same files)
-        _LIVE["frames"] = {c: f[[col]] for c, f in ((c, _with_derived(f)) for c, f in load_frames().items()) if col in f}
+        _LIVE["frames"] = {c: f[[col]] for c, f in reading_frames(cols=[col]).items() if col in f}
     return _LIVE["frames"]
 
 def confirm_skip(R, coins, ts, side, frames=None):

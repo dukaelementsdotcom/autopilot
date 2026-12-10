@@ -316,7 +316,12 @@ def prob_rows(m, side, J, rows, base):
 # early), recorded until its warm-up is over, then trained and entered exactly like the recorder / whales / news witnesses.
 import re
 KNOWN_COLLECT = {"events.parquet", "rec_depth.parquet", "rec_funding.parquet", "rec_liq.parquet", "rec_depth_x.parquet", "rec_liq_x.parquet", "hl_whales.parquet", "poly.parquet",     # owner, Dec 8: poly has its own witness (poly_features); the recorder's cross-venue tables belong to the recorder witness
-                 "deribit_opt.parquet"}         # Deribit options: recorded for the January bull-market build, deliberately NOT auto-wired
+                 "deribit_opt.parquet",         # Deribit options: recorded for the January bull-market build, deliberately NOT auto-wired
+                 # Dec 11, flow lab (rm/flowlab.py): its files are its own; its route into the Arbiter is the flow-confirm contestant (exam ->
+                 # race -> owner's Approve). Raw 5-minute prices / the buffer are not evidence, the 5-minute book / liquidation / premium copies
+                 # duplicate rec_depth / rec_liq / rec_funding (already wired), and wiring the hourly readings as a witness would be a second
+                 # route into the Arbiter that needs its own review first (review, Dec 11).
+                 "rec5m_kl.parquet", "rec5m_buf.parquet", "rec5m_book.parquet", "rec5m_liq.parquet", "rec5m_prem.parquet", "rec5m_read.parquet"}
 EXT = lambda: [os.path.join(KEEP(""), f) for f in os.listdir(KEEP(""))] if os.path.isdir(KEEP("")) else []
 
 # owner, Dec 8: data the owner has PARKED (kept on disk, not collected, not raced, shown as "parked" rather than broken)

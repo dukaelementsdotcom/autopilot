@@ -127,3 +127,12 @@
   race lost its record; plus metric mismatch, no gap at the cut, NaN returns, memory use, a no-op test assertion.
 - Changed the change: yes, all fixed (see HANDOVER "BRIDGE TO THE ARBITER"). With the fixes the real exam no longer passes (it had
   passed only because of (1) and (3)).
+
+## 2026-12-11: flow lab widened to every scanned coin (bridge input)
+- Why: changes the input of the bridge's live filter (referee._cands for flow-confirm) and the hourly run's collectors.
+- Reviewer: independent (Opus substitute), code + diff + tests + questions only.
+- Found: no look-ahead; buffered readings equal full history (float32 aside). Important: reading_frames ~77 s per run (per-coin set
+  rebuild) on the Arbiter's step; no fetch time budget (a hanging API could add ~17 min); exam triggered after 8 of 51 coins, then a week's
+  wait, and an extra battery look; livew.py change outside the diff wired the readings as a witness (a second, unreviewed route).
+  Minor: write order, unreadable store overwritten, new coins not server-back-filled, KAS/TON without spot data, stale text.
+- Changed the change: yes, all fixed; the witness route withheld (needs its own review).
