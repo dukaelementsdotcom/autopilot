@@ -242,7 +242,7 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   targets, exits, timing). "Oil and water": a better Arbiter replaces the Arbiter, only a better Blitz replaces Blitz. Blitz is not a
   strategy. Anything racing INTO the Arbiter must be DATA (trend, volume, flows, positioning ... anything collected).
   1. TWO LANES. Arbiter lane: data witnesses, full-data, flow-confirm, and how evidence is weighed (online-fast, previous, climate-side).
-     Blitz lane: blitz, vol-target, events-aware, the budget part of active. Each lane promotes only into itself. BLITZ LANE NEVER
+     Blitz lane: blitz, vol-target (target = exit rule); NOT sizing (fixed 30%/20x, see owner rule). Each lane promotes only into itself. BLITZ LANE NEVER
      PROMOTES ITSELF: it races, and when a challenger finishes / outperforms it NOTIFIES the owner on the dashboard; the owner acts.
   2. DATA AS FAMILIES (what they measure: positioning, forced flows, order book, money flows, trend/volume, sentiment, macro), one door
      each (duplicates merged before racing). Every newcomer is judged as an ADD-ON to the current Arbiter on the same live calls.
@@ -268,13 +268,18 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   Blitz challenger: drop its sizing; events are handled by entry/exit rules (no entries before, exit before) and the Arbiter data
   family. "Halve losers before an event" is dropped (sizing); keep close / tighten stop / take profit. vol-target (target size) stays
   (it is a take-profit rule). The Active Arbiter's split budget is a paper-only Arbiter-lane detail; real money follows Blitz.
+- **OWNER RULE (Dec 11 12:06): Blitz's SIZE IS FIXED: 30% margin at 20x, the owner's chosen risk ("the one non-data risk I am
+  willing to take"; he changes it himself if the account blows up). The Blitz lane tests ONLY entries, exits, take-profit and stops,
+  NEVER position/margin size.** So: no sizing contestants (events-aware's event sizing and the "budget" part of active are NOT Blitz
+  challengers; retire them in the rebuild, keeping all their data); the event playbook never "sizes smaller" (it winds down, exits,
+  waits, re-enters at full fixed size); never propose changing 30%/20x (also: Dec 10 "forget the risk management").
 - **EVENT PLAYBOOK (owner idea, Dec 11 12:02; test before building)**: "being in a trade when the event hits is bad; react instead".
   Phases: (0) tier the calendar by each event's learned jump size per coin (CPI/FOMC/NFP; crypto-linked earnings COIN/MSTR/NVDA/AAPL..;
   breaking-news shocks excluded). (1) WIND-DOWN, Blitz lane: from X h before (test 1/2/4/6 h) no new entries; winners take profit;
   losers de-risk (test: close / tighten stop; NO halving: margin is fixed) -> the server's exact-second exit can do "flat N min before". (2) FLAT at release.
   (3) READ THE REACTION, Arbiter data family: after W min (test 15/30/60): move size vs normal, aggressive flow agreement, which side
   got LIQUIDATED (the losing gamblers' forced exits drive continuation), funding flip, breadth BTC vs alts. (4) ENTER WITH THE
-  REACTION: the family votes in the Arbiter (add-on test); Blitz sizes. Valid for a few hours, then normal. Tests: 2 years of tier-1
+  REACTION: the family votes in the Arbiter (add-on test); size stays fixed (30%/20x). Valid for a few hours, then normal. Tests: 2 years of tier-1
   dates (FOMC/CPI/NFP are public; earnings dates need a FREE source) x futures minute data (data.binance.vision) x Coinalyze
   liquidations: (a) hold-through vs wind-down on Blitz-style trades crossing events (drawdown + profit), (b) reaction rule after
   release vs no trade. Also shortlisted: crowding x event (funding/OI one-sided into an event), options-expiry pin/release (Deribit
