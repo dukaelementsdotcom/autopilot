@@ -254,6 +254,14 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
      each family's weight is learned per market state (a few states only, e.g. up/down x calm/wild, already in R["regimeNow"]),
      shrunk toward its overall weight while a state has few calls (so it cannot overfit), so a family switches itself on/off by its own
      per-state record (e.g. breakout-long evidence weighs ~0 in down markets). Dashboard: per-family x per-state scorecard.
+- **OWNER DECISION Dec 11 11:49: REMOVE the one-trade-a-day Arbiter (the champion's daily1 paper trading), do not park it; KEEP
+  ALL its data (every trade, call, idea, record) in the archive.** CAREFUL (part of the rebuild, with tests + review): "champion" is
+  also the BRAIN everything is judged against (ledger cp["champion"], promotions, cfg_of base for Blitz/real via shorts._entry_cfg,
+  policy contestants compared with the champion's account). Remove only its separate one-a-day TRADING; the brain stays and becomes
+  the single Arbiter whose calls the Active/Blitz lane trades. Re-point every account-vs-champion comparison first.
+- **Events (owner asked: should an event be a vote?)**: split it. Event PROXIMITY/TYPE as a DATA family for the Arbiter (does a call
+  near CPI/Fed/earnings do worse or better? the add-on test decides); event SIZING (smaller positions near events, today's
+  events-aware contestant) moves to the Blitz lane as a Blitz challenger. Data: collect/events.parquet already has the calendar.
 - **Short side "off" (owner asked Dec 11 11:41)**: not a glitch as far as checked: callRateBySide short A=0, B=0 today. The Active
   Arbiter's own adjustment (adapt2) RAISED the short bar +8 pts because its short calls hit 67% vs the 75% it predicted (11 moves);
   the regular adapt shows shorts healthy (74% vs 68%, bar -6 pts). With the raised bar no short call qualified in down-wild.
