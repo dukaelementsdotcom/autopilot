@@ -221,6 +221,22 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 - **Duplicate data routes removed (owner Dec 11: "without any of them being repeated or conflicted")**: stables_daily / stables_mints
   were raced twice (inside witness-flows AND as auto-witnesses): now only witness-flows. The lab's rec5m_* files are not witnesses.
 
+- **Contestant -> Arbiter pipeline audit (owner, Dec 11 morning: "are all contestants really going to connect to the Arbiter?")**:
+  promotion replaces champ cfg with cfg_of(winner); the champion trades through the same _trade/_cands/specialists code, so a
+  promoted setting really changes the Arbiter. BUT three kinds behave differently: (1) SETTING contestants (active, climate-side,
+  events-aware, vol-target, flow-confirm) STACK: a later winner keeps earlier promoted flags. (2) ODDS-SLOT contestants (recal = the
+  champion's odds since Dec 8, online-fast, previous, full-data, every witness-*) share ONE cfg["odds"] value: a second witness winning
+  would DROP the first, and any witness winning drops recal. witnesses.prob_rows = Arbiter families + ONE witness family (no stack).
+  (3) STRATEGY contestants (spec: blitz, orb-long, donchian-long, plumbing-long) would REPLACE the Arbiter with that strategy.
+  Proposed (awaiting owner): odds as layers (promoted witness families stack; calibration refit on top as its own slot; full-data
+  stays the all-in alternative); strategy contestants graduate to their own lane (real-account candidate like Blitz, owner's Approve)
+  and/or their signal becomes a witness family; never replace the Arbiter.
+- **Session study (owner's idea, Dec 11: trade only in the best session?)**: Arbiter's scored calls (9,222, 31 days): shorts equal
+  across Asia / Europe / US; late session barely scored. Base rate, 2 years x 30 coins, Blitz-style short (-1.125% / +4% stop / session
+  cap), 502,890 entries: target hits 37% (04 UTC) .. 59% (14 UTC), stops also higher in the US session; average after costs -0.01 ..
+  -0.07% in every session, ranking flips between years. Verdict: session shapes speed/variance, not edge; no "wait for the session"
+  queue (stale entries, one-at-a-time). If pursued: hour-of-day as a witness input, or session-sized targets (vol-target already races).
+
 ## Open items (in priority order)
 1. **After-shock study**: built (step 3 above); it re-grades every hour. Nothing to do until a situation is proven and earns a
    live record. Then: Approve -> build the contestant in `referee.py` with a tier-3 (Opus substitute) review. Same path for exits
