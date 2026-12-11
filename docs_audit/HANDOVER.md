@@ -262,10 +262,16 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 - **Events (owner asked: should an event be a vote?)**: split it. Event PROXIMITY/TYPE as a DATA family for the Arbiter (does a call
   near CPI/Fed/earnings do worse or better? the add-on test decides); event SIZING (smaller positions near events, today's
   events-aware contestant) moves to the Blitz lane as a Blitz challenger. Data: collect/events.parquet already has the calendar.
+- **OWNER RULE Dec 11 12:06: MARGIN SIZE AND LEVERAGE ARE FIXED (30% margin at 20x, one trade at a time). Never test, race,
+  propose or change them.** "The one non-data risk I am willing to take; if the account blows up we change it later." The Blitz lane
+  tests ONLY entries, exits, take-profit and stops. Consequences for the plan: events-aware (sizes trades to event volatility) is NOT a
+  Blitz challenger: drop its sizing; events are handled by entry/exit rules (no entries before, exit before) and the Arbiter data
+  family. "Halve losers before an event" is dropped (sizing); keep close / tighten stop / take profit. vol-target (target size) stays
+  (it is a take-profit rule). The Active Arbiter's split budget is a paper-only Arbiter-lane detail; real money follows Blitz.
 - **EVENT PLAYBOOK (owner idea, Dec 11 12:02; test before building)**: "being in a trade when the event hits is bad; react instead".
   Phases: (0) tier the calendar by each event's learned jump size per coin (CPI/FOMC/NFP; crypto-linked earnings COIN/MSTR/NVDA/AAPL..;
   breaking-news shocks excluded). (1) WIND-DOWN, Blitz lane: from X h before (test 1/2/4/6 h) no new entries; winners take profit;
-  losers de-risk (test: close / halve / tighten) -> the server's exact-second exit can do "flat N min before". (2) FLAT at release.
+  losers de-risk (test: close / tighten stop; NO halving: margin is fixed) -> the server's exact-second exit can do "flat N min before". (2) FLAT at release.
   (3) READ THE REACTION, Arbiter data family: after W min (test 15/30/60): move size vs normal, aggressive flow agreement, which side
   got LIQUIDATED (the losing gamblers' forced exits drive continuation), funding flip, breadth BTC vs alts. (4) ENTER WITH THE
   REACTION: the family votes in the Arbiter (add-on test); Blitz sizes. Valid for a few hours, then normal. Tests: 2 years of tier-1
