@@ -237,6 +237,28 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   -0.07% in every session, ranking flips between years. Verdict: session shapes speed/variance, not edge; no "wait for the session"
   queue (stale entries, one-at-a-time). If pursued: hour-of-day as a witness input, or session-sized targets (vol-target already races).
 
+- **AGREED PLAN (owner, Dec 11 11:41 Nairobi) - build after the owner's weekly usage reset (Sat Dec 12 23:00 Nairobi); he is at 97%**:
+  OWNER'S PRINCIPLE: the Arbiter decides WHAT to trade (data/evidence); Blitz decides HOW MUCH and how the trade is handled (sizing,
+  targets, exits, timing). "Oil and water": a better Arbiter replaces the Arbiter, only a better Blitz replaces Blitz. Blitz is not a
+  strategy. Anything racing INTO the Arbiter must be DATA (trend, volume, flows, positioning ... anything collected).
+  1. TWO LANES. Arbiter lane: data witnesses, full-data, flow-confirm, and how evidence is weighed (online-fast, previous, climate-side).
+     Blitz lane: blitz, vol-target, events-aware, the budget part of active. Each lane promotes only into itself. BLITZ LANE NEVER
+     PROMOTES ITSELF: it races, and when a challenger finishes / outperforms it NOTIFIES the owner on the dashboard; the owner acts.
+  2. DATA AS FAMILIES (what they measure: positioning, forced flows, order book, money flows, trend/volume, sentiment, macro), one door
+     each (duplicates merged before racing). Every newcomer is judged as an ADD-ON to the current Arbiter on the same live calls.
+     Winners STACK (layered odds: promoted witness families add up; calibration is its own layer, refit after each addition; full-data
+     stays the all-in benchmark). Regularised weights (noise -> ~0). Periodic "without family X" checks drop evidence that stopped
+     helping. Few strong candidates race at a time; the rest queue by priority.
+  3. orb-long, donchian-long, plumbing-long become DATA FAMILIES for the Arbiter (their signal as evidence), not strategies.
+  4. STATE-AWARE EVIDENCE (owner: "some do amazing in volatile markets, some in silent markets; long ideas off in down markets"):
+     each family's weight is learned per market state (a few states only, e.g. up/down x calm/wild, already in R["regimeNow"]),
+     shrunk toward its overall weight while a state has few calls (so it cannot overfit), so a family switches itself on/off by its own
+     per-state record (e.g. breakout-long evidence weighs ~0 in down markets). Dashboard: per-family x per-state scorecard.
+- **Short side "off" (owner asked Dec 11 11:41)**: not a glitch as far as checked: callRateBySide short A=0, B=0 today. The Active
+  Arbiter's own adjustment (adapt2) RAISED the short bar +8 pts because its short calls hit 67% vs the 75% it predicted (11 moves);
+  the regular adapt shows shorts healthy (74% vs 68%, bar -6 pts). With the raised bar no short call qualified in down-wild.
+  Next session: confirm on the dashboard that no OTHER gate (side_live / kill switch / climate) blocks shorts.
+
 ## Open items (in priority order)
 1. **After-shock study**: built (step 3 above); it re-grades every hour. Nothing to do until a situation is proven and earns a
    live record. Then: Approve -> build the contestant in `referee.py` with a tier-3 (Opus substitute) review. Same path for exits
