@@ -51,7 +51,7 @@ def main():
         blob = json.dumps(d, separators=(",", ":")).replace("</", "<\\/")
         for out in (f"{C.STATE_DIR}/docs", C.DOCS_DIR):
             os.makedirs(out, exist_ok=True)
-            open(f"{out}/index.html", "w", encoding="utf-8").write(report.PAGE.replace("__DATA__", blob)); json.dump(d, open(f"{out}/summary.json", "w"))
+            open(f"{out}/index.html", "w", encoding="utf-8").write(report._tokens(report.PAGE, mem).replace("__DATA__", blob))      # Dec 12: placeholders like +[TARGET]% were left raw on every 5-minute rebuild; json.dump(d, open(f"{out}/summary.json", "w"))
     except Exception as e: print("dashboard refresh failed:", e)
     open("fast_changed", "w").write("1"); return 0
 

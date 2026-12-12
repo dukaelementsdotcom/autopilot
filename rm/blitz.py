@@ -20,9 +20,10 @@ STOP_K = 1.25                        # rm/referee.py: stop = 1.25 x the coin's n
 # Dec 12 (two lanes): the Blitz lane tests ONLY entries, exits, take-profit and stops. Every arm takes Blitz's own entry (the Arbiter's best graded
 # call), trades Blitz's fixed size, and changes ONE exit rule. An arm that beats Blitz notifies the owner (risklab.graduation); it never switches itself in.
 ARMS = {
+    "blitz_control": {"label": "Control: Blitz's own exits (+1.125% target, its stop, session limit), simulated the same way as the arms", "kind": "lane", "tgt": 0.01125, "stopx": 1.0, "hold": "session"},
     "wide":        {"label": "Blitz with a +5% target (Blitz's stop, 48 h limit)", "kind": "lane", "tgt": 0.05, "stopx": 1.0, "hold": 48},
     "flash_scalp": {"label": "Flash scalp: +5% target, fixed 1.5% stop, 24 h limit (owner's original)", "kind": "lane", "tgt": 0.05, "sl": 0.015, "hold": 24},
-    "vol_target":  {"label": "Volatility target: target = one normal daily move of the coin (0.4%-8%), Blitz's stop and session limit", "kind": "lane", "tgt": "vol", "stopx": 1.0, "hold": "session"},
+    "vol_target":  {"label": "Volatility target: target = one normal daily move of the coin (stop / 1.25: about 1.2%-3.2%), Blitz's stop and session limit", "kind": "lane", "tgt": "vol", "stopx": 1.0, "hold": "session"},
 }
 RETIRED_WHY = "owner rule, Dec 11-12: the Blitz lane never tests size; the v3 arms traded other margins or leverage (records kept)"
 

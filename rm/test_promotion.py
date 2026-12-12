@@ -38,4 +38,4 @@ def test_recal_no_cliff_beyond_data():
 def test_previous_is_old_arbiter_with_upgrades():
     R = _R(); CH.promote(R, lambda *a: None)
     assert CH.cfg_of(R, "previous") == {**CH.CHAMP, **CH.UPGRADES}
-    assert R["chal"]["blitz"]["acct"]["switches"][-1]["what"].startswith("entries now graded by recal")
+    assert R["chal"]["blitz"]["acct"]["switches"][-1]["what"].startswith("the Arbiter's setting changed: recal")

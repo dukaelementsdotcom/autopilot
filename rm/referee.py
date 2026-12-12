@@ -260,6 +260,7 @@ def step(mem, J, now_iso, log=print, problems=None):
             c["acct"] = new_acct(J, now_iso); c["acct"].update(champAtBirth=_ar.get("equity", _ar.get("cash", START)), bornT=newest)
     A = LN.arbiter_acct(R)                                              # THE Arbiter's paper record (Active Arbiter v2): kill switch, journal, post-mortems
     if A is None: A = chal.setdefault("active", {"kind": "record", "change": {"active": True}})["acct"] = new_acct(J, now_iso)
+    LN.rebase_once(R, log)
     for n, c in chal.items():                                          # owner, Nov 17: give back the progress wiped on Nov 16 (13:28 UTC dashboard)
         rs = _restore_of(R, n) if c.get("acct") else None
         if rs:

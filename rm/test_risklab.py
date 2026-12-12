@@ -44,9 +44,10 @@ def test_noise_is_not_sold_as_a_sweet_spot():
 
 def test_graduation_queue():
     arm = {"label": "x", "maxDD": 10, "closed": [{"t_in": 100, "ret_pct": 20.0} for _ in range(20)]}
-    mem = {"blitz": {"arms": {"a": arm, "b": {**arm, "closed": arm["closed"][:5]}}}}
-    R = {"chal": {"blitz": {"acct": {"maxDD": 15, "closed": [{"t": 200, "usd": 10, "margin": 100} for _ in range(6)]}}}}
+    ctl = {"label": "control", "maxDD": 15, "closed": [{"t_in": 200, "ret_pct": 10.0} for _ in range(6)]}     # Dec 12 review: judged against the control arm (Blitz's exits, same simulation)
+    mem = {"blitz": {"arms": {"a": arm, "b": {**arm, "closed": arm["closed"][:5]}, "blitz_control": ctl}}}
+    R = {"chal": {"blitz": {"acct": {"maxDD": 15, "closed": []}}}}
     RL.graduation(mem, R, log=lambda *a: None)
     assert list(R["labPending"]) == ["a"] and R["labPending"]["a"]["perTrade"] == 20.0
-    R["chal"]["blitz"]["acct"]["closed"] = [{"t": 200, "usd": 50, "margin": 100} for _ in range(6)]
+    ctl["closed"] = [{"t_in": 200, "ret_pct": 50.0} for _ in range(6)]
     RL.graduation(mem, R, log=lambda *a: None); assert R["labPending"] == {}

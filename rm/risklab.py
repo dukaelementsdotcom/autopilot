@@ -19,10 +19,10 @@ MARGINS = (0.3,)                          # owner rule (Dec 11): Blitz's size is
 LEVS = (20,)
 ROES = (0.10, 0.15, 0.225, 0.30, 0.40, 0.60, 0.80, 1.00)   # target as a share of the margin; price target = roe / leverage (exits are what is searched)
 STOPX = (0.5, 0.75, 1.0)                  # times the Arbiter's volatility stop (max 4%): at the fixed 20x a full stop stays under 80% of the margin, so leverage is never cut
-HOLDS = (12, 24, 48)
-BLITZ = {"margin": 0.3, "lev": 20, "roe": 0.225, "stopx": 1.0, "hold": 48}
+HOLDS = (6, 12, 24)                       # Blitz itself holds until the next session change (4-12 h): 12 is its baseline
+BLITZ = {"margin": 0.3, "lev": 20, "roe": 0.225, "stopx": 1.0, "hold": 12}
 MAX_LOSS = 0.9                            # leverage is cut per trade so a full stop never costs more than 90% of the margin
-MAX_DD = 60.0                             # a combination that ever fell more than 60% is not eligible
+MAX_DD = 100.0                            # Dec 12: size is the owner's fixed choice (30%/20x), so drawdown is REPORTED, not used to exclude exits
 EVERY = 6                                 # one look every 6 hours on the exam months (keeps the scoring around a minute)
 GRAD_TRADES = 20
 
@@ -123,11 +123,12 @@ def maybe_run(J, mem, log=print, time_left=1e9):
     B = RF.load()
     if B is None: return
     stamp = B.get("trainedAt")
-    if old.get("brain") == stamp and old.get("at"): return
+    gsig = f"{MARGINS}{LEVS}{ROES}{STOPX}{HOLDS}{BLITZ}"                  # Dec 12: a new grid (fixed size) re-runs at once instead of waiting a week
+    if old.get("brain") == stamp and old.get("at") and old.get("grid") == gsig: return
     if time_left < 5 * 60: log("risk search: postponed (not enough time this run)"); return
     E = entries(J, B, R, log)
     if E is None or len(E["t"]) < 4 * GRAD_TRADES: R["riskLab"] = {"at": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "brain": stamp, "why": "too few graded calls in the exam months"}; return
-    out = search(E, log); out.update(at=time.strftime("%Y-%m-%d %H:%M", time.gmtime()), brain=stamp)
+    out = search(E, log); out.update(at=time.strftime("%Y-%m-%d %H:%M", time.gmtime()), brain=stamp, grid=gsig)
     R["riskLab"] = out
 
 def arm_cfg(R):
@@ -165,10 +166,12 @@ def graduation(mem, R, log=print):
         if len(cl) < GRAD_TRADES: pend.pop(k, None); continue
         t0 = min(x["t_in"] for x in cl)
         mine = float(np.mean([x["ret_pct"] / 100 for x in cl]))                       # result on the margin, per trade
-        theirs = [x for x in (bz.get("closed") or []) if (x.get("t") or 0) >= t0 and x.get("margin")]
-        if len(theirs) < 5: pend.pop(k, None); continue
-        their = float(np.mean([(x.get("usd") or 0) / x["margin"] for x in theirs]))
-        dd_ok = (a.get("maxDD") or 0) <= _dd(bz) + 10
+        if k == "blitz_control": continue                                    # the control arm IS Blitz's exits: it is the yardstick, never a candidate
+        ctl = bl.get("blitz_control") or {}                                    # review Dec 12: judged against Blitz's own exits run the SAME simulated way
+        theirs_c = [x for x in (ctl.get("closed") or []) if (x.get("t_in") or 0) >= t0]
+        if len(theirs_c) < 5: pend.pop(k, None); continue
+        theirs = theirs_c; their = float(np.mean([x["ret_pct"] / 100 for x in theirs_c]))
+        dd_ok = (a.get("maxDD") or 0) <= (ctl.get("maxDD") or 0) + 10
         if f"lab:{k}" in yes and k in pend: pend[k]["approved"] = yes[f"lab:{k}"]; continue      # approved: waits for the reviewed switch of Blitz's settings
         if mine > their and dd_ok:
             if k not in pend: log(f"risk lab: {k} beats Blitz per trade ({mine * 100:+.1f}% vs {their * 100:+.1f}% on the margin a trade) -> waiting for the owner's approval")

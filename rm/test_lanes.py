@@ -42,6 +42,7 @@ def test_blitz_lab_size_is_fixed():
     for k, a in BL.ARMS.items():
         st = BL._step_arm(k, a, None, c, [{"coin": "X", "sd": -1, "prob": 0.7, "stop": 0.02}], 0)
         p = st["open"][0]; assert p["lev"] == 20 and abs(p["margin"] - 150.0) < 1e-9, k
+    assert "blitz_control" in BL.ARMS and BL.ARMS["blitz_control"]["tgt"] == 0.01125
     st = BL._step_arm("vol_target", BL.ARMS["vol_target"], None, c, [{"coin": "X", "sd": -1, "stop": 0.02}], 0); assert abs(st["open"][0]["tgt"] - 0.016) < 1e-9
 
 def test_risk_search_never_varies_size():
@@ -58,3 +59,13 @@ def test_one_arbiter_account_is_the_active_record():
 def test_fast_lane_never_skips_without_the_old_account():
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fast.py")).read()
     assert 'if not R.get("acct"): print' not in src and 'R["acct"].get(' not in src
+
+def test_records_never_popped_even_if_rejected():
+    R = {"champ": {"cfg": dict(CH.CHAMP)}, "chal": {"blitz": {"kind": "record", "change": {"spec": "blitz"}, "acct": {"start": 500, "equity": 2389, "closed": []}}},
+         "chalFutile": {"blitz": {"until": 9e18, "why": "x"}}}
+    CH.sync(R, None); assert R["chal"]["blitz"]["acct"]["equity"] == 2389
+
+def test_rebase_since_birth_from_arbiter_record():
+    R = {"chal": {"active": {"acct": {"start": 500, "curve": [[100, 500.0], [200, 510.0]]}}, "climate-side": {"acct": {"bornT": 150, "champAtBirth": 608.83}}}}
+    LN.rebase_once(R, lambda *a: None); assert R["chal"]["climate-side"]["acct"]["champAtBirth"] == 500.0
+    R["chal"]["climate-side"]["acct"]["champAtBirth"] = 1; LN.rebase_once(R, lambda *a: None); assert R["chal"]["climate-side"]["acct"]["champAtBirth"] == 1   # once only

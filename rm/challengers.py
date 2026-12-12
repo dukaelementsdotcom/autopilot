@@ -206,6 +206,7 @@ def sync(R, B, log=print, Hd=None):
         else: R["chalFutile"].pop(n, None)
     R["chalRejected"] = rej
     for n in rej:                                                    # not admitted (unless it already IS the champion's setting)
+        if n in LN.RECORDS: continue                                     # Dec 12 review: the two records are never removed, whatever the gates say
         ch_ = reg.get(n, ({},))[0]
         if not all(champ.get(k) == v for k, v in ch_.items()): reg.pop(n, None)
     # Dec 12 (lanes): 'previous' no longer races as an account. A worse promotion is caught by the Arbiter lane's own checks on the calls.
@@ -221,7 +222,7 @@ def sync(R, B, log=print, Hd=None):
         elif sum(1 for c in chal.values() if c.get("kind") == "policy") < 52 or kind == "odds":       # room for every idea (owner, Nov 17: all ideas race)
             chal[n] = {"change": change if kind != "full" else {k: v for k, v in change.items() if champ.get(k) != v}, "what": what,
                        "kind": "policy" if kind in ("policy", "full") and any(k != "odds" for k in change) else "odds", "born": time.strftime("%Y-%m-%d %H:%M", time.gmtime())}
-    for n in [n for n in chal if n not in reg]:                       # owner, Nov 30: a parked duplicate keeps its record before it leaves the live list
+    for n in [n for n in chal if n not in reg and n not in LN.RECORDS]:   # owner, Nov 30: a parked duplicate keeps its record before it leaves the live list (Dec 12: never the two records)
         c_ = chal.get(n) or {}
         if c_.get("acct"):                                            # Dec 12: EVERY account that leaves keeps its record (was: only PARKED names)
             a_ = c_["acct"]; R.setdefault("parked", {})[f"{n}-retired-{time.strftime('%b%d', time.gmtime())}"] = {"parkedAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "why": PARKED.get(n) or RETIRED_DEC12.get(n) or "retired: outside the two lanes (owner, Dec 12)", "start": a_.get("start"), "equity": a_.get("equity", a_.get("cash")), "closed": a_.get("closed", [])[-60:], "open": a_.get("open", [])}
@@ -529,7 +530,7 @@ def _restart_accounts(R, promoted):
     day = time.strftime("%b%d", time.gmtime())
     for k, c in list((R.get("chal") or {}).items()):
         if k in KEEP_ON_PROMOTION and c.get("acct"):
-            c["acct"].setdefault("switches", []).append({"at": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "what": f"entries now graded by {promoted} (the new Arbiter)"}); continue
+            c["acct"].setdefault("switches", []).append({"at": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "what": f"the Arbiter's setting changed: {promoted}" + (" (Blitz's size and exits are fixed and unaffected)" if k == "blitz" else "")}); continue
         if not c.get("acct"): continue
         a = c.pop("acct")
         R.setdefault("parked", {})[f"{k}-before-{promoted}-{day}"] = {"parkedAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "why": f"account restarted when {promoted} became the Arbiter",
@@ -552,6 +553,13 @@ def _receipt(R, name, at, outcome):
             x.update(outcome=outcome, checked=time.strftime("%Y-%m-%d %H:%M", time.gmtime())); return
     log_.append({"name": name, "at": at, "outcome": outcome, "checked": time.strftime("%Y-%m-%d %H:%M", time.gmtime())}); del log_[:-40]
 
+APPROVAL_DAYS = 14
+ODDS_HOLD = ("held: it would REPLACE the Arbiter's odds (recal) instead of adding to them; it waits for layered odds "
+             "(plan step 3), where winners stack instead of knocking each other out")
+def odds_slot_blocked(prev, new):
+    """until layered odds exist (plan step 3), no promotion may swap out the Arbiter's calibrated odds: today every data witness shares ONE odds slot"""
+    return prev.get("odds") == "recal" and new.get("odds") != "recal"
+
 def _apply_sticky_approvals(R, log=print):
     """STICKY APPROVALS (owner, Dec 12: 'I approved it but nothing happened'). An Approve pressed for a contestant stays attached to it until
     it is carried out or the owner declines it later. Before this, the approval only counted if it was newer than the card's 'since' time,
@@ -559,22 +567,31 @@ def _apply_sticky_approvals(R, log=print):
     approved 09:50 UTC Dec 12, card re-raised 19:34). Only names that are contestants are handled here; real:/lab:/arbiter: approvals
     have their own readers."""
     ok_, no_ = _owner_decisions(); champ = R.setdefault("champ", {"cfg": dict(CHAMP)}); chal = R.get("chal") or {}
+    used = R.setdefault("approvalsUsed", [])                          # review Dec 12: an approval is used ONCE (any final outcome), never re-fires later
     for n, at in sorted(ok_.items(), key=lambda kv: kv[1]):
         if ":" in n: continue
-        if any(h.get("promoted") == n and isinstance(h.get("evidence"), dict) and h["evidence"].get("approvedAt") == at for h in champ.get("history", [])):
-            _receipt(R, n, at, f"applied {next(h['at'] for h in champ['history'] if h.get('promoted') == n and isinstance(h.get('evidence'), dict) and h['evidence'].get('approvedAt') == at)}"); continue
-        if n in no_ and no_[n] >= at: _receipt(R, n, at, f"withdrawn: you declined it at {no_[n]}"); continue
-        if n not in chal: _receipt(R, n, at, "not applied: this contestant is no longer racing"); continue
+        key = f"{n}|{at}"
+        if key in used:
+            if n in no_ and no_[n] > at and any(x["name"] == n and x["at"] == at and str(x["outcome"]).startswith("applied") for x in R.get("approvalLog") or []):
+                _receipt(R, n, at, f"applied earlier; your later Decline ({no_[n]}) does not undo it by itself: ask Claude to reverse it in a reviewed change")
+            continue
+        def final(outcome): _receipt(R, n, at, outcome); used.append(key); del used[:-200]
+        if n in no_ and no_[n] >= at: final(f"withdrawn: you declined it at {no_[n]}"); continue
+        try: age_d = (time.time() - __import__("calendar").timegm(time.strptime(at[:16], "%Y-%m-%d %H:%M"))) / 86400
+        except Exception: age_d = 0.0
+        if age_d > APPROVAL_DAYS: final(f"expired: not applied within {APPROVAL_DAYS} days (approve it again if you still want it)"); continue
+        if n not in chal: _receipt(R, n, at, "waiting: this contestant is not racing right now"); continue
         from . import lanes as LN
         if not LN.promotable(n, chal.get(n), at): _receipt(R, n, at, "not applied: it is not in the Arbiter lane (data and evidence weighing only)"); continue
         prev = dict(champ["cfg"]); new = cfg_of(R, n)
-        if new == prev: _receipt(R, n, at, "nothing to change: the Arbiter already has this setting"); continue
+        if new == prev: final("nothing to change: the Arbiter already has this setting"); continue
+        if odds_slot_blocked(prev, new): _receipt(R, n, at, ODDS_HOLD); continue
         what = chal[n].get("what", n)
         champ.update(cfg=new, prev=prev, since=time.strftime("%Y-%m-%d %H:%M", time.gmtime()))
         champ.setdefault("history", []).append({"at": champ["since"], "promoted": n, "what": what, "owner": True,
                                                 "evidence": {"approvedAt": at, **((R.get("chalScores") or {}).get(n) or {})}})
         (R.get("promotionPending") or {}).pop(n, None)
-        _receipt(R, n, at, f"applied {champ['since']}")
+        final(f"applied {champ['since']}")
         log(f"challengers: PROMOTED {n} with the owner's approval of {at} ({what})")
         _restart_accounts(R, n)
         return n
@@ -608,6 +625,8 @@ def promote(R, log=print):
     for n, s in sorted(sc.items(), key=lambda kv: -kv[1]["bets"]):
         if n == "champion" or not (s["ready"] and s["better"]): continue
         if not LN.promotable(n, (R.get("chal") or {}).get(n)): continue        # Dec 12: only the Arbiter lane can change the Arbiter
+        if odds_slot_blocked((R.get("champ") or {}).get("cfg") or CHAMP, cfg_of(R, n)):          # Dec 12: would drop recal -> shown as held, never queued for Approve
+            R.setdefault("promotionHeld", {})[n] = {"since": (R.get("promotionHeld") or {}).get(n, {}).get("since") or time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "why": ODDS_HOLD, "evidence": s}; continue
         champ = R.setdefault("champ", {"cfg": dict(CHAMP)}); prev = dict(champ["cfg"]); new = cfg_of(R, n)
         if new == prev: continue
         # OWNER APPROVAL GATE (owner, Dec 8): a contestant that earns promotion is NOT switched in automatically. It is put up for the

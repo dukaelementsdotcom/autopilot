@@ -11,6 +11,7 @@ RECORDS       not contestants: 'active' is the one Arbiter's own paper record (i
               (the real account copies it). They never promote, never retire, never restart.
 Anything else (strategies, sizing rules) is retired with its records kept (R['parked'] / the archive)."""
 
+import time
 RECORDS = ("active", "blitz")
 ARBITER_POLICY = ("climate-side", "flow-confirm")          # weigh the evidence differently (side switch, filter); still the Arbiter's own calls
 GRANDFATHERED = {"events-aware": "2026-12-12 23:59"}        # owner approved it (Dec 12 09:50) before the lanes existed: that approval is honoured once
@@ -28,6 +29,23 @@ def promotable(name, c=None, approved_at=None):
     if lane_of(name, c) == "arbiter": return True
     g = GRANDFATHERED.get(name)
     return bool(g and approved_at and approved_at <= g)
+
+def arbiter_equity_at(R, t):
+    """the Arbiter record's equity at time t (its curve), for 'how did the Arbiter do since X' comparisons"""
+    A = arbiter_acct(R) or {}; cv = [c for c in (A.get("curve") or []) if c[0] <= (t or 0)]
+    return float(cv[-1][1]) if cv else float(A.get("start") or 500.0)
+
+def rebase_once(R, log=print):
+    """review Dec 12: 'since birth' baselines were taken from the removed one-a-day account; re-take them from the Arbiter's record, once"""
+    if R.get("lanesRebased"): return
+    n = 0
+    for k, c in (R.get("chal") or {}).items():
+        a = c.get("acct")
+        if a and k not in RECORDS and a.get("champAtBirth") is not None: a["champAtBirth"] = arbiter_equity_at(R, a.get("bornT")); n += 1
+    W = (R.get("wide") or {}).get("acct")
+    if W and W.get("champAtBirth") is not None:
+        bt = (W.get("curve") or [[None]])[0][0]; W["champAtBirth"] = arbiter_equity_at(R, bt); n += 1
+    R["lanesRebased"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime()); log(f"lanes: {n} 'since birth' baselines re-taken from the Arbiter's record")
 
 def arbiter_acct(R):
     """the one Arbiter's paper record (its calls traded on paper; the Active Arbiter v2's account). None until it exists."""

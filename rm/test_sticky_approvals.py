@@ -2,6 +2,7 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from rm import challengers as CH
+CH.APPROVAL_DAYS = 10 ** 6        # the fixed test dates must not expire
 
 def _R():
     champ = {**CH.CHAMP, "odds": "recal"}
@@ -48,3 +49,24 @@ def test_blitz_sizing_never_takes_events():
     """the real account copies Blitz: Blitz opens with its own fixed sizing dict (no 'events' key), so a promoted events setting cannot touch it"""
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "shorts.py")).read()
     assert '{"spec": kind, "_risk": 10.0, "_nocap": True, "_lev": BLITZ_LEV, "_budget": BLITZ_MARGIN}' in src
+
+def test_odds_swap_is_held_not_applied():
+    R = _R(); R["chal"]["witness-x"] = {"what": "w", "kind": "odds", "change": {"odds": "witness:x"}}
+    old = _with({"witness-x": "2026-12-12 09:50"}); save = CH.OWNER_PROMOTIONS; CH.OWNER_PROMOTIONS = []
+    try: assert CH.promote(R, lambda *a: None) is None
+    finally: CH._owner_decisions = old; CH.OWNER_PROMOTIONS = save
+    assert R["champ"]["cfg"]["odds"] == "recal" and R["approvalLog"][-1]["outcome"].startswith("held")
+
+def test_used_approval_never_refires():
+    R = _R(); old = _with({"events-aware": "2026-12-12 09:50"}); save = CH.OWNER_PROMOTIONS; CH.OWNER_PROMOTIONS = []
+    try:
+        CH.promote(R, lambda *a: None)
+        R["champ"]["cfg"] = {**CH.CHAMP, "odds": "recal"}            # the champion changes later: the old approval must NOT apply again
+        assert CH.promote(R, lambda *a: None) is None
+    finally: CH._owner_decisions = old; CH.OWNER_PROMOTIONS = save
+
+def test_expired_approval():
+    R = _R(); CH.APPROVAL_DAYS = 14; old = _with({"events-aware": "2020-01-01 00:00"}); save = CH.OWNER_PROMOTIONS; CH.OWNER_PROMOTIONS = []
+    try: assert CH.promote(R, lambda *a: None) is None
+    finally: CH._owner_decisions = old; CH.OWNER_PROMOTIONS = save; CH.APPROVAL_DAYS = 10 ** 6
+    assert R["approvalLog"][-1]["outcome"].startswith("expired")
