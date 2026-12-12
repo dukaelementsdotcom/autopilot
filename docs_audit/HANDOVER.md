@@ -332,6 +332,16 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   vs no trade. Note: the Dec 10 study found NO edge in simply following/fading the release move (532 events): the aftermath family must earn
   its place with the richer reaction read, or it is not built.
 
+- **One gatekeeper (owner, Dec 13 00:41: "several factors turning trades on and off; centralise them")**. Today the on/off rules are
+  scattered: side switch (referee.side_live: per-state live record > overall record > weekly exam; bocpd fast-track for longs), v2 bar
+  (adapt2 +-8 pts, half margin on a proven side), grade rule (2+ families for, <=1 against, unfamiliar skipped), squeeze guard + 8 h Fed window
+  (rm/squeeze.py), quick brake (warning only), top-40 coins, paper kill switch + hit-rate pause, real-account guards (kill floor, <$5, >2 h old,
+  one at a time). Plan (phase E): ONE gatekeeper module with two classes. (1) SAFETY BRAKES (hard, not learned, never removed): kill switches,
+  real-account guards, data outages, liquidity floor. (2) JUDGEMENT GATES (side switch, adapt2 bar, squeeze, Fed window, event phase,
+  unfamiliar): each must prove itself with the same "Arbiter with vs without gate X" test on the ledger; the ones that are really evidence
+  move INTO the odds (per-state family weights + per-state calibration absorb the side switch; squeeze/Fed/events become data families /
+  the event phase), so ONE bar on ONE calibrated probability decides. The dashboard's "What decides right now" lists every active gate + reason.
+
 ## NEXT (owner's ordered list, Dec 12 night; owner: "list them, schedule, build and clean, make no mistakes")
 D. **Dashboard rebuild** from the tab audit (docs_audit/DASHBOARD_AUDIT_2026-12-12.md): tabs Now ("what decides right now" chain + Needs you
    with approval receipts) / Accounts (ONLY Blitz paper + Real Binance, side by side, real wins ~18% vs 22.5% explained) / Arbiter (scorecard,
