@@ -351,6 +351,11 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   (Blitz, real copy, dashboard all read the same verdict); every gate is tested ON TOP of all the others (joint with/without), never alone;
   one decision record per call listing each gate's verdict; a consistency test fails the build if two places can disagree about the same call.
 
+- **Timed releases instead of a freeze (owner, Dec 13 00:48)**: after phase E, Arbiter changes go live in ONE batch a week (same weekday),
+  each batch with a before/after record (calls per day by side, trades per day, hit vs predicted, result per trade) so every change can be
+  judged. **Trade count must not fall**: a promotion already must find at least as many Grade-A calls a day as the Arbiter (filters must earn
+  more per day); keep that rule for every gate/family/exit change, and show trades per day before vs after each batch on the dashboard.
+
 ## NEXT (owner's ordered list, Dec 12 night; owner: "list them, schedule, build and clean, make no mistakes")
 D. **Dashboard rebuild** from the tab audit (docs_audit/DASHBOARD_AUDIT_2026-12-12.md): tabs Now ("what decides right now" chain + Needs you
    with approval receipts) / Accounts (ONLY Blitz paper + Real Binance, side by side, real wins ~18% vs 22.5% explained) / Arbiter (scorecard,
