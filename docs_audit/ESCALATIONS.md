@@ -145,3 +145,11 @@
   answers crash adopt; IMPORTANT unparsed algo fields -> needless market close. Minor: tick-rounding re-place, alarm churn, restore sizing.
 - Changed the change: yes, all four fixed + regression tests; second pass: "ship".
 - Second fix (same day): the own server does not forward GET /fapi/v1/allOrders (allowlist); adopt() falls back to _probe: our entry looked up by ID for each hour of the last 14h, accepted only if the position is EXACTLY it (size within half a lot step, entry price within 1e-6). Reviewer: ship. allOrders added to the server allowlist (deploys with the daily self-update).
+
+## 2026-12-12 (Dec 13 Nairobi): two lanes, one Arbiter, sticky approvals (branch lanes-dec12)
+- Task: owner's plan steps 1, 2 (start), 6 + sticky approvals + per-side call rate. Files: rm/lanes.py (new), challengers.py, referee.py (step), fast.py, demo.py, blitz.py, risklab.py, report.py, integrity.py, health.py, growth.py, overseer.py, wide.py.
+- Why reviewed: touches the Arbiter's core (promotion, hourly step) and the fast lane that runs the real-money copier.
+- Reviewer: Opus (Fable 5.2 refused: account needs usage credits). Given code, diff, tests, live state; not the author's conclusions.
+- Found: no CRITICAL. Real money unchanged (Blitz opens with its own fixed sizing dict; `events` never read by _cands). IMPORTANT: (1) since-birth baselines from the removed account -> fixed (lanes.rebase_once); (2) records protected only implicitly -> fixed (explicit skips in sync); (3) sticky approvals never expired / could re-fire / odds-slot swap -> fixed (used once, 14-day life, recal swap held until layered odds); (4) risk search kept old pick, MAX_DD excluded everything -> fixed (grid signature re-run, drawdown reported not excluding, baseline hold 12 h); (5) no control arm -> fixed (blitz_control, graduation vs control); (6) old account without kill switch until its LTC trade closes -> accepted (paper only, hours).
+- Changed the change: yes (all of the above). 279 tests pass; synthetic hourly step run twice (old account closed, archived, not re-created).
+- Also caught by the author before review: the fast lane would have stopped (incl. the real copier) once R["acct"] was archived -> fixed + test.
