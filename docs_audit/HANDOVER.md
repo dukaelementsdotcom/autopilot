@@ -316,6 +316,11 @@ D. **Dashboard rebuild** from the tab audit (docs_audit/DASHBOARD_AUDIT_2026-12-
    ONE labelled tracker = adapt2, side_live sentence, honest odds) / Testing (lane A, lane B, research, climate/shocks marked learning-only) /
    Needs you / Health / Help. Remove: cautious account, demo, sphere, old regime composite, best-rule account, retired contestants, Kelly text.
    Daily "dashboard truth check" (page claims vs executed state). Display-only: no trading file touched; still get a review.
+   ALSO (owner, Dec 13 00:23: "fake things ... disconnect or remove"): REMOVE the "This week's plan: what to test next" panel and switch OFF the
+   weekly AI planner (rm/planner.py, one AI call each Sunday): it builds nothing, has no path into the Arbiter (island), and proposes retired /
+   paid items. REMOVE the goals ladder ("Building / On track / Waiting for you", rm/goals.json + report.py ~918-975): its badges are computed
+   from the wrong inputs (stale scorecard, retired long contestants, the removed one-a-day account, "demo" as the real-money gate). Anything
+   that stays on the page must be computed from what actually executes.
 E. **Data families** (plan steps 3-5): families with one door each; add-on test vs current Arbiter on the ledger; layered odds (families stack,
    recal = own top layer refit after each addition; regularised); "without family X" checks; per-state weights (up/down x calm/wild, shrunk);
    family x state grid; orb/donchian/plumbing signals as families; 3-4 race at a time. Then lift the recal-swap hold.
