@@ -310,6 +310,28 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 - Fast lane: no longer depends on R["acct"] (it would have stopped the real copier); 5-minute page now fills the ⟦TARGET⟧ placeholders.
 - Accepted gap: the old account has no kill switch until its LTC trade closes (paper, hours).
 
+## OWNER DECISIONS Dec 13 00:30-00:39 Nairobi (supersede the Dec 11 lane split where they differ)
+- **The Arbiter makes NO sizing decisions.** It owns trade QUALITY: what to trade, entries, exits, take-profit and stops (key levels).
+  Blitz = size only (30% margin, 20x, fixed; the owner changes it by hand; a sizing experiment, if he ever asks, is a separate paper lab).
+  Consequences (build in phase D/E, reviewed): the Blitz Lab exit arms move to the ARBITER lane (exit/stop contestants judged on the Arbiter's
+  own calls); the Arbiter's paper record ('active') trades every call at ONE flat size (remove A/B risk %, adapt riskMult, events-aware sizing:
+  set champ cfg events=False; its approval is superseded by this rule, receipt must say so); Blitz/real keep following the Arbiter's entries,
+  and later its exits/stops once an exit contestant is promoted (that changes real money: full review).
+- **New contestants**: 3 intelligent hypotheses a week from Claude, built from analysing our own trades (wins/losses, post-mortems, real
+  fills) and market behaviour; never random combinations. No automatic "measurement factory". Retire the AI agent team (Groq/Gemini planner,
+  evolve): an island, proposed nothing since Nov 22. Every hypothesis: reasoning + test plan + its door into the Arbiter (data family or
+  entry/exit rule) + the add-on test.
+- **Events (owner's design)**: no sizing. Be OUT around high-impact events, then react to the aftermath. Integrate into the Arbiter as an
+  EVENT PHASE (a market state next to up/down x calm/wild): (1) STAND CLEAR from a learned lead time per event kind (1-2 h; test 1/2/4 h):
+  no new entries; open trades: the Arbiter's exit rule decides close/tighten, learned per kind. (2) SETTLE: after release no trading until
+  a data-based settle signal (1-min volatility back near normal, spread normal, liquidation burst over: the shock witnesses already measure
+  these), typically ~30 min, learned per kind, not a fixed clock. (3) AFTERMATH: for a few hours an "event aftermath" data family votes:
+  first move size vs normal, did it hold or reverse after settling, which side was liquidated, funding flip, BTC vs alts breadth; weighted
+  per event kind; state-aware weights put it to ~0 outside the window. TEST FIRST on 2 years (FOMC/CPI/NFP + free earnings dates, futures
+  minutes, Coinalyze liquidations): (a) hold-through vs stand-clear on the Arbiter's/Blitz-style trades crossing events; (b) aftermath read
+  vs no trade. Note: the Dec 10 study found NO edge in simply following/fading the release move (532 events): the aftermath family must earn
+  its place with the richer reaction read, or it is not built.
+
 ## NEXT (owner's ordered list, Dec 12 night; owner: "list them, schedule, build and clean, make no mistakes")
 D. **Dashboard rebuild** from the tab audit (docs_audit/DASHBOARD_AUDIT_2026-12-12.md): tabs Now ("what decides right now" chain + Needs you
    with approval receipts) / Accounts (ONLY Blitz paper + Real Binance, side by side, real wins ~18% vs 22.5% explained) / Arbiter (scorecard,
