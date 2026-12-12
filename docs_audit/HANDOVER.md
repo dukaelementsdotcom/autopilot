@@ -1,6 +1,6 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-10 16:45 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-13 00:30 Nairobi (Dec 12 21:30 UTC). Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 ## What Volvox is
@@ -288,6 +288,41 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   Arbiter's own adjustment (adapt2) RAISED the short bar +8 pts because its short calls hit 67% vs the 75% it predicted (11 moves);
   the regular adapt shows shorts healthy (74% vs 68%, bar -6 pts). With the raised bar no short call qualified in down-wild.
   Next session: confirm on the dashboard that no OTHER gate (side_live / kill switch / climate) blocks shorts.
+
+
+## BUILT Dec 12 night (owner asleep; pushed to main b09183b; 279 tests; Opus review, Fable refused: needs usage credits)
+- **Checks (owner's two quick checks)**: real account in sync (ZEC short = Blitz's open trade, protected, unknown=[]); every hourly run saved.
+  "0 short calls" was a stale raw-odds scorecard (R["shadow"] has graded nothing since Dec 5): the Arbiter made 265 graded short calls that week.
+  callRateBySide now counts the ledger's champion grades (rows = coin x side x 6 h, not unique calls).
+- **Sticky approvals** (challengers._apply_sticky_approvals): an Approve is used ONCE (R["approvalsUsed"]), lives 14 days, receipts in
+  R["approvalLog"] (exported to the page, NOT rendered yet -> phase D). The old rule lost events-aware's 09:50 approval when its card was re-raised 19:34.
+  Any promotion that would swap out recal is HELD (R["promotionHeld"], receipt "held") until layered odds exist (phase E).
+- **events-aware applied to the PAPER Arbiter** at the first hourly run on the new code (champ cfg active+events). Real money unchanged:
+  Blitz opens with its own fixed sizing dict; `events` is read only in referee._open (sizing).
+- **Two lanes** (rm/lanes.py): Arbiter lane = odds/data contestants + climate-side + flow-confirm (only these promote, with Approve).
+  Blitz lane = Blitz Lab v4 arms at FIXED 30%/20x (blitz_control, wide, flash_scalp, vol_target, search_best); exits only; a winner vs
+  blitz_control goes to "Needs you" as a notice. Records 'active' (THE Arbiter's paper record) and 'blitz' never promote/retire/restart.
+  Retired with records in R["parked"]: plumbing-long, orb-long, donchian-long, vol-target (now a lab arm), previous. Risk search: exits only at 30%/20x.
+- **One Arbiter**: the one-a-day account (R["acct"]) opens nothing; its LTC short finishes, then the whole account goes to
+  archive/retired_account.jsonl.gz and R["acct"] is removed (R["acctRetired"] says when). Kill switch, journal, post-mortems, obs, health,
+  growth, overseer -> lanes.arbiter_acct(R) (= chal.active.acct). Scan cursor R["scanT"]. "Since birth" baselines re-taken once (lanes.rebase_once).
+  The Binance DEMO copy closes what it holds once R["acct"] is gone and retires (R["demo"]["retired"]).
+- Fast lane: no longer depends on R["acct"] (it would have stopped the real copier); 5-minute page now fills the ⟦TARGET⟧ placeholders.
+- Accepted gap: the old account has no kill switch until its LTC trade closes (paper, hours).
+
+## NEXT (owner's ordered list, Dec 12 night; owner: "list them, schedule, build and clean, make no mistakes")
+D. **Dashboard rebuild** from the tab audit (docs_audit/DASHBOARD_AUDIT_2026-12-12.md): tabs Now ("what decides right now" chain + Needs you
+   with approval receipts) / Accounts (ONLY Blitz paper + Real Binance, side by side, real wins ~18% vs 22.5% explained) / Arbiter (scorecard,
+   ONE labelled tracker = adapt2, side_live sentence, honest odds) / Testing (lane A, lane B, research, climate/shocks marked learning-only) /
+   Needs you / Health / Help. Remove: cautious account, demo, sphere, old regime composite, best-rule account, retired contestants, Kelly text.
+   Daily "dashboard truth check" (page claims vs executed state). Display-only: no trading file touched; still get a review.
+E. **Data families** (plan steps 3-5): families with one door each; add-on test vs current Arbiter on the ledger; layered odds (families stack,
+   recal = own top layer refit after each addition; regularised); "without family X" checks; per-state weights (up/down x calm/wild, shrunk);
+   family x state grid; orb/donchian/plumbing signals as families; 3-4 race at a time. Then lift the recal-swap hold.
+F. Then: TEST the event playbook (no build); Blitz challenger "target measured from the real fill" (real wins land ~18% because the target is
+   set from the hour's price and fills come 20-35 min later + ~1.4 pts fees); item 21: tick data as an ARCHIVE add-on test first
+   (large prints against us, spread at entry), live summarising service only if it passes (server is a t3.micro: RAM ~950 MB, disk ~3.7 GB free,
+   CPU credits; never share the process with the real-money timer).
 
 ## Open items (in priority order)
 1. **After-shock study**: built (step 3 above); it re-grades every hour. Nothing to do until a situation is proven and earns a
