@@ -1077,7 +1077,7 @@ def acct_views(R):
     """the dashboard's view of every account: the main account plus each contestant's balance, open trades and recent closes.
     Shared by the hourly rebuild and the 5-minute fast lane (owner, Dec 8: a trade closed at its target must leave the page within
     minutes, not wait for the next hourly run)."""
-    A = R.get("acct") or {}
+    A = R.get("acct") or __import__("rm.lanes", fromlist=["arbiter_acct"]).arbiter_acct(R) or {}     # Dec 12: the one-a-day account is removed -> the one Arbiter's record
     chal = R.get("chal") or {}
     return {
         "acct": {**{k: A.get(k) for k in ("born", "start", "cash", "equity", "paused", "curve")}, "open": [{k: v for k, v in p.items() if k not in ("units", "fams", "row")} for p in A.get("open", [])],
@@ -1125,8 +1125,8 @@ def write(mem, J=None, log=print):
                         "open": [{k: v for k, v in p.items() if k not in ("sd", "_w")} for p in A["open"]], "closed": A["closed"][::-1][:300],
                         "curve": A["curve"], "leaders": A["leaders"][::-1], "leaderNo": lead.get("no"), "leaderText": lead.get("plain") or lead.get("text")}
     R = mem.get("referee") or {}
-    if R.get("acct"):
-        A = R["acct"]
+    A = R.get("acct") or __import__("rm.lanes", fromlist=["arbiter_acct"]).arbiter_acct(R)          # Dec 12: falls back to the one Arbiter's record once the one-a-day account is archived
+    if A:
         d["referee"] = {"acct": {**{k: A.get(k) for k in ("born", "start", "cash", "equity", "paused", "curve")}, "open": [{k: v for k, v in p.items() if k not in ("units", "fams", "row")} for p in A["open"]],
                                  "closed": A["closed"][-300:], "decisions": A.get("decisions", [])[-30:]}, "model": R.get("model"), "look": R.get("look"), "trainNote": R.get("trainNote"),
                          "shadow": R.get("shadowStats"), "override": R.get("override"), "adapt": R.get("adapt"), "regimeOverride": R.get("regimeOverride"), "regimeNow": R.get("regimeNow"), "callRate": R.get("callRate"), "callRateBySide": R.get("callRateBySide"), "shadowRecent": [x for x in (R.get("shadow") or []) if x.get("y") is not None][-15:][::-1],

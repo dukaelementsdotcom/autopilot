@@ -1,6 +1,6 @@
 """RISK SEARCH (owner, Dec 9): "an educated, intelligent brute force over risk-management combinations until we find the sweet spot".
 
-What is searched: how Blitz-style trading should SIZE and EXIT the Arbiter's graded calls - margin share, leverage, target, stop width and
+What is searched (owner rule Dec 11: size is FIXED at 30% margin, 20x): how Blitz should EXIT the Arbiter's graded calls - target, stop width and
 maximum hold - one trade at a time, the same mechanics as the Blitz Lab arms (stop checked first in a bar, time exit at the close,
 config.FEE per round trip, a full loss never more than the margin).
 Why "educated": the grid is centred on Blitz's own live settings (30% margin, 20x, +22.5% on margin, the Arbiter's stop, 48 h), so the
@@ -15,10 +15,10 @@ import time, itertools, numpy as np
 from . import config as C
 
 H = 3600
-MARGINS = (0.1, 0.2, 0.3, 0.5)
-LEVS = (5, 10, 15, 20)
-ROES = (0.10, 0.225, 0.40, 0.80)          # target as a share of the margin; price target = roe / leverage
-STOPX = (0.75, 1.0, 1.5)                  # times the Arbiter's volatility stop
+MARGINS = (0.3,)                          # owner rule (Dec 11): Blitz's size is FIXED at 30% margin, 20x - never searched, raced or proposed
+LEVS = (20,)
+ROES = (0.10, 0.15, 0.225, 0.30, 0.40, 0.60, 0.80, 1.00)   # target as a share of the margin; price target = roe / leverage (exits are what is searched)
+STOPX = (0.5, 0.75, 1.0)                  # times the Arbiter's volatility stop (max 4%): at the fixed 20x a full stop stays under 80% of the margin, so leverage is never cut
 HOLDS = (12, 24, 48)
 BLITZ = {"margin": 0.3, "lev": 20, "roe": 0.225, "stopx": 1.0, "hold": 48}
 MAX_LOSS = 0.9                            # leverage is cut per trade so a full stop never costs more than 90% of the margin
@@ -135,6 +135,7 @@ def arm_cfg(R):
     rl = (R or {}).get("riskLab") or {}
     if not rl.get("beatsBlitz") or not rl.get("pick"): return None
     g = rl["pick"]["cfg"]
+    if g.get("margin") != 0.3 or g.get("lev") != 20: return None        # a pick from before the fixed-size rule (Dec 12) never races
     return {"label": f"Search best: {g['margin']:.0%} margin · {g['lev']}x · +{g['roe']:.1%} on margin · stop {g['stopx']}x vol · {g['hold']}h cap",
             "kind": "search", "margin": g["margin"], "lev": g["lev"], "tgt": g["roe"] / g["lev"], "stopx": g["stopx"], "hold": g["hold"], "sig": f"{g}"}
 

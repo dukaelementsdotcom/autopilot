@@ -132,7 +132,16 @@ def mirror(R, log=print):
     liquidation price), the same stop, the same half-target, the same break-even and trailing moves, closed when the Arbiter closes.
     The account starts equal to the Arbiter's and from then on moves only with the demo's own real fills and fees, so any gap between
     the two accounts is exactly the cost of real execution. Idempotent: the hourly run and the 5-minute fast lane both call it."""
+    if (R.get("demo") or {}).get("retired"): return {"skipped": "retired (owner, Dec 12): the real account copies Blitz; the demo copied the removed one-a-day account"}
     if not all(_keys()): return {"skipped": "no demo keys"}
+    if not R.get("acct"):                                      # owner, Dec 12: the account it copied is archived -> close what is left on the demo once, then stop for good
+        D = R.setdefault("demo", {"pos": {}, "log": []}); now = time.strftime("%Y-%m-%d %H:%M", time.gmtime()); out = []
+        acc = req("GET", "/fapi/v2/account")
+        for p in acc["positions"]:
+            amt = float(p["positionAmt"])
+            if amt: cancel_all(p["symbol"]); out.append({"close": p["symbol"], "px": _mkt(p["symbol"], "BUY" if amt < 0 else "SELL", abs(amt), True), "why": "demo retired"})
+        D["retired"] = now; D["pos"] = {}; D.setdefault("log", []).extend({"at": now, **x} for x in out); D["log"] = D["log"][-60:]
+        return {"retired": now, "actions": out}
     A = R.get("acct") or {}; D = R.setdefault("demo", {"pos": {}, "log": []}); done = []; now = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
     acc = req("GET", "/fapi/v2/account"); real = float(acc["totalWalletBalance"])
     held = {p["symbol"]: float(p["positionAmt"]) for p in acc["positions"] if float(p["positionAmt"])}

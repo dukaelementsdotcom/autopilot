@@ -8,7 +8,7 @@ def main():
     mp = f"{C.STATE_DIR}/memory.json"
     if not os.path.exists(mp): print("fast lane: no memory yet"); return 0
     mem = json.load(open(mp)); R = mem.get("referee") or {}
-    if not R.get("acct"): print("fast lane: no account yet"); return 0
+    if not R.get("chal") and not R.get("real"): print("fast lane: no accounts yet"); return 0      # Dec 12: the one-a-day account (R['acct']) is removed; never a reason to skip
     from . import guard, referee as RF, integrity as IG
     res = guard.apply(R, print); print("fast lane:", res)
     try:
@@ -26,11 +26,11 @@ def main():
         from . import flowlab; fl = flowlab.trade(R, print)
         if fl: print("flow lab:", fl[:6]); res["booked"] = (res.get("booked") or 0) + len(fl)
     except Exception as e: print("flow lab failed:", str(e)[:200])
-    n_open = len(R["acct"].get("open", [])) + sum(len(c["acct"].get("open", [])) for c in (R.get("chal") or {}).values() if c.get("acct"))
+    n_open = len((R.get("acct") or {}).get("open", [])) + sum(len(c["acct"].get("open", [])) for c in (R.get("chal") or {}).values() if c.get("acct"))
     if not res.get("booked") and not res.get("stopsMoved"):
         if n_open and not res.get("watching") and "error" not in res: print("fast lane: the server was restarted; handing it the open trades again:", guard.sync(R, print))
         return 0
-    accts = [R["acct"]] + [c["acct"] for c in (R.get("chal") or {}).values() if c.get("acct")]
+    accts = ([R["acct"]] if R.get("acct") else []) + [c["acct"] for c in (R.get("chal") or {}).values() if c.get("acct")]
     for A in accts:
         try: RF._mark(A)
         except Exception as e: print("mark failed:", e)

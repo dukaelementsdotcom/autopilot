@@ -13,7 +13,7 @@ def _gap(cal):
     return round(sum(abs(x["pred"] - x["hit"]) * x["n"] for x in b) / n * 100, 2) if n else None
 
 def snapshot(mem):
-    R = mem.get("referee") or {}; A = R.get("acct") or {}; ad = R.get("adapt") or {}; sh = ad.get("short") or {}
+    R = mem.get("referee") or {}; A = __import__("rm.lanes", fromlist=["arbiter_acct"]).arbiter_acct(R) or {}; ad = R.get("adapt") or {}; sh = ad.get("short") or {}
     s = {"d": dt.datetime.utcnow().strftime("%Y-%m-%d"), "oddsGap": _gap(R.get("calibration")), "scored": (R.get("calibration") or {}).get("scored"),
          "shortN": sh.get("n"), "shortHit": sh.get("hit"), "shortPred": sh.get("pred"),
          "equity": A.get("equity", A.get("cash")), "closed": len(A.get("closed") or []),

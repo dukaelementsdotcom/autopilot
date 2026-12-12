@@ -18,7 +18,7 @@ def step(mem, J, now_iso, blocks=(), log=print):
     Jx = Judge(X); W = R.setdefault("wide", {})
     A = W.get("acct")
     if A is None:
-        A = W["acct"] = RF.new_acct(Jx, now_iso); A.update(champAtBirth=(R.get("acct") or {}).get("equity", 500.0))
+        A = W["acct"] = RF.new_acct(Jx, now_iso); A.update(champAtBirth=(__import__("rm.lanes", fromlist=["arbiter_acct"]).arbiter_acct(R) or {}).get("equity", 500.0))
     newest = int(Jx.t.max())
     for p in list(A["open"]): RF._manage(Jx, B, p, A, newest)
     recent = X[X.t >= newest - 30 * 86400].groupby("coin")._qv24.median()
@@ -41,7 +41,7 @@ def step(mem, J, now_iso, blocks=(), log=print):
             W["look"] = sorted(look, key=lambda x: -(x["prob"] - x["need"]))[:6]
     A["lastT"] = max(A["lastT"], newest); RF._mark(A)
     A["closed"] = A["closed"][-200:]; A["curve"] = A["curve"][-500:]; A["decisions"] = A["decisions"][-30:]
-    ar = R.get("acct") or {}; g = lambda a, s: (a.get("equity", a.get("cash", s)) / s - 1) * 100
+    ar = __import__("rm.lanes", fromlist=["arbiter_acct"]).arbiter_acct(R) or {}; g = lambda a, s: (a.get("equity", a.get("cash", s)) / s - 1) * 100
     W["vs"] = {"wide": round(g(A, A["start"]), 2), "arbiterSinceBirth": round(((ar.get("equity", ar.get("cash", 500)) / A.get("champAtBirth", 500)) - 1) * 100, 2), "trades": len(A["closed"]), "open": len(A["open"])}
     log(f"wider universe: ${A.get('equity', A['cash'])} ({len(A['open'])} open, {len(A['closed'])} closed) on {len(liq)} extra coins; {W['vs']}")
     return W["vs"]

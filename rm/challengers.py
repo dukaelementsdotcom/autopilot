@@ -96,6 +96,8 @@ def registry(B=None):
         from . import fulldata
         if fulldata.ready(B): reg[fulldata.NAME] = ({"odds": "fulldata"}, fulldata.WHAT, "odds")
     for n_ in PARKED: reg.pop(n_, None)
+    from . import lanes as LN                                      # owner, Dec 12: only the two lanes race (rm/lanes.py); strategies and sizing rules are retired
+    for n_ in [n_ for n_, v in reg.items() if LN.lane_of(n_, {"kind": v[2]}) == "retired" and n_ not in LN.GRANDFATHERED]: reg.pop(n_)
     return reg
 
 WITNESSES = {}          # filled by witnesses.py (new evidence trained as an extra family)
@@ -114,6 +116,13 @@ PARKED = {"blitz-decay": "removed Dec 2 (owner): its time-decay exit was not wha
 # owner, Dec 8: contestant review (docs_audit/CONTESTANTS_2026-12-08.md) -- retire clear losers and twins, merge what the full-data
 # Arbiter answers better, park long-only ideas until the market climate turns. Every account record is kept in R["parked"].
 _REV = "owner's contestant review, Dec 8"
+RETIRED_DEC12 = {   # owner's plan (Dec 11, built Dec 12): two lanes; records kept in R['parked']
+    "plumbing-long": "lanes (owner, Dec 12): a strategy, not data; its signal becomes a data family for the Arbiter (plan step 5)",
+    "orb-long": "lanes (owner, Dec 12): a strategy, not data; its signal becomes a data family for the Arbiter (plan step 5)",
+    "donchian-long": "lanes (owner, Dec 12): a strategy, not data; its signal becomes a data family for the Arbiter (plan step 5)",
+    "vol-target": "lanes (owner, Dec 12): a take-profit rule belongs to Blitz; it races on as the Blitz Lab arm 'vol_target' at Blitz's fixed size",
+    "previous": "lanes (owner, Dec 12): the one-trade-a-day account is removed; a worse promotion is caught on the Arbiter's calls instead",
+    "events-aware": "lanes (owner, Dec 12): a sizing rule; the owner's approval (Dec 12 09:50) was applied to the paper Arbiter, real money stays at the fixed 30%/20x"}
 _REV2 = "owner's second review, Dec 9 (no time on unpromising ideas)"
 PARKED.update({
     "blitz-smart": f"{_REV2}: same entries as blitz, but its early exits cost money: +143% vs blitz +258% over the same week (on the 29 identical trades its exits made 21.8 vs 23.5 points)",
@@ -180,6 +189,7 @@ def exam_gate(Hd, B):
 def sync(R, B, log=print, Hd=None):
     """keep the list of active challengers in step with the registry and the champion (at most MAX_ACTIVE at a time;
     a challenger identical to the champion has nothing left to prove and retires)"""
+    from . import lanes as LN
     reg = registry(B); chal = R.setdefault("chal", {}); champ = (R.get("champ") or {}).get("cfg") or CHAMP
     rej = exam_gate(Hd, B) if B is not None else {}
     sb = (Hd or {}).get("statebar") if B is not None else None
@@ -198,18 +208,23 @@ def sync(R, B, log=print, Hd=None):
     for n in rej:                                                    # not admitted (unless it already IS the champion's setting)
         ch_ = reg.get(n, ({},))[0]
         if not all(champ.get(k) == v for k, v in ch_.items()): reg.pop(n, None)
-    if (R.get("champ") or {}).get("prev"): reg["previous"] = ((R["champ"]["prev"]), "The previous champion (a promotion that proves worse is reversed)", "full")
+    # Dec 12 (lanes): 'previous' no longer races as an account. A worse promotion is caught by the Arbiter lane's own checks on the calls.
     for n, (change, what, kind) in reg.items():
         full = dict(change) if kind == "full" else {**champ, **change}
-        if full == champ: chal.pop(n, None); continue
+        if n in LN.RECORDS:                                            # Dec 12: the Arbiter's record and Blitz are accounts, not contestants: never removed
+            chal.setdefault(n, {"change": change, "born": time.strftime("%Y-%m-%d %H:%M", time.gmtime())}).update(what=what, kind="record", change=change); continue
+        if full == champ:
+            c_ = chal.pop(n, None) or {}
+            if c_.get("acct"): a_ = c_["acct"]; R.setdefault("parked", {})[f"{n}-same-as-arbiter-{time.strftime('%b%d', time.gmtime())}"] = {"parkedAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "why": "its setting is now the Arbiter's", "start": a_.get("start"), "equity": a_.get("equity", a_.get("cash")), "closed": a_.get("closed", [])[-60:], "open": a_.get("open", [])}
+            continue
         if n in chal: chal[n].update(what=what, kind=("policy" if kind == "full" or any(k != "odds" for k in change if change.get(k) != champ.get(k)) else "odds"))
         elif sum(1 for c in chal.values() if c.get("kind") == "policy") < 52 or kind == "odds":       # room for every idea (owner, Nov 17: all ideas race)
             chal[n] = {"change": change if kind != "full" else {k: v for k, v in change.items() if champ.get(k) != v}, "what": what,
                        "kind": "policy" if kind in ("policy", "full") and any(k != "odds" for k in change) else "odds", "born": time.strftime("%Y-%m-%d %H:%M", time.gmtime())}
     for n in [n for n in chal if n not in reg]:                       # owner, Nov 30: a parked duplicate keeps its record before it leaves the live list
         c_ = chal.get(n) or {}
-        if n in PARKED and c_.get("acct"):
-            a_ = c_["acct"]; R.setdefault("parked", {})[f"{n}-retired-{time.strftime('%b%d', time.gmtime())}"] = {"parkedAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "why": PARKED[n], "start": a_.get("start"), "equity": a_.get("equity", a_.get("cash")), "closed": a_.get("closed", [])[-60:], "open": a_.get("open", [])}
+        if c_.get("acct"):                                            # Dec 12: EVERY account that leaves keeps its record (was: only PARKED names)
+            a_ = c_["acct"]; R.setdefault("parked", {})[f"{n}-retired-{time.strftime('%b%d', time.gmtime())}"] = {"parkedAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "why": PARKED.get(n) or RETIRED_DEC12.get(n) or "retired: outside the two lanes (owner, Dec 12)", "start": a_.get("start"), "equity": a_.get("equity", a_.get("cash")), "closed": a_.get("closed", [])[-60:], "open": a_.get("open", [])}
         chal.pop(n)
     return chal
 
@@ -473,10 +488,11 @@ def evaluate(R, log=print):
             R.setdefault("chalFutile", {})[n] = {"until": time.time() + 30 * 86400, "at": time.strftime("%Y-%m-%d %H:%M", time.gmtime()),
                                                  "why": f"the sequential test gave up on it after {nb} separate market moves (lead {tstat:+.2f} standard errors); it may start again from zero in 30 days"}
     # policy challengers that only differ in HOW they trade (pace, guard, sizing, shock exits): judged by their shadow accounts
-    ch = R.get("acct") or {}
+    from . import lanes as LN
+    ch = LN.arbiter_acct(R) or {}                                       # Dec 12: the one Arbiter's record (the one-a-day account is removed)
     for n, c in (R.get("chal") or {}).items():
         a = c.get("acct")
-        if c.get("kind") != "policy" or not a or n in out: continue
+        if c.get("kind") != "policy" or not a or n in out or n in LN.RECORDS: continue
         g_me = a.get("equity", a["cash"]) / a["start"]; g_ch = ch.get("equity", ch.get("cash", 1)) / max(1e-9, a.get("champAtBirth") or ch.get("start", 1))
         dd_me, dd_ch = _maxdd(a.get("curve")), _maxdd([x for x in ch.get("curve", []) if x[0] >= a.get("bornT", 0)])
         cr = a.get("carried") or {}                                       # progress carried over from before the Nov 16 reset (totals only)
@@ -505,7 +521,7 @@ def _maxdd(curve):
 OWNER_PROMOTIONS = [("recal", "owner, Dec 8: graduate the clear winner of the contestant review (odds error 0.630 vs 0.643 over 80 independent bets, "
                             "7.5 vs 0.8 Grade-A calls a day; lead +0.89, below the 4.1 family-wise bar: the owner's decision). Only the odds change: "
                             "the one-trade-a-day pace, sizing and exits stay; the old Arbiter races as 'previous'")]
-KEEP_ON_PROMOTION = ("blitz", "blitz-smart")     # owner, Dec 8: the owner's own experiments keep their accounts through a promotion
+KEEP_ON_PROMOTION = ("blitz", "blitz-smart", "active")     # owner, Dec 8: the owner's own experiments keep their accounts through a promotion; Dec 12: the Active Arbiter is the Arbiter's own record
 
 def _restart_accounts(R, promoted):
     """owner, Dec 8: every shadow account restarts against the new champion, but its record is ARCHIVED in R["parked"] first
@@ -528,6 +544,42 @@ def _owner_decisions():
             {x["name"]: x.get("at", "") for x in d.get("decline", []) if x.get("name")})
 OWNER_UNDO = ["steps-coin"]
 
+def _receipt(R, name, at, outcome):
+    """every owner decision on a contestant, with what became of it (dashboard: 'Your decisions')"""
+    log_ = R.setdefault("approvalLog", [])
+    for x in log_:
+        if x["name"] == name and x["at"] == at:
+            x.update(outcome=outcome, checked=time.strftime("%Y-%m-%d %H:%M", time.gmtime())); return
+    log_.append({"name": name, "at": at, "outcome": outcome, "checked": time.strftime("%Y-%m-%d %H:%M", time.gmtime())}); del log_[:-40]
+
+def _apply_sticky_approvals(R, log=print):
+    """STICKY APPROVALS (owner, Dec 12: 'I approved it but nothing happened'). An Approve pressed for a contestant stays attached to it until
+    it is carried out or the owner declines it later. Before this, the approval only counted if it was newer than the card's 'since' time,
+    and that time reset whenever the contestant dropped out of the queue for an hour, so an approval could be silently lost (events-aware,
+    approved 09:50 UTC Dec 12, card re-raised 19:34). Only names that are contestants are handled here; real:/lab:/arbiter: approvals
+    have their own readers."""
+    ok_, no_ = _owner_decisions(); champ = R.setdefault("champ", {"cfg": dict(CHAMP)}); chal = R.get("chal") or {}
+    for n, at in sorted(ok_.items(), key=lambda kv: kv[1]):
+        if ":" in n: continue
+        if any(h.get("promoted") == n and isinstance(h.get("evidence"), dict) and h["evidence"].get("approvedAt") == at for h in champ.get("history", [])):
+            _receipt(R, n, at, f"applied {next(h['at'] for h in champ['history'] if h.get('promoted') == n and isinstance(h.get('evidence'), dict) and h['evidence'].get('approvedAt') == at)}"); continue
+        if n in no_ and no_[n] >= at: _receipt(R, n, at, f"withdrawn: you declined it at {no_[n]}"); continue
+        if n not in chal: _receipt(R, n, at, "not applied: this contestant is no longer racing"); continue
+        from . import lanes as LN
+        if not LN.promotable(n, chal.get(n), at): _receipt(R, n, at, "not applied: it is not in the Arbiter lane (data and evidence weighing only)"); continue
+        prev = dict(champ["cfg"]); new = cfg_of(R, n)
+        if new == prev: _receipt(R, n, at, "nothing to change: the Arbiter already has this setting"); continue
+        what = chal[n].get("what", n)
+        champ.update(cfg=new, prev=prev, since=time.strftime("%Y-%m-%d %H:%M", time.gmtime()))
+        champ.setdefault("history", []).append({"at": champ["since"], "promoted": n, "what": what, "owner": True,
+                                                "evidence": {"approvedAt": at, **((R.get("chalScores") or {}).get(n) or {})}})
+        (R.get("promotionPending") or {}).pop(n, None)
+        _receipt(R, n, at, f"applied {champ['since']}")
+        log(f"challengers: PROMOTED {n} with the owner's approval of {at} ({what})")
+        _restart_accounts(R, n)
+        return n
+    return None
+
 def promote(R, log=print):
     """the rule, applied every hour: a challenger with enough independent bets that beats the champion on every count takes over.
     The old champion stays on as the 'previous' challenger, so a promotion that turns out worse is reversed by the same rule."""
@@ -549,9 +601,13 @@ def promote(R, log=print):
         log(f"challengers: PROMOTED {n} by the owner's decision ({why})")
         _restart_accounts(R, n)
         return n
+    n_ = _apply_sticky_approvals(R, log)                               # owner, Dec 12: an Approve is never lost (it used to be ignored if the card was re-raised later)
+    if n_: return n_
     sc = R.get("chalScores") or {}
+    from . import lanes as LN
     for n, s in sorted(sc.items(), key=lambda kv: -kv[1]["bets"]):
         if n == "champion" or not (s["ready"] and s["better"]): continue
+        if not LN.promotable(n, (R.get("chal") or {}).get(n)): continue        # Dec 12: only the Arbiter lane can change the Arbiter
         champ = R.setdefault("champ", {"cfg": dict(CHAMP)}); prev = dict(champ["cfg"]); new = cfg_of(R, n)
         if new == prev: continue
         # OWNER APPROVAL GATE (owner, Dec 8): a contestant that earns promotion is NOT switched in automatically. It is put up for the

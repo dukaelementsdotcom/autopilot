@@ -225,8 +225,8 @@ def new_acct(J, now_iso, start=START):
 def step(mem, J, now_iso, log=print, problems=None):
     from . import challengers as CH
     R = mem.setdefault("referee", {}); B = load(); Hd = CH.load_heads(B) if B is not None else None
-    A = R.get("acct")
-    if A is None: A = R["acct"] = new_acct(J, now_iso)
+    from . import lanes as LN
+    D1 = R.get("acct")             # owner, Dec 11/12: the one-trade-a-day account is REMOVED: no new entries; its open trades finish, then it is archived whole
     newest = int(J.t.max())
     chal = CH.sync(R, B, Hd=Hd) if B is not None else {}
     champ_cfg = CH.cfg_of(R, "champion")
@@ -255,8 +255,11 @@ def step(mem, J, now_iso, log=print, problems=None):
         R["tradePatterns"] = TP.summary(archive.read("tradefeatures"))  # every closed trade, by regime / grade / side / witnesses / exit / rule
     except Exception as e: log(f"tradePatterns: {e}")
     for n, c in chal.items():
-        if c["kind"] == "policy" and "acct" not in c and not c.get("parked"):
-            c["acct"] = new_acct(J, now_iso); c["acct"].update(champAtBirth=A.get("equity", A["cash"]), bornT=newest)
+        if c["kind"] in ("policy", "record") and "acct" not in c and not c.get("parked"):
+            _ar = LN.arbiter_acct(R) or {}
+            c["acct"] = new_acct(J, now_iso); c["acct"].update(champAtBirth=_ar.get("equity", _ar.get("cash", START)), bornT=newest)
+    A = LN.arbiter_acct(R)                                              # THE Arbiter's paper record (Active Arbiter v2): kill switch, journal, post-mortems
+    if A is None: A = chal.setdefault("active", {"kind": "record", "change": {"active": True}})["acct"] = new_acct(J, now_iso)
     for n, c in chal.items():                                          # owner, Nov 17: give back the progress wiped on Nov 16 (13:28 UTC dashboard)
         rs = _restore_of(R, n) if c.get("acct") else None
         if rs:
@@ -266,7 +269,8 @@ def step(mem, J, now_iso, log=print, problems=None):
             a["carried"] = {k: rs[k] for k in ("trades", "maxDD", "champDD", "growth", "champGrowth")}; a["carried"]["from"] = "2026-11-16 13:28 UTC dashboard"
             if rs.get("born"): c["born"] = rs["born"]
             log(f"referee: {n} restored to its Nov 16 progress ({rs['growth']:+.2f}%, {rs['trades']} trades)")
-    accts = [("champion", A, champ_cfg)] + [(n, c["acct"], CH.cfg_of(R, n)) for n, c in chal.items() if c.get("acct")]
+    accts = ([("champion", D1, champ_cfg)] if D1 else []) + [(n, c["acct"], CH.cfg_of(R, n)) for n, c in chal.items() if c.get("acct")]
+    scan_from = int(R.get("scanT") or (D1 or A)["lastT"])              # the hours not yet scanned (was the one-a-day account's own cursor)
     try:
         from . import guard; R["guardApply"] = guard.apply(R, log)
     except Exception as e: R["guardApply"] = {"error": str(e)[:120]}
@@ -282,9 +286,9 @@ def step(mem, J, now_iso, log=print, problems=None):
         if not rg.get("finished"): log(f"referee: re-grade in progress, {rg.get('pending')} trades left")
     except Exception as e: log(f"referee: re-grade failed: {e}")
     # 2) look for trades in the hours that arrived since the last run
-    if B is not None and newest > A["lastT"]:
+    if B is not None and newest > scan_from:
         live = liquid_coins(J)
-        rows = np.flatnonzero((J.t > A["lastT"]) & (J.t <= newest) & np.isin(J.coin, list(live)) & np.isfinite(J.dvol) & np.isfinite(J.O))
+        rows = np.flatnonzero((J.t > scan_from) & (J.t <= newest) & np.isin(J.coin, list(live)) & np.isfinite(J.dvol) & np.isfinite(J.O))
         if len(rows):
             S = score(J, B, rows, damp={s: {f: v["d"] for f, v in d.items()} for s, d in (R.get("damp") or {}).items() if d and not s.startswith("_")}); V = votes(mem, J, rows); REG = regimes(J, np.unique(J.t[rows])); R["regimeNow"] = REG.get(int(J.t[rows].max()))
             R["_votes"] = {int(k): v for k, v in V.items() if v}
@@ -325,12 +329,13 @@ def step(mem, J, now_iso, log=print, problems=None):
             except Exception as e:
                 if problems is not None: problems.append(f"tide reader: {str(e)[:100]}")
             for n, AA, cfg in accts:
-                if AA.get("paused"): continue
+                if AA.get("paused") or n == "champion": continue          # the removed one-a-day account opens nothing new
                 RG = REG2 if (cfg.get("trend") == "v2" and REG2) else REG             # the trend-reader challenger sees the market through the new reader
                 if cfg.get("spec"):
                     from . import specialists; specialists.trade(J, B, R, AA, cfg, rows, S, RG, V, now_iso, newest, ctx)
                 else: _trade(J, B, R, Hd, AA, cfg, rows, S, RG, V, now_iso, newest, ctx, log)
     for _, AA, _cfg in accts: AA["lastT"] = max(AA["lastT"], newest)
+    R["scanT"] = max(scan_from, newest)
     newly = _ledger_resolve(J, R, newest, Hd)
     try: _early_marks(J, R, newest)                               # owner, Dec 9: calls decided before their 48 h (warning + dashboard only)
     except Exception as e: (problems.append(f"early marks: {e}") if problems is not None else None)
@@ -361,8 +366,16 @@ def step(mem, J, now_iso, log=print, problems=None):
     except Exception as e:
         if problems is not None: problems.append(f"kill switch: {e}")
     from . import archive                                     # trimmed history goes to the permanent archive, never lost
-    archive.trim(A["closed"], 300, "referee_trades"); archive.trim(A["curve"], 1000, "referee_curve"); archive.trim(A["decisions"], 60, "referee_decisions")
-    for n, AA, _cfg in accts[1:]:
+    archive.trim(A["closed"], 300, "arbiter_trades"); archive.trim(A["curve"], 1000, "arbiter_curve"); archive.trim(A["decisions"], 60, "arbiter_decisions")
+    if D1 is not None:
+        archive.trim(D1["closed"], 300, "referee_trades"); archive.trim(D1["curve"], 1000, "referee_curve"); archive.trim(D1["decisions"], 60, "referee_decisions")
+        if not D1.get("open"):                                # flat: the whole account goes to the archive and the key is removed (owner, Dec 11: remove, keep all its data)
+            archive.keep("retired_account", [{"kind": "one-trade-a-day Arbiter (removed by the owner, Dec 11-12)", "archivedAt": now_iso, **D1}])
+            R["acctRetired"] = {"at": now_iso, "equity": round(float(D1.get("equity", D1.get("cash", 0))), 2), "start": D1.get("start"), "born": D1.get("born"),
+                                "closedKept": len(D1.get("closed") or []), "archive": "archive/retired_account.jsonl.gz (+ referee_trades / referee_curve / referee_decisions)"}
+            R.pop("acct", None); log(f"referee: the one-trade-a-day account is flat and archived (equity ${R['acctRetired']['equity']})")
+    for n, AA, _cfg in accts:
+        if AA is A or AA is D1: continue
         AA["closed"] = AA["closed"][-200:]; AA["curve"] = AA["curve"][-500:]; AA["decisions"] = AA["decisions"][-30:]
     R["model"] = None if B is None else {"trainedAt": B["trainedAt"], "secs": B.get("secs"), "coins": B.get("coins"),
                                           **{n: {k: sd.get(k) for k in ("base", "margin", "weights", "exam", "calibration", "valMonthly", "off", "live", "why")} for n, sd in B["sides"].items()}}
@@ -1007,7 +1020,8 @@ def maybe_train(J, mem, log=print, time_left=1e9):
     t0 = time.time(); B = train(J, log); save(B)
     R["trainNote"] = f"trained {B['trainedAt']} UTC in {time.time()-t0:.0f}s on {B['coins']} coins"
     R["trainings"] = (R.get("trainings") or [])[-20:] + [{"at": B["trainedAt"], **{n: {"exam": sd["exam"], "margin": sd["margin"], "off": sd["off"], "live": sd["live"]} for n, sd in B["sides"].items()}}]
-    if R.get("acct", {}).get("paused") and not R["acct"].get("killed"): R["acct"]["paused"] = None          # a fresh model gets a fresh chance
+    from . import lanes as _LN; _A = _LN.arbiter_acct(R) or {}
+    if _A.get("paused") and not _A.get("killed"): _A["paused"] = None          # a fresh model gets a fresh chance
     return True
 
 
@@ -1179,7 +1193,11 @@ def _shadow_resolve(J, R, newest):
                        "hitMoves": round(float(np.mean([m["y"] for m in _moves(last)])), 3)}
     wk = [x for x in sh if x["t"] > newest - 7 * 86400]
     R["callRate"] = {g: round(sum(1 for x in wk if x["grade"] == g) / 7, 2) for g in ("A", "B")}          # calls per day, last 7 days (both sides)
-    R["callRateBySide"] = {n: {g: round(sum(1 for x in wk if x["grade"] == g and x["side"] == n) / 7, 2) for g in ("A", "B")} for n in ("long", "short")}
+    # owner, Dec 12: the per-side call rate counts the Arbiter's REAL graded calls (the ledger's champion grade, on the calibrated odds it trades on).
+    # It used to count this raw-odds scorecard, which has not graded a call since Dec 5 (raw short odds run ~11 pts low), so it showed 0 shorts a day.
+    lw = [x for x in (R.get("ledger") or []) if x["t"] > newest - 7 * 86400]
+    R["callRateBySide"] = {n: {g: round(sum(1 for x in lw if x["side"] == n and ((x.get("cp") or {}).get("champion") or {}).get("g") == g) / 7, 2) for g in ("A", "B")} for n in ("long", "short")}
+    R["callRate"] = {g: round(R["callRateBySide"]["long"][g] + R["callRateBySide"]["short"][g], 2) for g in ("A", "B")}
     R["shadowStats"] = stats
     # promotion / demotion on live evidence (at least 25 resolved calls)
     ov = R.setdefault("override", {})

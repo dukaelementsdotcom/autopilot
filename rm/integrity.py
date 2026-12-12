@@ -187,7 +187,8 @@ def kill_check(R, A, newest, now_iso, close_fn, moves_fn, log=print):
 
 # ── everything the dashboard needs to show "is it learning, and is the learning real?" ──────────────────────────────────
 def observe(mem, J=None, log=print):
-    R = mem.get("referee") or {}; A = R.get("acct")
+    R = mem.get("referee") or {}
+    from . import lanes as LN; A = LN.arbiter_acct(R)                 # Dec 12: the one Arbiter's record (the one-a-day account is removed)
     if not A: return None
     from . import referee as RF
     racing = len([n for n in (R.get("chal") or {}) if n not in (R.get("chalRejected") or {})])

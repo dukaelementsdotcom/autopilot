@@ -299,7 +299,7 @@ API_CHECKS = ("live relay", "collector:", "AI (Groq)", "whale accounts", "Hyperl
 def compose(mem, rep, now):
     """the daily report: what Volvox discovered, promoted, killed or mutated by itself; a human is asked for something only when
     health is red or an outside service broke"""
-    R = mem.get("referee") or {}; A = R.get("acct") or {}; O = mem.get("overseer") or {}
+    R = mem.get("referee") or {}; A = __import__("rm.lanes", fromlist=["arbiter_acct"]).arbiter_acct(R) or {}; O = mem.get("overseer") or {}
     eq = A.get("equity", A.get("cash", 0)); start = A.get("start", 500)
     curve = A.get("curve") or []; eq24 = next((v for t, v in reversed(curve) if t <= now - DAY), start)
     checks = rep.get("checks") or []

@@ -35,7 +35,7 @@ def write(mem, J, timings, problems, live, t0, log=print):
     except Exception as e: problems = problems + [f"health: freshness failed {e}"]
     lags = [v["usableLagH"] for v in fresh.values() if v.get("usableLagH") is not None]
     alags = [v["archiveLagH"] for v in fresh.values() if v.get("archiveLagH") is not None]
-    R = mem.get("referee") or {}; RA = R.get("acct") or {}; RM = R.get("model") or {}
+    R = mem.get("referee") or {}; RA = __import__("rm.lanes", fromlist=["arbiter_acct"]).arbiter_acct(R) or {}; RM = R.get("model") or {}
     def acct(A):
         if not A: return None
         return {"cash": A.get("cash"), "equity": A.get("equity", A.get("cash")), "start": A.get("start"), "open": len(A.get("open", [])), "closed": len(A.get("closed", [])),

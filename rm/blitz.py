@@ -1,37 +1,33 @@
-"""BLITZ LAB v3 (owner's idea, rebuilt Nov 27): aggressive paper experiments, nothing off the table, but a FAIR comparison.
-Every arm sees the SAME entry stream: the active Arbiter's graded calls (A/B/S, best expected value first), published each hour by the blitz contestants as R['blitzStream'].
-The arms differ only in HOW MUCH they put in and HOW they exit, so the results say which sizing/exit works on identical entries:
-  grid arms   margin 20% / 50% / 90% of the account  x  exits scalp (+1.125%) / std (+2%) / wide (+5%, stop 1.5x)   one trade at a time (all-in style)   stop = the Arbiter's volatility stop for that coin
-  flash_scalp_5    the owner's original: +5% target, fixed -1.5% stop, 15x, 30% margin
-  contrarian_fade  the owner's original idea, fixed: SHORT a coin whose funding AND 4h run-up are both in the top 5% of its own history; LONG when both are in the bottom 5%
-Entries at the close of the newest completed hour; exits replay the next real hourly highs/lows (same bar: stop first); isolated margin, leverage never above what leaves a buffer before liquidation; 0.1% round-trip cost.
-v1 arms (percentile-unit bug, Kelly on the wrong probability, fixed stops) are parked in mem['blitz']['parked'], not deleted."""
+"""BLITZ LAB v4 (owner's two lanes, Dec 12): the Blitz lane. Every arm takes Blitz's own entries (the Arbiter's best graded call, published each
+hour as R['blitzStream']), trades Blitz's FIXED size (30% margin at 20x, owner rule Dec 11: size is never tested) and changes ONE exit rule:
+target, stop or hold. So the results say which exit works on identical entries.
+  wide          +5% target, Blitz's stop, 48 h
+  flash_scalp   the owner's original: +5% target, fixed 1.5% stop, 24 h
+  vol_target    target = one normal daily move of the coin (was the 'vol-target' contestant), Blitz's stop and session limit
+  search_best   the risk search's pick (rm/risklab.py: exits only, at the fixed size), once it beat Blitz's settings on unseen months
+Entries at the close of the newest completed hour; exits replay the next real hourly highs/lows (same bar: stop first); a loss never exceeds the margin.
+An arm that beats Blitz per trade over 20+ trades NOTIFIES the owner under "Needs you" (rm/risklab.graduation); it never switches itself in.
+Older arms (v1, v3: other margins and leverages) are parked in mem['blitz']['parked'] with their records."""
 import numpy as np, pandas as pd
 from . import config as C
 
 START = 500.0
 HOUR = 3600
-MAX_STOP_LOSS = 0.35          # the most a full stop may cost, as a share of the margin: leverage follows the stop, not the other way round
-MARGINS = (0.2, 0.5, 0.9)
-EXITS = {"scalp": {"tgt": 0.01125, "stopx": 1.0, "hold": 12}, "std": {"tgt": 0.02, "stopx": 1.0, "hold": 48}, "wide": {"tgt": 0.05, "stopx": 1.5, "hold": 48}}
-VERSION = 3
+FIXED_MARGIN, FIXED_LEV = 0.30, 20   # owner rule (Dec 11): Blitz's size is FIXED - every arm trades exactly 30% margin at 20x; only exits differ
+VERSION = 4
+STOP_K = 1.25                        # rm/referee.py: stop = 1.25 x the coin's normal daily move -> daily move = stop / 1.25
 
-def _arms():
-    A = {}
-    for m in MARGINS:
-        for ek, e in EXITS.items():
-            A[f"m{int(m*100)}_{ek}"] = {"label": f"{int(m*100)}% margin · +{e['tgt']*100:.3g}% target · stop {e['stopx']:.1f}x vol · {e['hold']}h cap", "kind": "grid", "margin": m, **e}
-    A["flash_scalp_5"] = {"label": "Flash Scalp (+5% / fixed -1.5% stop, 15x, 30% margin)", "kind": "fixed", "margin": 0.30, "lev": 15, "tgt": 0.05, "sl": 0.015, "hold": 24}
-    A["contrarian_fade"] = {"label": "Funding+run-up extreme fade (12x, 25% margin, +3.5% / -1.5%)", "kind": "fade", "margin": 0.25, "lev": 12, "tgt": 0.035, "sl": 0.015, "hold": 36}
-    return A
+# Dec 12 (two lanes): the Blitz lane tests ONLY entries, exits, take-profit and stops. Every arm takes Blitz's own entry (the Arbiter's best graded
+# call), trades Blitz's fixed size, and changes ONE exit rule. An arm that beats Blitz notifies the owner (risklab.graduation); it never switches itself in.
+ARMS = {
+    "wide":        {"label": "Blitz with a +5% target (Blitz's stop, 48 h limit)", "kind": "lane", "tgt": 0.05, "stopx": 1.0, "hold": 48},
+    "flash_scalp": {"label": "Flash scalp: +5% target, fixed 1.5% stop, 24 h limit (owner's original)", "kind": "lane", "tgt": 0.05, "sl": 0.015, "hold": 24},
+    "vol_target":  {"label": "Volatility target: target = one normal daily move of the coin (0.4%-8%), Blitz's stop and session limit", "kind": "lane", "tgt": "vol", "stopx": 1.0, "hold": "session"},
+}
+RETIRED_WHY = "owner rule, Dec 11-12: the Blitz lane never tests size; the v3 arms traded other margins or leverage (records kept)"
 
-ARMS = _arms()
-# owner's review, Dec 9: the margin sizes were the same trades at 2x / 4.5x the size (they only showed that big size turns a thin edge into a
-# blow-up: +2% exit = +1% at 20% margin, -59% at 90%); the +1.12% scalp exit lost at every size (77% won, but each loss ate four wins);
-# the funding fade won 30% and lost 24%. Kept: the +5% wide exit (20% margin) and the owner's flash scalp, the only two that make money.
-RETIRED = {"m50_scalp", "m90_scalp", "m20_scalp", "m50_std", "m90_std", "m20_std", "m50_wide", "m90_wide", "contrarian_fade"}
-RETIRED_WHY = "owner's review, Dec 9: same entries as the kept arms; lost money or only repeated another arm at a bigger size"
-ARMS = {k: v for k, v in ARMS.items() if k not in RETIRED}
+def _session_hold(t):
+    from .shorts import _session_cap; return _session_cap(int(t))
 
 def _mtm(pos, cl):
     return pos["margin"] * (1.0 + pos["lev"] * (pos["sd"] * (cl / pos["entry"] - 1.0) - C.FEE))
@@ -61,13 +57,13 @@ def _step_arm(key, cfg, state, candles, signals, t_now):
         for sg in signals:
             df = candles.get(sg["coin"])
             if df is None or len(df) == 0: continue
-            if cfg["kind"] == "grid": sl = float(np.clip(sg["stop"] * cfg["stopx"], 0.008, 0.08)); lev = int(max(1, min(20, MAX_STOP_LOSS // sl)))   # a full stop costs at most MAX_STOP_LOSS of the margin (was 80%, which made every loss a near-wipeout)
-            elif cfg["kind"] == "search": sl = float(np.clip(sg["stop"] * cfg["stopx"], 0.004, 0.12)); lev = int(max(1, min(cfg["lev"], 0.9 // sl)))   # same rule as rm/risklab.py
-            else: sl, lev = cfg["sl"], cfg["lev"]
-            margin = state["cash"] * cfg["margin"]
+            sl = float(cfg["sl"]) if cfg.get("sl") else float(np.clip(sg["stop"] * cfg.get("stopx", 1.0), 0.004, 0.04))
+            tgt = float(np.clip(sg["stop"] / STOP_K, 0.004, 0.08)) if cfg["tgt"] == "vol" else float(cfg["tgt"])
+            hold = _session_hold(t_now) if cfg["hold"] == "session" else int(cfg["hold"])
+            lev = FIXED_LEV; margin = state["cash"] * FIXED_MARGIN           # FIXED (owner rule): never cfg-driven
             if margin < 5.0: continue
             state["cash"] -= margin
-            state["open"].append({"coin": sg["coin"], "sd": sg["sd"], "t": t_now, "lastCheck": t_now, "entry": float(df["Cl"].iloc[-1]), "margin": margin, "prob": sg.get("prob"), "lev": lev, "tgt": cfg["tgt"], "sl": round(sl, 5), "hold": cfg["hold"]})
+            state["open"].append({"coin": sg["coin"], "sd": sg["sd"], "t": t_now, "lastCheck": t_now, "entry": float(df["Cl"].iloc[-1]), "margin": margin, "prob": sg.get("prob"), "lev": lev, "tgt": round(tgt, 5), "sl": round(sl, 5), "hold": hold})
             break
     # 3. equity marked to the latest close (unrealised included), drawdown
     eq = state["cash"]
@@ -84,8 +80,8 @@ def step(mem, J, now_iso, log=print):
     t_now = int(J.t.max()); blitz = mem.setdefault("blitz", {"arms": {}, "updatedAt": now_iso})
     if blitz.get("ver") != VERSION:                                        # park the v1 arms (record kept), start clean
         old = blitz.get("arms") or {}
-        if old: blitz.setdefault("parked", {})["v1 arms (to Nov 26: percentile-unit bug, Kelly on the wrong probability, fixed stops)"] = {k: {"equity": a.get("equity"), "closed": (a.get("closed") or [])[-30:]} for k, a in old.items()}
-        blitz["arms"] = {}; blitz["ver"] = VERSION; log("blitz lab: v1 arms parked, v3 starts clean")
+        if old: blitz.setdefault("parked", {})[f"v{blitz.get('ver') or 1} arms (until {now_iso[:10]}): " + (RETIRED_WHY if blitz.get("ver") == 3 else "percentile-unit bug, Kelly on the wrong probability, fixed stops")] = {k: {"label": a.get("label"), "equity": a.get("equity"), "start": a.get("start"), "maxDD": a.get("maxDD"), "closed": (a.get("closed") or [])[-60:]} for k, a in old.items()}
+        blitz["arms"] = {}; blitz["ver"] = VERSION; log(f"blitz lab: older arms parked, v{VERSION} starts clean")
     latest = P[P.t == t_now]
     if len(latest) == 0: return
     st = (mem.get("referee") or {}).get("blitzStream") or {}
@@ -121,7 +117,7 @@ def step(mem, J, now_iso, log=print):
         a = blitz["arms"].pop(key); a["parkedWhy"] = RETIRED_WHY; a["parkedAt"] = now_iso
         blitz.setdefault("parked", {})[f"{key} (retired Dec 9)"] = {k: a.get(k) for k in ("label", "equity", "start", "maxDD", "closed", "parkedWhy", "parkedAt")}
     for key, cfg in arms.items():
-        sg = signals[:3] if key == "flash_scalp_5" else (fade if cfg["kind"] == "fade" else signals)
+        sg = signals[:3] if key == "flash_scalp" else signals
         blitz["arms"][key] = _step_arm(key, cfg, blitz["arms"].get(key), candles, sg, t_now)
         if cfg.get("sig"): blitz["arms"][key]["sig"] = cfg["sig"]
     for key, a in blitz["arms"].items():
