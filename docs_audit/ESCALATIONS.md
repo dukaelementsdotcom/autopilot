@@ -153,3 +153,11 @@
 - Found: no CRITICAL. Real money unchanged (Blitz opens with its own fixed sizing dict; `events` never read by _cands). IMPORTANT: (1) since-birth baselines from the removed account -> fixed (lanes.rebase_once); (2) records protected only implicitly -> fixed (explicit skips in sync); (3) sticky approvals never expired / could re-fire / odds-slot swap -> fixed (used once, 14-day life, recal swap held until layered odds); (4) risk search kept old pick, MAX_DD excluded everything -> fixed (grid signature re-run, drawdown reported not excluding, baseline hold 12 h); (5) no control arm -> fixed (blitz_control, graduation vs control); (6) old account without kill switch until its LTC trade closes -> accepted (paper only, hours).
 - Changed the change: yes (all of the above). 279 tests pass; synthetic hourly step run twice (old account closed, archived, not re-created).
 - Also caught by the author before review: the fast lane would have stopped (incl. the real copier) once R["acct"] was archived -> fixed + test.
+
+## 2026-12-13 (Nairobi): Phase D dashboard rebuild (display only)
+- Files: rm/report.py (rewritten), board.py, fast.py, health.py, run.py, planner.py (off), truth.py (new daily dashboard truth check), agent_team.yml (planner step removed).
+- Reviewer: independent Opus agent (code, diff, tests, rendered page + variant states; not the author's conclusions).
+- Found: no critical; trading files untouched; R unchanged by rendering; no crash on 9 variant states (no acct, no real pos, fresh memory ...).
+  IMPORTANT: Blitz "Account now" re-marked by live spot prices disagreed with the stored figure; truth check only self-consistent. Minor: needs() crash on None entry,
+  health crash on corrupt truthCheck time, truth import outside safe(), "at None" text, Build board retired list + roadmap archive, truncated promotion text.
+- Changed the change: yes, all fixed (stored equity is the only main figure, live estimate labelled separately; truth check also via the fast-lane path and against the copier's own log). 296 tests.

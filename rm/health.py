@@ -193,6 +193,14 @@ def write(mem, J, timings, problems, live, t0, log=print):
         except Exception: age_m = None
         if age_m is not None and age_m > 20: bad.append(f"the real copy has not run for {age_m:.0f} minutes (it should run every 5)")
         chk("REAL account in control", not bad and not soft, warn=not bad, detail="; ".join(bad + soft) or f"${X.get('equity')}; {len(X.get('pos') or {})} open, all protected on Binance")
+    try:                                                   # owner, Dec 13: the page's claims vs what executed, once a day (rm/truth.py); WARN at most
+      tc = mem.get("truthCheck")
+      if isinstance(tc, dict):
+        stale = (now - float(tc.get("t") or 0)) > 30 * 3600
+        chk("dashboard tells the truth (daily check)", tc.get("status") == "OK" and not stale, warn=True,
+            detail=(f"checked {tc.get('at')} UTC: " + ("; ".join(tc.get("mismatches") or []) or f"all {len(tc.get('checked') or [])} claims match what executed"))[:400]
+                   + (" (older than 30 h: the daily check has not run)" if stale else ""))
+    except Exception as e: chk("dashboard tells the truth (daily check)", False, warn=True, detail=f"could not read the last truth check: {str(e)[:120]}")
     ai = mem.get("aiStatus") or {}
     last_ok = bool(ai.get("last")) and ai["last"][-1].get("ok")          # one model failing is fine when the fallback model answered
     chk("AI (Groq) answers", not ai or ai.get("ok", True) or last_ok, warn=True, detail=json.dumps(ai)[:200] if ai else "no AI calls recorded this run")

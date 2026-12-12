@@ -310,6 +310,14 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 - Fast lane: no longer depends on R["acct"] (it would have stopped the real copier); 5-minute page now fills the ⟦TARGET⟧ placeholders.
 - Accepted gap: the old account has no kill switch until its LTC trade closes (paper, hours).
 
+## BUILT Dec 13 (owner asleep; autonomous run)
+- **Phase D DONE (dashboard rebuild)**: tabs Now ("What decides right now": market state -> side switch -> the bar (adapt2, the one tracker) -> latest call
+  -> what Blitz did -> what Binance holds + kill floor; context marked "does not trade") / Accounts (Blitz paper + Real only, same trades side by side,
+  measured ~18% vs 22.5% explanation) / Arbiter / Testing (Arbiter lane only, Blitz exit arms vs control, learning-only labs) / Needs you (+ receipts) /
+  Health / Build board / Help. Removed: cautious account, demo, sphere, goals ladder, weekly plan panel, regime composite, best-rule account, retired
+  contestants, Kelly. Weekly AI planner switched OFF (agent_team.yml step removed; planner.main needs RM_PLANNER_ON=1). Daily truth check rm/truth.py
+  (claims vs executed state + fast-lane path + copier log; WARN only). Live price marks are a labelled "live estimate", never the account figure.
+
 ## OWNER DECISIONS Dec 13 00:30-00:39 Nairobi (supersede the Dec 11 lane split where they differ)
 - **The Arbiter makes NO sizing decisions.** It owns trade QUALITY: what to trade, entries, exits, take-profit and stops (key levels).
   Blitz = size only (30% margin, 20x, fixed; the owner changes it by hand; a sizing experiment, if he ever asks, is a separate paper lab).

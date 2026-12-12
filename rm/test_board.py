@@ -26,7 +26,7 @@ def test_board_from_state_and_handover(tmp_path):
     (tmp_path / "docs_audit").mkdir(); (tmp_path / "docs_audit" / "HANDOVER.md").write_text(HO)
     b = board.build(mem(), root=str(tmp_path), now=dt.datetime(2026, 12, 10, 0, 0))
     names = [x["name"] for x in b["live"]]
-    assert names == ["Real Binance account", "Arbiter (main)", "Active Arbiter", "Blitz"] and b["live"][0]["pct"] == -4.4
+    assert names == ["Real Binance account", "Blitz (paper)"] and b["live"][0]["pct"] == -4.4      # Dec 13: only the two accounts that trade
     assert [r["name"] for r in b["racing"]] == ["witness-liq"] and b["racing"][0]["bets"] == 18
     assert [w["no"] for w in b["waiting"]] == ["2", "4b"] and "and re-grade Blitz" in b["waiting"][0]["text"]
     assert b["next"][0]["text"] == "Market climate panel: one card."

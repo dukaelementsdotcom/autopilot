@@ -42,16 +42,15 @@ def main():
     json.dump(mem, open(mp + ".tmp", "w"), separators=(",", ":")); os.replace(mp + ".tmp", mp)
     try:                                                      # dashboard: the hourly page's data with the accounts refreshed
         from . import report
-        sp = f"{C.STATE_DIR}/docs/summary.json"; d = json.load(open(sp)); rf = d.get("referee") or {}
-        rf.update(report.acct_views(R))          # main account AND every contestant's open trades, closes and balance (was: balances only)
-        rf["obs"] = R.get("obs"); rf["demoAcct"] = (R.get("demo") or {}).get("acct"); rf["demoSync"] = (R.get("demo") or {}).get("sync"); rf["real"] = R.get("real"); d["referee"] = rf; d["fastAt"] = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
-        for n, c in (R.get("chal") or {}).items():
-            if c.get("acct") and n in (rf.get("chal") or {}): rf["chal"][n]["acct"] = {k: c["acct"].get(k) for k in ("cash", "equity", "start")}
+        sp = f"{C.STATE_DIR}/docs/summary.json"; d = json.load(open(sp))
+        d = report.refresh_accounts(d, R, mem)    # Dec 13 (phase D): Blitz, the real copy, the decision chain and the page's claims, from the new state
+        d["fastAt"] = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
         import shutil; shutil.copytree(f"{C.STATE_DIR}/docs", C.DOCS_DIR, dirs_exist_ok=True)      # health report and the rest stay on the site
         blob = json.dumps(d, separators=(",", ":")).replace("</", "<\\/")
         for out in (f"{C.STATE_DIR}/docs", C.DOCS_DIR):
             os.makedirs(out, exist_ok=True)
-            open(f"{out}/index.html", "w", encoding="utf-8").write(report._tokens(report.PAGE, mem).replace("__DATA__", blob))      # Dec 12: placeholders like +[TARGET]% were left raw on every 5-minute rebuild; json.dump(d, open(f"{out}/summary.json", "w"))
+            open(f"{out}/index.html", "w", encoding="utf-8").write(report._tokens(report.PAGE, mem).replace("__DATA__", blob))      # Dec 12: placeholders like +[TARGET]% were left raw on every 5-minute rebuild
+            json.dump(d, open(f"{out}/summary.json", "w"))            # Dec 13: this write had slipped into the comment above, so the page's 'newer data' check never saw a fast-lane refresh
     except Exception as e: print("dashboard refresh failed:", e)
     open("fast_changed", "w").write("1"); return 0
 

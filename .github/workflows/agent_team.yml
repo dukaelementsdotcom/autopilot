@@ -43,15 +43,14 @@ jobs:
           git fetch --depth 1 origin state && git --work-tree=state checkout FETCH_HEAD -- . && git reset -q || true
       - name: Run Agent Team
         run: python -W ignore -m rm.agent_team
-      - name: Weekly planner (one AI call, writes a suggestion list only)
-        continue-on-error: true
-        run: python -W ignore -m rm.planner
-      - name: Save the idea, its numbers and the plan (data only, no code)
+      # The weekly AI planner (rm/planner.py) is switched OFF (owner, Dec 13): it built nothing and had no path into the Arbiter.
+      # The module and its last plan (rm/plans/plan.json) are kept; nothing runs it. rm/test_phase_d.py checks no workflow calls it.
+      - name: Save the idea and its numbers (data only, no code)
         if: always()
         run: |
           git config user.name "Agent Team"
           git config user.email "agent@volvox.local"
-          git add rm/agent_ideas/*.json rm/plans/plan.json 2>/dev/null || true
+          git add rm/agent_ideas/*.json 2>/dev/null || true
           git diff --cached --quiet && exit 0
-          git commit -m "Agent Team: new idea tested and weekly plan (see rm/agent_ideas, rm/planner)"
+          git commit -m "Agent Team: new idea tested (see rm/agent_ideas)"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break || sleep 10; done

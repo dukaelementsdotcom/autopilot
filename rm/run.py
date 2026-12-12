@@ -361,6 +361,10 @@ def run(budget=None, log=print):
     save_memory(mem)
     if safe("dashboard", report.write, mem, J, log=log) is None and problems and problems[-1].startswith("dashboard"):
         safe("simple dashboard", report.write_minimal, mem, problems)
+    def _truth():                                           # owner, Dec 13: once a day, the page's claims vs what executed (Health tab); never fails the run
+        from . import truth as truth_
+        return truth_.daily(mem, log=log)
+    if safe("dashboard truth check", _truth): save_memory(mem)
     safe("alert", report.alert, certified_now, log=log)
     log(f"done in {run_rec['secs']} s")
     return run_rec

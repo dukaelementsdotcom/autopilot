@@ -2,7 +2,10 @@
 It reads: the live health report, the Agent Team's notebook (rm/agent_ideas), the goal ladder (rm/goals.json), the data wish-list.
 It writes: rm/plans/plan.json (shown on the dashboard). That is ALL it does: it never changes a setting, never starts a trade, never
 promotes anything. Code runs every test; the live race and the locked judge decide. If the AI is unavailable the old plan simply stays.
-usage: python -m rm.planner"""
+usage: python -m rm.planner
+
+SWITCHED OFF (owner, Dec 13): no workflow calls it and main() does nothing unless RM_PLANNER_ON=1 is set by hand. It built nothing, had
+no path into the Arbiter, and proposed retired / paid items. Kept for the record; its last plan stays in rm/plans/plan.json."""
 import os, json, glob, time, datetime as dt, requests
 from . import ideas
 
@@ -50,7 +53,10 @@ The owner pays for nothing until Volvox makes money: propose free data and free 
 Current state (JSON): {state}
 Rules: never call any edge "proven" (nothing is proven yet; say "seen so far"); do not propose anything already racing, already collecting (see dataWishlist status "collecting": whales, order book, funding, liquidations, options, news are ALREADY recorded) or already tried; prefer ideas that test something new about WHEN an edge works (market type, exhaustion, entries, costs) over more data; no paid items (owner rule: pay only after Volvox makes money).\nAnswer with ONE JSON object: {{"headline": "one plain sentence on where we stand and what matters most this week", "items": [ up to 5 of {{"title": "short", "why": "one or two plain sentences", "how": "the cheapest honest way to test it (a lab test, a contestant, or data to collect)", "cost": "free|paid|build time"}} ]}}. Rank best first. Plain language, no hype, no invented numbers."""
 
+ENABLED = os.environ.get("RM_PLANNER_ON") == "1"
+
 def main():
+    if not ENABLED: print("planner: switched off (owner, Dec 13); nothing to do"); return
     st = digest(); msgs = [{"role": "system", "content": "You are a careful research planner. Answer with one JSON object only, no other text."}, {"role": "user", "content": PROMPT.format(state=json.dumps(st, default=str)[:14000])}]
     plan = None
     for attempt in range(3):

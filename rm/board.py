@@ -1,16 +1,17 @@
 """Build board (owner, Dec 10): generated every run from the live state and docs_audit/HANDOVER.md, so it cannot go stale.
 
 Five parts:
-  live     the accounts that trade now (real account, main Arbiter, Active Arbiter, Blitz) with their results
-  racing   every contestant still running: what it changes, age, and its test result so far
+  live     the two accounts that trade (owner, Dec 13): the real Binance account and Blitz's paper account, with their results
+  racing   every contestant racing into the Arbiter (rm/lanes.py; retired ones are never listed): what it changes, age, its test so far
   waiting  open items in HANDOVER.md that need the owner (decision / action)
   next     the other open items in HANDOVER.md (the approved build queue)
   retired  parked and rejected contestants, newest first, with the reason
-plus the idea board with each idea's status worked out from the contestants, and the old mid-November plan (ROADMAP.md) as an archive.
+plus the idea board with each idea's status worked out from the contestants. (Dec 13: the page no longer lists retired contestants or the
+mid-November plan; 'retired' is still built here for the record.)
 """
 import datetime as dt, json, os, re
 
-MAIN = {"active": "Active Arbiter", "blitz": "Blitz"}       # contestants shown under "live now" instead of "racing"
+MAIN = {"blitz": "Blitz (paper)"}                           # Dec 13: only Blitz paper and the real copy trade; the Arbiter's own paper record is not an account on the page
 
 
 def _days(stamp, now):
@@ -37,19 +38,18 @@ def _live(R, now):
                     "start": X.get("start"), "equity": X.get("equity"), "pct": round((X["equity"] / X["start"] - 1) * 100, 1) if X.get("equity") is not None else None,
                     "open": [f'{p.get("coin")} {p.get("side")}' for p in (X.get("pos") or {}).values()], "closed": len(closed),
                     "wins": sum(1 for c in closed if (c.get("usd") or 0) > 0), "born": X.get("startedAt"), "days": _days(X.get("startedAt"), now), "at": X.get("at")})
-    a = _acct(R.get("acct"), "Arbiter (main)", "the judge: one trade at a time, paper", now)
-    if a: out.append(a)
     for k, nm in MAIN.items():
         c = (R.get("chal") or {}).get(k)
         if c and c.get("acct"):
-            out.append(_acct(c["acct"], nm, (c.get("what") or "").split(":")[0][:90] + " · paper", now))
+            out.append(_acct(c["acct"], nm, "takes the Arbiter's best graded call, one at a time, 30% margin at 20x · paper", now))
     return [x for x in out if x]
 
 
 def _racing(R, now):
-    S = R.get("chalScores") or {}; out = []
+    from .lanes import lane_of
+    S = R.get("chalScores") or {}; out = []; parked = set(R.get("parked") or {})
     for k, c in sorted((R.get("chal") or {}).items(), key=lambda kv: str(kv[1].get("born") or "")):
-        if k in MAIN: continue
+        if lane_of(k, c) != "arbiter" or c.get("parked") or k in parked: continue          # Dec 13: the Arbiter lane only, never a retired contestant
         s = S.get(k) or {}; A = c.get("acct") or {}
         out.append({"name": k, "what": (c.get("what") or "")[:220], "kind": c.get("kind"), "born": c.get("born"), "days": _days(c.get("born"), now),
                     "state": s.get("state"), "bets": s.get("bets"), "lead": s.get("lead"), "zNeeded": s.get("zNeeded"), "decision": s.get("decision"),
@@ -90,7 +90,8 @@ def _handover(path):
 def _ideas(R, path):
     try: ib = json.load(open(path))
     except Exception: return None
-    names = [(k, "racing", None, (R.get("chal") or {})[k].get("born")) for k in (R.get("chal") or {})]
+    from .lanes import lane_of
+    names = [(k, "racing", None, c.get("born")) for k, c in (R.get("chal") or {}).items() if lane_of(k, c) == "arbiter" and not c.get("parked")]
     names += [(k, "parked", (v or {}).get("why") if isinstance(v, dict) else None, (v or {}).get("parkedAt") if isinstance(v, dict) else None) for k, v in (R.get("parked") or {}).items()]
     out = []
     for i in ib.get("ideas") or []:
