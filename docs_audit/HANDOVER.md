@@ -341,6 +341,11 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   unfamiliar): each must prove itself with the same "Arbiter with vs without gate X" test on the ledger; the ones that are really evidence
   move INTO the odds (per-state family weights + per-state calibration absorb the side switch; squeeze/Fed/events become data families /
   the event phase), so ONE bar on ONE calibrated probability decides. The dashboard's "What decides right now" lists every active gate + reason.
+  HARMONY (owner, Dec 13 00:43: "they must work in harmony, never conflicting"): one decision path in a fixed order (data -> odds ->
+  calibration -> the bar -> safety brakes); every rule lives in exactly ONE place (no second copy deciding the same thing); evidence never
+  vetoes, it only moves the probability; only safety brakes may veto, and they only stop, never open; a new rule is tested against the CURRENT
+  whole (add-on test), so it cannot duplicate or fight an existing one; a weekly "conflict check" test fails if two parts disagree on the same
+  call (e.g. the side switch says off while the odds clear the bar) and shows which one wins and why.
   HARMONY (owner, Dec 13 00:43: "they must work in harmony, never conflicting"): one decision function per call, fixed order (safety brakes
   veto -> one calibrated probability -> one bar -> entry/exit/stop at key levels); no module keeps its own copy of a bar or side switch
   (Blitz, real copy, dashboard all read the same verdict); every gate is tested ON TOP of all the others (joint with/without), never alone;
