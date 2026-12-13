@@ -341,6 +341,13 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 - **Phase E(d) DONE**: rm/signals.py: orb / donchian (both directions) / plumbing proxy (3 of 7 checks) as data families sig-* with one door each,
   racing in the layered-odds add-on test; their odds back-filled once for already-scored calls (archive ledger_sig). Door failures show in health.
 
+- **Phase E(e) DONE as step 1 (catalogued + recorded, decisions NOT moved)**: rm/gatekeeper.py names every rule that can stop a trade once
+  (class + its one place), referee._cands writes each gate's deciding array, Blitz's stream records one decision per call (R["gate"]), weekly
+  conflict check (R["gateConflicts"]: calls the bar passed but a gate stopped; results of calls only that gate stopped), board on the Now tab.
+  NEXT for the gatekeeper: move a judgement gate into the odds only when its record shows it is evidence (side switch -> per-state weights,
+  squeeze/Fed -> data family/event phase), one at a time, reviewed, owner Approve. OPEN (owner): the v2 B bar does not really rise when calls
+  hit less than predicted (ladder B at be + margin/2 can sit below be + adj); fixing it changes Blitz's entries.
+
 ## OWNER DECISIONS Dec 13 00:30-00:39 Nairobi (supersede the Dec 11 lane split where they differ)
 - **The Arbiter makes NO sizing decisions.** It owns trade QUALITY: what to trade, entries, exits, take-profit and stops (key levels).
   Blitz = size only (30% margin, 20x, fixed; the owner changes it by hand; a sizing experiment, if he ever asks, is a separate paper lab).

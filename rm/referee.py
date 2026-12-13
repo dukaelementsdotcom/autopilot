@@ -356,6 +356,9 @@ def step(mem, J, now_iso, log=print, problems=None):
         try: LY.update(R, log)                                    # phase E: refit the stack, race 3-4 families, decay checks, layer approvals
         except Exception as e: (problems.append(f"layers: {str(e)[:100]}") if problems is not None else None)
         if newly or "recal" not in R or st0 != (LY.members(R), (R.get("layers") or {}).get("fit")): IG.fit_recal(R, log)   # recal = the top layer, refit on the stack's output
+        try:
+            from . import gatekeeper as GK; GK.conflict_check(R)        # phase E (e): weekly harmony check (once every 7 days)
+        except Exception as e: (problems.append(f"gate conflict check: {str(e)[:100]}") if problems is not None else None)
         if R.get("layers") is not None: R["layers"]["doorErrors"] = dict(DOOR_ERRORS)      # this hour's only (cleared once a door recovers)
         if DOOR_ERRORS:
             if problems is not None: problems.append(f"data family door shut: {'; '.join(f'{k} {v}' for k, v in DOOR_ERRORS.items())[:200]}")
@@ -528,13 +531,18 @@ def _cands(J, B, R, Hd, cfg, rows, S, REG):
             bb = be + (max(0.0, v2["adj"]) if v2 else 0.0)              # v2: when live calls hit less often than predicted, the B bar (Blitz's entries) rises too
             rel = np.where(~unf & (prob >= bb) & (sup >= 2) & (ag <= 1), "B", None)
             g = np.where(np.array([x is None for x in g]), rel, g)
+        gates = None
+        if v2 is not None:                                         # phase E (e): each gate's verdict IS the array that decides (rm/gatekeeper.py)
+            gates = {"unfamiliar": ~np.asarray(unf, bool), "ladder": np.array([x is not None for x in g], bool),
+                     "sideSwitch": ~v2["switch"], "squeeze": ~v2["squeeze"]}
         if v2 is not None: g = np.where(v2["blocked"], None, g)     # side-first: a side switched off (live record / market state) gives no calls
         if cfg.get("flowconfirm"):                                 # owner, Dec 10: the flow lab's bridge; skip calls the short-term flow points clearly against (rm/flowlab.py); LAST, so nothing re-adds them
             try:
                 from . import flowlab
-                g = np.where(flowlab.confirm_skip(R, J.coin[rows], J.t[rows], name), None, g)
+                fs_ = np.asarray(flowlab.confirm_skip(R, J.coin[rows], J.t[rows], name), bool); g = np.where(fs_, None, g)
+                if gates is not None: gates["flowConfirm"] = ~fs_
             except Exception: pass                                 # a lab failure skips nothing (the calls stand as the Arbiter graded them)
-        out[name] = {"prob": prob, "pt": ptarget, "T": T, "Hz": Hz, "ev": ev, "grade": g, "stop": stp, "be": be}
+        out[name] = {"prob": prob, "pt": ptarget, "T": T, "Hz": Hz, "ev": ev, "grade": g, "stop": stp, "be": be, **({"gates": gates} if gates is not None else {})}
     return out
 
 # ── ACTIVE ARBITER v2 (owner, Dec 9: "build all 6") ───────────────────────────────────────────────────────────────────────────
@@ -573,11 +581,12 @@ def _v2_side(R, J, rows, name, sd, REG):
     ov = ((R.get("override") or {}).get(name) or {}).get("live") is True
     proven = np.array([bool(((((R.get("regimeOverride") or {}).get(name) or {}).get(rg) or {}).get("live")) or ov) for rg in regs], bool)
     adj = float(((R.get("adapt2") or {}).get(name) or {}).get("marginAdj", 0.0))
+    switch = blocked.copy(); sq = np.zeros(len(regs), bool)
     if name == "short":                                          # owner, Dec 9: squeeze guard + Fed window (rm/squeeze.py) stop NEW shorts
         from . import squeeze as SQ
-        blocked = blocked | SQ.blocked_shorts(R, J.t[rows])
+        sq = np.asarray(SQ.blocked_shorts(R, J.t[rows]), bool); blocked = blocked | sq
     # the quick brake (Dec 9) is a WARNING only: tested on 30 days, the calls it would have skipped earned as much as the ones it let through
-    return {"blocked": blocked, "proven": proven & ~blocked, "mg": max(0.0, float(sd["margin"]) + adj), "adj": adj, "fee": v2_fee(R)}
+    return {"blocked": blocked, "switch": switch, "squeeze": sq, "proven": proven & ~blocked, "mg": max(0.0, float(sd["margin"]) + adj), "adj": adj, "fee": v2_fee(R)}
 
 def _lprob(R, x):
     """a ledger row's odds before recal: the raw odds, or the stack's when data families are stacked (rm/layers.py)"""

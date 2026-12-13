@@ -107,6 +107,9 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <h2>What decides right now</h2>
 <p class="help">The path every new trade goes through, in the order the code runs it. Each step can stop a trade. Everything in these steps is what actually executes.</p>
 <div class="chain" id="chain"></div>
+<h3>Every rule that can stop a trade (the one gatekeeper)</h3>
+<p class="help">Safety brakes are hard and may only stop. Judgement gates are evidence: each is judged by what the calls only it stopped would have earned (weekly conflict check). Today the rules are catalogued and every call is recorded; the gates still decide directly. The ones that prove to be evidence will move into the odds one at a time (reviewed), so in the end one bar on one probability decides.</p>
+<div id="gateBoard"></div>
 <h2>Context <span class="tag">does not trade</span></h2>
 <p class="help">Background only. Nothing in this section opens, closes or sizes a trade.</p>
 <div id="context"></div>
@@ -388,6 +391,9 @@ sec("lane",()=>{const L=RF.lane||[];$("laneCount").textContent=`${L.length} raci
   +(held?card("Promotions held back",held,"warn"):"")
   +(W.length?`<details class="card" style="margin-top:10px"><summary>Outside-data witnesses (${W.length})</summary>${W.map(([n,w])=>`<div class="mute" style="font-size:13px;margin-top:3px"><b>${esc(n)}</b>: ${esc(w.state||"–")}</div>`).join("")}</details>`:"")
   +(rj.length?`<details class="card" style="margin-top:10px"><summary>Not admitted yet (${rj.length})</summary>${rj.map(([n,w])=>`<div class="mute" style="font-size:13px;margin-top:3px"><b>${esc(n)}</b>: ${esc(w)}</div>`).join("")}</details>`:"")});
+sec("gateBoard",()=>{const G=NW.gates||{},L=G.gates||[];if(!L.length)return'<p class="mute">The gatekeeper writes its first record on the next run.</p>';
+ const row=g=>`<tr><td><b>${esc(g.name)}</b><div class="mute" style="font-size:12px">${esc(g.what)}</div></td><td><span class="tag${g.kind=="safety brake"?" near":""}">${esc(g.kind)}</span></td><td style="font-size:13px">${esc(g.state)}<div class="mute" style="font-size:12px">${esc(g.why||"")}</div></td><td class="mute" style="font-size:12px">${esc(g.home)}</td></tr>`;
+ return `<div class="scroll"><table><tr><th>Rule</th><th>Class</th><th>Now</th><th>Where it acts (its one place)</th></tr>${L.map(row).join("")}</table></div><div class="mute" style="font-size:12.5px"><b>${esc(G.status||"")}</b></div><div class="mute" style="font-size:12.5px">Record of ${esc(G.at||"–")} UTC${G.error?` · <b style="color:var(--bad)">record failed: ${esc(G.error)}</b>`:""}. Weekly conflict check ${esc(G.conflictAt||"not run yet")}: ${esc(G.conflicts||"–")}</div>`});
 sec("layersBox",()=>{const Y=RF.layers||{},T=Y.tests||{},sg=v=>v==null?"–":(v>=0?"+":"")+v,
  row=(n,v,lbl)=>`<tr><td><b>${esc(n)}</b>${lbl?`<div class="mute" style="font-size:12px">${esc(lbl)}</div>`:""}</td><td>${v.moves??0}</td><td>${v.t??"–"}</td><td>${(v.callsPerDay||{}).before??"–"} → ${(v.callsPerDay||{}).after??"–"}</td><td>${sg((v.earnPerDay||{}).before)}% → ${sg((v.earnPerDay||{}).after)}%</td><td>${esc(v.verdict||"–")}</td></tr>`,
  head=`<tr><th>Family</th><th>Days judged</th><th>t</th><th>Calls taken a day</th><th>Their results a day</th><th>Verdict</th></tr>`;
@@ -828,7 +834,12 @@ def now_chain(R):
     """'What decides right now': the decision path in the order the code runs it"""
     B2 = bar(R)
     return {"regime": R.get("regimeNow"), "regimePlain": RGP.get(R.get("regimeNow"), R.get("regimeNow")), "sides": side_switch(R), "bar": B2,
-            "call": latest_call(R, B2), "blitzNow": (R.get("shortsNow") or {}).get("blitz"), "scanAt": (R.get("look") or {}).get("at")}
+            "call": latest_call(R, B2), "blitzNow": (R.get("shortsNow") or {}).get("blitz"), "scanAt": (R.get("look") or {}).get("at"), "gates": _gates(R)}
+
+def _gates(R):
+    try:
+        from .gatekeeper import board; return board(R)
+    except Exception as e: return {"gates": [], "error": str(e)[:100]}
 
 def _v2_note():
     try:

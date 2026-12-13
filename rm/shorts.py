@@ -41,6 +41,9 @@ def _stream(J, B, R, rows, S, pos_new, newest, REG):
     from . import referee as RF
     if (R.get("blitzStream") or {}).get("t") == int(newest): return
     K = RF._cands(J, B, R, None, _entry_cfg(R), rows, S, REG); calls = []
+    try:
+        from . import gatekeeper as GK; GK.record(R, K, J, rows, pos_new, newest)     # phase E (e): one decision record per call (read-only)
+    except Exception as e: R.setdefault("gate", {})["error"] = f"{type(e).__name__}: {str(e)[:100]}"
     for side in ("long", "short"):
         if side not in K: continue
         for pos in pos_new:
