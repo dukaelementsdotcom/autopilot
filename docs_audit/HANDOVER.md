@@ -1,3 +1,5 @@
+> **OWNER LIMIT RULE (Dec 13, he is at 37% of his weekly limit and does not want to pass ~50%): the 1 pm session does ONLY (1) the decisions check + watchdog, (2) the witness strictness fix (back-fill + day-aware bar + Holm) with its Opus review, (3) the voters board in detail incl. dissent record. Then STOP: update this handover, and schedule the five remaining items (events test, Blitz real-fill target, tick data, gatekeeper step 2, B-bar card) as a NEW scheduled session for the next day (create_trigger run_once_at, auto mode). Stop early and note it here if weekly usage is visible and nears 45%. Tell him with SendUserMessage.**
+
 # Volvox handover (read this first in a new chat)
 
 Last updated: 2026-12-13 07:30 Nairobi (Dec 13 04:30 UTC). Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
