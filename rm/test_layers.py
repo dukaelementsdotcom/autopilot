@@ -40,10 +40,14 @@ def test_addon_test_finds_the_real_family_and_drops_noise():
     assert S["tests"]["witness-noise"]["verdict"] in ("out", "racing") and "witness-noise" not in S["pending"]
     assert S["tests"]["witness-good"]["callsPerDay"]["after"] >= 0 and LY.count_rule_ok(S["tests"]["witness-good"])
 
-def test_at_most_four_race():
+def test_every_family_races_up_to_the_cap(monkeypatch):
+    monkeypatch.setattr(LY, "MAX_RACING", 4)                     # the cap logic itself still works when a cap is set
     L = ledger(n_moves=20); R = {"ledger": L, "chal": {f"witness-w{k}": {"kind": "odds", "change": {"odds": f"witness:w{k}"}} for k in range(7)}}
     S = LY.update(R, log=lambda *_: None, rows=L)
-    assert len(S["racing"]) == LY.MAX_RACING and len(S["queue"]) == 4 and S["racing"][0] == LY.STATE_OPT
+    assert len(S["racing"]) == 4 and len(S["queue"]) == 4 and S["racing"][0] == LY.STATE_OPT
+    monkeypatch.setattr(LY, "MAX_RACING", 24); R = {"ledger": L, "chal": R["chal"]}
+    S = LY.update(R, log=lambda *_: None, rows=L)
+    assert len(S["racing"]) == 8 and not S["queue"]             # default: all seven families and the per-state option race at once
 
 def test_trade_count_rule():
     assert not LY.count_rule_ok({"callsPerDay": {"before": 5, "after": 4}, "earnPerDay": {"before": 1.0, "after": 0.9}})
@@ -73,7 +77,7 @@ def test_decay_flags_a_stacked_family_that_adds_nothing():
     assert "witness-noise" in S["decayed"] and S["without"]["witness-noise"]["moves"] >= LY.MIN_MOVES
 
 def test_hold_lifted_for_families_only():
-    assert LY.is_family("witness-news") and LY.is_family("full-data") and LY.is_family("sig-orb")
+    assert LY.is_family("witness-news") and not LY.is_family("full-data") and LY.is_family("sig-orb")
     assert not LY.is_family("online-fast") and not LY.is_family("without-trend")
 
 def test_layer_decline_hides_both_card_kinds_and_old_approvals_expire(monkeypatch):

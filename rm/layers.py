@@ -27,7 +27,7 @@ nine families are checked the same way through their 'without-<family>' contesta
 import time, math, numpy as np
 
 H = 3600
-MAX_RACING = 4
+MAX_RACING = 24                # owner, Dec 13: no logic in racing only 4 - every family races at once (each is tested on its own against the current stack)
 MIN_MOVES = 30                  # independent DAYS judged out of sample (review Dec 13: days, both sides merged, not 6-hour buckets)
 MAX_DAYS_RACING = 90            # a family that has not passed after this many judged days leaves the race (frees its slot)
 EMBARGO = 48 * H                # training rows whose 48 h outcome reaches into the judged fold are left out
@@ -38,7 +38,7 @@ FOLDS = 5
 MARGIN = 0.02                   # the live bar's minimum above break-even (referee.V2_MIN_MARGIN)
 RECENT_DAYS = 60                # decay checks look at the recent ledger only
 FAMILY_PREFIX = ("witness-", "sig-")
-FAMILY_NAMES = ("full-data",)
+FAMILY_NAMES = ()                # owner, Dec 13: the full-data Arbiter no longer races (a lump that cannot say which source helps); it stays a plain shadow reference
 SIG_CACHE = {}                  # back-filled signal-family odds (integrity._sig_back)
 
 def is_family(name):

@@ -204,3 +204,8 @@
 ## 2026-12-13 (Nairobi): The voters board on the Arbiter tab (owner's request 07:30) - display only
 - rm/voters.py (R['voters'], built hourly): the brain's nine evidence groups with members, combiner weights per side, real influence (mean push on recent trades), weight history per retrain, 'without it' check, per-call pushes (incl. drift damping) for Blitz's open trade and the newest calls, strongest push per closed trade (Blitz + the Arbiter record only, de-duplicated), EXAMINE flag (z <= -1.96 vs trades other groups led, n >= 15), outside families racing in.
 - Reviewer: independent Opus agent. Found: EXAMINE compared against an average the dominant group makes up; noisy threshold; 'spec None' mixed in contestants and duplicates; damping missing; 'share of listening' overclaimed. All fixed. Cannot break the hourly step (own try).
+
+## Dec 13 (owner's call): every family races at once; full-data stops racing
+- layers.MAX_RACING 4 -> 24; FAMILY_NAMES emptied (full-data is a plain shadow reference, no door; its slot is freed); un-parked witness-sectors/onchain/global/mood/cvd/xoi/shock and the three evolved-voter witnesses (whales and cftc stay parked: absurd odds).
+- Shadow tests only: nothing stacked, nothing live changes (stacking still needs the owner's Approve and Monday's release). Live-state timing: 23 families tested in 5 s. 334 tests pass.
+- Open: climate, events and shock voices feed only full-data today; give them their own family doors before full-data is deleted (islands rule). Independent Opus review to be done together with the smarter-strictness build next session (a race of 23 at once raises the false-pass risk until the day-aware bar + Holm correction is in; nothing can pass before 30 judged days anyway).
