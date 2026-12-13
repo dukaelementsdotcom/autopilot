@@ -349,10 +349,10 @@ def step(mem, J, now_iso, log=print, problems=None):
     try:
         from . import integrity as IG
         from . import layers as LY
-        st0 = (list(LY.stack_of(R)), (R.get("layers") or {}).get("fit"))
+        st0 = (LY.members(R), (R.get("layers") or {}).get("fit"))
         try: LY.update(R, log)                                    # phase E: refit the stack, race 3-4 families, decay checks, layer approvals
         except Exception as e: (problems.append(f"layers: {str(e)[:100]}") if problems is not None else None)
-        if newly or "recal" not in R or st0 != (list(LY.stack_of(R)), (R.get("layers") or {}).get("fit")): IG.fit_recal(R, log)   # recal = the top layer, refit on the stack's output
+        if newly or "recal" not in R or st0 != (LY.members(R), (R.get("layers") or {}).get("fit")): IG.fit_recal(R, log)   # recal = the top layer, refit on the stack's output
         if R.get("layers") is not None: R["layers"]["doorErrors"] = dict(DOOR_ERRORS)      # this hour's only (cleared once a door recovers)
         if DOOR_ERRORS:
             if problems is not None: problems.append(f"data family door shut: {'; '.join(f'{k} {v}' for k, v in DOOR_ERRORS.items())[:200]}")
@@ -451,11 +451,12 @@ DOOR_ERRORS = {}
 def layered_raw(R, B, Hd, name, J, rows, S, raw, REG=None):
     """raw odds -> the stack of approved data families (rm/layers.py). Nothing stacked = the raw odds unchanged."""
     from . import layers as LY
-    st = LY.stack_of(R)
-    if not st: return raw
+    if not LY.active(R): return raw
     from . import challengers as CH
+    st = LY.stack_of(R)
     doors = {f: odds_door(CH.cfg_of(R, f).get("odds", ""), name, J, rows, S[name]["fams"], B, raw) for f in st}
-    return LY.live_prob(R, name, raw, doors)
+    regs = [(REG or {}).get(int(t)) for t in J.t[rows]]                 # per-state weights (phase E c): each call's market state
+    return LY.live_prob(R, name, raw, doors, brain={f: np.asarray(v, float) for f, v in S[name]["fams"].items()}, base=float(B["sides"][name]["base"]), regs=regs)
 
 def _cands(J, B, R, Hd, cfg, rows, S, REG):
     """for every candidate row and side, under this configuration: probability, grade (S/A/B), trade shape and expected value"""

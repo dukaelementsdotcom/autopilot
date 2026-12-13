@@ -61,8 +61,19 @@ def _delta(x, f):
     if not e or e.get("p") is None: return 0.0
     return float(_lg(e["p"]) - _lg(x["prob"]))
 
-def _X(rows, fams):
-    return np.column_stack([_lg([x["prob"] for x in rows])] + [[_delta(x, f) for x in rows] for f in fams])
+BRAIN = ("positioning", "flow", "trend", "volatility", "leverage", "realmoney", "mood", "invented", "similar")
+STATES = ("up-calm", "up-wild", "down-calm", "down-wild")
+STATE_K = 20.0                  # per-state weights are shrunk to the overall ones: trust = days in that state / (days + 20)
+STATE_OPT = "state-weights"     # the per-state option races like a family (add-on test) and needs the owner's Approve
+
+def _bdelta(x, f):
+    v = (x.get("fams") or {}).get(f); b = x.get("base")
+    return 0.0 if v is None or b is None else float(_lg(v) - _lg(b))
+
+def _X(rows, fams, brain=False):
+    cols = [_lg([x["prob"] for x in rows])] + [[_delta(x, f) for x in rows] for f in fams]
+    if brain: cols += [[_bdelta(x, f) for x in rows] for f in BRAIN]
+    return np.column_stack(cols)
 
 def _weights(rows):
     """calls made in the same 6 hours are one market move: each move weighs 1 in total"""
@@ -70,19 +81,49 @@ def _weights(rows):
     for x in rows: g[x["t"] // (6 * H)] = g.get(x["t"] // (6 * H), 0) + 1
     return np.array([1.0 / g[x["t"] // (6 * H)] for x in rows])
 
-def _fit(rows, fams):
+def _lr(rows, X):
     from sklearn.linear_model import LogisticRegression
     y = np.array([x["y"] for x in rows], int)
     if len(rows) < 30 or y.min() == y.max(): return None
-    X = _X(rows, fams); X[:, 0] *= RAW_SCALE                          # review: the raw odds are (almost) unpenalised; only the families' deltas shrink
+    X = X.copy(); X[:, 0] *= RAW_SCALE                                 # review: the raw odds are (almost) unpenalised; only the deltas shrink
     m = LogisticRegression(C=C_REG, max_iter=1000).fit(X, y, sample_weight=_weights(rows))
     c = [float(v) for v in m.coef_[0]]; c[0] *= RAW_SCALE
-    return {"icpt": float(m.intercept_[0]), "coef": c, "fams": list(fams)}
+    return float(m.intercept_[0]), c
+
+def _fit(rows, fams, states=False, brain=None):
+    """the stack: overall weights; with states=True also per-state weights (up/down x calm/wild) over the stacked families AND the brain's
+    own nine families, each shrunk to the overall weights by how many days that state has been seen"""
+    brain = states if brain is None else (brain or states)
+    X = _X(rows, fams, brain=brain); r = _lr(rows, X)
+    if r is None: return None
+    out = {"icpt": r[0], "coef": r[1], "fams": list(fams), "states": {} if states else None, "brain": bool(brain)}
+    if states:
+        for st in STATES:
+            d = [x for x in rows if x.get("reg") == st]; days = len({x["t"] // 86400 for x in d})
+            rs = _lr(d, _X(d, fams, brain=True)) if days >= 5 else None
+            w = days / (days + STATE_K) if rs else 0.0
+            ic, cf = (rs if rs else (r[0], r[1]))
+            out["states"][st] = {"icpt": w * ic + (1 - w) * r[0], "coef": [w * a + (1 - w) * b for a, b in zip(cf, r[1])], "trust": round(w, 2), "days": days}
+    return out
+
+def _predict(fit, X, regs=None):
+    """odds from a fit for feature rows X (regs = each row's market state, used only by a per-state fit)"""
+    if fit.get("states") is None or regs is None: return _sig(fit["icpt"] + X @ np.array(fit["coef"]))
+    out = np.empty(len(X))
+    for k, rg in enumerate(regs):
+        e = (fit["states"] or {}).get(rg) or fit
+        out[k] = _sig(e["icpt"] + X[k] @ np.array(e["coef"]))
+    return out
 
 def _apply(fit, raw_logit, deltas):
     z = fit["icpt"] + fit["coef"][0] * raw_logit
     for c, d in zip(fit["coef"][1:], deltas): z = z + c * d
     return _sig(z)
+
+def active(R):
+    """is anything layered on the raw odds? (stacked families or the approved per-state weights)"""
+    S = (R or {}).get("layers") or {}
+    return bool(S.get("stack")) or bool(S.get("perState"))
 
 def _scored(R):
     from . import integrity as IG
@@ -92,29 +133,37 @@ def _scored(R):
 def refit(R, rows=None, log=print):
     """refit the stack per side on the whole scored ledger (called every hour before recal is refit)"""
     S = state(R); st = S["stack"]
-    if not st: S["fit"] = {}; return S["fit"]
+    if not active(R): S["fit"] = {}; return S["fit"]
     rows = _scored(R) if rows is None else rows; out = {}
     for side in ("long", "short"):
-        d = [x for x in rows if x["side"] == side]; f = _fit(d, st)
+        d = [x for x in rows if x["side"] == side]; f = _fit(d, st, states=bool(S.get("perState")))
         if f: f.update(n=len(d), moves=len({x["t"] // (6 * H) for x in d}), at=time.strftime("%Y-%m-%d %H:%M", time.gmtime())); out[side] = f
     S["fit"] = out; return out
 
-def ledger_prob(R, x):
-    """the stack's odds for a scored ledger row (= its raw odds when nothing is stacked); recal is fitted on this"""
-    f = (((R or {}).get("layers") or {}).get("fit") or {}).get(x["side"])
-    if not stack_of(R) or not f or f.get("fams") != stack_of(R): return float(x["prob"])
-    return float(_apply(f, float(_lg(x["prob"])), [_delta(x, g) for g in f["fams"]]))
+def _fit_now(R, side):
+    S = (R or {}).get("layers") or {}; f = (S.get("fit") or {}).get(side)
+    if not active(R) or not f or f.get("fams") != list(S.get("stack") or []) or (f.get("states") is not None) != bool(S.get("perState")): return None
+    return f
 
-def live_prob(R, side, raw, doors):
+def ledger_prob(R, x):
+    """the stack's odds for a scored ledger row (= its raw odds when nothing is layered); recal is fitted on this"""
+    f = _fit_now(R, x["side"])
+    if f is None: return float(x["prob"])
+    return float(_predict(f, _X([x], f["fams"], brain=f.get("states") is not None), [x.get("reg")])[0])
+
+def live_prob(R, side, raw, doors, brain=None, base=None, regs=None):
     """live: raw odds (array) + each stacked family's odds from its door ({family: array}) -> the stack's odds (array).
-    A family whose door is shut right now (no model) counts as neutral, exactly as a missing ledger opinion does."""
-    raw = np.asarray(raw, float); f = (((R or {}).get("layers") or {}).get("fit") or {}).get(side)
-    if not stack_of(R) or not f or f.get("fams") != stack_of(R): return raw
-    lr = _lg(raw); deltas = []
+    A family whose door is shut right now (no model) counts as neutral, exactly as a missing ledger opinion does.
+    brain = the brain's own family odds ({family: array}) and base = its base rate, regs = each row's market state (per-state weights)."""
+    raw = np.asarray(raw, float); f = _fit_now(R, side)
+    if f is None: return raw
+    lr = _lg(raw); cols = [lr]
     for g in f["fams"]:
-        p = doors.get(g)
-        deltas.append(np.zeros(len(raw)) if p is None else _lg(p) - lr)
-    return _apply(f, lr, deltas)
+        p = doors.get(g); cols.append(np.zeros(len(raw)) if p is None else _lg(p) - lr)
+    if f.get("states") is not None:
+        for g in BRAIN:
+            p = (brain or {}).get(g); cols.append(np.zeros(len(raw)) if p is None or base is None else _lg(p) - _lg(base))
+    return _predict(f, np.column_stack(cols), regs)
 
 # ── the add-on test (walk-forward, paired per market move) ─────────────────────────────────────────────────────────────────
 def _days(rows):
@@ -135,7 +184,7 @@ def _pick(rows, p):
         if k not in best or q - x["be"] > best[k][1]: best[k] = (x, q - x["be"])
     return [v[0] for v in best.values()]
 
-def walk_forward(rows, fams_a, fams_b, folds=FOLDS):
+def walk_forward(rows, fams_a, fams_b, folds=FOLDS, states_a=False, states_b=False, brain_a=False):
     """judge stack fams_b against stack fams_a on the ledger, out of sample: 5 time folds, fit on the earlier folds (with a 48 h embargo),
     calibrate each arm's output in-fold (isotonic, like recal), judge the next fold. Gains are log loss per call, averaged per DAY
     (both sides together: the independent unit), t over days. Calls the Arbiter would take and their results per day, before/after."""
@@ -148,10 +197,10 @@ def walk_forward(rows, fams_a, fams_b, folds=FOLDS):
             tr = [x for x in rows if x["side"] == side and x["t"] + EMBARGO <= cut[k]]
             te = [x for x in rows if x["side"] == side and cut[k] <= x["t"] < cut[k + 1]]
             if not te or len(tr) < 60: continue
-            fa, fb = _fit(tr, fams_a), _fit(tr, fams_b)
+            fa, fb = _fit(tr, fams_a, states_a, brain=brain_a), _fit(tr, fams_b, states_b)
             if not fa or not fb: continue
             ya = np.array([x["y"] for x in tr], float); w = _weights(tr)
-            za = lambda R_, f: _sig(f["icpt"] + _X(R_, f["fams"]) @ np.array(f["coef"]))
+            za = lambda R_, f: _predict(f, _X(R_, f["fams"], brain=f.get("brain", f.get("states") is not None)), [x.get("reg") for x in R_])
             ia, ib = _cal(za(tr, fa), ya, w), _cal(za(tr, fb), ya, w)
             pa = np.clip(ia.predict(za(te, fa)), 0.01, 0.99); pb = np.clip(ib.predict(za(te, fb)), 0.01, 0.99)
             for x, a, b in zip(te, pa, pb):
@@ -190,14 +239,19 @@ def candidates(R):
     S = state(R); chal = R.get("chal") or {}
     for n in [n for n, v in S["done"].items() if n not in S["stack"] and _age_days(v.get("at")) > REDO_DAYS ]:
         S["done"].pop(n)                                               # judged out long ago: it may race again (new brain, more data)
-    return [n for n in sorted(chal) if is_family(n) and chal[n].get("kind") == "odds" and n not in S["stack"] and n not in S["done"]]
+    fam = [n for n in sorted(chal) if is_family(n) and chal[n].get("kind") == "odds" and n not in S["stack"] and n not in S["done"]]
+    return ([STATE_OPT] if not S.get("perState") and STATE_OPT not in S["done"] else []) + fam      # the per-state weights race first
+
+def members(R):
+    """what is layered now: the stacked families, plus the per-state weights when approved"""
+    S = state(R); return list(S["stack"]) + ([STATE_OPT] if S.get("perState") else [])
 
 def update(R, log=print, rows=None):
     """one hourly pass: owner approvals first, refit the stack, keep 3-4 families racing (their add-on tests), then the decay checks"""
     S = state(R); rows = _scored(R) if rows is None else rows
     apply_approvals(R, rows, log)                                       # review: the owner's decisions never wait behind a failing check
     refit(R, rows, log)
-    now = time.strftime("%Y-%m-%d %H:%M", time.gmtime()); st = S["stack"]; cand = candidates(R)
+    now = time.strftime("%Y-%m-%d %H:%M", time.gmtime()); st = S["stack"]; ps = bool(S.get("perState")); cand = candidates(R); mem_ = members(R)
     S["racing"] = [n for n in S["racing"] if n in cand]
     while True:
         S["queue"] = [n for n in cand if n not in S["racing"] and n not in S["done"]]
@@ -206,8 +260,15 @@ def update(R, log=print, rows=None):
         if not new and any(n in S["tests"] and S["tests"][n].get("at") == now for n in S["racing"]): break
         out = False
         for n in [n for n in S["racing"] if not (n in S["tests"] and S["tests"][n].get("at") == now)]:
-            mine = [x for x in rows if n in (x.get("cp") or {})]       # judged only on calls where the family's door was open
-            res = walk_forward(mine, st, st + [n]); v = verdict(res)
+            if n == STATE_OPT:                                         # review: the STATE part must earn its place on its own ...
+                res = walk_forward(rows, st, st, states_a=False, states_b=True, brain_a=True)
+                whole = walk_forward(rows, st, st, states_a=False, states_b=True)     # ... AND the whole option must beat the current Arbiter
+                res = {**res, "control": "same families re-weighted without states", "vsWhole": {k: whole.get(k) for k in ("moves", "gain", "t", "callsPerDay", "earnPerDay")}}
+                if verdict(res) == "passed" and verdict(whole) != "passed": res["blocked"] = "the per-state part helps, but the option does not beat the current Arbiter as a whole"
+            else:
+                mine = [x for x in rows if n in (x.get("cp") or {})]   # judged only on calls where the family's door was open
+                res = walk_forward(mine, st, st + [n], states_a=ps, states_b=ps)
+            v = verdict(res) if not res.get("blocked") else ("out" if res["moves"] >= MAX_DAYS_RACING else "racing")
             S["tests"][n] = {**res, "verdict": v, "at": now, "against": list(st)}
             if v == "passed": S["pending"][n] = {"since": (S["pending"].get(n) or {}).get("since") or now, "evidence": S["tests"][n]}
             else: S["pending"].pop(n, None)
@@ -217,14 +278,16 @@ def update(R, log=print, rows=None):
         if not out: break
     try:
         cutoff = max([x["t"] for x in rows] or [0]) - RECENT_DAYS * 86400; recent = [x for x in rows if x["t"] >= cutoff]
-        S["decayed"] = {k: v for k, v in S["decayed"].items() if k in st}
-        for n in st:                                                   # "without family X": is the stack better without it lately?
-            res = walk_forward([x for x in recent if n in (x.get("cp") or {})], [g for g in st if g != n], st)
+        S["decayed"] = {k: v for k, v in S["decayed"].items() if k in mem_}
+        for n in mem_:                                                 # "without family X": is the stack better without it lately?
+            if n == STATE_OPT: res = walk_forward(recent, st, st, states_a=False, states_b=True)
+            else: res = walk_forward([x for x in recent if n in (x.get("cp") or {})], [g for g in st if g != n], st, states_a=ps, states_b=ps)
             dec = (res.get("moves") or 0) >= MIN_MOVES and (res.get("t") or 0) <= T_DECAY
             S.setdefault("without", {})[n] = {**res, "at": now, "verdict": "adds nothing lately" if dec else "still helps" if (res.get("t") or 0) >= T_PASS else "unclear"}
             if dec: S["decayed"][n] = S["decayed"].get(n) or {"since": now, "evidence": res}
             else: S["decayed"].pop(n, None)
-        S["without"] = {k: v for k, v in (S.get("without") or {}).items() if k in st}
+        S["without"] = {k: v for k, v in (S.get("without") or {}).items() if k in mem_}
+        S["grid"] = grid(rows, st)                                     # family x market state weights (report)
         base = {}                                                      # the brain's own families, through their without-<family> contestants (report only)
         for f in sorted({k[8:] for x in recent[-2000:] for k in (x.get("cp") or {}) if k.startswith("without-")}):
             o = [x for x in recent if f"without-{f}" in (x.get("cp") or {})]
@@ -232,6 +295,18 @@ def update(R, log=print, rows=None):
         S["baseFamilies"] = base
     except Exception as e: S["checkError"] = f"{now}: {str(e)[:120]}"; log(f"layers: decay checks failed: {e}")
     return S
+
+def grid(rows, st):
+    """FAMILY x STATE GRID: the per-state weights (shrunk to overall) of every stacked family and the brain's nine families, per side.
+    Shown on the dashboard whether or not the per-state weights are approved; days and trust say how much each state's own data counts."""
+    out = {}
+    for side in ("long", "short"):
+        d = [x for x in rows if x["side"] == side]; f = _fit(d, st, states=True)
+        if not f: continue
+        names = ["raw odds"] + list(st) + list(BRAIN)
+        out[side] = {"all": {n: round(c, 3) for n, c in zip(names, f["coef"])},
+                     "states": {g: {"days": e["days"], "trust": e["trust"], "w": {n: round(c, 3) for n, c in zip(names, e["coef"])}} for g, e in (f["states"] or {}).items()}}
+    return out
 
 def _base_check(rows, f):
     """the brain WITH family f (raw odds) vs WITHOUT it (the without-f contestant's odds), both calibrated walk-forward, paired per move"""
@@ -243,8 +318,10 @@ def _base_check(rows, f):
 def stack_now(R, n, at, log=print, rows=None):
     """add a passed family as the newest layer (owner's Approve) and refit; recal is refit on top in the same hourly run"""
     S = state(R); now = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
-    if n in S["stack"]: return False
-    S["stack"].append(n); S["pending"].pop(n, None); S["racing"] = [x for x in S["racing"] if x != n]
+    if n in members(R): return False
+    if n == STATE_OPT: S["perState"] = True
+    else: S["stack"].append(n)
+    S["pending"].pop(n, None); S["racing"] = [x for x in S["racing"] if x != n]
     S["history"].append({"at": now, "added": n, "approvedAt": at, "evidence": (S["tests"].get(n) or {})})
     refit(R, rows, log); log(f"layers: {n} STACKED with the owner's approval of {at}"); return True
 
@@ -261,12 +338,14 @@ def apply_approvals(R, rows=None, log=print):
         if no.get(key, "") >= at: final(f"withdrawn: you declined it at {no[key]}"); continue
         if _age_days(at) > APPROVAL_DAYS: final(f"expired: not applied within {APPROVAL_DAYS} days (approve it again if you still want it)"); continue
         if kind == "layer":
-            if n in S["stack"]: final("nothing to change: already stacked"); continue
+            if n in members(R): final("nothing to change: already stacked"); continue
             if n not in S["pending"]: CH._receipt(R, key, at, "waiting: its add-on test is not passing right now"); continue
             stack_now(R, n, at, log, rows); final(f"applied {now}: stacked as a layer; recal refit on top")
         else:
-            if n not in S["stack"]: final("nothing to change: not stacked"); continue
-            S["stack"].remove(n); S["decayed"].pop(n, None); S["done"][n] = {"at": now, "why": "removed with the owner's approval (decayed); may race again after 30 days"}
+            if n not in members(R): final("nothing to change: not stacked"); continue
+            if n == STATE_OPT: S["perState"] = False
+            else: S["stack"].remove(n)
+            S["decayed"].pop(n, None); S["done"][n] = {"at": now, "why": "removed with the owner's approval (decayed); may race again after 30 days"}
             S["history"].append({"at": now, "removed": n, "approvedAt": at}); refit(R, rows, log); final(f"applied {now}: removed from the stack")
             log(f"layers: {n} REMOVED from the stack with the owner's approval of {at}")
     for key, at in no.items():                                         # a Decline hides the card for 14 days (kept even if the verdict flickers)

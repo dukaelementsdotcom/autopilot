@@ -62,7 +62,7 @@ def fit_recal(R, log=print):
     from sklearn.isotonic import IsotonicRegression
     from . import layers as LY
     L = _scored(R); out = {}
-    if LY.stack_of(R): L = [dict(x, prob=LY.ledger_prob(R, x)) for x in L]      # phase E: recal is the top layer, fitted on the stack's output
+    if LY.active(R): L = [dict(x, prob=LY.ledger_prob(R, x)) for x in L]      # phase E: recal is the top layer, fitted on the stack's output
     for side in ("long", "short"):
         d = [x for x in L if x["side"] == side]
         if not d: continue

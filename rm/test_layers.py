@@ -35,7 +35,7 @@ def test_addon_test_finds_the_real_family_and_drops_noise():
 def test_at_most_four_race():
     L = ledger(n_moves=20); R = {"ledger": L, "chal": {f"witness-w{k}": {"kind": "odds", "change": {"odds": f"witness:w{k}"}} for k in range(7)}}
     S = LY.update(R, log=lambda *_: None, rows=L)
-    assert len(S["racing"]) == LY.MAX_RACING and len(S["queue"]) == 3
+    assert len(S["racing"]) == LY.MAX_RACING and len(S["queue"]) == 4 and S["racing"][0] == LY.STATE_OPT
 
 def test_trade_count_rule():
     assert not LY.count_rule_ok({"callsPerDay": {"before": 5, "after": 4}, "earnPerDay": {"before": 1.0, "after": 0.9}})
@@ -84,3 +84,38 @@ def test_echo_family_without_new_information_does_not_pass():
     R = {"ledger": L, "chal": {"witness-echo": {"kind": "odds", "change": {"odds": "witness:echo"}}}}
     S = LY.update(R, log=lambda *_: None, rows=L)
     assert S["tests"]["witness-echo"]["verdict"] != "passed"
+
+def state_ledger(n_moves=500, seed=1):
+    """the 'trend' family works in falling-wild markets and points the wrong way in rising-calm ones"""
+    rng = np.random.default_rng(seed); L = []; t0 = 1_790_000_000
+    for m in range(n_moves):
+        reg = "down-wild" if (m // 20) % 2 else "up-calm"
+        for k in range(3):
+            z = rng.normal(0, 1); tr = rng.normal(0, 1); sgn = 1.0 if reg == "down-wild" else -1.0
+            y = int(rng.random() < 1 / (1 + math.exp(-(0.5 * z + sgn * 1.2 * tr))))
+            raw = 1 / (1 + math.exp(-(0.3 + 0.5 * z))); base = 0.6
+            fams = {f: base for f in LY.BRAIN}; fams["trend"] = round(1 / (1 + math.exp(-(math.log(base / (1 - base)) + 0.8 * tr))), 4)
+            L.append({"t": t0 + m * 6 * H + k * H, "coin": f"C{k}", "side": "short" if m % 2 else "long", "prob": round(raw, 4), "y": y, "ret": 0.02 if y else -0.02,
+                      "need": 0.62, "be": 0.55, "nfor": 2, "nag": 0, "reg": reg, "fams": fams, "base": base, "cp": {}})
+    return L
+
+def test_state_weights_race_pass_and_learn_opposite_signs(monkeypatch):
+    L = state_ledger(); R = {"ledger": L, "chal": {}}
+    S = LY.update(R, log=lambda *_: None, rows=L)
+    assert S["racing"][0] == LY.STATE_OPT and S["tests"][LY.STATE_OPT]["verdict"] == "passed" and LY.STATE_OPT in S["pending"]
+    g = S["grid"]["long"]["states"]; assert g["down-wild"]["w"]["trend"] > 0 > g["up-calm"]["w"]["trend"]
+    assert not LY.active(R)                                                  # nothing changes before the owner's Approve
+    import time as _t; now = _t.strftime("%Y-%m-%d %H:%M", _t.gmtime())
+    monkeypatch.setattr(CH, "_owner_decisions", lambda: ({"layer:" + LY.STATE_OPT: now}, {}))
+    LY.update(R, log=lambda *_: None, rows=L)
+    assert R["layers"]["perState"] and LY.active(R) and LY.STATE_OPT in LY.members(R) and LY.STATE_OPT not in LY.candidates(R)
+    x = L[-1]; f = R["layers"]["fit"][x["side"]]
+    lp = LY.live_prob(R, x["side"], np.array([x["prob"]]), {}, brain={k: np.array([v]) for k, v in x["fams"].items()}, base=x["base"], regs=[x["reg"]])
+    assert abs(float(lp[0]) - LY.ledger_prob(R, x)) < 1e-9 and f["states"]["down-wild"]["trust"] > 0.5
+
+def test_state_weights_need_a_real_state_effect():
+    L = state_ledger()
+    for x in L: x["reg"] = None                                          # no market states at all: only the whole re-weighting could help
+    R = {"ledger": L, "chal": {}}
+    S = LY.update(R, log=lambda *_: None, rows=L)
+    assert S["tests"][LY.STATE_OPT]["verdict"] != "passed" and LY.STATE_OPT not in S["pending"]

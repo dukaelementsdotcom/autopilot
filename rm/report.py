@@ -391,15 +391,22 @@ sec("lane",()=>{const L=RF.lane||[];$("laneCount").textContent=`${L.length} raci
 sec("layersBox",()=>{const Y=RF.layers||{},T=Y.tests||{},sg=v=>v==null?"–":(v>=0?"+":"")+v,
  row=(n,v,lbl)=>`<tr><td><b>${esc(n)}</b>${lbl?`<div class="mute" style="font-size:12px">${esc(lbl)}</div>`:""}</td><td>${v.moves??0}</td><td>${v.t??"–"}</td><td>${(v.callsPerDay||{}).before??"–"} → ${(v.callsPerDay||{}).after??"–"}</td><td>${sg((v.earnPerDay||{}).before)}% → ${sg((v.earnPerDay||{}).after)}%</td><td>${esc(v.verdict||"–")}</td></tr>`,
  head=`<tr><th>Family</th><th>Days judged</th><th>t</th><th>Calls taken a day</th><th>Their results a day</th><th>Verdict</th></tr>`;
- const st=(Y.stack||[]).length?`Stacked now: <b>${Y.stack.map(esc).join(", ")}</b>`:"Nothing stacked yet: the Arbiter's odds are the brain's odds corrected by recal, exactly as before.";
+ const st=((Y.stack||[]).length||Y.perState)?`Layered now: <b>${[...(Y.stack||[]),...(Y.perState?["per-state weights"]:[])].map(esc).join(", ")}</b>`:"Nothing stacked yet: the Arbiter's odds are the brain's odds corrected by recal, exactly as before.";
  const rc=(Y.racing||[]).map(n=>row(n,T[n]||{},"racing")).join(""),q=(Y.queue||[]).length?`<div class="mute" style="font-size:12.5px">Waiting in line: ${Y.queue.map(esc).join(", ")}</div>`:"";
  const wo=Object.entries(Y.without||{}).map(([n,v])=>row(n,v,"stack without it vs with it (positive = it still helps)")).join("");
  const bs=Object.entries(Y.base||{}).map(([n,v])=>row(n,v,"the brain's own family: with vs without (report only; removing one needs a retrain)")).join("");
  const dn=Object.entries(Y.done||{}).map(([n,v])=>`<div class="mute" style="font-size:13px"><b>${esc(n)}</b> (${esc(v.at||"")}): ${esc(v.why||"")}</div>`).join("");
  return card("The stack",`<div style="font-size:13.5px;margin-top:4px">${st}</div>`)+(rc?`<div class="scroll"><table>${head}${rc}</table></div>`:'<p class="mute">No family racing right now.</p>')+q
-  +(wo?`<h3>Stacked families: "without family X" check</h3><div class="scroll"><table>${head}${wo}</table></div>`:"")
+  +(wo?`<h3>What is layered: "without X" check</h3><div class="scroll"><table>${head}${wo}</table></div>`:"")
   +(bs?`<details class="card" style="margin-top:10px"><summary>The brain's own families (decay check)</summary><div class="scroll"><table>${head}${bs}</table></div></details>`:"")
-  +(dn?`<details class="card" style="margin-top:10px"><summary>Left the race (records kept)</summary>${dn}</details>`:"")});
+  +(dn?`<details class="card" style="margin-top:10px"><summary>Left the race (records kept)</summary>${dn}</details>`:"")
+  +gridHTML(Y)});
+function gridHTML(Y){const G=Y.grid||{},RGN={"up-calm":"rising, calm","up-wild":"rising, wild","down-calm":"falling, calm","down-wild":"falling, wild"};
+ const one=s=>{const g=G[s];if(!g)return"";const st=Object.keys(g.states||{}),names=Object.keys(g.all||{});
+  const cell=v=>{const c=v>0.05?"good":v<-0.05?"bad":"";return `<td${c?` style="color:var(--${c})"`:""}>${v>=0?"+":""}${v.toFixed(2)}</td>`};
+  return `<h3>${s}s</h3><div class="scroll"><table><tr><th>Family</th><th>All states</th>${st.map(x=>`<th>${esc(RGN[x]||x)}<div class="mute" style="font-size:11px">${g.states[x].days} days · trust ${g.states[x].trust}</div></th>`).join("")}</tr>${names.map(n=>`<tr><td>${esc(n)}</td>${cell(g.all[n])}${st.map(x=>cell(g.states[x].w[n])).join("")}</tr>`).join("")}</table></div>`};
+ const body=one("short")+one("long");if(!body)return"";
+ return `<details class="card" style="margin-top:10px"><summary>Family × market state grid (weights) · per-state weights ${Y.perState?"<b>ON</b> (your Approve)":"off (racing as 'state-weights')"}</summary><p class="mute" style="font-size:12.5px">How much each family's opinion counts in each market state, learned from the scored calls and pulled toward the all-states weight until a state has enough days (trust = days / (days + 20)). Positive = its opinion is followed, negative = it points the wrong way there, near 0 = ignored. Used for trading only after 'state-weights' passes its add-on test and you approve it.</p>${body}</details>`}
 sec("blitzLab",()=>{const bl=D.blitz;if(!bl||!bl.arms)return'<div class="card mute">The exit tests start on the next run.</div>';
  const utc=t=>t?new Date(t*1000).toISOString().slice(5,16).replace("T"," ")+" UTC":"–";
  const E=Object.entries(bl.arms).map(([k,a])=>{const cl=a.closed||[],w=cl.filter(x=>x.pnl>0);return {k,a,n:cl.length,ret:(a.equity/(a.start||500)-1)*100,win:cl.length?100*w.length/cl.length:null,per:cl.length?cl.reduce((s,x)=>s+(+x.ret_pct||0),0)/cl.length:null}}).sort((x,y)=>(x.k=="blitz_control"?-1:y.k=="blitz_control"?1:y.ret-x.ret));
@@ -762,6 +769,13 @@ def needs(R, mem=None):
     for n, p in pend_d(LYS.get("pending")):
         if _recent(dcl.get(f"layer:{n}")): continue
         e = p.get("evidence") or {}; c = e.get("callsPerDay") or {}; m = e.get("earnPerDay") or {}
+        if n == "state-weights":
+            w = e.get("vsWhole") or {}; c = w.get("callsPerDay") or c; m = w.get("earnPerDay") or m      # review: before/after vs the CURRENT Arbiter
+            add(f"layer:{n}", f"Per-state weights passed their add-on test: letting each family count differently in rising/falling x calm/wild markets "
+                f"beats the same families without states on {e.get('moves')} days judged out of sample (t {e.get('t')}), and beats the current Arbiter as a whole (t {w.get('t')}); "
+                f"calls the Arbiter would take a day {c.get('before')} -> {c.get('after')}, their results a day {m.get('before')}% -> {m.get('after')}%. "
+                "Approve = the Arbiter's odds use per-state weights (recal refit on top). That changes the odds Blitz and the real account trade on.",
+                [["Approve", "approve", f"layer:{n}"], ["Decline", "decline", f"layer:{n}"]]); continue
         add(f"layer:{n}", f"Data family {n} passed its add-on test against the whole current Arbiter: better odds on {e.get('moves')} separate days "
             f"judged out of sample (t {e.get('t')}); calls the Arbiter would take a day {c.get('before')} -> {c.get('after')}, their results a day {m.get('before')}% -> {m.get('after')}%. "
             "Approve = it is stacked as a layer on the Arbiter's odds (recal refit on top). That changes the odds Blitz and the real account trade on.",
@@ -844,7 +858,7 @@ def layers_view(R):
             "racing": S.get("racing") or [], "queue": S.get("queue") or [], "tests": {n: keep(v) for n, v in (S.get("tests") or {}).items()},
             "done": {n: {"at": v.get("at"), "why": v.get("why")} for n, v in (S.get("done") or {}).items() if isinstance(v, dict)},
             "without": {n: keep(v) for n, v in (S.get("without") or {}).items()}, "base": {n: keep(v) for n, v in (S.get("baseFamilies") or {}).items()},
-            "history": (S.get("history") or [])[-10:]}
+            "history": (S.get("history") or [])[-10:], "perState": bool(S.get("perState")), "grid": S.get("grid") or {}}
 
 def _arbiter_paused(R):
     A = __import__("rm.lanes", fromlist=["arbiter_acct"]).arbiter_acct(R) or {}
