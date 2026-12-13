@@ -2,6 +2,8 @@
 
 > **STATUS Dec 13 ~12:00 Nairobi: JOB 1 (decisions watchdog, rm/decisions.py) IS BUILT, REVIEWED AND PUSHED (commit after 3067a61). The session at 12:45 UTC starts at JOB 2 (witness strictness: back-fill + day-aware bar + Holm + whales/CFTC + Tron), then JOB 3 (voters board). First verify the next hourly run shows R.decisions and the health check 'your decisions reach the code'.**
 
+> **STATUS Dec 13 ~13:00 Nairobi: JOB 2 part B (day-aware bar + block bootstrap + folds + Holm in rm/layers.py) BUILT and pushed, NOT yet Opus-reviewed. Remaining in job 2: (A) the back-fill of witness history as a GitHub Actions study, whales/CFTC odds fix, Tron feed; then one Opus review of A+B; then JOB 3 (voters board).**
+
 > **OWNER LIMIT RULE (Dec 13, he is at 37% of his weekly limit and does not want to pass ~50%): the 1 pm session does ONLY (1) the decisions check + watchdog, (2) the witness strictness fix (back-fill + day-aware bar + Holm) with its Opus review, (3) the voters board in detail incl. dissent record. Then STOP: update this handover, and schedule the five remaining items (events test, Blitz real-fill target, tick data, gatekeeper step 2, B-bar card) as a NEW scheduled session for the next day (create_trigger run_once_at, auto mode). Stop early and note it here if weekly usage is visible and nears 45%. Tell him with SendUserMessage.**
 
 # Volvox handover (read this first in a new chat)

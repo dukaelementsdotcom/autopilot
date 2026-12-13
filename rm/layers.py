@@ -32,6 +32,10 @@ MIN_MOVES = 30                  # independent DAYS judged out of sample (review 
 MAX_DAYS_RACING = 90            # a family that has not passed after this many judged days leaves the race (frees its slot)
 EMBARGO = 48 * H                # training rows whose 48 h outcome reaches into the judged fold are left out
 T_PASS, T_FAIL, T_DECAY = 2.0, 0.5, 0.5
+EARLY_DAYS = 10                 # owner, Dec 13 (smarter strictness): a family may pass from 10 judged days if its t clears a boundary that is strict when days are few ...
+ALPHA = 0.025                   # ... one-sided error budget for the whole race (Holm step-down over every family racing) ...
+BOOT_BLOCK, BOOT_DRAWS = 3, 2000    # ... and a block bootstrap of the daily gains (days next to each other are alike) replaces the plain t
+FOLDS_POS = 3                   # the gain must be positive in at least 3 of the 4 judged time folds
 C_REG = 0.5                     # L2 strength on the families' deltas (smaller = stronger shrink toward "this family adds nothing")
 RAW_SCALE = 50.0                # the raw-odds column is scaled up before the fit, so its coefficient is effectively not shrunk
 FOLDS = 5
@@ -192,7 +196,7 @@ def walk_forward(rows, fams_a, fams_b, folds=FOLDS, states_a=False, states_b=Fal
     rows = sorted(rows, key=lambda x: x["t"]); days = sorted({x["t"] // 86400 for x in rows})
     if len(days) < folds + 1: return {"moves": 0}
     cut = [days[int(len(days) * k / folds)] * 86400 for k in range(folds)] + [(days[-1] + 1) * 86400]
-    gains = {}; taken = {"a": [], "b": []}; judged = []
+    gains = {}; fold_of = {}; taken = {"a": [], "b": []}; judged = []
     for k in range(1, folds):
         for side in ("long", "short"):
             tr = [x for x in rows if x["side"] == side and x["t"] + EMBARGO <= cut[k]]
@@ -205,15 +209,46 @@ def walk_forward(rows, fams_a, fams_b, folds=FOLDS, states_a=False, states_b=Fal
             ia, ib = _cal(za(tr, fa), ya, w), _cal(za(tr, fb), ya, w)
             pa = np.clip(ia.predict(za(te, fa)), 0.01, 0.99); pb = np.clip(ib.predict(za(te, fb)), 0.01, 0.99)
             for x, a, b in zip(te, pa, pb):
-                y = x["y"]; gains.setdefault(x["t"] // 86400, []).append(-math.log(a if y else 1 - a) + math.log(b if y else 1 - b))
+                y = x["y"]; gains.setdefault(x["t"] // 86400, []).append(-math.log(a if y else 1 - a) + math.log(b if y else 1 - b)); fold_of[x["t"] // 86400] = k
             taken["a"] += _pick(te, pa); taken["b"] += _pick(te, pb); judged += te
     if len(gains) < 3: return {"moves": len(gains)}
-    g = np.array([np.mean(v) for v in gains.values()]); sd = float(g.std(ddof=1))
+    ds = sorted(gains); g = np.array([np.mean(gains[d]) for d in ds]); sd = float(g.std(ddof=1))
     t = float(g.mean() / (sd / math.sqrt(len(g)))) if sd > 0 else 0.0; nd = _days(judged)
-    return {"moves": int(len(g)), "gain": round(float(g.mean()), 5), "t": round(t, 2),
+    fm = [float(np.mean([gg for d, gg in zip(ds, g) if fold_of[d] == k])) for k in sorted(set(fold_of.values()))]
+    return {"moves": int(len(g)), "gain": round(float(g.mean()), 5), "t": round(t, 2), "p": round(boot_p(g), 4), "folds": [round(f, 5) for f in fm],
             "callsPerDay": {"before": round(len(taken["a"]) / nd, 2), "after": round(len(taken["b"]) / nd, 2)},
             "earnPerDay": {"before": round(sum(float(x.get("ret") or 0) for x in taken["a"]) * 100 / nd, 3),
                            "after": round(sum(float(x.get("ret") or 0) for x in taken["b"]) * 100 / nd, 3)}}
+
+def boot_p(g, block=BOOT_BLOCK, draws=BOOT_DRAWS, seed=7):
+    """one-sided p that the average daily gain is really above zero, from a block bootstrap of the days (blocks of neighbouring days keep
+    their similarity, which a plain t ignores). The gains are centred, resampled, and the share of resamples at least as good as the real t is p."""
+    g = np.asarray(g, float); n = len(g)
+    if n < 3: return 1.0
+    sd = g.std(ddof=1)
+    if sd <= 0: return 1.0
+    t0 = g.mean() / (sd / math.sqrt(n)); c = g - g.mean(); rng = np.random.default_rng(seed)
+    nb = int(math.ceil(n / block)); starts = rng.integers(0, max(1, n - block + 1), size=(draws, nb))
+    idx = (starts[:, :, None] + np.arange(block)[None, None, :]).reshape(draws, -1)[:, :n]
+    xs = c[idx]; sds = xs.std(axis=1, ddof=1); sds = np.where(sds > 0, sds, np.inf)
+    tb = xs.mean(axis=1) / (sds / math.sqrt(n))
+    return float((np.sum(tb >= t0) + 1) / (draws + 1))
+
+def t_bar(n):
+    """the sequential boundary (O'Brien-Fleming style): strict when few days have been judged, T_PASS from MIN_MOVES days on"""
+    return T_PASS if n >= MIN_MOVES else T_PASS * math.sqrt(MIN_MOVES / max(n, 1))
+
+def folds_ok(res):
+    f = res.get("folds") or []
+    return (not f) or sum(1 for x in f if x > 0) >= min(FOLDS_POS, len(f))
+
+def holm(ps, alpha=ALPHA):
+    """Holm step-down over every family racing at once: {name: p} -> set of names whose p clears its step"""
+    out = set(); m = len(ps)
+    for i, (n, p) in enumerate(sorted(ps.items(), key=lambda kv: kv[1])):
+        if p <= alpha / (m - i): out.add(n)
+        else: break
+    return out
 
 def count_rule_ok(res):
     """owner, Dec 13: no change may lower Grade-A-level calls per day unless it earns more per day"""
@@ -221,10 +256,13 @@ def count_rule_ok(res):
     return (c.get("after", 0) >= c.get("before", 0)) or (e.get("after", 0) > e.get("before", 0))
 
 def verdict(res):
-    if (res.get("moves") or 0) < MIN_MOVES: return "racing"
-    if (res.get("t") or 0) >= T_PASS and (res.get("gain") or 0) > 0:
+    """provisional verdict; the race (update) then applies the Holm correction across every family testing at once"""
+    n = res.get("moves") or 0
+    if n < EARLY_DAYS: return "racing"
+    if (res.get("t") or 0) >= t_bar(n) and (res.get("gain") or 0) > 0 and folds_ok(res) and (res.get("p") if res.get("p") is not None else 0.0) <= ALPHA:
         if count_rule_ok(res): return "passed"
         return "out" if res["moves"] >= MAX_DAYS_RACING else "fails the trade-count rule"
+    if n < MIN_MOVES: return "racing"
     if res["moves"] >= 2 * MIN_MOVES and (res.get("t") or 0) < T_FAIL: return "out"
     if res["moves"] >= MAX_DAYS_RACING: return "out"
     return "racing"
@@ -278,6 +316,10 @@ def update(R, log=print, rows=None):
                 S["done"][n] = {"at": now, "why": f"no add-on value after {res['moves']} judged days (t {res.get('t')})", "evidence": S["tests"][n]}
                 S["racing"].remove(n); out = True; log(f"layers: {n} leaves the race (no add-on value); next in line starts")
         if not out: break
+    ps = {n: S["tests"][n]["p"] for n in S["racing"] if n in S["tests"] and S["tests"][n].get("p") is not None and (S["tests"][n].get("moves") or 0) >= EARLY_DAYS}
+    keep = holm(ps)                                                    # owner, Dec 13: many families race at once, so some would pass by luck; Holm raises the bar with their number
+    for n in [n for n in S["racing"] if n in S["tests"] and S["tests"][n].get("verdict") == "passed" and n not in keep]:
+        S["tests"][n].update(verdict="racing", holm=f"looked good (p {S['tests'][n].get('p')}) but not after correcting for the {len(ps)} families tested at once"); S["pending"].pop(n, None)
     try:
         cutoff = max([x["t"] for x in rows] or [0]) - RECENT_DAYS * 86400; recent = [x for x in rows if x["t"] >= cutoff]
         S["decayed"] = {k: v for k, v in S["decayed"].items() if k in mem_}

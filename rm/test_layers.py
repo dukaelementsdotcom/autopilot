@@ -131,3 +131,33 @@ def test_state_weights_need_a_real_state_effect():
     R = {"ledger": L, "chal": {}}
     S = LY.update(R, log=lambda *_: None, rows=L)
     assert S["tests"][LY.STATE_OPT]["verdict"] != "passed" and LY.STATE_OPT not in S["pending"]
+
+# ── smarter strictness (owner, Dec 13): day-aware boundary, block bootstrap, folds, Holm ──
+def test_boundary_is_strict_when_days_are_few():
+    base = {"gain": 0.01, "p": 0.001, "folds": [0.01, 0.01, 0.01, 0.01], "callsPerDay": {"before": 3, "after": 3}, "earnPerDay": {"before": 1, "after": 1}}
+    assert LY.verdict({**base, "moves": 5, "t": 3.01}) == "racing"            # the defidaily case: t 3.01 on 5 days
+    assert LY.verdict({**base, "moves": 12, "t": 3.0}) == "racing"            # boundary at 12 days is 2*sqrt(30/12)=3.16
+    assert LY.verdict({**base, "moves": 12, "t": 3.3}) == "passed"            # a strong family may pass early
+    assert LY.verdict({**base, "moves": 30, "t": 2.0}) == "passed" and LY.verdict({**base, "moves": 30, "t": 1.9}) == "racing"
+    assert LY.verdict({**base, "moves": 12, "t": 3.3, "p": 0.2}) == "racing"   # the bootstrap does not agree
+    assert LY.verdict({**base, "moves": 12, "t": 3.3, "folds": [0.02, 0.02, -0.01, -0.01]}) == "racing"   # positive in only 2 of 4 folds
+
+def test_block_bootstrap_is_stricter_for_alike_days():
+    rng = np.random.default_rng(1); n = 40
+    iid = rng.normal(0.004, 0.01, n)
+    slow = np.convolve(rng.normal(0, 1, n + 9), np.ones(10) / 10, mode="valid")[:n] * 0.02 + 0.004       # strongly autocorrelated days
+    for g in (iid, slow):
+        t = g.mean() / (g.std(ddof=1) / math.sqrt(n)); plain = 0.5 * math.erfc(t / math.sqrt(2)); assert 0 < LY.boot_p(g) <= 1
+    t = slow.mean() / (slow.std(ddof=1) / math.sqrt(n)); assert LY.boot_p(slow) > 0.5 * math.erfc(t / math.sqrt(2))   # alike days: honest p is larger than the plain one
+
+def test_holm_correction():
+    assert LY.holm({"a": 0.001, "b": 0.5}) == {"a"}                       # 0.001 <= 0.025/2
+    assert LY.holm({f"f{i}": 0.02 for i in range(10)}) == set()           # ten families at p .02: none survives
+    assert LY.holm({"a": 0.0005, "b": 0.0009, "c": 0.4}) == {"a", "b"}
+
+def test_holm_holds_back_a_lucky_pass_in_a_big_race(monkeypatch):
+    L = ledger(n_moves=20); chal = {"witness-good": {"kind": "odds", "change": {"odds": "witness:good"}}}
+    chal.update({f"witness-w{k}": {"kind": "odds", "change": {"odds": f"witness:w{k}"}} for k in range(30)})
+    monkeypatch.setattr(LY, "holm", lambda ps, alpha=LY.ALPHA: set())      # nobody clears the corrected bar
+    S = LY.update({"ledger": L, "chal": chal}, log=lambda *_: None, rows=L)
+    assert not S["pending"] and all(v.get("verdict") != "passed" for v in S["tests"].values())
