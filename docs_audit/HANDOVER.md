@@ -5,8 +5,13 @@ Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 **SESSION STATUS (Dec 13, 07:30 Nairobi):** phase D and phase E (a-f) are ALL pushed and reviewed; FINAL CHECK-UP done (independent Opus audit of
 e4fceb5..HEAD: "OK to leave running", findings fixed and pushed); the voters board (owner's request, Dec 13 07:30) is pushed. Nothing unfinished.
-Next (owner's list): F = TEST the event playbook on the archive (no build) and the Blitz challenger "target from the real fill"; tick data as an
-archive add-on test; gatekeeper step 2 (move a gate into the odds once its record says so); the open owner decision on the v2 B bar.
+NEXT - owner: "make sure you do them ALL, don't forget them" (scheduled session Dec 13 10:00 UTC, task trig_01AEkztnjDVH6Wr2EKaiprY6):
+  1. Events (event phase: stand clear / settle / aftermath) - archive test first; build only if it earns more per day without fewer good calls.
+  2. Blitz "target from the real fill" (real wins ~18% vs 22.5%) - test; a winner goes to Needs you as an Arbiter exit rule (real money: review).
+  3. Tick data - archive add-on test first (large prints against us, spread at entry); live service only if it passes and the owner agrees.
+  4. Gatekeeper step 2 - move a judgement gate into the odds only when its record says it is evidence (side switch first).
+  5. Owner decision card: the v2 B bar does not really rise when calls hit less than predicted; fix only after his Approve.
+  Also verify the voters board filled after the first hourly run on commit 62ffb58 (05:17 UTC Dec 13).
 
 ## What Volvox is
 An autonomous PAPER-trading crypto research system. Hourly GitHub Actions run (`rm/run.py`, :17 each hour, dispatched by cron-job.org),
