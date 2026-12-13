@@ -17,7 +17,7 @@ WINDOW = 7 * DAY
 def _now(): return time.time()
 
 def state(R):
-    return R.setdefault("releases", {"batches": [], "queued": {}, "lastWeek": None})
+    return R.setdefault("releases", {"batches": [], "queued": {}, "lastWeek": _week(_now())})      # audit: the first release is the NEXT Monday
 
 def _week(t): y, w, _ = dt.datetime.fromtimestamp(t, dt.timezone.utc).isocalendar(); return f"{y}-W{w:02d}"
 

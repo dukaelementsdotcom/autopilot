@@ -254,6 +254,8 @@ def step(mem, J, now_iso, log=print, problems=None):
         from . import archive, tradepatterns as TP
         R["tradePatterns"] = TP.summary(archive.read("tradefeatures"))  # every closed trade, by regime / grade / side / witnesses / exit / rule
     except Exception as e: log(f"tradePatterns: {e}")
+    try: LN.flat_restart_once(R, log)
+    except Exception as e: (problems.append(f"flat restart: {str(e)[:80]}") if problems is not None else None)
     for n, c in chal.items():
         if c["kind"] in ("policy", "record") and "acct" not in c and not c.get("parked"):
             _ar = LN.arbiter_acct(R) or {}
@@ -261,6 +263,8 @@ def step(mem, J, now_iso, log=print, problems=None):
     A = LN.arbiter_acct(R)                                              # THE Arbiter's paper record (Active Arbiter v2): kill switch, journal, post-mortems
     if A is None: A = chal.setdefault("active", {"kind": "record", "change": {"active": True}})["acct"] = new_acct(J, now_iso)
     LN.rebase_once(R, log)
+    try: LN.trim_parked(R)
+    except Exception as e: (problems.append(f"parked trim: {str(e)[:80]}") if problems is not None else None)
     for n, c in chal.items():                                          # owner, Nov 17: give back the progress wiped on Nov 16 (13:28 UTC dashboard)
         rs = _restore_of(R, n) if c.get("acct") else None
         if rs:
@@ -468,6 +472,8 @@ def layered_raw(R, B, Hd, name, J, rows, S, raw, REG=None):
     from . import challengers as CH
     st = LY.stack_of(R)
     doors = {f: odds_door(CH.cfg_of(R, f).get("odds", ""), name, J, rows, S[name]["fams"], B, raw) for f in st}
+    for f, p_ in doors.items():                                     # audit: a STACKED family whose door is shut is visible, never silent
+        if p_ is None: DOOR_ERRORS.setdefault(f, f"{time.strftime('%Y-%m-%d %H:%M', time.gmtime())}: stacked but its door is shut (no model): counted as no opinion")
     regs = [(REG or {}).get(int(t)) for t in J.t[rows]]                 # per-state weights (phase E c): each call's market state
     return LY.live_prob(R, name, raw, doors, brain={f: np.asarray(v, float) for f, v in S[name]["fams"].items()}, base=float(B["sides"][name]["base"]), regs=regs)
 
@@ -556,7 +562,7 @@ def _cands(J, B, R, Hd, cfg, rows, S, REG):
 V2_NOTE = ("Active Arbiter v2 (owner, Dec 9): (1) fresher odds: the calibration map of the last 30 days, trusted sooner; (2) side first: a side "
            "switched off by its live record or the market state gives no calls, and a side with a proven live record needs only half the "
            "safety margin; (3) two-way live adjustment fed by every familiar candidate near break-even, judged against the odds it really "
-           "trades on (bounded +/-8 points, 10 market moves); when calls hit less often than predicted the B bar (Blitz's entries) rises too; "
+           "trades on (bounded +/-8 points, 10 market moves); when calls hit less often than predicted the relaxed B bar rises too (note, Dec 13 review: a B grade can still come from the ordinary ladder at break-even + half the margin, so this rise does not always bind - an open owner decision); "
            "(4) break-even at the measured trading cost, but never below the assumed 0.25% until exit slippage and funding are measured; "
            "plus the relaxed bar (grade B at break-even) the cautious Arbiter and Blitz already use. New shorts stop during a short-squeeze wave "
            "(short liquidations 4x normal, 75%+ shorts) and in the 8 hours before a Fed decision. A warning (not a block) shows when a side's "

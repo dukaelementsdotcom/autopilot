@@ -164,7 +164,10 @@ def graduation(mem, R, log=print):
             if recent: pend.pop(k, None); continue                          # declined: not asked again for 14 days
         cl = a.get("closed") or []
         if len(cl) < GRAD_TRADES: pend.pop(k, None); continue
-        t0 = min(x["t_in"] for x in cl)
+        ctl0 = bl.get("blitz_control") or {}
+        t0 = max(min(x["t_in"] for x in cl), min([x["t_in"] for x in (ctl0.get("closed") or [])] or [0]))   # audit: the same stretch for both (each keeps 200 trades)
+        cl = [x for x in cl if x["t_in"] >= t0]
+        if not cl: pend.pop(k, None); continue
         mine = float(np.mean([x["ret_pct"] / 100 for x in cl]))                       # result on the margin, per trade
         if k == "blitz_control": continue                                    # the control arm IS Blitz's exits: it is the yardstick, never a candidate
         ctl = bl.get("blitz_control") or {}                                    # review Dec 12: judged against Blitz's own exits run the SAME simulated way
@@ -172,8 +175,10 @@ def graduation(mem, R, log=print):
         if len(theirs_c) < 5: pend.pop(k, None); continue
         theirs = theirs_c; their = float(np.mean([x["ret_pct"] / 100 for x in theirs_c]))
         dd_ok = (a.get("maxDD") or 0) <= (ctl.get("maxDD") or 0) + 10
+        days_ = max(1.0, (max(x.get("t_out") or x["t_in"] for x in cl + theirs_c) - t0) / 86400)      # audit Dec 13: trade-count rule for exits:
+        day_ok = sum(x.get("pnl") or 0 for x in cl) / days_ >= sum(x.get("pnl") or 0 for x in theirs_c) / days_   # it must also earn at least as much a DAY
         if f"lab:{k}" in yes and k in pend: pend[k]["approved"] = yes[f"lab:{k}"]; continue      # approved: waits for the reviewed switch of Blitz's settings
-        if mine > their and dd_ok:
+        if mine > their and dd_ok and day_ok:
             if k not in pend: log(f"risk lab: {k} beats Blitz per trade ({mine * 100:+.1f}% vs {their * 100:+.1f}% on the margin a trade) -> waiting for the owner's approval")
             pend[k] = {"since": pend.get(k, {}).get("since") or time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "label": a.get("label"),
                        "perTrade": round(mine * 100, 2), "blitzPerTrade": round(their * 100, 2), "trades": len(cl), "blitzTrades": len(theirs)}

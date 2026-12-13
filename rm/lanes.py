@@ -54,3 +54,24 @@ def rebase_once(R, log=print):
 def arbiter_acct(R):
     """the one Arbiter's paper record (its calls traded on paper; the Active Arbiter v2's account). None until it exists."""
     return (((R or {}).get("chal") or {}).get("active") or {}).get("acct")
+
+PARKED_KEEP = 60
+def trim_parked(R):
+    """audit Dec 13: R['parked'] grew without limit; the oldest records move to the permanent archive (state/archive/parked), never lost"""
+    P = R.get("parked") or {}
+    if len(P) <= PARKED_KEEP: return 0
+    old = sorted(P, key=lambda k: str((P[k] or {}).get("parkedAt") or ""))[:len(P) - PARKED_KEEP]
+    from . import archive; archive.keep("parked", [{"name": k, **(P[k] or {})} for k in old])
+    for k in old: P.pop(k, None)
+    return len(old)
+
+def flat_restart_once(R, log=print):
+    """audit Dec 13: Arbiter-lane accounts now trade the record's one flat size; their older, grade-sized history is parked once and they
+    start fresh, so 'since birth' compares like with like"""
+    if R.get("flatRestart"): return 0
+    n = 0; now = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
+    for k in ARBITER_POLICY:
+        c = (R.get("chal") or {}).get(k) or {}; a = c.pop("acct", None)
+        if a: R.setdefault("parked", {})[f"{k}-graded-size-Dec13"] = {"parkedAt": now, "why": "owner's rule Dec 13: no sizing in the Arbiter; restarted at the flat size", "start": a.get("start"), "equity": a.get("equity", a.get("cash")), "closed": a.get("closed", [])[-60:], "open": a.get("open", [])}; n += 1
+    R["flatRestart"] = now; log(f"lanes: {n} Arbiter-lane accounts restarted at the flat size (records parked)")
+    return n

@@ -52,3 +52,11 @@ def test_release_run_crossing_an_hour_keeps_the_window(monkeypatch):
     RL.tick(R, ts("2026-12-14 06:58")); assert RL.window_open(R, ts("2026-12-14 07:02"))       # promote() runs after the hour turned
     RL.finish(R, ts("2026-12-14 07:05")); assert not RL.window_open(R, ts("2026-12-14 07:06"))
     assert "promote x" in R["releases"]["queued"]                                             # not reached in this run: still queued (no expiry)
+
+def test_first_release_is_next_monday_and_parked_trim(tmp_path, monkeypatch):
+    R = {}; RL.state(R); assert R["releases"]["lastWeek"] == RL._week(time.time())
+    from rm import lanes as LN, config as C
+    monkeypatch.setattr(C, "STATE_DIR", str(tmp_path))
+    R = {"parked": {f"p{k}": {"parkedAt": f"2026-12-{k % 28 + 1:02d} 00:00"} for k in range(70)}}
+    assert LN.trim_parked(R) == 10 and len(R["parked"]) == 60
+    from rm import archive; assert len(archive.read("parked")) == 10

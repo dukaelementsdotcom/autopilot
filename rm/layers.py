@@ -223,7 +223,8 @@ def count_rule_ok(res):
 def verdict(res):
     if (res.get("moves") or 0) < MIN_MOVES: return "racing"
     if (res.get("t") or 0) >= T_PASS and (res.get("gain") or 0) > 0:
-        return "passed" if count_rule_ok(res) else "fails the trade-count rule"
+        if count_rule_ok(res): return "passed"
+        return "out" if res["moves"] >= MAX_DAYS_RACING else "fails the trade-count rule"
     if res["moves"] >= 2 * MIN_MOVES and (res.get("t") or 0) < T_FAIL: return "out"
     if res["moves"] >= MAX_DAYS_RACING: return "out"
     return "racing"

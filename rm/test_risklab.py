@@ -43,11 +43,13 @@ def test_noise_is_not_sold_as_a_sweet_spot():
     assert not out["beatsBlitz"] or out["pick"]["second"]["monthlyPct"] > out["blitz"]["second"]["monthlyPct"]
 
 def test_graduation_queue():
-    arm = {"label": "x", "maxDD": 10, "closed": [{"t_in": 100, "ret_pct": 20.0} for _ in range(20)]}
-    ctl = {"label": "control", "maxDD": 15, "closed": [{"t_in": 200, "ret_pct": 10.0} for _ in range(6)]}     # Dec 12 review: judged against the control arm (Blitz's exits, same simulation)
+    arm = {"label": "x", "maxDD": 10, "closed": [{"t_in": 200 + k, "ret_pct": 20.0, "pnl": 2.0} for k in range(20)]}
+    ctl = {"label": "control", "maxDD": 15, "closed": [{"t_in": 200, "ret_pct": 10.0, "pnl": 1.0} for _ in range(6)]}     # Dec 12 review: judged against the control arm (Blitz's exits, same simulation)
     mem = {"blitz": {"arms": {"a": arm, "b": {**arm, "closed": arm["closed"][:5]}, "blitz_control": ctl}}}
     R = {"chal": {"blitz": {"acct": {"maxDD": 15, "closed": []}}}}
     RL.graduation(mem, R, log=lambda *a: None)
     assert list(R["labPending"]) == ["a"] and R["labPending"]["a"]["perTrade"] == 20.0
-    ctl["closed"] = [{"t_in": 200, "ret_pct": 50.0} for _ in range(6)]
+    ctl["closed"] = [{"t_in": 200, "ret_pct": 50.0, "pnl": 5.0} for _ in range(6)]
+    RL.graduation(mem, R, log=lambda *a: None); assert R["labPending"] == {}
+    ctl["closed"] = [{"t_in": 200, "ret_pct": 10.0, "pnl": 1.0} for _ in range(60)]     # better per trade but less a DAY than control: no card
     RL.graduation(mem, R, log=lambda *a: None); assert R["labPending"] == {}

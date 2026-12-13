@@ -153,7 +153,7 @@ def test_contestant_races_only_while_its_exam_is_passed():
     R["flowlab"]["confirmAdmitted"] = "2026-12-10 15:00"; CH.sync(R, None, log=lambda *a: None)
     assert R["chal"]["flow-confirm"]["change"] == {"flowconfirm": True} and R["chal"]["flow-confirm"]["kind"] == "policy"
     cfg = CH.cfg_of(R, "flow-confirm"); champ = CH.cfg_of(R, "champion")
-    assert cfg == {**champ, "flowconfirm": True}                              # exactly the main Arbiter (upgrades included) plus the filter
+    assert cfg == {**champ, "flowconfirm": True, **CH.NO_SIZING}                              # exactly the main Arbiter (upgrades included) plus the filter
     born = R["chal"]["flow-confirm"]["born"]; CH.sync(R, None, log=lambda *a: None)
     assert R["chal"]["flow-confirm"]["born"] == born                          # once admitted it stays: the race decides, the exam does not flip it
 

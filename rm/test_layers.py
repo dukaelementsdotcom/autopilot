@@ -48,7 +48,7 @@ def test_at_most_four_race():
 def test_trade_count_rule():
     assert not LY.count_rule_ok({"callsPerDay": {"before": 5, "after": 4}, "earnPerDay": {"before": 1.0, "after": 0.9}})
     assert LY.count_rule_ok({"callsPerDay": {"before": 5, "after": 4}, "earnPerDay": {"before": 1.0, "after": 1.2}})
-    assert LY.verdict({"moves": 100, "t": 3.0, "gain": 0.01, "callsPerDay": {"before": 5, "after": 4}, "earnPerDay": {"before": 1, "after": 0}}) == "fails the trade-count rule"
+    assert LY.verdict({"moves": 50, "t": 3.0, "gain": 0.01, "callsPerDay": {"before": 5, "after": 4}, "earnPerDay": {"before": 1, "after": 0}}) == "fails the trade-count rule"
 
 def test_layer_approval_stacks_once_and_recal_fits_on_the_stack(monkeypatch):
     L = ledger(); R = R_with(L)

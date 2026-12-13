@@ -171,9 +171,11 @@ def cfg_of(R, name):
     if name == "champion": return {**base, **UPGRADES}
     if name == "previous": return {**dict((R.get("champ") or {}).get("prev") or CHAMP), **UPGRADES}      # owner, Dec 8 (review): the old Arbiter exactly
     ch = (R.get("chal") or {}).get(name, {}).get("change") or (registry().get(name, ({},))[0])
-    if name == "flow-confirm": return {**base, **UPGRADES, **ch}    # review Dec 10: exactly the main Arbiter (with its upgrades) minus the skipped calls
+    if name == "flow-confirm": return {**base, **UPGRADES, **ch, **NO_SIZING}    # review Dec 10: exactly the main Arbiter (with its upgrades) minus the skipped calls; flat size (Dec 13)
     if name == "active":                                      # owner, Dec 9: the Active Arbiter itself is changed to v2 (referee.V2_NOTE)
         from .referee import V2_CFG; return {**base, **ch, **V2_CFG, **NO_SIZING}
+    from . import lanes as LN
+    if name in LN.ARBITER_POLICY: return {**base, **ch, **NO_SIZING}  # audit Dec 13: Arbiter-lane accounts trade the same one flat size as the record they are judged against
     return {**base, **ch}
 
 def exam_gate(Hd, B):
@@ -618,6 +620,7 @@ def _apply_sticky_approvals(R, log=print):
         sc_ = (R.get("chalScores") or {}).get(n) or {}                  # review (E f): the evidence is re-checked when the change is applied
         if sc_ and not (sc_.get("ready") and sc_.get("better")): _receipt(R, n, at, "waiting: its lead is not there right now (re-checked every hour)"); continue
         if not RL.window_open(R): RL.queue(R, n, f"promote {n}"); _receipt(R, n, at, f"approved: queued for the weekly release ({RL.next_release()})"); continue
+        new = {k: v for k, v in new.items() if k != "flat"}            # audit: the record's flat size never leaks into the Arbiter's own settings
         champ.update(cfg=new, prev=prev, since=time.strftime("%Y-%m-%d %H:%M", time.gmtime())); RL.note(R, n, f"promoted {n}")
         champ.setdefault("history", []).append({"at": champ["since"], "promoted": n, "what": what, "owner": True,
                                                 "evidence": {"approvedAt": at, **((R.get("chalScores") or {}).get(n) or {})}})
@@ -674,6 +677,7 @@ def promote(R, log=print):
         if n in ok_ and n in pend and ok_[n] >= pend[n].get("since", ""):     # the owner pressed Approve: promote it (same mechanics as before)
             from . import releases as RL                              # phase E (f): only in the weekly release
             if not RL.window_open(R): RL.queue(R, n, f"promote {n}"); pend[n]["queued"] = RL.next_release(); continue
+            new = {k: v for k, v in new.items() if k != "flat"}
             champ.update(cfg=new, prev=prev, since=time.strftime("%Y-%m-%d %H:%M", time.gmtime())); RL.note(R, n, f"promoted {n}")
             champ.setdefault("history", []).append({"at": champ["since"], "promoted": n, "what": what, "owner": True, "evidence": {"approvedAt": ok_[n], **s}})
             pend.pop(n, None); log(f"challengers: PROMOTED {n} with the owner's approval ({what})")
