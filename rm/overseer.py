@@ -47,14 +47,21 @@ def _recent_cp(R, hours=8):
         if x["t"] >= newest - hours * H: seen.update((x.get("cp") or {}).keys())
     return seen
 
+def _is_family(n):
+    from . import layers as LY
+    return LY.is_family(n)
+
 def promises(mem, J):
     from .challengers import PARKED as _CHP                     # owner, Dec 8: witnesses retired from the race by the owner's review are not "broken"
     from . import witnesses as W, livew as LW
     R = mem.get("referee") or {}; st = R.get("witnesses") or {}; chal = R.get("chal") or {}; sc = R.get("chalScores") or {}
     cp = _recent_cp(R); out = []
     def racing(n):
-        k = f"witness-{n}"; s = sc.get(k) or {}
-        return k in chal and k in cp, (f"racing: {s.get('bets', 0)} separate market moves scored, lead {s.get('lead', 0):+.2f} (needs +{s.get('zNeeded', 4)})" if s else "racing: first scores in ~2 days")
+        k = f"witness-{n}"; s = sc.get(k) or {}; lt = (((R.get("layers") or {}).get("tests")) or {}).get(k) or {}
+        if lt.get("moves"):            # Dec 13: the one pass rule for a data family is the layered add-on test (day-aware bar + Holm), not the old lead-of-z line
+            from . import layers as LY
+            return k in chal and k in cp, f"racing as an add-on layer: {lt['moves']} days judged out of sample, t {lt.get('t')} against a bar of {LY.t_bar(lt['moves']):.1f} at this many days ({lt.get('verdict')})"
+        return k in chal and k in cp, (f"racing: {s.get('bets', 0)} separate market moves scored, the add-on test can pass from 10 judged days" if s else "racing: first scores in ~2 days")
     wait = mem.setdefault("overseer", {}).setdefault("waitingSince", {})
     for name, w in CLASSIC:
         if f"witness-{w}" in _CHP: out.append({"source": name, "user": "the full-data Arbiter (owner's review, Dec 8)", "status": "parked", "detail": _CHP[f"witness-{w}"]}); continue
@@ -75,7 +82,7 @@ def promises(mem, J):
         elif ok: out.append({"source": name, "user": f"witness-{w}", "status": "in use", "detail": txt})
         elif left > 0: out.append({"source": name, "user": f"witness-{w}", "status": "on track", "detail": s.get("state", f"recording; {left:.0f} days left")})
         elif "not admitted" in s.get("state", ""):
-            late = left == 0 and LW.days(w) - LW.LIVE[w]["warm"] > 14 and "not enough for an honest exam" not in s["state"] and "worse than" not in s["state"] and "(needs " not in s["state"]   # a data source that was exam-tested and lost is the system WORKING, not broken; one still short of exam samples ("needs 300") is waiting    # slow weekly tables wait for exam samples: waiting, not broken
+            late = left == 0 and LW.days(w) - LW.LIVE[w]["warm"] > 14 and "not enough for an honest exam" not in s["state"] and "worse than" not in s["state"] and "(needs " not in s["state"] and "readings so far" not in s["state"]   # a data source that was exam-tested and lost is the system WORKING, not broken; one still short of exam samples ("needs 300") is waiting    # slow weekly tables wait for exam samples: waiting, not broken
             out.append({"source": name, "user": f"witness-{w}", "status": "BROKEN" if late else "on track", "detail": s["state"] + (" (for over 2 weeks: its evidence may simply carry no edge)" if late else "")})
         else:
             late = LW.days(w) - LW.LIVE[w]["warm"] > 1.5
@@ -329,7 +336,7 @@ def compose(mem, rep, now):
     L += ["## Money (one line)", f"- Arbiter {_money(eq)} ({(eq / start - 1) * 100:+.1f}% since start, {(eq / eq24 - 1) * 100:+.1f}% in 24h); "
           f"{len(closed24)} trade(s) closed today ({_money(sum(x.get('usd', 0) for x in closed24))}), {len(A.get('open', []))} open"
           + (f"; Binance demo {_money((R.get('demo') or {}).get('acct', {}).get('equity', 0))}" if (R.get('demo') or {}).get("acct") else ""), ""]
-    near = [(n, s) for n, s in (R.get("chalScores") or {}).items() if n != "champion" and (s.get("better") or s.get("lead", 0) >= 0.6 * s.get("zNeeded", 4))]
+    near = [(n, s) for n, s in (R.get("chalScores") or {}).items() if n != "champion" and not _is_family(n) and (s.get("better") or s.get("lead", 0) >= 0.6 * s.get("zNeeded", 4))]       # Dec 13: data families pass only through layers.verdict + Holm, so no 'lead of z' line for them
     if near: L += ["## Closest to promotion", *(f"- {n}: " + (f"{s['me']['growth']:+.1f}% vs {s['champion']['growth']:+.1f}%, {s.get('bets', 0)} of 20 trades" if s.get("account") else f"lead {s.get('lead', 0):+.2f} of {s.get('zNeeded', 4)} needed, {s.get('bets', 0)} market moves") for n, s in near[:5]), ""]
     L += [f"_Health {rep.get('overall')}; {sum(p['status'] == 'in use' for p in O.get('promises') or [])} data sources in use, {sum(p['status'] == 'on track' for p in O.get('promises') or [])} on track. Written automatically by the overseer._"]
     return "\n".join(L), title

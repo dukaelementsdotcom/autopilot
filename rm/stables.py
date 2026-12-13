@@ -2,8 +2,8 @@
   stables_daily.parquet   DefiLlama (no key): daily supply of USDT and USDC, each on all chains / Ethereum / Tron / Solana, plus the total of all stablecoins
                           per chain. t = day start UTC. Full history is re-downloaded every ~2 h and merged: old rows are never removed, a new value
                           replaces an old one only if it is a finite positive number that did not jump more than 2x (a partial answer cannot damage history).
-  stables_mints.parquet   hourly treasury mints and burns: USDT/USDC on Ethereum (Etherscan, key ETHERSCAN_KEY) and USDT on Tron (TronGrid, key TRONSCAN_KEY
-                          optional, works keyless at a low rate). Columns: t (hour start), coin, chain, minted_usd, burned_usd, net_usd, n_mint, n_burn.
+  stables_mints.parquet   hourly treasury mints and burns: USDT/USDC on Ethereum (Etherscan, key ETHERSCAN_KEY) and USDT on Tron (TronGrid, free key TRONGRID_KEY
+                          optional, works keyless at a low rate; on a 429 it keeps what it has and resumes from the saved coverage next run). Columns: t (hour start), coin, chain, minted_usd, burned_usd, net_usd, n_mint, n_burn.
                           Hours with no event inside the covered range are real zeros; hours outside it are unknown (see stables_meta.json: since / covered).
 Witness columns (w_f_*, in the 'flows' group) are built by features(); every value is used only from one hour (mints) / one day (daily supply) after it was known."""
 import os, json, time
@@ -25,6 +25,11 @@ _deadline = [0.0]
 
 def _left(): return _deadline[0] - time.time()
 
+NO_RETRY_429 = ("trongrid.io",)
+
+def _is_429(e):
+    return getattr(getattr(e, "response", None), "status_code", None) == 429          # the HTTP status, not the text (a block number or amount may contain "429")
+
 def _http_json(url, params=None, headers=None, timeout=15, tries=3):
     """GET json with retries and backoff; never waits past the run's time budget"""
     err = None
@@ -33,7 +38,9 @@ def _http_json(url, params=None, headers=None, timeout=15, tries=3):
         try:
             r = S.get(url, params=params, headers=headers, timeout=min(timeout, max(2, _left()))); r.raise_for_status(); return r.json()
         except Exception as e:
-            err = e; time.sleep(min(1.5 * 2 ** i, max(0, _left() - 2)))
+            err = e
+            if _is_429(e) and any(h in url for h in NO_RETRY_429): raise            # Dec 13: retrying a rate limit at once only makes it longer; the caller backs off and resumes next run
+            time.sleep(min(1.5 * 2 ** i, max(0, _left() - 2)))
     raise err
 
 # ── meta ────────────────────────────────────────────────────────────────────
@@ -177,40 +184,57 @@ def fetch_eth(key, t_from, now, log=print):
     out["usdt_eth"] = ([e for p in parts for e in p[0]], min(p[1] for p in parts))
     return out
 
+TRON_NOTE = "Tron rate-limited, resumes next run; a free TronGrid key (TRONGRID_KEY secret) removes the limit"
+TRON_NOTE_KEYED = "Tron rate-limited even with the TronGrid key, resumes next run"
+TRON_PAUSE_KEYLESS, TRON_PAUSE_KEYED = 1.5, 0.3       # polite pacing between pages (free TronGrid: about 1 request a second without a key)
+LIMITED = {}                                          # set by fetch_tron when it stopped early: {"why": "429" | "time", "keyed": bool}
+
 def fetch_tron(key, t_from, now, log=print):
-    """USDT on Tron: the contract's Issue / Redeem events (TronGrid)"""
-    hd = {"TRON-PRO-API-KEY": key} if key else None; ev = []; covs = []
+    """USDT on Tron: the contract's Issue / Redeem events (TronGrid). Dec 13: paced politely; if TronGrid says 429 (rate limit) or the run's
+    time is up, what was fetched is KEPT and the coverage stops at the last complete hour, so the next run resumes from there (coverage is never
+    lost and the run never fails). The key (env TRONGRID_KEY, sent as header TRON-PRO-API-KEY) is never logged."""
+    hd = {"TRON-PRO-API-KEY": key} if key else None; ev = []; covs = []; LIMITED.pop("tron", None)
     for name, kind in (("Issue", "mint"), ("Redeem", "burn")):
-        fp = None; cov = now // H * H; got = []
+        fp = None; cov = now // H * H; got = []; stop = None
         for page in range(MAX_PAGES if key else 2):
             p = {"event_name": name, "min_block_timestamp": int(t_from * 1000), "order_by": "block_timestamp,asc", "limit": 200, "only_confirmed": "true"}
             if fp: p["fingerprint"] = fp
-            try: j = _http_json(f"https://api.trongrid.io/v1/contracts/{USDT_TRON}/events", p, hd)
-            except Exception as e:                               # Dec 9: a key TronGrid does not accept (e.g. a TronScan key) -> keyless, not a failure
-                if not hd or "401" not in str(e): raise
-                log("   stables mints: the Tron key is not a TronGrid key (401); continuing keyless"); hd = None; key = None
-                j = _http_json(f"https://api.trongrid.io/v1/contracts/{USDT_TRON}/events", p, hd)
-            if not j.get("success", True) and "data" not in j: raise RuntimeError("trongrid: " + str(j)[:60])
+            try:
+                try: j = _http_json(f"https://api.trongrid.io/v1/contracts/{USDT_TRON}/events", p, hd)
+                except Exception as e:                           # Dec 9: a key TronGrid does not accept (e.g. a TronScan key) -> keyless, not a failure
+                    if not hd or "401" not in str(e): raise
+                    log("   stables mints: the Tron key is not a TronGrid key (401); continuing keyless"); hd = None; key = None
+                    j = _http_json(f"https://api.trongrid.io/v1/contracts/{USDT_TRON}/events", p, hd)
+                if not j.get("success", True) and "data" not in j: raise RuntimeError("trongrid: " + str(j)[:60])
+            except (TimeoutError, requests.exceptions.Timeout): stop = "time"; break
+            except Exception as e:
+                if _is_429(e): stop = "429"; break
+                if got or ev: stop = "error"; break              # something was fetched: keep it, resume next run (never lose coverage)
+                raise
             got += j.get("data", []); fp = (j.get("meta") or {}).get("fingerprint")
             if not fp: break
-            time.sleep(0.3 if key else 1.0)
+            time.sleep(TRON_PAUSE_KEYED if key else TRON_PAUSE_KEYLESS)
         else: cov = max((int(x["block_timestamp"]) // 1000 for x in got), default=t_from) // H * H      # pages ran out before the events did
+        if stop:                                                  # stopped early: complete only up to the hour before the last event we hold
+            cov = max((int(x["block_timestamp"]) // 1000 for x in got), default=t_from) // H * H; LIMITED["tron"] = {"why": stop, "keyed": bool(key)}
+            log(f"   stables mints: Tron {name} stopped early ({stop}); kept {len(got)} events, resumes next run")
         covs.append(cov)
         for x in got:
             try: ev.append((int(x["block_timestamp"]) // 1000, "usdt", "tron", kind, int((x.get("result") or {}).get("amount", x.get("result", {}).get("_amount"))) / 1e6))
             except Exception: continue
+        if stop: time.sleep(min(TRON_PAUSE_KEYLESS * 2, max(0, _left() - 3)))    # a pause, then the other event type still gets its turn
     return {"usdt_tron": (ev, min(covs))}
 
 def update_mints(log=print, now=None):
     now = int(now or time.time()); m = _meta(); st = m.setdefault("streams", {}); info = {}; path = KEEP("stables_mints.parquet")
     try: tbl = pd.read_parquet(path)
     except Exception: tbl = None
-    ekey = os.environ.get("ETHERSCAN_KEY", "").strip(); tkey = os.environ.get("TRONSCAN_KEY", "").strip()
+    ekey = os.environ.get("ETHERSCAN_KEY", "").strip(); tkey = (os.environ.get("TRONGRID_KEY") or os.environ.get("TRONSCAN_KEY") or "").strip()      # TRONGRID_KEY (free key from trongrid.io) first; TRONSCAN_KEY is the older name
     jobs = []
     if ekey: jobs.append(("eth", lambda t0: fetch_eth(ekey, t0, now, log), ["usdt_eth", "usdc_eth"]))
     else: log("   stables mints: ETHERSCAN_KEY not set, Ethereum mints/burns skipped"); info["eth"] = {"skipped": "no ETHERSCAN_KEY"}
     jobs.append(("tron", lambda t0: fetch_tron(tkey, t0, now, log), ["usdt_tron"]))
-    if not tkey: log("   stables mints: TRONSCAN_KEY not set, trying TronGrid keyless (low limits)")
+    if not tkey: log("   stables mints: TRONGRID_KEY not set, trying TronGrid keyless (low limits; a free key removes them)")
     for nm, fn, streams in jobs:
         t0 = min([st[s]["covered"] for s in streams if s in st] or [now - BACKFILL]); t0 = max(t0, now - 30 * DAY)
         try: res = fn(t0)
@@ -223,6 +247,9 @@ def update_mints(log=print, now=None):
             old = st.get(s, {"since": h0, "covered": h0})
             st[s] = {"since": old["since"], "covered": int(cov) if cov >= h0 else old["covered"]}
             info[nm] = {**info.get(nm, {}), s: {"events": len(ev), "covered": int(cov)}}
+        if nm == "tron" and LIMITED.get("tron"):                         # Dec 13: say it plainly (health and dashboard show this text)
+            lim = LIMITED["tron"]; info[nm]["rateLimited"] = True
+            info[nm]["note"] = (TRON_NOTE_KEYED if lim["keyed"] else TRON_NOTE) if lim["why"] == "429" else "Tron stopped on an error, resumes next run" if lim["why"] == "error" else "Tron paused (the run's time was used up), resumes next run"
     if tbl is not None and len(tbl):
         tbl = tbl.sort_values(["t", "coin", "chain"]).drop_duplicates(["t", "coin", "chain"], keep="last").reset_index(drop=True)
         _save(tbl, path); info["rows"] = int(len(tbl))

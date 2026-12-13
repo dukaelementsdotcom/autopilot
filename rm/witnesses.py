@@ -277,4 +277,5 @@ def prob_rows(name, side, J, rows, fams, B, base=None):
     s = m["sides"][side]; from . import referee as RF
     wv = s["model"].predict_proba(RF._X(J.P, rows, m["cols"]))[:, 1]
     Xc = np.column_stack([CH._lg(np.asarray(fams[f])) for f in s["order"][:-1]] + [CH._lg(wv)])
-    return s["comb"].predict_proba(Xc)[:, 1]
+    p = s["comb"].predict_proba(Xc)[:, 1]
+    return p if base is None else LW.cap_odds(p, base)          # Dec 13: the same MAX_SHIFT cap as the live witnesses, so no witness's odds can move the Arbiter's by more than it

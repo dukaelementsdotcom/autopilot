@@ -12,8 +12,13 @@ STACK's output (integrity.fit_recal reads ledger_prob), so recal is always the A
 
 ADD-ON TEST (the only way in). A family races against the CURRENT whole: walk-forward on the ledger (5 time folds; fit on the past folds
 with a 48 h embargo, each arm calibrated in-fold like recal, judged on the next fold), current stack vs current stack + the family, log loss
-averaged per DAY (both sides together; t over days). It passes with
-  - at least MIN_MOVES judged days, a t of at least T_PASS, and
+averaged per DAY (both sides together; t over days). THE DAY-AWARE BAR (Dec 13) is the only pass rule for a data family (verdict + the Holm
+step in update; nothing else may decide a pass). It passes with
+  - at least EARLY_DAYS judged days, and a t at or above t_bar(days): strict while days are few (3.46 at 10 days, 2.83 at 15, 2.45 at 20),
+    T_PASS = 2.0 from MIN_MOVES days on, and a positive average gain,
+  - a gain above zero in at least FOLDS_POS of the 4 judged time folds, and a block-bootstrap p (blocks of BOOT_BLOCK neighbouring days
+    keep their similarity) of at most ALPHA,
+  - the Holm step-down over every family racing at once (many families racing means some would pass by luck), and
   - the TRADE-COUNT RULE (owner, Dec 13): it may not lower the calls the Arbiter would TAKE per day (one per side and 6 hours, over
     break-even + 2 points, agreement rule) unless those calls earn more per day.
 A pass goes to "Needs you" (layer:<name>); only the owner's Approve stacks it (that changes the live odds Blitz and the real account follow).
@@ -31,7 +36,7 @@ MAX_RACING = 24                # owner, Dec 13: no logic in racing only 4 - ever
 MIN_MOVES = 30                  # independent DAYS judged out of sample (review Dec 13: days, both sides merged, not 6-hour buckets)
 MAX_DAYS_RACING = 90            # a family that has not passed after this many judged days leaves the race (frees its slot)
 EMBARGO = 48 * H                # training rows whose 48 h outcome reaches into the judged fold are left out
-T_PASS, T_FAIL, T_DECAY = 2.0, 0.5, 0.5
+T_PASS, T_FAIL, T_DECAY = 2.0, 0.5, 0.5     # T_PASS is the bar from MIN_MOVES days on (t_bar); it is read ONLY by t_bar and by the report-only 'still helps' labels
 EARLY_DAYS = 10                 # owner, Dec 13 (smarter strictness): a family may pass from 10 judged days if its t clears a boundary that is strict when days are few ...
 ALPHA = 0.025                   # ... one-sided error budget for the whole race (Holm step-down over every family racing) ...
 BOOT_BLOCK, BOOT_DRAWS = 3, 2000    # ... and a block bootstrap of the daily gains (days next to each other are alike) replaces the plain t
@@ -40,7 +45,8 @@ C_REG = 0.5                     # L2 strength on the families' deltas (smaller =
 RAW_SCALE = 50.0                # the raw-odds column is scaled up before the fit, so its coefficient is effectively not shrunk
 FOLDS = 5
 MARGIN = 0.02                   # the live bar's minimum above break-even (referee.V2_MIN_MARGIN)
-RECENT_DAYS = 60                # decay checks look at the recent ledger only
+LAYER_RESET = {"witness-whales": 1797163200, "witness-auto-cftc": 1797163200}   # 2026-12-13 12:00 UTC: fixed and un-parked, so their old recorded odds do not count
+RECENT_DAYS = 60               # decay checks look at the recent ledger only
 FAMILY_PREFIX = ("witness-", "sig-")
 FAMILY_NAMES = ()                # owner, Dec 13: the full-data Arbiter no longer races (a lump that cannot say which source helps); it stays a plain shadow reference
 SIG_CACHE = {}                  # back-filled signal-family odds (integrity._sig_back)
@@ -234,6 +240,11 @@ def boot_p(g, block=BOOT_BLOCK, draws=BOOT_DRAWS, seed=7):
     tb = xs.mean(axis=1) / (sds / math.sqrt(n))
     return float((np.sum(tb >= t0) + 1) / (draws + 1))
 
+BAR_TEXT = ("A family can pass from 10 judged days, but only if its gain is clearly more than luck: the bar is strict while days are few "
+            "(about 3.5 standard errors at 10 days, 2.8 at 15, 2.0 from 30 days on), the gain must be positive in at least 3 of 4 time folds, "
+            "a check that treats neighbouring days as alike (block bootstrap) must give p of 0.025 or less, and it must still clear the "
+            "correction for how many families race at once (Holm). It also may not cut the calls the Arbiter would take unless they earn more a day.")
+
 def t_bar(n):
     """the sequential boundary (O'Brien-Fleming style): strict when few days have been judged, T_PASS from MIN_MOVES days on"""
     return T_PASS if n >= MIN_MOVES else T_PASS * math.sqrt(MIN_MOVES / max(n, 1))
@@ -286,6 +297,11 @@ def members(R):
     """what is layered now: the stacked families, plus the per-state weights when approved"""
     S = state(R); return list(S["stack"]) + ([STATE_OPT] if S.get("perState") else [])
 
+def _fam_rows(rows, n):
+    """the rows a family is judged on: those where its door was open, and (if the family was reset) recorded after the reset"""
+    r = LAYER_RESET.get(n, 0)
+    return [x for x in rows if n in (x.get("cp") or {}) and x["t"] >= r]
+
 def update(R, log=print, rows=None):
     """one hourly pass: owner approvals first, refit the stack, keep 3-4 families racing (their add-on tests), then the decay checks"""
     S = state(R); rows = _scored(R) if rows is None else rows
@@ -306,7 +322,7 @@ def update(R, log=print, rows=None):
                 res = {**res, "control": "same families re-weighted without states", "vsWhole": {k: whole.get(k) for k in ("moves", "gain", "t", "callsPerDay", "earnPerDay")}}
                 if verdict(res) == "passed" and verdict(whole) != "passed": res["blocked"] = "the per-state part helps, but the option does not beat the current Arbiter as a whole"
             else:
-                mine = [x for x in rows if n in (x.get("cp") or {})]   # judged only on calls where the family's door was open
+                mine = _fam_rows(rows, n)   # judged only on calls where the family's door was open
                 res = walk_forward(mine, st, st + [n], states_a=ps, states_b=ps)
             v = verdict(res) if not res.get("blocked") else ("out" if res["moves"] >= MAX_DAYS_RACING else "racing")
             S["tests"][n] = {**res, "verdict": v, "at": now, "against": list(st)}
@@ -325,7 +341,7 @@ def update(R, log=print, rows=None):
         S["decayed"] = {k: v for k, v in S["decayed"].items() if k in mem_}
         for n in mem_:                                                 # "without family X": is the stack better without it lately?
             if n == STATE_OPT: res = walk_forward(recent, st, st, states_a=False, states_b=True)
-            else: res = walk_forward([x for x in recent if n in (x.get("cp") or {})], [g for g in st if g != n], st, states_a=ps, states_b=ps)
+            else: res = walk_forward(_fam_rows(recent, n), [g for g in st if g != n], st, states_a=ps, states_b=ps)
             dec = (res.get("moves") or 0) >= MIN_MOVES and (res.get("t") or 0) <= T_DECAY
             S.setdefault("without", {})[n] = {**res, "at": now, "verdict": "adds nothing lately" if dec else "still helps" if (res.get("t") or 0) >= T_PASS else "unclear"}
             if dec: S["decayed"][n] = S["decayed"].get(n) or {"since": now, "evidence": res}

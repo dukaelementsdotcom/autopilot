@@ -71,10 +71,37 @@ def _X(P, rows, cols):
 
 REGIME_OF = {}      # study hook: hour -> regime label, filled by the study before diag training (empty = all "?")
 
-def train(J, log=print, drop=None, only=None, diag=False):
+def _sub_importance(P, models, fams, kcols, nn, Dy, Vr, Vy, n=1000, ref_max=50000, deadline=None):
+    """HOW MUCH EACH MEASUREMENT MATTERS inside its group (owner, Dec 13: voters board). Diagnostic only, saved next to the weights: it never
+    touches a fitted model. On a fixed sample of the VALIDATION rows, shuffle one measurement at a time and see how much the group's log-loss
+    gets worse (permutation importance, never below 0). The 'similar moments' group does the same on its nearest-neighbour inputs.
+    Bounded: at most n validation rows, at most ref_max reference rows for the neighbour part, and after `deadline` (a time.time() value) it stops and keeps what it has."""
+    late = lambda: deadline is not None and time.time() > deadline
+    rng = np.random.default_rng(1); sel = rng.choice(len(Vr), min(n, len(Vr)), replace=False); rows = np.asarray(Vr)[sel]; y = np.asarray(Vy)[sel].astype(float)
+    ll = lambda p: float(-np.mean(y * np.log(np.clip(p, 1e-3, 1)) + (1 - y) * np.log(np.clip(1 - p, 1e-3, 1))))
+    out = {}
+    for f, cols in fams.items():
+        X0 = _X(P, rows, cols); b0 = ll(models[f].predict_proba(X0)[:, 1]); imp = {}
+        for k, c in enumerate(cols):
+            if late(): break
+            Xs = X0.copy(); Xs[:, k] = rng.permutation(Xs[:, k]); imp[c] = round(max(0.0, ll(models[f].predict_proba(Xs)[:, 1]) - b0), 6)
+        out[f] = imp
+    if len(kcols) and not late():
+        if getattr(nn, "n_samples_fit_", 0) > ref_max:                 # a smaller, throw-away neighbour index: the fitted one is never touched
+            from sklearn.neighbors import NearestNeighbors
+            ix = np.sort(rng.choice(nn.n_samples_fit_, ref_max, replace=False)); nn = NearestNeighbors(n_neighbors=nn.n_neighbors).fit(nn._fit_X[ix]); Dy = np.asarray(Dy)[ix]
+        Q0 = np.nan_to_num(_X(P, rows, kcols), nan=0.5); b0 = ll(Dy[nn.kneighbors(Q0)[1]].mean(1)); imp = {}
+        for k, c in enumerate(kcols):
+            if late(): break
+            Qs = Q0.copy(); Qs[:, k] = rng.permutation(Qs[:, k]); imp[c] = round(max(0.0, ll(Dy[nn.kneighbors(Qs)[1]].mean(1)) - b0), 6)
+        out["similar"] = imp
+    return out
+
+def train(J, log=print, drop=None, only=None, diag=False, importance=False):
     """fit families (discovery) -> combiner (validation) -> final exam (newest months). Returns a model bundle.
     Study options (defaults change nothing live): drop = one family or "similar" left out; only = a function(J, rows) -> mask
-    that keeps only some rows (e.g. one regime); diag = add the final exam split by regime."""
+    that keeps only some rows (e.g. one regime); diag = add the final exam split by regime. importance = also compute the voters-board
+    permutation importance (opt-in: only the weekly live retrain asks; capped at 90 s in all; never changes a fitted model)."""
     from sklearn.ensemble import HistGradientBoostingClassifier as HGB
     from sklearn.linear_model import LogisticRegression
     from sklearn.neighbors import NearestNeighbors
@@ -83,7 +110,7 @@ def train(J, log=print, drop=None, only=None, diag=False):
     D, V, X_ = _rows(J, tmin, J.val0), _rows(J, J.val0, J.hold0), _rows(J, J.hold0, J.t_end - HORIZON * H)
     if only is not None: D, V, X_ = (r[only(J, r)] for r in (D, V, X_))
     bundle = {"fams": fams, "sides": {}, "trainedAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "split": [int(J.val0), int(J.hold0), int(J.t_end)]}
-    kcols = [c for c in KNN_FEATS if c in P.columns]
+    kcols = [c for c in KNN_FEATS if c in P.columns]; imp_stop = time.time() + 90
     for side, name in ((1, "long"), (-1, "short")):
         sd = {}
         lab = {}
@@ -107,6 +134,9 @@ def train(J, log=print, drop=None, only=None, diag=False):
         Vr, Vy = lab["V"][0], lab["V"][1]; Vp, _ = fam_probs(Vr); order = list(Vp)
         comb = LogisticRegression(C=0.5, max_iter=500).fit(np.column_stack([lg(Vp[f]) for f in order]), Vy)
         sd.update({"comb": comb, "order": order, "weights": {f: round(float(w), 3) for f, w in zip(order, comb.coef_[0])}})
+        try:
+            if importance: sd["importance"] = _sub_importance(P, models, fams, kcols, nn, Dy, Vr, Vy, deadline=imp_stop)         # diagnostic, saved with the weights (shown on the voters board)
+        except Exception as e: log(f"   sub-voter importance skipped: {e}")
         # choose the safety margin above break-even on the VALIDATION year (learned, not hand-set)
         Vprob = comb.predict_proba(np.column_stack([lg(Vp[f]) for f in order]))[:, 1]; Vbe = breakeven(lab["V"][3])
         best_m, best_g = 0.1, -1e9
@@ -364,7 +394,7 @@ def step(mem, J, now_iso, log=print, problems=None):
         except Exception as e: (problems.append(f"layers: {str(e)[:100]}") if problems is not None else None)
         if newly or "recal" not in R or st0 != (LY.members(R), (R.get("layers") or {}).get("fit")): IG.fit_recal(R, log)   # recal = the top layer, refit on the stack's output
         try:
-            from . import voters as VT; VT.build(R, mem)                 # owner, Dec 13: the voters, their weights, history and influence (dashboard)
+            from . import voters as VT; VT.build(R, mem, J=J)                 # owner, Dec 13: the voters, their weights, history and influence (dashboard)
         except Exception as e: (problems.append(f"voters board: {str(e)[:100]}") if problems is not None else None)
         try:
             from . import gatekeeper as GK; GK.conflict_check(R)        # phase E (e): weekly harmony check (once every 7 days)
@@ -408,7 +438,7 @@ def step(mem, J, now_iso, log=print, problems=None):
         if AA is A or AA is D1: continue
         AA["closed"] = AA["closed"][-200:]; AA["curve"] = AA["curve"][-500:]; AA["decisions"] = AA["decisions"][-30:]
     R["model"] = None if B is None else {"trainedAt": B["trainedAt"], "secs": B.get("secs"), "coins": B.get("coins"),
-                                          **{n: {k: sd.get(k) for k in ("base", "margin", "weights", "exam", "calibration", "valMonthly", "off", "live", "why")} for n, sd in B["sides"].items()}}
+                                          **{n: {k: sd.get(k) for k in ("base", "margin", "weights", "exam", "calibration", "valMonthly", "off", "live", "why", "importance")} for n, sd in B["sides"].items()}}
     if Hd: R["shapeExam"] = {n: {"exam": v["exam"], "k": v.get("k"), "margin": v.get("margin"), "fixedExam": v.get("champExam")} for n, v in Hd["sides"].items()}
     R["champCfg"] = champ_cfg; R.pop("_votes", None)
     try:
@@ -1089,7 +1119,7 @@ def maybe_train(J, mem, log=print, time_left=1e9):
     fresh_fams = set(fam_cols(J.P)) - {"invented"}
     if B is not None and age < 7 and fresh_fams <= set(B["fams"]): return False      # also retrain when new kinds of evidence appear
     if time_left < 20 * 60: log(f"referee: training postponed ({time_left/60:.0f} min left in this run)"); R["trainNote"] = "postponed: not enough time this run"; return False
-    t0 = time.time(); B = train(J, log); save(B)
+    t0 = time.time(); B = train(J, log, importance=True); save(B)
     R["trainNote"] = f"trained {B['trainedAt']} UTC in {time.time()-t0:.0f}s on {B['coins']} coins"
     R["trainings"] = (R.get("trainings") or [])[-20:] + [{"at": B["trainedAt"], **{n: {"exam": sd["exam"], "margin": sd["margin"], "off": sd["off"], "live": sd["live"]} for n, sd in B["sides"].items()}}]
     from . import lanes as _LN; _A = _LN.arbiter_acct(R) or {}

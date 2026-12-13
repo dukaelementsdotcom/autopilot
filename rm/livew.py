@@ -27,9 +27,9 @@ LIVE = {
     "bookfresh": {"cols": ["w_b_h_imb02", "w_b_h_imb05", "w_b_h_imb1", "w_b_h_imb2", "w_b_h_imb6", "w_b_h_dep", "w_b_h_dep24", "w_b_h_front", "w_b_h_rel", "w_b_h_mkt"],
                   "what": "Fresh order-book witness (own server): the same question as the order-book witness (money waiting to buy vs sell near the price, thickness) but measured hourly from our own minute recordings, so it is known the same day, not a day later",
                   "warm": 21},
-    "whales":   {"cols": ["w_h_net", "w_h_net24", "w_h_cnt", "w_h_mkt", "w_h_mkt24"],
-                 "what": "Whale witness: how the 50 largest Hyperliquid accounts are positioned per coin (net long/short), how fast it is changing, and their market-wide lean",
-                 "warm": 21},
+    "whales":   {"cols": ["w_h_net", "w_h_net24", "w_h_mkt", "w_h_mkt24"],
+                 "what": "Whale witness: how the 50 largest Hyperliquid accounts are positioned per coin (net long/short), how fast it is changing, and their market-wide lean against its own last week",
+                 "warm": 21, "strict": True},
     "poly":     {"cols": ["w_p_fedcut", "w_p_fedcut24", "w_p_fedhike", "w_p_recess", "w_p_infl", "w_p_btcup24", "w_p_btcdn24"],
                  "what": "Prediction-market witness (Polymarket): the crowd's odds of a Fed cut, a Fed hike, a recession and higher inflation (volume-weighted over the markets of each kind), and how fast the odds on Bitcoin reaching or dipping to a price level are moving over 24h",
                  "warm": 21},
@@ -205,13 +205,18 @@ def poly_features(P):
     return out
 
 def whale_features(P):
-    w = pd.read_parquet(KEEP("hl_whales.parquet")).sort_values(["coin", "t"])
+    """Hyperliquid whale positioning. Dec 13 (witness strictness A): the raw head-count column (w_h_cnt: an integer in -9..6, 16 different values
+    over a month) is gone, and the market-wide lean is read against its OWN last week (it sat between -0.96 and -0.72 all month: a level, not news).
+    Changes are taken on a full hourly grid (a missing hour stays missing; the old row-shift was wrong where the recorder had gaps)."""
+    w = pd.read_parquet(KEEP("hl_whales.parquet")).sort_values(["coin", "t"]).drop_duplicates(["coin", "t"])
     w["w_h_net"] = (w.wLong - w.wShort) / (w.wLong + w.wShort).replace(0, np.nan)
-    w["w_h_cnt"] = (w.wNl - w.wNs).astype(float)
-    w["w_h_net24"] = w.w_h_net - w.groupby("coin").w_h_net.shift(24)
-    out = _per_coin(P, w, ["w_h_net", "w_h_net24", "w_h_cnt"])
-    m = w.groupby("t")[["wLong", "wShort"]].sum(); mn = (m.wLong - m.wShort) / (m.wLong + m.wShort)
-    out.update(_market(P, mn, "w_h_mkt")); out.update(_market(P, mn - mn.shift(24), "w_h_mkt24"))
+    grid = np.arange(int(w.t.min()), int(w.t.max()) + H, H)
+    net = w.pivot(index="t", columns="coin", values="w_h_net").reindex(grid)
+    d24 = (net - net.shift(24)).stack().rename("w_h_net24").reset_index(); d24.columns = ["t", "coin", "w_h_net24"]
+    w = w.merge(d24, on=["t", "coin"], how="left")
+    out = _per_coin(P, w, ["w_h_net", "w_h_net24"])
+    m = w.groupby("t")[["wLong", "wShort"]].sum(); mn = ((m.wLong - m.wShort) / (m.wLong + m.wShort).replace(0, np.nan)).reindex(grid)
+    out.update(_market(P, mn - mn.rolling(168, min_periods=48).mean(), "w_h_mkt")); out.update(_market(P, mn - mn.shift(24), "w_h_mkt24"))
     return out
 
 _NC = {}
@@ -259,17 +264,59 @@ def _lg(p): p = np.clip(np.asarray(p, float), 1e-3, 1 - 1e-3); return np.log(p /
 def _ll(y, p): p = np.clip(p, 1e-4, 1 - 1e-4); return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
 MAX_SHIFT = 1.0      # Dec 9: a witness may move the Arbiter's odds by at most this much in log-odds (e.g. 50% -> 27%..73%). The whales and
                      # CFTC witnesses gave near-0%/100% odds: sparse, almost-constant columns made huge z-scores. One data family cannot know that much.
-def _capped(m, base, Xc):
-    lb = _lg(base); lm = _lg(m.predict_proba(Xc)[:, 1])
+def cap_odds(p, base):
+    """THE cap, used by every path a witness's odds can take (live witnesses here, historical witnesses in witnesses.prob_rows): whatever the
+    model said, the result is within MAX_SHIFT log-odds of the Arbiter's own odds `base`"""
+    lb = _lg(base); lm = _lg(p)
     return 1 / (1 + np.exp(-(lb + np.clip(lm - lb, -MAX_SHIFT, MAX_SHIFT))))
+def _capped(m, base, Xc):
+    return cap_odds(m.predict_proba(Xc)[:, 1], base)
+
+STRICT_C, BASE_SCALE = 0.02, 50.0
+class _DeltaLR:
+    """logistic correction of the Arbiter's odds with a STRONG pull toward 'adds nothing': the Arbiter's own log-odds (first column) is scaled up
+    so it is practically unpenalised, and only the witness's measurements are shrunk (L2, C = STRICT_C). Used for thin, sparse or weekly families,
+    where the usual C = 0.3 let a handful of weeks / a few whales move the odds by 1-2 log-odds on no real skill."""
+    def __init__(self, C=STRICT_C): self.C = C
+    def fit(self, X, y):
+        from sklearn.linear_model import LogisticRegression
+        self.m = LogisticRegression(C=self.C, max_iter=1000).fit(self._s(X), y); return self
+    def _s(self, X): X = np.array(X, float); X[:, 0] *= BASE_SCALE; return X
+    def predict_proba(self, X): return self.m.predict_proba(self._s(X))
 def _sd(X):
     sd = np.nanstd(X, 0); sd = np.where(~np.isfinite(sd) | (sd < 1e-6), np.inf, sd)     # an (almost) constant column says nothing: z = 0
     return sd
+
+MIN_VALUES = 8          # a column with fewer different values over the scored history is a count or a constant: it can only learn "which days did I see"
+MIN_READINGS = 26       # a column that changes only about weekly needs this many separate readings (weeks) before a model may learn from it
+SLOW_PER_DAY = 0.25     # "changes about weekly": the value changes at most once per 4 days
+
+def audit_cols(X, t, coin, cols):
+    """Dec 13 (witness strictness A). Which measurements may a witness learn from? -> (kept columns, {dropped column: plain-English reason}).
+    A column is dropped when it has (1) fewer than MIN_VALUES different values (a head-count or a constant), or (2) it changes only about once
+    a week (the same number for every candidate for days) and the scored history holds fewer than MIN_READINGS separate readings: with 5 weekly
+    numbers a model does not learn the market, it learns WHICH WEEK it is (this is what made the CFTC witness absurdly confident)."""
+    X = np.asarray(X, float); t = np.asarray(t, "int64"); coin = np.asarray(coin).astype(str)
+    o = np.lexsort((t, coin)); X, t, coin = X[o], t[o], coin[o]
+    near = (coin[1:] == coin[:-1]) & ((t[1:] - t[:-1]) <= 2 * DAY) & (t[1:] > t[:-1]); span = float(((t[1:] - t[:-1])[near]).sum()) / DAY
+    keep, dropped = [], {}
+    for j, c in enumerate(cols):
+        x = X[:, j]; ok = np.isfinite(x); nv = len(np.unique(x[ok])) if ok.any() else 0
+        both = near & ok[1:] & ok[:-1]
+        if both.sum() >= 50 and span > 0:
+            rate = float((x[1:][both] != x[:-1][both]).sum()) / max(float(((t[1:] - t[:-1])[both]).sum()) / DAY, 1e-9)
+            if rate <= SLOW_PER_DAY and nv < MIN_READINGS:
+                dropped[c] = f"changes only about weekly ({nv} separate readings so far, {MIN_READINGS} needed): a model would learn which week it is, not the market"; continue
+        if nv < MIN_VALUES:
+            dropped[c] = f"only {nv} different value(s) in the scored history (a count or a constant): it can only learn which days it saw"; continue
+        keep.append(c)
+    return keep, dropped
 
 def fit(name, J, B, R, log=print):
     from sklearn.linear_model import LogisticRegression
     from . import archive
     cols = [c for c in LIVE[name]["cols"] if c in J.P.columns]
+    mk = (lambda: _DeltaLR()) if LIVE[name].get("strict") else (lambda: LogisticRegression(C=0.3, max_iter=500))     # Dec 13: whales and weekly tables are fitted strictly
     out = {"bundle": B["trainedAt"], "cols": cols, "sides": {}, "fitAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "live": True}
     if len(cols) < 2: out.update(failed=True, why="its measurements are not in the panel"); return out
     L = [x for x in archive.read("ledger") + (R.get("ledger") or []) if x.get("y") is not None]
@@ -277,6 +324,15 @@ def fit(name, J, B, R, log=print):
     L = [x for x in L if x["t"] >= t0]
     idx = pd.MultiIndex.from_arrays([J.coin, J.t])
     why = []
+    cols = list(dict.fromkeys(cols))                        # (a name used twice would feed the model the same column twice)
+    r0 = idx.get_indexer(pd.MultiIndex.from_arrays([[x["coin"] for x in L], [x["t"] for x in L]])); k0 = r0 >= 0
+    if k0.any():
+        Xa = np.column_stack([J.P[c].values[r0[k0]] for c in cols]).astype(float)
+        cols, dropped = audit_cols(Xa, np.array([x["t"] for x, k in zip(L, k0) if k]), [x["coin"] for x, k in zip(L, k0) if k], cols)
+        out["cols"] = cols; out["dropped"] = dropped
+        if dropped: log(f"   live witness {name}: measurements left out: " + "; ".join(f"{c}: {w}" for c, w in dropped.items()))
+        if len(cols) < 2:
+            out.update(failed=True, why="no usable measurements left: " + "; ".join(sorted(set(dropped.values()))[:2])); log(f"   live witness {name}: not admitted: {out['why']}"); return out
     for side in B["sides"]:
         d = sorted([x for x in L if x["side"] == side], key=lambda x: x["t"])
         if not d: why.append(f"{side}: no scored candidates"); continue
@@ -291,10 +347,10 @@ def fit(name, J, B, R, log=print):
         Xc = np.column_stack([_lg(base), Z])
         cut = t[int(len(t) * 0.7)]; tr = t < cut - 2 * DAY; te = t >= cut                 # 2-day gap: no outcome overlaps the exam
         if tr.sum() < 200 or te.sum() < 80: why.append(f"{side}: not enough for an honest exam ({int(tr.sum())}/{int(te.sum())})"); continue
-        m = LogisticRegression(C=0.3, max_iter=500).fit(Xc[tr], y[tr])
+        m = mk().fit(Xc[tr], y[tr])
         new, old = _ll(y[te], _capped(m, base[te], Xc[te])), _ll(y[te], base[te])
         if new > old: why.append(f"{side}: worse than the Arbiter on the later 30% ({new:.4f} vs {old:.4f})"); continue
-        m = LogisticRegression(C=0.3, max_iter=500).fit(Xc, y)
+        m = mk().fit(Xc, y)
         out["sides"][side] = {"comb": m, "mu": mu.tolist(), "sd": sdv.tolist(), "valLL": round(new, 4), "champValLL": round(old, 4), "n": len(d)}
     out["exam"] = {s: {"valLL": v["valLL"], "champValLL": v["champValLL"], "n": v["n"]} for s, v in out["sides"].items()}
     if not out["sides"]: out.update(failed=True, why="; ".join(why) or "nothing to learn from")
@@ -338,6 +394,24 @@ def _ext_files():
 
 def _slug(path): return re.sub(r"[^a-z0-9]+", "", os.path.basename(path)[:-8].lower())[:12]
 
+def _step_of(t):
+    """typical gap (seconds) between releases of a table (t: unix seconds or milliseconds)"""
+    t = np.sort(pd.unique(np.asarray(t, "int64"))); t = t // 1000 if len(t) and t.max() > 1e11 else t
+    return float(np.median(np.diff(t))) if len(t) > 3 else float(H)
+
+def _weekly(step): return step >= 5 * DAY       # CFTC-style weekly releases: one value per week, the same for every candidate in it
+
+def _colnames(num, slug, weekly):
+    """w_a_<table>_<column>[_chg|_z]. Dec 13: the 10-letter shortening used to make different columns share a name (dealer long / short -> both
+    'dealerposi'), so the later one overwrote the earlier in the panel and the model was fed the same column twice. Clashes now get a number."""
+    sfx = ("_chg", "_z") if weekly else ("", "_z"); seen = {}; cols = []
+    for c in num:
+        short = re.sub(r"[^a-z0-9]", "", c.lower())[:10]
+        if short in seen: seen[short] += 1; short = f"{short[:8]}{seen[short]}"
+        else: seen[short] = 1
+        cols += [f"w_a_{slug}_{short}{x}" for x in sfx]
+    return cols
+
 ADDITIVE = re.compile(r"(flow|volume|vol24|_vol|vol_|notional|usd|amount|count|mint|burn|supply|liq|openint|oi_|_oi)", re.I)
 AUTO_SKIPPED = {}        # table -> why it (or some of its columns) is not measured; logged every run (owner, Dec 8)
 
@@ -368,9 +442,11 @@ def discover():
             ent, agg, num, why = _entity_plan(p, names, sch, num)
             if why: AUTO_SKIPPED[nm] = why
             if not num: continue
-            cols = [f"w_a_{_slug(p)}_{re.sub(r'[^a-z0-9]', '', c.lower())[:10]}{suf}" for c in num for suf in ("", "_z")]
+            try: weekly = _weekly(_step_of(pd.read_parquet(p, columns=["t"]).t.dropna()))
+            except Exception: weekly = False
+            cols = _colnames(num, _slug(p), weekly)
             out[nm] = {"cols": cols, "what": f"Auto-discovered data '{os.path.basename(p)}' ({', '.join(num)}){' per coin' if 'coin' in names else ', market-wide'}{', summed over ' + '/'.join(ent) if ent else ''}: found by the overseer, measured automatically",
-                       "warm": 21, "path": p, "num": num, "perCoin": "coin" in names, "ent": ent, "agg": agg}
+                       "warm": 21, "path": p, "num": num, "perCoin": "coin" in names, "ent": ent, "agg": agg, "weekly": weekly, "strict": weekly}
         except Exception: continue
     return out
 
@@ -389,14 +465,17 @@ def auto_features(P, name, spec):
     if d.t.max() > 1e11: d["t"] = d.t // 1000
     step = float(np.median(np.diff(np.sort(d.t.unique())))) if d.t.nunique() > 3 else H
     daily = step >= 20 * H; lag = DAY + H if daily else H; win = 30 if daily else 168
+    weekly = _weekly(step)       # Dec 13: a weekly table is measured as CHANGE against its own history (the level is a drifting number that only says which year it is)
     hold = 24 if step <= 1.5 * DAY else int(min(step, 14 * DAY) // H) + 24      # weekly tables (CFTC) are held for the whole following week, not one day
     d["t"] = (d.t // (DAY if daily else H)) * (DAY if daily else H)
     out = {}; cols = iter(spec["cols"])
+    def change(s):                                                  # this release against the last one, in units of the column's own typical size
+        return (s - s.shift(1)) / (s.abs().rolling(win, min_periods=win // 3).mean() + 1e-9)
     if spec["perCoin"]:
         d = _collapse(d, spec, ["coin", "t"]).reset_index().sort_values(["coin", "t"])
         for c in spec["num"]:
             v, z = next(cols), next(cols)
-            d[v] = d[c].astype(float); g = d.groupby("coin")[v]
+            d[v] = d.groupby("coin")[c].transform(change) if weekly else d[c].astype(float); g = d.groupby("coin")[v]
             d[z] = (d[v] - g.transform(lambda s: s.rolling(win, min_periods=win // 3).mean())) / (g.transform(lambda s: s.rolling(win, min_periods=win // 3).std()) + 1e-9)
             for col in (v, z):
                 s = d[["coin", "t", col]].copy(); s["t"] = s.t + lag
@@ -408,7 +487,8 @@ def auto_features(P, name, spec):
         d = _collapse(d, spec, ["t"]).sort_index()
         for c in spec["num"]:
             v, z = next(cols), next(cols)
-            s = d[c].astype(float); zz = (s - s.rolling(win, min_periods=win // 3).mean()) / (s.rolling(win, min_periods=win // 3).std() + 1e-9)
+            s = change(d[c].astype(float)) if weekly else d[c].astype(float)
+            zz = (s - s.rolling(win, min_periods=win // 3).mean()) / (s.rolling(win, min_periods=win // 3).std() + 1e-9)
             for col, ser in ((v, s), (z, zz)):
                 ser = ser.copy(); ser.index = ser.index + lag
                 grid = np.sort(P.t.unique()); ser = ser.reindex(np.union1d(ser.index, grid)).ffill(limit=hold if daily else 2).reindex(grid)

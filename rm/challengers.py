@@ -153,8 +153,6 @@ PARKED.update({
     "without-trend": f"{_REV}: answered (trend matters); the full-data Arbiter's learned weights answer it for every input",
     "without-volatility": f"{_REV}: answered (volatility matters most); see full-data weights", "without-mood": f"{_REV}: merged into the full-data Arbiter",
     "without-similar": f"{_REV}: merged into the full-data Arbiter", "without-flow": f"{_REV}: merged into the full-data Arbiter",
-    "witness-whales": f"{_REV}: out of the race until fixed (absurd overconfident odds: 28 Grade-A calls/day, -50%/day)",
-    "witness-auto-cftc": f"{_REV}: out of the race until fixed (absurd overconfident odds)",
     "confluence-long": f"{_REV}: long-only, parked until the market climate turns rising", "flushlong": f"{_REV}: long-only, parked until the market climate turns rising",
     "leader": f"{_REV}: long-only, parked until the market climate turns rising", "pullback": f"{_REV}: long-only, parked until the market climate turns rising",
     "spotled": f"{_REV}: long-only, parked until the market climate turns rising", "squeeze": f"{_REV}: long-only, parked until the market climate turns rising",
@@ -606,10 +604,10 @@ def _apply_sticky_approvals(R, log=print):
         if not LN.promotable(n, chal.get(n), at): _receipt(R, n, at, "not applied: it is not in the Arbiter lane (data and evidence weighing only)"); continue
         prev = dict(champ["cfg"]); new = cfg_of(R, n)
         if new == prev: final("nothing to change: the Arbiter already has this setting"); continue
+        from . import layers as LY
+        if LY.is_family(n):                                            # Dec 13: ALWAYS (not only while the odds slot is blocked): a data family has ONE pass rule, layers.verdict + Holm
+            final(f"redirected: {LAYER_WAY.format(n=n)}; this approval does not stack it by itself"); continue   # review: only the layer card stacks (recal refit in order)
         if odds_slot_blocked(prev, new):
-            from . import layers as LY
-            if LY.is_family(n):                                        # phase E: the hold is lifted for data families: they stack, never swap
-                final(f"redirected: {LAYER_WAY.format(n=n)}; this approval does not stack it by itself"); continue   # review: only the layer card stacks (recal refit in order)
             _receipt(R, n, at, ODDS_HOLD); continue
         what = chal[n].get("what", n)
         sc_ = (R.get("chalScores") or {}).get(n) or {}                  # review (E f): the evidence is re-checked when the change is applied
@@ -641,6 +639,8 @@ def promote(R, log=print):
     for n, why in OWNER_PROMOTIONS:                                    # the owner's decisions, applied once (same mechanics: 'previous' stays in the race)
         champ = R.setdefault("champ", {"cfg": dict(CHAMP)})
         if any(h.get("promoted") == n and h.get("owner") for h in champ.get("history", [])) or n not in (R.get("chal") or {}): continue
+        from . import layers as LY
+        if LY.is_family(n): continue                                   # a data family joins as a layer (rm/layers.py), never by swapping the odds slot
         prev = dict(champ["cfg"]); new = cfg_of(R, n)
         if new == prev: continue
         champ.update(cfg=new, prev=prev, since=time.strftime("%Y-%m-%d %H:%M", time.gmtime()))
@@ -655,9 +655,9 @@ def promote(R, log=print):
     for n, s in sorted(sc.items(), key=lambda kv: -kv[1]["bets"]):
         if n == "champion" or not (s["ready"] and s["better"]): continue
         if not LN.promotable(n, (R.get("chal") or {}).get(n)): continue        # Dec 12: only the Arbiter lane can change the Arbiter
+        from . import layers as LY
+        if LY.is_family(n): (R.get("promotionHeld") or {}).pop(n, None); continue         # phase E + Dec 13: data families race as layers (layers.verdict + Holm), never as swaps through the old sequential test, whatever the odds slot holds
         if odds_slot_blocked((R.get("champ") or {}).get("cfg") or CHAMP, cfg_of(R, n)):          # Dec 12: would drop recal -> shown as held, never queued for Approve
-            from . import layers as LY
-            if LY.is_family(n): (R.get("promotionHeld") or {}).pop(n, None); continue      # phase E: data families race as layers (add-on test), not as swaps
             R.setdefault("promotionHeld", {})[n] = {"since": (R.get("promotionHeld") or {}).get(n, {}).get("since") or time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "why": ODDS_HOLD, "evidence": s}; continue
         champ = R.setdefault("champ", {"cfg": dict(CHAMP)}); prev = dict(champ["cfg"]); new = cfg_of(R, n)
         if new == prev: continue

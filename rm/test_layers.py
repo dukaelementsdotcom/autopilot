@@ -161,3 +161,54 @@ def test_holm_holds_back_a_lucky_pass_in_a_big_race(monkeypatch):
     monkeypatch.setattr(LY, "holm", lambda ps, alpha=LY.ALPHA: set())      # nobody clears the corrected bar
     S = LY.update({"ledger": L, "chal": chal}, log=lambda *_: None, rows=L)
     assert not S["pending"] and all(v.get("verdict") != "passed" for v in S["tests"].values())
+
+
+# ── Dec 13: ONE pass rule for data families ───────────────────────────────────────────────────────────────────────────────────
+def test_only_layers_decides_a_family_pass():
+    """T_PASS (the day-aware bar's floor) is read by nothing outside rm/layers.py: no second, looser pass rule can creep in"""
+    import glob, os, re
+    here = os.path.dirname(os.path.abspath(__file__))
+    for f in glob.glob(os.path.join(here, "*.py")):
+        b = os.path.basename(f)
+        if b.startswith("test_") or b == "layers.py": continue
+        assert "T_PASS" not in open(f, encoding="utf-8").read(), b
+
+def test_a_data_family_never_passes_through_the_old_sequential_test(monkeypatch):
+    """even when the odds slot is not recal (the old hold would not apply), a family that 'beats' the champion on the old z test is not promoted or queued"""
+    od = CH._owner_decisions; op = CH.OWNER_PROMOTIONS; CH._owner_decisions = lambda: ({}, {}); CH.OWNER_PROMOTIONS = []
+    try:
+        cfg = {**CH.CHAMP, "odds": "raw"}
+        R = {"champ": {"cfg": cfg, "history": []}, "chal": {"witness-x": {"kind": "odds", "change": {"odds": "witness:x"}}},
+             "chalScores": {"witness-x": {"ready": True, "better": True, "bets": 99}}}
+        assert CH.promote(R, lambda *a: None) is None
+        assert not R.get("promotionPending") and R["champ"]["cfg"] == cfg
+    finally: CH._owner_decisions = od; CH.OWNER_PROMOTIONS = op
+
+def test_verdict_uses_the_day_aware_bar_and_holm_demotes_a_lucky_pass():
+    good = {"moves": 12, "t": LY.t_bar(12) + 0.1, "gain": 0.01, "folds": [0.01, 0.01, 0.01, 0.01], "p": 0.001, "callsPerDay": {"before": 1, "after": 1}, "earnPerDay": {"before": 0, "after": 0}}
+    assert LY.verdict(good) == "passed"
+    assert LY.verdict({**good, "t": 2.1}) == "racing"                         # t 2.1 would have passed the old flat bar, not the day-aware one at 12 days
+    assert LY.verdict({**good, "p": 0.2}) == "racing" and LY.verdict({**good, "folds": [0.01, -0.01, -0.01, 0.01]}) == "racing"
+    assert "3.5 standard errors at 10 days" in LY.BAR_TEXT and "Holm" in LY.BAR_TEXT
+
+
+def test_reset_family_is_judged_only_on_rows_after_its_reset(monkeypatch):
+    L = ledger(n_moves=20); cut = L[len(L) // 2]["t"]
+    monkeypatch.setattr(LY, "LAYER_RESET", {"witness-good": cut})
+    seen = {}; real = LY.walk_forward
+    def spy(rows, a, b, **kw):
+        if "witness-good" in b and "witness-good" not in a: seen["add"] = [x["t"] for x in rows]
+        return real(rows, a, b, **kw)
+    monkeypatch.setattr(LY, "walk_forward", spy)
+    LY.update(R_with(L), log=lambda *_: None, rows=L)
+    assert seen["add"] and min(seen["add"]) >= cut and len(seen["add"]) < len(L)
+    assert len(LY._fam_rows(L, "witness-noise")) == len(L)                # no general born-date filter
+
+def test_owner_promotion_never_swaps_the_odds_slot_for_a_data_family():
+    od = CH._owner_decisions; op = CH.OWNER_PROMOTIONS; CH._owner_decisions = lambda: ({}, {}); CH.OWNER_PROMOTIONS = [("witness-x", "test")]
+    try:
+        cfg = {**CH.CHAMP, "odds": "raw"}
+        R = {"champ": {"cfg": cfg, "history": []}, "chal": {"witness-x": {"kind": "odds", "change": {"odds": "witness:x"}}}}
+        assert CH.promote(R, lambda *a: None) is None
+        assert R["champ"]["cfg"] == cfg and not R["champ"]["history"]
+    finally: CH._owner_decisions = od; CH.OWNER_PROMOTIONS = op

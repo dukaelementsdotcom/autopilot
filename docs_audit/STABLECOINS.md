@@ -7,7 +7,7 @@ Code: rm/stables.py, runs every hour inside rm.run (budget 25 s). Tests: rm/test
   old days are never deleted, a bad/missing/zero/NaN value never replaces a good one, a jump over 2x is ignored, holes are refilled.
 - stables_mints.parquet - hourly treasury mints and burns (minted_usd, burned_usd, net_usd, counts) per coin and chain.
   Ethereum USDT/USDC from Etherscan (needs ETHERSCAN_KEY; USDC = transfers from/to the zero address, USDT = zero-address
-  transfers plus Tether's own Issue/Redeem events). Tron USDT from TronGrid Issue/Redeem events (TRONSCAN_KEY optional, keyless works slowly).
+  transfers plus Tether's own Issue/Redeem events). Tron USDT from TronGrid Issue/Redeem events (free TRONGRID_KEY optional; keyless works but TronGrid rate-limits it: on a 429 the run keeps what it fetched, backs off and resumes from the saved coverage next run, and health says "Tron rate-limited, resumes next run; a free TronGrid key (TRONGRID_KEY secret) removes the limit").
   stables_meta.json remembers, per stream, the first hour covered and the hour up to which we are complete (the next run restarts there).
   First run backfills 7 days; at most 3 pages of 1000 events per request type per run.
 
@@ -22,7 +22,7 @@ Code: rm/stables.py, runs every hour inside rm.run (budget 25 s). Tests: rm/test
 1. Etherscan: sign up free at etherscan.io, open My Profile > API Keys > Add. Copy the key (one key works for the V2 API).
 2. TronGrid: sign up free at trongrid.io, create an API key in the dashboard (raises the rate limit; optional).
 3. On GitHub: repository > Settings > Secrets and variables > Actions > New repository secret.
-   Name ETHERSCAN_KEY, paste the Etherscan key; then name TRONSCAN_KEY, paste the TronGrid key. research.yml already passes both.
+   Name ETHERSCAN_KEY, paste the Etherscan key; then name TRONGRID_KEY, paste the free TronGrid key (trongrid.io; the old TRONSCAN_KEY name still works). research.yml already passes both.
 
 ## Health
 "stablecoin supply table fresh (DefiLlama)" is FAIL if the newest day is over 3 days old. "stablecoin mints / burns" is only WARN

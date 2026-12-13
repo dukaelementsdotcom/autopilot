@@ -49,6 +49,10 @@ def expected(mem):
     dcl = LYS.get("declined") or {}
     keys |= {f"layer:{k}" for k, v in (LYS.get("pending") or {}).items() if isinstance(v, dict) and not _recent(dcl.get(f"layer:{k}"))}
     keys |= {f"unlayer:{k}" for k, v in (LYS.get("decayed") or {}).items() if isinstance(v, dict) and not _recent(dcl.get(f"unlayer:{k}"))}
+    try:                                                               # owner, Dec 13: voter re-home / remove proposals (rm/voters.py)
+        from . import voters as VT
+        keys |= {VT.card_key(p_) for p_ in VT.open_cards(R)}
+    except Exception: pass
     keys |= {f"release:{b.get('at')}" for b in ((R.get("releases") or {}).get("batches") or [])[-4:] if (b.get("countRule") or {}) and not b["countRule"].get("ok")}
     mc = [c for c in ((mem.get("healthSummary") or {}).get("checks") or []) if c[0] == "saved memory size" and c[1] != "OK"]
     if mc: keys.add("memory")

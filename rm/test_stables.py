@@ -3,10 +3,11 @@ import os, tempfile, json, numpy as np, pandas as pd
 from . import config as C, stables as ST
 
 H = 3600; DAY = 86400; T0 = 1_700_000_000 // DAY * DAY
+_REAL_HTTP = ST._http_json          # the other tests replace ST._http_json with fakes
 
 def _setup(tmp):
     C.STATE_DIR = tmp; os.makedirs(f"{tmp}/collect", exist_ok=True); ST._deadline[0] = 1e18
-    for k in ("ETHERSCAN_KEY", "TRONSCAN_KEY"): os.environ.pop(k, None)
+    for k in ("ETHERSCAN_KEY", "TRONSCAN_KEY", "TRONGRID_KEY"): os.environ.pop(k, None)
 
 def _rows(n=300, start=100.0, step=0.5, drop=()):
     return [{"date": str(T0 + i * DAY), "totalCirculatingUSD": {"peggedUSD": start + step * i}} for i in range(n) if i not in drop]
@@ -121,3 +122,84 @@ def test_update_never_raises():
         _setup(tmp)
         def boom(*a, **k): raise RuntimeError("down")
         ST._http_json = boom; r = ST.update(log=lambda *a: None); assert "error" in r["daily"] and "secs" in r["mints"]
+
+
+# ── Dec 13: Tron rate limit (HTTP 429) ───────────────────────────────────────────────────────────────────────────────
+import requests
+
+def _err429():
+    r = requests.Response(); r.status_code = 429; e = requests.HTTPError("429 Client Error: Too Many Requests for url: https://api.trongrid.io/v1/contracts/x/events"); e.response = r; return e
+
+def _tron_fake(calls, fail_from=None, pages=None):
+    """Issue has two pages (fingerprint 'p2' then none); request number `fail_from` (1-based) and every later one answers 429"""
+    def f(url, params=None, headers=None, timeout=15, tries=3):
+        calls.append((params, headers))
+        if fail_from is not None and len(calls) >= fail_from: raise _err429()
+        if params["event_name"] == "Issue":
+            if not params.get("fingerprint"): return {"success": True, "data": [{"block_timestamp": (NOW - 5 * H) * 1000, "result": {"amount": str(1_000_000 * 10**6)}}], "meta": {"fingerprint": "p2"}}
+            return {"success": True, "data": [{"block_timestamp": (NOW - H) * 1000, "result": {"amount": str(2_000_000 * 10**6)}}], "meta": {}}
+        return {"success": True, "data": [], "meta": {}}
+    return f
+
+def test_tron_429_first_request_never_raises_and_says_so(monkeypatch):
+    monkeypatch.setattr(ST.time, "sleep", lambda *a: None)
+    with tempfile.TemporaryDirectory() as tmp:
+        _setup(tmp); calls = []; ST._http_json = _tron_fake(calls, fail_from=1)
+        r = ST.update_mints(log=lambda *a: None, now=NOW)
+        assert "error" not in r["tron"] and r["tron"]["rateLimited"] is True
+        assert r["tron"]["note"] == "Tron rate-limited, resumes next run; a free TronGrid key (TRONGRID_KEY secret) removes the limit"
+        m = ST._meta(); assert m["streams"]["usdt_tron"]["covered"] <= (NOW - ST.BACKFILL) // H * H          # no progress, no false coverage
+
+def test_tron_429_midway_keeps_events_and_resumes_from_saved_cursor(monkeypatch):
+    monkeypatch.setattr(ST.time, "sleep", lambda *a: None)
+    with tempfile.TemporaryDirectory() as tmp:
+        _setup(tmp); calls = []; ST._http_json = _tron_fake(calls, fail_from=2)       # page 1 of Issue works, page 2 is limited, Redeem is limited
+        r = ST.update_mints(log=lambda *a: None, now=NOW); assert r["tron"]["rateLimited"] is True
+        t = pd.read_parquet(f"{tmp}/collect/stables_mints.parquet"); assert t.minted_usd.sum() == 1_000_000            # the page that did arrive is kept
+        cov1 = ST._meta()["streams"]["usdt_tron"]["covered"]
+        assert cov1 < (NOW - 5 * H) // H * H + 1 and cov1 >= (NOW - ST.BACKFILL) // H * H                           # complete only before the last event we hold, never ahead of it
+        calls2 = []; ST._http_json = _tron_fake(calls2); r2 = ST.update_mints(log=lambda *a: None, now=NOW + H)       # next run: not limited
+        assert "rateLimited" not in r2["tron"] and calls2[0][0]["min_block_timestamp"] == cov1 * 1000                  # resumed from the saved cursor
+        t2 = pd.read_parquet(f"{tmp}/collect/stables_mints.parquet"); assert t2.minted_usd.sum() == 3_000_000           # nothing lost, nothing counted twice
+        assert ST._meta()["streams"]["usdt_tron"]["covered"] == (NOW + H) // H * H
+
+def test_tron_key_header_sent_never_logged_and_pacing(monkeypatch):
+    sleeps = []; monkeypatch.setattr(ST.time, "sleep", lambda x: sleeps.append(x)); logs = []
+    with tempfile.TemporaryDirectory() as tmp:
+        _setup(tmp); os.environ["TRONGRID_KEY"] = "SECRET-KEY-123"; calls = []; ST._http_json = _tron_fake(calls)
+        ST.update_mints(log=lambda *a: logs.append(" ".join(map(str, a))), now=NOW); os.environ.pop("TRONGRID_KEY")
+        assert calls and all((h or {}).get("TRON-PRO-API-KEY") == "SECRET-KEY-123" for _, h in calls)
+        assert not any("SECRET-KEY-123" in l for l in logs)
+        calls = []; ST._http_json = _tron_fake(calls); sleeps.clear(); ST.update_mints(log=lambda *a: None, now=NOW + 3 * H)    # keyless: no header, a real pause between pages
+        assert all(h is None for _, h in calls) and max(sleeps or [0]) >= ST.TRON_PAUSE_KEYLESS
+
+def test_tron_429_is_not_retried_in_http_json(monkeypatch):
+    n = []
+    class Resp:
+        status_code = 429
+        def raise_for_status(self): raise _err429()
+    monkeypatch.setattr(ST.S, "get", lambda *a, **k: (n.append(1), Resp())[1]); ST._deadline[0] = 1e18
+    try: _REAL_HTTP("https://api.trongrid.io/v1/x", {}); assert False
+    except requests.HTTPError: pass
+    assert len(n) == 1                                 # one request, no hammering
+
+def test_is_429_reads_the_status_code_not_the_text():
+    assert ST._is_429(_err429()) and not ST._is_429(RuntimeError("block 429 failed")) and not ST._is_429(requests.HTTPError("500 at 429"))
+
+def _tron_then(calls, exc):
+    ok = _tron_fake([])
+    def f(url, params=None, headers=None, timeout=15, tries=3):
+        calls.append(1)
+        if len(calls) >= 2: raise exc
+        return ok(url, params, headers, timeout, tries)
+    return f
+
+def test_tron_error_stop_and_requests_timeout_get_their_own_notes(monkeypatch):
+    monkeypatch.setattr(ST.time, "sleep", lambda *a: None)
+    with tempfile.TemporaryDirectory() as tmp:
+        _setup(tmp); ST._http_json = _tron_then([], RuntimeError("boom 429 in the text"))      # page 1 arrives, then a plain error
+        r = ST.update_mints(log=lambda *a: None, now=NOW)
+        assert r["tron"]["note"] == "Tron stopped on an error, resumes next run" and "used up" not in r["tron"]["note"]
+    with tempfile.TemporaryDirectory() as tmp:
+        _setup(tmp); ST._http_json = _tron_then([], requests.exceptions.ReadTimeout("slow"))    # a requests timeout is a time stop, not an error
+        r = ST.update_mints(log=lambda *a: None, now=NOW); assert "time was used up" in r["tron"]["note"]
