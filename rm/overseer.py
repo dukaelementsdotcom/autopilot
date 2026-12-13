@@ -4,9 +4,9 @@ Every hourly run it checks three things and writes them into the health report (
   1. DATA PROMISES   every source of evidence states who uses it and from when. Data that has reached its date but is not being
                      used, or that stopped arriving, is a broken promise.
   2. AUTOMATIC PARTS the things that are supposed to happen on their own really happened: contestants keep being scored, a
-                     contestant that earned promotion was promoted, the fast lane runs, last night's evolution ran, the demo copy
+                     contestant that earned promotion was promoted, the fast lane runs, the demo copy
                      is in sync, runs are not slowing down.
-  3. SAFE REPAIRS    a short, fixed list of repairs it may do by itself (restart the fast lane, re-run a missed evolution night).
+  3. SAFE REPAIRS    a short, fixed list of repairs it may do by itself (restart the fast lane).
                      Nothing that changes trading or the judge is on that list.
 Once a day (first run after 04:00 UTC) it writes a plain-English daily report and posts it as a GitHub issue in the repository,
 which GitHub e-mails to the owner: what happened to the money, what the system did by itself, every data promise, the race,
@@ -90,7 +90,7 @@ def promises(mem, J):
     except Exception: pass
     ev = R.get("events") or {}                  # owner, Dec 9: scheduled market movers (Fed, US data, big-tech earnings, big IPOs)
     ce = ((mem.get("collect") or {}).get("events") or {}) if isinstance(mem, dict) else {}
-    out.append({"source": "Scheduled market movers (Fed, CPI, jobs, big-tech earnings, $1B+ IPOs)", "user": "market climate model + full-data Arbiter + events-aware contestant",
+    out.append({"source": "Scheduled market movers (Fed, CPI, jobs, big-tech earnings, $1B+ IPOs)", "user": "market climate model + full-data Arbiter (no sizing: events-aware retired Dec 13)",
                 "status": "in use" if ev.get("impact") else ("BROKEN" if ce.get("error") else "on track"),
                 "detail": (f"{ev.get('stored', ce.get('stored', 0))} events stored since {ev.get('historyFrom', '?')}; weights learned for {len(ev.get('impact') or {})} kinds" if ev.get("impact")
                            else f"filling the history ({ce.get('stored', 0)} events so far){'; ' + str(ce.get('error')) if ce.get('error') else ''}")})
@@ -122,8 +122,8 @@ def promises(mem, J):
     try:
         sm = json.load(open(os.path.join(C.EVO_DIR, "summary.json"))); ln = sm.get("lastNight") or {}
         act = json.load(open(os.path.join(C.EVO_DIR, "staged.json"))).get("active", [])
-        out.append({"source": "Evolution engine's inventions (nightly)", "user": "staged as witnesses when they pass the validation year", "status": "in use" if act else "on track",
-                    "detail": f"last night {ln.get('evals', 0):,} ideas tried, {ln.get('new', 0)} new best-in-class, {len(act)} staged in the race; bar t>={sm.get('bar')}"})
+        out.append({"source": "Evolution engine's inventions (RETIRED Dec 13)", "user": "voters staged before the retirement stay as inputs", "status": "in use" if act else "retired",
+                    "detail": f"retired by the owner (Dec 13); {len(act)} staged voters kept; last run {sm.get('at', '?')}"})
     except Exception: pass
     return out
 
@@ -174,16 +174,7 @@ def parts(mem, now):
         except Exception: pass
         add("Binance demo copy in sync", sync.get("ok", True) and not err and (gap is None or abs(gap) < 3),
             (f"error: {err}; " if err else "") + (f"positions differ: {sync}; " if not sync.get("ok", True) else "") + (f"demo vs paper {gap:+.2f}%" if gap is not None else ""))
-    # last night's evolution
-    try:
-        sm = json.load(open(os.path.join(C.EVO_DIR, "summary.json")))
-        last = dt.datetime.strptime(sm["at"], "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc).timestamp(); fresh = now - last < 30 * H
-        add("nightly evolution ran", fresh, f"last night finished {_ago(last)}")
-        hr = time.gmtime(now).tm_hour
-        if not fresh and 3 <= hr <= 20 and now - O.get("evoKick", 0) > 20 * H:
-            k = _gh("POST", "/actions/workflows/evolve.yml/dispatches", json={"ref": "main"}); O["evoKick"] = int(now)
-            repairs.append(f"re-ran the missed evolution night: {'ok' if k is not None and k.ok else 'failed'}")
-    except Exception as e: add("nightly evolution ran", False, f"no summary: {str(e)[:80]}")
+    # the nightly evolution is RETIRED (owner, Dec 13): no check, no re-run
     wh = (mem.get("collect") or {}).get("whales") or {}
     if wh: add("whale accounts answer", wh.get("ok", wh.get("accounts", 0)) >= 40, f"{wh.get('ok', '?')} of {wh.get('accounts', '?')} accounts answered")
     hh = [h.get("secs") for h in (mem.get("healthHist") or [])[:72] if h.get("secs")]
@@ -326,9 +317,9 @@ def compose(mem, rep, now):
     mut = by("mutated")
     try:
         sm = json.load(open(os.path.join(C.EVO_DIR, "summary.json"))); ln = sm.get("lastNight") or {}
-        mut.insert(0, f"last night: {ln.get('evals', 0):,} new voters tried ({ln.get('mode', 'normal')} mode), {ln.get('new', 0)} new best-in-class, {len(ln.get('staged') or [])} staged into the race; all-time {sm.get('N', 0):,} tried, bar t>={sm.get('bar')}")
+        pass                                                            # the nightly evolution is retired (owner, Dec 13)
     except Exception: pass
-    sec("Mutated (evolution)", mut, "no evolution summary")
+    sec("Mutated", mut, "nothing mutated today")
     adj = by("damped", "released")
     for s, v in (R.get("adapt") or {}).items(): adj.append(f"{s}s: {v.get('why')}")
     for r in (O.get("repairsToday") or []):

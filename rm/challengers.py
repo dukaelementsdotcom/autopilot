@@ -18,7 +18,7 @@ H = 3600
 MIN_BETS = 40
 HEADS_PATH = lambda: f"{C.DATA_DIR}/models/heads.joblib"
 
-CHAMP = {"shape": "fixed", "pace": "daily1", "risk": "plain", "size": "fixed", "odds": "weekly", "shock": False, "doubt": False, "cointrust": False, "rules": False, "alloc": False, "lowbar": False, "lock": False, "curious": False, "curiousSide": False, "spec": None, "trend": "v1", "statebar": False, "gate": False, "bestofday": False, "timestop": False, "weekpace": False, "gate2": None, "tide": False, "noregime": False, "onlySide": None, "active": False, "climate": False, "events": False}
+CHAMP = {"shape": "fixed", "pace": "daily1", "risk": "plain", "size": "fixed", "odds": "weekly", "shock": False, "doubt": False, "cointrust": False, "rules": False, "alloc": False, "lowbar": False, "lock": False, "curious": False, "curiousSide": False, "spec": None, "trend": "v1", "statebar": False, "gate": False, "bestofday": False, "timestop": False, "weekpace": False, "gate2": None, "tide": False, "noregime": False, "onlySide": None, "active": False, "climate": False, "events": False, "flat": False}
 
 def registry(B=None):
     """name -> (the one change, plain-English description, kind)"""
@@ -123,6 +123,7 @@ RETIRED_DEC12 = {   # owner's plan (Dec 11, built Dec 12): two lanes; records ke
     "vol-target": "lanes (owner, Dec 12): a take-profit rule belongs to Blitz; it races on as the Blitz Lab arm 'vol_target' at Blitz's fixed size",
     "previous": "lanes (owner, Dec 12): the one-trade-a-day account is removed; a worse promotion is caught on the Arbiter's calls instead",
     "events-aware": "lanes (owner, Dec 12): a sizing rule; the owner's approval (Dec 12 09:50) was applied to the paper Arbiter, real money stays at the fixed 30%/20x"}
+PARKED["events-aware"] = "owner's rule, Dec 13: the Arbiter makes no sizing decisions; events come back as an event phase (tested first), never as sizing"
 _REV2 = "owner's second review, Dec 9 (no time on unpromising ideas)"
 PARKED.update({
     "blitz-smart": f"{_REV2}: same entries as blitz, but its early exits cost money: +143% vs blitz +258% over the same week (on the 29 identical trades its exits made 21.8 vs 23.5 points)",
@@ -170,7 +171,7 @@ def cfg_of(R, name):
     ch = (R.get("chal") or {}).get(name, {}).get("change") or (registry().get(name, ({},))[0])
     if name == "flow-confirm": return {**base, **UPGRADES, **ch}    # review Dec 10: exactly the main Arbiter (with its upgrades) minus the skipped calls
     if name == "active":                                      # owner, Dec 9: the Active Arbiter itself is changed to v2 (referee.V2_NOTE)
-        from .referee import V2_CFG; return {**base, **ch, **V2_CFG}
+        from .referee import V2_CFG; return {**base, **ch, **V2_CFG, **NO_SIZING}
     return {**base, **ch}
 
 def exam_gate(Hd, B):
@@ -560,6 +561,25 @@ def odds_slot_blocked(prev, new):
     """until layered odds exist (plan step 3), no promotion may swap out the Arbiter's calibrated odds: today every data witness shares ONE odds slot"""
     return prev.get("odds") == "recal" and new.get("odds") != "recal"
 
+NO_SIZING = {"flat": True, "events": False, "size": "fixed"}     # owner, Dec 13: the Arbiter's record trades every call at ONE flat size (referee.FLAT_RISK)
+NO_SIZING_WHY = ("owner's rule, Dec 13: the Arbiter makes NO sizing decisions (it owns what to trade, entries, exits, targets and stops); "
+                 "Blitz = size only (30% margin at 20x, fixed). Events-aware was a sizing rule, so its approval (Dec 12 09:50) is superseded: "
+                 "events sizing is switched off. Events will come back as an event PHASE (stand clear / settle / aftermath), tested first, no sizing.")
+
+def apply_no_sizing_rule(R, log=print):
+    """once: switch events sizing off in the Arbiter's settings and write the receipt saying the owner's rule superseded the approval"""
+    if R.get("noSizingRule"): return False
+    now = time.strftime("%Y-%m-%d %H:%M", time.gmtime()); champ = R.setdefault("champ", {"cfg": dict(CHAMP)})
+    was_on = bool((champ.get("cfg") or {}).get("events"))
+    if was_on:                                                          # review: 'prev' and 'since' are left alone (this is not a promotion)
+        champ["cfg"] = {**champ["cfg"], "events": False}
+        champ.setdefault("history", []).append({"at": now, "undone": "events-aware", "owner": True, "evidence": NO_SIZING_WHY})
+    mine = [x for x in R.get("approvalLog") or [] if x.get("name") == "events-aware"]
+    if mine: mine[-1].update(outcome=f"{mine[-1].get('outcome') or 'applied'}; SUPERSEDED {now}: {NO_SIZING_WHY}", checked=now, superseded=now)
+    elif was_on: R.setdefault("approvalLog", []).append({"name": "events-aware", "at": "2026-12-12 09:50", "outcome": f"applied 2026-12-12 22:34; SUPERSEDED {now}: {NO_SIZING_WHY}", "checked": now, "superseded": now})
+    R["noSizingRule"] = now; log("challengers: owner's no-sizing rule applied (events sizing off, flat size for the Arbiter's record)")
+    return True
+
 def _apply_sticky_approvals(R, log=print):
     """STICKY APPROVALS (owner, Dec 12: 'I approved it but nothing happened'). An Approve pressed for a contestant stays attached to it until
     it is carried out or the owner declines it later. Before this, the approval only counted if it was newer than the card's 'since' time,
@@ -572,7 +592,7 @@ def _apply_sticky_approvals(R, log=print):
         if ":" in n: continue
         key = f"{n}|{at}"
         if key in used:
-            if n in no_ and no_[n] > at and any(x["name"] == n and x["at"] == at and str(x["outcome"]).startswith("applied") for x in R.get("approvalLog") or []):
+            if n in no_ and no_[n] > at and any(x["name"] == n and x["at"] == at and str(x["outcome"]).startswith("applied") and not x.get("superseded") for x in R.get("approvalLog") or []):
                 _receipt(R, n, at, f"applied earlier; your later Decline ({no_[n]}) does not undo it by itself: ask Claude to reverse it in a reviewed change")
             continue
         def final(outcome): _receipt(R, n, at, outcome); used.append(key); del used[:-200]
@@ -600,6 +620,7 @@ def _apply_sticky_approvals(R, log=print):
 def promote(R, log=print):
     """the rule, applied every hour: a challenger with enough independent bets that beats the champion on every count takes over.
     The old champion stays on as the 'previous' challenger, so a promotion that turns out worse is reversed by the same rule."""
+    apply_no_sizing_rule(R, log)                                       # owner, Dec 13 (once)
     champ = R.get("champ") or {}                                       # undo an owner promotion once: the Arbiter goes back to its exit before it
     for n in OWNER_UNDO:
         h = [x for x in champ.get("history", []) if x.get("promoted") == n and x.get("owner")]

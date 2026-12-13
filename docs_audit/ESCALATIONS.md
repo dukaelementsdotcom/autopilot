@@ -161,3 +161,10 @@
   IMPORTANT: Blitz "Account now" re-marked by live spot prices disagreed with the stored figure; truth check only self-consistent. Minor: needs() crash on None entry,
   health crash on corrupt truthCheck time, truth import outside safe(), "at None" text, Build board retired list + roadmap archive, truncated promotion text.
 - Changed the change: yes, all fixed (stored equity is the only main figure, live estimate labelled separately; truth check also via the fast-lane path and against the copier's own log). 296 tests.
+
+## 2026-12-13 (Nairobi): Phase E(a) owner decisions - no sizing in the Arbiter, exit arms in the Arbiter lane, AI agent team retired
+- Files: referee.py (_open flat size, adapt riskMult off), challengers.py (cfg_of active = flat, apply_no_sizing_rule, events-aware parked), lanes.py, blitz.py (docs), report.py (text), overseer.py + research.yml + agent_team.yml (evolution/agent team retired), tests.
+- Why reviewed: touches the Arbiter's core sizing path (_open) that Blitz also calls.
+- Reviewer: independent Opus agent (diff, tests, live state copy; not the author's conclusions). Two passes.
+- Found: no critical; Blitz and the real copier unaffected (traced). IMPORTANT: (1) events-aware would re-register as a sizing contestant once champ events went off -> parked; (2) record not fully flat (add-on to winners, room cap shrinking size, _risk override) -> flat ignores _risk, noadd, and skips a call rather than shrinking it; (3) stale "last night's evolution" text -> marked retired. Minor: rule touched champ prev/since -> no longer; a later Decline could overwrite the superseded receipt -> skipped.
+- Changed the change: yes, all fixed. Second pass: ship. 304 tests.

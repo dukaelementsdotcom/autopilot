@@ -1,6 +1,6 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-13 00:30 Nairobi (Dec 12 21:30 UTC). Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-13 06:00 Nairobi (Dec 13 03:00 UTC). Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 ## What Volvox is
@@ -317,6 +317,13 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   Health / Build board / Help. Removed: cautious account, demo, sphere, goals ladder, weekly plan panel, regime composite, best-rule account, retired
   contestants, Kelly. Weekly AI planner switched OFF (agent_team.yml step removed; planner.main needs RM_PLANNER_ON=1). Daily truth check rm/truth.py
   (claims vs executed state + fast-lane path + copier log; WARN only). Live price marks are a labelled "live estimate", never the account figure.
+
+- **Phase E(a) DONE (owner decisions Dec 13)**: the Arbiter's record ('active', challengers.cfg_of -> NO_SIZING) trades every call at ONE flat size
+  (referee.FLAT_RISK = 2% of the account at the stop; no grade %, no adapt size multiplier (riskMult is 1.0 everywhere), no events sizing, no add-on;
+  a call that cannot get the full flat size is skipped, never shrunk). Champion cfg events=False once (challengers.apply_no_sizing_rule, R["noSizingRule"]);
+  the events-aware receipt reads "applied ...; SUPERSEDED ... owner's rule"; events-aware parked for good. Blitz Lab exit arms = the Arbiter's exit/stop
+  contestants (lanes.EXIT_ARMS_LANE, dashboard "Arbiter exit and stop tests"; Approve -> reviewed change, Blitz/real then follow). AI agent team retired
+  (agent_team.yml no schedule; nightly evolution no longer dispatched; staged evo voters stay as inputs). Blitz/real unchanged (reviewed).
 
 ## OWNER DECISIONS Dec 13 00:30-00:39 Nairobi (supersede the Dec 11 lane split where they differ)
 - **The Arbiter makes NO sizing decisions.** It owns trade QUALITY: what to trade, entries, exits, take-profit and stops (key levels).

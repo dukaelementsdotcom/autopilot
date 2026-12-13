@@ -1,4 +1,5 @@
 name: evolve
+# RETIRED (owner, Dec 13: the AI agent team is an island). Nothing dispatches it any more; kept for its archive only.
 on:
   workflow_dispatch:
     inputs:

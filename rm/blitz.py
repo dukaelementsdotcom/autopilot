@@ -1,4 +1,5 @@
-"""BLITZ LAB v4 (owner's two lanes, Dec 12): the Blitz lane. Every arm takes Blitz's own entries (the Arbiter's best graded call, published each
+"""BLITZ LAB v4 = the ARBITER's exit/stop contestants (owner, Dec 13: exits and stops belong to the Arbiter; Blitz is size only).
+(Built Dec 12 as "the Blitz lane".) Every arm takes Blitz's own entries (the Arbiter's best graded call, published each
 hour as R['blitzStream']), trades Blitz's FIXED size (30% margin at 20x, owner rule Dec 11: size is never tested) and changes ONE exit rule:
 target, stop or hold. So the results say which exit works on identical entries.
   wide          +5% target, Blitz's stop, 48 h

@@ -4,15 +4,19 @@ handled (entries, exits, take-profit, stops). A better Arbiter replaces the Arbi
 ARBITER LANE  data and how evidence is weighed: every odds contestant (data witnesses, full-data, online learning, subtraction tests) and the
               weighing contestants in ARBITER_POLICY. Judged on the Arbiter's own calls (the ledger). Promotes ONLY into the Arbiter, and only
               with the owner's Approve.
-BLITZ LANE    entries, exits, take-profit and stops, ALWAYS at Blitz's fixed size (30% margin at 20x, owner rule Dec 11: never tested,
-              raced, proposed or changed). These are the Blitz Lab arms (rm/blitz.py). They NEVER promote themselves: a winner is shown to
-              the owner under "Needs you" as a notice; the owner decides, and the switch is a reviewed change.
+EXIT ARMS     (owner, Dec 13: supersedes the Dec 11 "Blitz lane") exits, take-profit and stops belong to the ARBITER: the Blitz Lab arms
+              (rm/blitz.py) are the Arbiter's exit/stop contestants, judged on the Arbiter's own best graded calls (the stream Blitz trades),
+              all at one flat size (size is never under test). They NEVER promote themselves: a winner goes to "Needs you"; with the owner's
+              Approve it becomes the Arbiter's exit rule in a reviewed change, and Blitz and the real account follow it (real money: full review).
+BLITZ         = size only (30% margin at 20x, fixed; the owner changes it by hand). The Arbiter makes NO sizing decisions: its record
+              ('active') trades every call at one flat size (referee.FLAT_RISK).
 RECORDS       not contestants: 'active' is the one Arbiter's own paper record (its calls traded on paper), 'blitz' is Blitz's paper account
               (the real account copies it). They never promote, never retire, never restart.
 Anything else (strategies, sizing rules) is retired with its records kept (R['parked'] / the archive)."""
 
 import time
 RECORDS = ("active", "blitz")
+EXIT_ARMS_LANE = "arbiter"                                 # owner, Dec 13: exit/stop contestants race in the Arbiter lane
 ARBITER_POLICY = ("climate-side", "flow-confirm")          # weigh the evidence differently (side switch, filter); still the Arbiter's own calls
 GRANDFATHERED = {"events-aware": "2026-12-12 23:59"}        # owner approved it (Dec 12 09:50) before the lanes existed: that approval is honoured once
 BLITZ_MARGIN, BLITZ_LEV = 0.30, 20                         # FIXED (owner rule Dec 11). Repeated in rm/shorts.py and rm/blitz.py; a test checks they agree

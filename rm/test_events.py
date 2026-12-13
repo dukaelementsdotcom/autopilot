@@ -46,7 +46,7 @@ def test_size_mult():
 
 def test_champion_has_events_off():
     from rm import challengers as CH, referee as RF
-    assert CH.CHAMP["events"] is False and RF.CHAMP_DEFAULT["events"] is False and CH.registry(None)["events-aware"][0]["events"] is True
+    assert CH.CHAMP["events"] is False and RF.CHAMP_DEFAULT["events"] is False and "events-aware" not in CH.registry(None)      # owner, Dec 13: no sizing in the Arbiter
 
 def test_expiry_rule():
     e = EV.expiries(dt.date(2026, 12, 9)); last = {pd.Timestamp(x["t"], unit="s").strftime("%Y-%m-%d %H:%M"): x["kind"] for x in e}

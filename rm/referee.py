@@ -17,7 +17,7 @@ import os, math, time, json, numpy as np, pandas as pd
 from . import config as C
 
 H = 3600; TARGET = 0.02; HORIZON = 48; STOP_K, STOP_LO, STOP_HI = 1.25, 0.015, 0.04; LEV = 10; MAX_MARGIN = 0.20
-RISK = {"A": 0.04, "B": 0.02}; MAX_HOLD = 72; START = 500.0; TOP_LIQUID = 40
+RISK = {"A": 0.04, "B": 0.02}; FLAT_RISK = 0.02; MAX_HOLD = 72; START = 500.0; TOP_LIQUID = 40
 MODEL_PATH = lambda: f"{C.DATA_DIR}/models/referee.joblib"
 
 FAMILIES = {
@@ -714,14 +714,15 @@ def _open(J, B, A, i, best, stp, be, S, pos, votes_, now_iso, R=None, cfg=None, 
         lp = ctx["live"].get(str(J.coin[i]))
         if lp and abs(lp / e - 1) < 0.05: e, via = float(lp), "live price"; ctx["ft"] = int(ctx.get("liveAt") or time.time())
     if cfg.get("_entry"): e, via = float(cfg["_entry"]), "limit order at a key level"      # sniper: a resting limit order filled at its level
-    mult = ((R or {}).get("adapt") or {}).get(name, {}).get("riskMult", 1.0)
-    risk = RISK["A" if g in ("A", "S") else "B"] * mult
-    if cfg.get("size") == "kelly":                            # fractional (quarter) Kelly from the calibrated odds, kept within 0.5x-1.5x of plan
+    flat = bool(cfg.get("flat"))                              # owner, Dec 13: the Arbiter makes NO sizing decisions; its record trades every call at ONE flat size
+    mult = 1.0 if flat else ((R or {}).get("adapt") or {}).get(name, {}).get("riskMult", 1.0)
+    risk = FLAT_RISK if flat else RISK["A" if g in ("A", "S") else "B"] * mult
+    if cfg.get("size") == "kelly" and not flat:                            # fractional (quarter) Kelly from the calibrated odds, kept within 0.5x-1.5x of plan
         b = (T - C.FEE) / (stp + C.FEE); f = (prob * b - (1 - prob)) / b
         risk = float(np.clip(f / 4, 0.5 * risk, 1.5 * risk)) if f > 0 else 0.5 * risk
     tier = None
-    if cfg.get("size") == "bold": risk *= 2.0                 # the bold contestant: double the Arbiter's risk
-    if cfg.get("size") == "tiers":                            # conviction tiers from the calibrated edge (raw odds until the calibration has 20 moves)
+    if cfg.get("size") == "bold" and not flat: risk *= 2.0                 # the bold contestant: double the Arbiter's risk
+    if cfg.get("size") == "tiers" and not flat:                            # conviction tiers from the calibrated edge (raw odds until the calibration has 20 moves)
         from . import integrity as IG
         edge = IG.recal_prob(R or {}, name, prob) - be; fm = S[name]["fams"]; bs_ = B["sides"][name]["base"]; nfor = sum(float(v[pos]) >= bs_ + 0.03 for v in fm.values())
         reg_ = str((R or {}).get("regimeNow") or ""); aligned = (sd < 0 and reg_.startswith("down")) or (sd > 0 and reg_.startswith("up"))
@@ -729,14 +730,15 @@ def _open(J, B, A, i, best, stp, be, S, pos, votes_, now_iso, R=None, cfg=None, 
         elif edge >= 0.03 and nfor >= 2: tier, risk = "standard", 0.01 + 0.01 * min(1.0, (edge - 0.03) / 0.05)
         elif edge > 0: tier, risk = "probe", 0.005
         else: return                                          # no calibrated edge: skip
-    lev = int(cfg.get("_lev") or lev_for(stp)); cap = (cfg.get("_budget") or margin_cap(A) * (2.0 if cfg.get("size") == "bold" else 1.0)) * eq * lev
-    if cfg.get("_risk") is not None: risk = cfg["_risk"]
-    if cfg.get("events"):                                      # events-aware contestant (owner, Dec 9): sized to the learned extra volatility around a scheduled event
+    lev = int(cfg.get("_lev") or lev_for(stp)); cap = (cfg.get("_budget") or margin_cap(A) * (2.0 if cfg.get("size") == "bold" and not flat else 1.0)) * eq * lev
+    if cfg.get("_risk") is not None and not flat: risk = cfg["_risk"]
+    if cfg.get("events") and not flat:                         # events-aware contestant (owner, Dec 9): sized to the learned extra volatility around a scheduled event
         try:
             from . import events as EV
             risk *= EV.size_mult(R or {}, int(J.t[i]), str(J.coin[i]))
         except Exception: pass
     if not cfg.get("_nocap"): risk = min(risk, C.RISK_TRADE_MAX)   # HARD CEILING (config, human-set): no path can size above it. ONLY the owner-ordered shadow contestant "blitz" (paper, never the Arbiter) sets _nocap
+    if flat and risk * eq / stp > cap * 1.0001: return              # review Dec 13: no room for the full flat size -> skip the call (never a smaller size)
     notional = min(risk * eq / stp, cap); margin = notional / lev
     fams = {f: round(float(v[pos]), 3) for f, v in S[name]["fams"].items()}; base = B["sides"][name]["base"]
     card = {"for": sorted([f for f, p in fams.items() if p >= base + 0.03], key=lambda f: -fams[f]), "against": [f for f, p in fams.items() if p <= base - 0.03],
@@ -744,7 +746,7 @@ def _open(J, B, A, i, best, stp, be, S, pos, votes_, now_iso, R=None, cfg=None, 
     p = {"coin": str(J.coin[i]), "side": "LONG" if sd > 0 else "SHORT", "sd": sd, "t": int(J.t[i]), "entry": e, "grade": g, "prob": round(prob, 3), "be": round(be, 3),
          "stop": e * (1 - sd * stp), "target": e * (1 + sd * T), "tgtPct": T, "maxHold": (min(int(Hz) + 24, 12) if (cfg or {}).get("cap12") else int(Hz) + 24), "stopPct": round(stp, 4), "lev": lev, "units": [[e, notional]],
          "margin": round(margin, 2), "realized": 0.0, "best": e, "half": False, "added": False, "notional": round(notional, 2), "avgEntry": e, "mark": e, "card": card,
-         "fams": fams, "row": int(i), "lastBar": int(J.t[i]), "fill": via, **({"ft": int(ctx["ft"])} if via == "live price" and ctx and ctx.get("ft") else {}), "cfg": {k: v for k, v in cfg.items() if v != CHAMP_DEFAULT.get(k)}, "lock": bool(cfg.get("lock")), "timestop": bool(cfg.get("timestop")), **({"steps": _steps_of(cfg, float(J.dvol[i])), "sl3": float(cfg.get("sl3") or 0.01)} if cfg.get("steps") else {}), "riskPct": round(notional * stp / max(1e-9, eq) * 100, 2), **({"tier": tier} if tier else {})}
+         "fams": fams, "row": int(i), "lastBar": int(J.t[i]), "fill": via, **({"ft": int(ctx["ft"])} if via == "live price" and ctx and ctx.get("ft") else {}), "cfg": {k: v for k, v in cfg.items() if v != CHAMP_DEFAULT.get(k)}, "lock": bool(cfg.get("lock")), "timestop": bool(cfg.get("timestop")), **({"steps": _steps_of(cfg, float(J.dvol[i])), "sl3": float(cfg.get("sl3") or 0.01)} if cfg.get("steps") else {}), "riskPct": round(notional * stp / max(1e-9, eq) * 100, 2), **({"tier": tier} if tier else {}), **({"noadd": True, "flat": True} if flat else {})}
     if R is not None:
         from . import integrity as IG
         IG.audit(R, "risk_tier", f"{p['coin']}, {p['side']}, edge {prob - be:+.3f}, tier {tier or ('bold' if cfg.get('size') == 'bold' else 'grade ' + str(g))}, risk_pct {p['riskPct']}, "
@@ -753,7 +755,7 @@ def _open(J, B, A, i, best, stp, be, S, pos, votes_, now_iso, R=None, cfg=None, 
     A["open"].append(p); A["decisions"].append({"at": now_iso, "t": p["t"], "coin": p["coin"], "side": p["side"], "grade": g, "prob": p["prob"], "card": card,
                                                 "target": T, "fill": via})
 
-CHAMP_DEFAULT = {"shape": "fixed", "pace": "daily1", "risk": "plain", "size": "fixed", "odds": "weekly", "shock": False, "doubt": False, "cointrust": False, "rules": False, "alloc": False, "lowbar": False, "lock": False, "curious": False, "curiousSide": False, "spec": None, "trend": "v1", "statebar": False, "gate": False, "bestofday": False, "timestop": False, "weekpace": False, "gate2": None, "steps": False, "sl3": None, "tide": False, "noregime": False, "onlySide": None, "active": False, "climate": False, "events": False}
+CHAMP_DEFAULT = {"shape": "fixed", "pace": "daily1", "risk": "plain", "size": "fixed", "odds": "weekly", "shock": False, "doubt": False, "cointrust": False, "rules": False, "alloc": False, "lowbar": False, "lock": False, "curious": False, "curiousSide": False, "spec": None, "trend": "v1", "statebar": False, "gate": False, "bestofday": False, "timestop": False, "weekpace": False, "gate2": None, "steps": False, "sl3": None, "tide": False, "noregime": False, "onlySide": None, "active": False, "climate": False, "events": False, "flat": False}
 
 def val_signs(J, B):
     """per side and measurement: its relationship with winning on the validation year (the 'expected' sign)"""
@@ -1324,10 +1326,10 @@ def adapt(R):
         d = _moves([x for x in sh if x["side"] == name][-200:])
         if len(d) >= 10:                                               # at least 10 independent market moves, not 20 calls from one move
             hit = np.mean([x["y"] for x in d]); pred = np.mean([x["prob"] for x in d]); avg = np.mean([x["ret"] for x in d])
-            adj = float(np.clip(pred - hit, -0.10, 0.10)); mult = float(np.clip(1.0 + avg * 25, 0.5, 1.5))    # +1% avg -> 1.25x, +2% -> 1.5x, -2% -> 0.5x (the 8% ceiling still caps every trade)
+            adj = float(np.clip(pred - hit, -0.10, 0.10)); mult = 1.0      # owner, Dec 13: no sizing in the Arbiter (the size multiplier is gone; the key stays at 1.0)
             ad[name] = {"marginAdj": round(adj, 3), "riskMult": round(mult, 2), "n": len(d), "hit": round(float(hit), 3), "pred": round(float(pred), 3), "avg": round(float(avg) * 100, 3),
                         "why": (f"live calls hit {hit:.0%} vs predicted {pred:.0%}: " + ("bar raised" if adj > 0.005 else "bar relaxed" if adj < -0.005 else "well calibrated")
-                                + f" ({adj*100:+.1f} pts); size x{mult:.2f}")}
+                                + f" ({adj*100:+.1f} pts)")}
         byreg = {}
         for x in sh:
             if x["side"] == name and x.get("reg"): byreg.setdefault(x["reg"], []).append(x)
