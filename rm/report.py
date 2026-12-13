@@ -141,6 +141,9 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <p class="help">Every change you approve for the Arbiter waits for one batch a week, so each change can be judged: before/after records over 7 days on each side. A change may not lower the Grade-A calls a day unless the results a day go up; a batch that broke this rule comes to you under Needs you.</p>
 <div id="releaseBox"></div>
 <h2>Who is in charge: settings, promotions and your decisions</h2><div id="arbPromo"></div>
+<h2>The voters <span class="tag" id="votersAt"></span></h2>
+<p class="help">Every piece of evidence that votes on a trade, grouped by kind. The weight is the brain's combiner weight for the group (learned weekly). "Push" on a call = weight x how far that group's opinion is from the usual: positive pushes FOR the trade. "Real influence" = each group's average push on the recent trades, as a share of all pushes (what actually moved the odds). A group that was the strongest push on trades that then lost clearly more often than trades another group led is marked EXAMINE: it stays, but how we read it needs a look.</p>
+<div id="votersBox"></div>
 <h2>How a trade is decided</h2><div id="arbHow"></div>
 </section>
 
@@ -394,6 +397,25 @@ sec("lane",()=>{const L=RF.lane||[];$("laneCount").textContent=`${L.length} raci
   +(held?card("Promotions held back",held,"warn"):"")
   +(W.length?`<details class="card" style="margin-top:10px"><summary>Outside-data witnesses (${W.length})</summary>${W.map(([n,w])=>`<div class="mute" style="font-size:13px;margin-top:3px"><b>${esc(n)}</b>: ${esc(w.state||"–")}</div>`).join("")}</details>`:"")
   +(rj.length?`<details class="card" style="margin-top:10px"><summary>Not admitted yet (${rj.length})</summary>${rj.map(([n,w])=>`<div class="mute" style="font-size:13px;margin-top:3px"><b>${esc(n)}</b>: ${esc(w)}</div>`).join("")}</details>`:"")});
+sec("votersBox",()=>{const V=RF.voters||{},G=V.groups||[];if(!G.length)return'<p class="mute">The voters board fills on the next hourly run.</p>';
+ $("votersAt").textContent=`updated ${V.at||"–"} UTC`;
+ const T=V.trades||{},BT=T.byTop||{},IN=V.influence||{},pc=x=>x==null?"–":Math.round(x*100)+"%",sg=x=>(x>=0?"+":"")+x.toFixed(3);
+ const bar=x=>`<span style="display:inline-block;height:8px;width:${Math.round(Math.min(1,x||0)*120)}px;background:var(--acc,#4a7);border-radius:3px;vertical-align:middle"></span>`;
+ const grp=G.map(g=>{const s=g.sides.short||{},l=g.sides.long||{},b=BT[g.name],ex=b&&b.examine;
+  return `<tr${ex?' style="background:var(--soft)"':""}><td><b>${esc(g.name)}</b>${ex?' <span class="tag dead">EXAMINE</span>':""}<div class="mute" style="font-size:12px">${esc(g.plain)}</div><details><summary class="mute" style="font-size:12px">${g.members.length} measurements · how it votes</summary><div class="mute" style="font-size:12px">${esc(g.members.join(", "))}</div><div class="mute" style="font-size:12px;margin-top:4px">${esc(g.how)}</div>${(s.history||[]).length>1?`<div class="mute" style="font-size:12px">short weight over the last retrains: ${s.history.map(x=>x.toFixed(2)).join(" → ")}</div>`:""}</details></td>
+   <td>${s.weight==null?"–":sg(s.weight)}</td><td>${l.weight==null?"–":sg(l.weight)}</td><td>${IN[g.name]?`${bar(IN[g.name].share)} ${pc(IN[g.name].share)}`:"–"}</td>
+   <td style="font-size:13px">${b?(b.n>=5?`${b.n} trades, won ${pc(b.winRate)}${b.othersWin!=null?` <span class="mute">(others ${pc(b.othersWin)})</span>`:""}`:`${b.n} trade${b.n>1?"s":""} (too few to judge)`):"–"}${ex?`<div style="font-size:12px;color:var(--bad)">${esc(b.examine)}</div>`:""}</td>
+   <td style="font-size:12.5px">${g.check?`${esc(g.check.verdict||"–")}<div class="mute">${g.check.days??"–"} days · t ${g.check.t??"–"}</div>`:"–"}</td></tr>`}).join("");
+ const call=c=>{const P=Object.entries(c.push||{}).sort((a,b)=>b[1]-a[1]),mx=Math.max(1e-9,...P.map(x=>Math.abs(x[1])));
+  return `<div class="card" style="margin-top:8px"><b>${esc(c.coin)} ${esc((c.side||"").toUpperCase())}</b> <span class="mute">${esc(c.kind)} · odds ${c.prob??"–"}${c.need!=null?` (needs ${c.need})`:""}${c.off?" · side switched off":""}</span>
+   <div style="font-size:12.5px;margin-top:4px">${P.map(([f,v])=>`<div><span style="display:inline-block;width:92px">${esc(f)}${f==c.top?" <b>★</b>":""}</span><span style="display:inline-block;height:8px;width:${Math.round(Math.abs(v)/mx*140)}px;background:var(--${v>=0?"good":"bad"});border-radius:3px;vertical-align:middle"></span> ${sg(v)}</div>`).join("")}</div></div>`};
+ const W=V.witnesses||[],wit=W.length?`<div class="scroll"><table><tr><th>Outside data family</th><th>Entered</th><th>Status</th><th>Days judged · t (needs 30 · 2)</th></tr>${W.map(w=>`<tr><td><b>${esc(w.name)}</b><div class="mute" style="font-size:12px">${esc(w.what)}</div></td><td>${esc(w.entered||"–")}</td><td>${esc(w.status)}</td><td>${w.days??0} · ${w.t??"–"}</td></tr>`).join("")}</table></div>`:'<p class="mute">No outside data family is racing.</p>';
+ const rec=(T.recent||[]).map(r=>`<tr><td>${esc(r.who)}</td><td>${esc(r.coin||"")} ${esc((r.side||"").toUpperCase())}</td><td>${esc(r.top||"–")}</td><td>${r.won?'<b style="color:var(--good)">won</b>':'<b style="color:var(--bad)">lost</b>'}</td></tr>`).join("");
+ return `<div class="scroll"><table><tr><th>Group (category)</th><th>Short weight</th><th>Long weight</th><th>Real influence</th><th>Trades where it pushed hardest (last ${T.days||90} days)</th><th>"Without it" check</th></tr>${grp}</table></div>
+  <div class="mute" style="font-size:12.5px">All ${T.n||0} closed trades of Blitz and the Arbiter's record in the last ${T.days||90} days won ${pc(T.winRate)}. Brain trained ${esc(V.trainedAt||"–")} UTC; trades from before a retrain are explained with today's weights.</div>
+  <h3>What is pushing right now (★ = strongest push for the trade)</h3>${(V.calls||[]).slice(0,5).map(call).join("")}
+  <h3>Recent trades: the strongest push and how they ended</h3>${rec?`<div class="scroll"><table><tr><th>Account</th><th>Trade</th><th>Strongest push</th><th>Result</th></tr>${rec}</table></div>`:'<p class="mute">No closed trade yet.</p>'}
+  <h3>New voters racing in (outside data)</h3>${wit}`});
 sec("releaseBox",()=>{const Z=RF.releases||{},Q=Object.entries(Z.queued||{}),B=(Z.batches||[]).slice().reverse();
  const sl=o=>o?`${(+o.short||0).toFixed(1)} / ${(+o.long||0).toFixed(1)}`:"–",ac=a=>a?`${a.tradesPerDay}/day, ${a.perTrade==null?"–":(a.perTrade>=0?"+$":"-$")+Math.abs(a.perTrade).toFixed(2)} a trade`:"–";
  const row=b=>{const bf=b.before||{},af=b.after;return `<tr><td>${esc(b.at)}<div class="mute" style="font-size:12px">${(b.changes||[]).map(c=>esc(c.what)).join(", ")}</div></td><td>${sl(bf.aCallsPerDay)} → ${af?sl(af.aCallsPerDay):"(after 7 days)"}</td><td>${ac(bf.arbiter)} → ${af?ac(af.arbiter):"–"}</td><td>${ac(bf.blitz)} → ${af?ac(af.blitz):"–"}</td><td>${bf.hit==null?"–":Math.round(bf.hit*100)+"% vs "+Math.round(bf.predicted*100)+"%"} → ${af&&af.hit!=null?Math.round(af.hit*100)+"% vs "+Math.round(af.predicted*100)+"%":"–"}</td><td>${b.countRule?(b.countRule.ok?'<b style="color:var(--good)">kept</b>':'<b style="color:var(--bad)">broken</b>'):"–"}</td></tr>`};
@@ -871,7 +893,7 @@ def referee_view(R, mem):
             "squeeze": R.get("squeeze"), "arbiterTests": R.get("arbiterTests"), "v2Note": _v2_note(),
             "champ": {k: (R.get("champ") or {}).get(k) for k in ("cfg", "since", "history")}, "judge": (R.get("obs") or {}).get("judge"),
             "lane": arbiter_lane(R), "witnesses": R.get("witnesses"), "chalRejected": {k: v for k, v in (R.get("chalRejected") or {}).items()},
-            "riskLab": R.get("riskLab"), "events": R.get("events"), "brief": R.get("brief"), "arbiterRecord": _arbiter_paused(R), "layers": layers_view(R), "releases": _releases(R)}
+            "riskLab": R.get("riskLab"), "events": R.get("events"), "brief": R.get("brief"), "arbiterRecord": _arbiter_paused(R), "layers": layers_view(R), "releases": _releases(R), "voters": R.get("voters") or {}}
 
 def _releases(R):
     from . import releases as RL

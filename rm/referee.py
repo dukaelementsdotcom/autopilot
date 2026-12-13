@@ -364,6 +364,9 @@ def step(mem, J, now_iso, log=print, problems=None):
         except Exception as e: (problems.append(f"layers: {str(e)[:100]}") if problems is not None else None)
         if newly or "recal" not in R or st0 != (LY.members(R), (R.get("layers") or {}).get("fit")): IG.fit_recal(R, log)   # recal = the top layer, refit on the stack's output
         try:
+            from . import voters as VT; VT.build(R, mem)                 # owner, Dec 13: the voters, their weights, history and influence (dashboard)
+        except Exception as e: (problems.append(f"voters board: {str(e)[:100]}") if problems is not None else None)
+        try:
             from . import gatekeeper as GK; GK.conflict_check(R)        # phase E (e): weekly harmony check (once every 7 days)
         except Exception as e: (problems.append(f"gate conflict check: {str(e)[:100]}") if problems is not None else None)
         if R.get("layers") is not None: R["layers"]["doorErrors"] = dict(DOOR_ERRORS)      # this hour's only (cleared once a door recovers)

@@ -1,7 +1,12 @@
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-13 06:00 Nairobi (Dec 13 03:00 UTC). Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-13 08:10 Nairobi (Dec 13 05:10 UTC). Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
+
+**SESSION STATUS (Dec 13, 08:10 Nairobi):** phase D and phase E (a-f) are ALL pushed and reviewed; FINAL CHECK-UP done (independent Opus audit of
+e4fceb5..HEAD: "OK to leave running", findings fixed and pushed); the voters board (owner's request, Dec 13 07:30) is pushed. Nothing unfinished.
+Next (owner's list): F = TEST the event playbook on the archive (no build) and the Blitz challenger "target from the real fill"; tick data as an
+archive add-on test; gatekeeper step 2 (move a gate into the odds once its record says so); the open owner decision on the v2 B bar.
 
 ## What Volvox is
 An autonomous PAPER-trading crypto research system. Hourly GitHub Actions run (`rm/run.py`, :17 each hour, dispatched by cron-job.org),
@@ -351,6 +356,13 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
 - **Phase E(f) DONE**: weekly timed releases (rm/releases.py): approved Arbiter changes go live in one batch, first run at/after Monday 06:00 UTC;
   before/after records + trade-count rule re-check (Needs-you notice if broken). referee.step now gets `problems` from run.py (inner errors
   show in health; expect a few newly visible WARN lines). Event playbook and tick data: archive TESTS only, not built (owner: test first).
+
+- **Voters board DONE (owner, Dec 13 07:30)**: Arbiter tab "The voters" (rm/voters.py, R["voters"], hourly): groups + members, weights, real
+  influence, weight history, "without it" check, pushes per call (Blitz's open trade first), strongest push per closed trade, EXAMINE flags,
+  outside families racing in.
+- **FINAL CHECK-UP (Dec 13)**: 334 tests; independent Opus audit of e4fceb5..HEAD: OK to leave running, nothing critical; fixes pushed (exit arms
+  also judged per day, flat size for Arbiter-lane accounts with a one-time restart, honest V2 text, parked capped at 60, first weekly release
+  = Mon Dec 14 06:00 UTC). Live runs on the new code: see SESSION STATUS.
 
 ## OWNER DECISIONS Dec 13 00:30-00:39 Nairobi (supersede the Dec 11 lane split where they differ)
 - **The Arbiter makes NO sizing decisions.** It owns trade QUALITY: what to trade, entries, exits, take-profit and stops (key levels).
