@@ -137,6 +137,9 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <h2>Honest odds: what it said vs what happened</h2><div id="arbOdds"></div>
 <h2>Side switch in detail</h2><div id="arbSides"></div>
 <h2>Gates on new trades</h2><div id="arbGates"></div>
+<h2>Weekly releases <span class="tag">Monday 06:00 UTC</span></h2>
+<p class="help">Every change you approve for the Arbiter waits for one batch a week, so each change can be judged: before/after records over 7 days on each side. A change may not lower the Grade-A calls a day unless the results a day go up; a batch that broke this rule comes to you under Needs you.</p>
+<div id="releaseBox"></div>
 <h2>Who is in charge: settings, promotions and your decisions</h2><div id="arbPromo"></div>
 <h2>How a trade is decided</h2><div id="arbHow"></div>
 </section>
@@ -391,6 +394,11 @@ sec("lane",()=>{const L=RF.lane||[];$("laneCount").textContent=`${L.length} raci
   +(held?card("Promotions held back",held,"warn"):"")
   +(W.length?`<details class="card" style="margin-top:10px"><summary>Outside-data witnesses (${W.length})</summary>${W.map(([n,w])=>`<div class="mute" style="font-size:13px;margin-top:3px"><b>${esc(n)}</b>: ${esc(w.state||"–")}</div>`).join("")}</details>`:"")
   +(rj.length?`<details class="card" style="margin-top:10px"><summary>Not admitted yet (${rj.length})</summary>${rj.map(([n,w])=>`<div class="mute" style="font-size:13px;margin-top:3px"><b>${esc(n)}</b>: ${esc(w)}</div>`).join("")}</details>`:"")});
+sec("releaseBox",()=>{const Z=RF.releases||{},Q=Object.entries(Z.queued||{}),B=(Z.batches||[]).slice().reverse();
+ const sl=o=>o?`${(+o.short||0).toFixed(1)} / ${(+o.long||0).toFixed(1)}`:"–",ac=a=>a?`${a.tradesPerDay}/day, ${a.perTrade==null?"–":(a.perTrade>=0?"+$":"-$")+Math.abs(a.perTrade).toFixed(2)} a trade`:"–";
+ const row=b=>{const bf=b.before||{},af=b.after;return `<tr><td>${esc(b.at)}<div class="mute" style="font-size:12px">${(b.changes||[]).map(c=>esc(c.what)).join(", ")}</div></td><td>${sl(bf.aCallsPerDay)} → ${af?sl(af.aCallsPerDay):"(after 7 days)"}</td><td>${ac(bf.arbiter)} → ${af?ac(af.arbiter):"–"}</td><td>${ac(bf.blitz)} → ${af?ac(af.blitz):"–"}</td><td>${bf.hit==null?"–":Math.round(bf.hit*100)+"% vs "+Math.round(bf.predicted*100)+"%"} → ${af&&af.hit!=null?Math.round(af.hit*100)+"% vs "+Math.round(af.predicted*100)+"%":"–"}</td><td>${b.countRule?(b.countRule.ok?'<b style="color:var(--good)">kept</b>':'<b style="color:var(--bad)">broken</b>'):"–"}</td></tr>`};
+ return card("Next release",`<div style="font-size:13.5px;margin-top:4px">${esc(Z.next||"–")} · queued: ${Q.length?Q.map(([k,v])=>`<b>${esc(v.what)}</b> (queued since ${esc(v.since)})`).join(", "):"nothing"}</div>`)
+  +(B.length?`<div class="scroll"><table><tr><th>Batch</th><th>Grade-A calls a day (short / long)</th><th>Arbiter record</th><th>Blitz</th><th>Hit vs predicted</th><th>Trade-count rule</th></tr>${B.map(row).join("")}</table></div>`:'<p class="mute">No batch released yet.</p>')});
 sec("gateBoard",()=>{const G=NW.gates||{},L=G.gates||[];if(!L.length)return'<p class="mute">The gatekeeper writes its first record on the next run.</p>';
  const row=g=>`<tr><td><b>${esc(g.name)}</b><div class="mute" style="font-size:12px">${esc(g.what)}</div></td><td><span class="tag${g.kind=="safety brake"?" near":""}">${esc(g.kind)}</span></td><td style="font-size:13px">${esc(g.state)}<div class="mute" style="font-size:12px">${esc(g.why||"")}</div></td><td class="mute" style="font-size:12px">${esc(g.home)}</td></tr>`;
  return `<div class="scroll"><table><tr><th>Rule</th><th>Class</th><th>Now</th><th>Where it acts (its one place)</th></tr>${L.map(row).join("")}</table></div><div class="mute" style="font-size:12.5px"><b>${esc(G.status||"")}</b></div><div class="mute" style="font-size:12.5px">Record of ${esc(G.at||"–")} UTC${G.error?` · <b style="color:var(--bad)">record failed: ${esc(G.error)}</b>`:""}. Weekly conflict check ${esc(G.conflictAt||"not run yet")}: ${esc(G.conflicts||"–")}</div>`});
@@ -791,6 +799,10 @@ def needs(R, mem=None):
         e = p.get("evidence") or {}
         add(f"unlayer:{n}", f"Stacked data family {n} adds nothing lately: the Arbiter's odds are no worse without it on {e.get('moves')} recent days (t {e.get('t')}). Approve = remove its layer.",
             [["Approve", "approve", f"unlayer:{n}"], ["Decline", "decline", f"unlayer:{n}"]])
+    for b in ((R.get("releases") or {}).get("batches") or [])[-4:]:      # phase E (f): a batch that broke the trade-count rule
+        cr = b.get("countRule") or {}
+        if cr and not cr.get("ok"):
+            add(f"release:{b.get('at')}", f"The weekly release of {b.get('at')} ({', '.join(c.get('what', '') for c in b.get('changes') or [])}) broke the trade-count rule: Grade-A calls a day {cr.get('callsBefore')} -> {cr.get('callsAfter')}, the Arbiter record's trades a day {cr.get('tradesBefore')} -> {cr.get('tradesAfter')}, while the Arbiter record's result a day went {cr.get('usdPerDayBefore')} -> {cr.get('usdPerDayAfter')} USD. A notice: undoing it is your call (ask Claude; a reviewed change).")
     mc = next((c for c in ((mem or {}).get("healthSummary") or {}).get("checks") or [] if c[0] == "saved memory size"), None)
     if mc and mc[1] != "OK": add("memory", f"Saved memory is getting big ({str(mc[2])[:90]}); GitHub refuses files over 100 MB: ask Claude to slim it down.")
     return N
@@ -859,7 +871,12 @@ def referee_view(R, mem):
             "squeeze": R.get("squeeze"), "arbiterTests": R.get("arbiterTests"), "v2Note": _v2_note(),
             "champ": {k: (R.get("champ") or {}).get(k) for k in ("cfg", "since", "history")}, "judge": (R.get("obs") or {}).get("judge"),
             "lane": arbiter_lane(R), "witnesses": R.get("witnesses"), "chalRejected": {k: v for k, v in (R.get("chalRejected") or {}).items()},
-            "riskLab": R.get("riskLab"), "events": R.get("events"), "brief": R.get("brief"), "arbiterRecord": _arbiter_paused(R), "layers": layers_view(R)}
+            "riskLab": R.get("riskLab"), "events": R.get("events"), "brief": R.get("brief"), "arbiterRecord": _arbiter_paused(R), "layers": layers_view(R), "releases": _releases(R)}
+
+def _releases(R):
+    from . import releases as RL
+    Z = R.get("releases") or {}
+    return {"next": RL.next_release(), "queued": Z.get("queued") or {}, "batches": (Z.get("batches") or [])[-8:]}
 
 def layers_view(R):
     """phase E: what the page shows about layered odds (stack, racing families, decay checks, the brain's own families)"""

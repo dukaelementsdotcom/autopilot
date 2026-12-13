@@ -602,7 +602,8 @@ def _apply_sticky_approvals(R, log=print):
         if n in no_ and no_[n] >= at: final(f"withdrawn: you declined it at {no_[n]}"); continue
         try: age_d = (time.time() - __import__("calendar").timegm(time.strptime(at[:16], "%Y-%m-%d %H:%M"))) / 86400
         except Exception: age_d = 0.0
-        if age_d > APPROVAL_DAYS: final(f"expired: not applied within {APPROVAL_DAYS} days (approve it again if you still want it)"); continue
+        from . import releases as RL
+        if age_d > APPROVAL_DAYS and not RL.was_queued(R, n): final(f"expired: not applied within {APPROVAL_DAYS} days (approve it again if you still want it)"); continue
         if n not in chal: _receipt(R, n, at, "waiting: this contestant is not racing right now"); continue
         from . import lanes as LN
         if not LN.promotable(n, chal.get(n), at): _receipt(R, n, at, "not applied: it is not in the Arbiter lane (data and evidence weighing only)"); continue
@@ -614,7 +615,10 @@ def _apply_sticky_approvals(R, log=print):
                 final(f"redirected: {LAYER_WAY.format(n=n)}; this approval does not stack it by itself"); continue   # review: only the layer card stacks (recal refit in order)
             _receipt(R, n, at, ODDS_HOLD); continue
         what = chal[n].get("what", n)
-        champ.update(cfg=new, prev=prev, since=time.strftime("%Y-%m-%d %H:%M", time.gmtime()))
+        sc_ = (R.get("chalScores") or {}).get(n) or {}                  # review (E f): the evidence is re-checked when the change is applied
+        if sc_ and not (sc_.get("ready") and sc_.get("better")): _receipt(R, n, at, "waiting: its lead is not there right now (re-checked every hour)"); continue
+        if not RL.window_open(R): RL.queue(R, n, f"promote {n}"); _receipt(R, n, at, f"approved: queued for the weekly release ({RL.next_release()})"); continue
+        champ.update(cfg=new, prev=prev, since=time.strftime("%Y-%m-%d %H:%M", time.gmtime())); RL.note(R, n, f"promoted {n}")
         champ.setdefault("history", []).append({"at": champ["since"], "promoted": n, "what": what, "owner": True,
                                                 "evidence": {"approvedAt": at, **((R.get("chalScores") or {}).get(n) or {})}})
         (R.get("promotionPending") or {}).pop(n, None)
@@ -668,7 +672,9 @@ def promote(R, log=print):
             R.setdefault("promotionDeclined", {})[n] = no_[n]; pend.pop(n, None); continue
         if n in (R.get("promotionDeclined") or {}) and time.time() - time.mktime(time.strptime(R["promotionDeclined"][n][:16], "%Y-%m-%d %H:%M")) < 14 * 86400: continue
         if n in ok_ and n in pend and ok_[n] >= pend[n].get("since", ""):     # the owner pressed Approve: promote it (same mechanics as before)
-            champ.update(cfg=new, prev=prev, since=time.strftime("%Y-%m-%d %H:%M", time.gmtime()))
+            from . import releases as RL                              # phase E (f): only in the weekly release
+            if not RL.window_open(R): RL.queue(R, n, f"promote {n}"); pend[n]["queued"] = RL.next_release(); continue
+            champ.update(cfg=new, prev=prev, since=time.strftime("%Y-%m-%d %H:%M", time.gmtime())); RL.note(R, n, f"promoted {n}")
             champ.setdefault("history", []).append({"at": champ["since"], "promoted": n, "what": what, "owner": True, "evidence": {"approvedAt": ok_[n], **s}})
             pend.pop(n, None); log(f"challengers: PROMOTED {n} with the owner's approval ({what})")
             _restart_accounts(R, n)                                                          # every shadow account restarts against the new champion (records archived)

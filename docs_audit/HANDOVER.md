@@ -348,6 +348,10 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   squeeze/Fed -> data family/event phase), one at a time, reviewed, owner Approve. OPEN (owner): the v2 B bar does not really rise when calls
   hit less than predicted (ladder B at be + margin/2 can sit below be + adj); fixing it changes Blitz's entries.
 
+- **Phase E(f) DONE**: weekly timed releases (rm/releases.py): approved Arbiter changes go live in one batch, first run at/after Monday 06:00 UTC;
+  before/after records + trade-count rule re-check (Needs-you notice if broken). referee.step now gets `problems` from run.py (inner errors
+  show in health; expect a few newly visible WARN lines). Event playbook and tick data: archive TESTS only, not built (owner: test first).
+
 ## OWNER DECISIONS Dec 13 00:30-00:39 Nairobi (supersede the Dec 11 lane split where they differ)
 - **The Arbiter makes NO sizing decisions.** It owns trade QUALITY: what to trade, entries, exits, take-profit and stops (key levels).
   Blitz = size only (30% margin, 20x, fixed; the owner changes it by hand; a sizing experiment, if he ever asks, is a separate paper lab).

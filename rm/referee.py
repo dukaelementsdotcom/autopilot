@@ -350,6 +350,9 @@ def step(mem, J, now_iso, log=print, problems=None):
         from . import integrity as IG
         from . import layers as LY
         try:
+            from . import releases as RL; RL.tick(R)                       # phase E (f): opens the weekly release window when it is due
+        except Exception as e: (problems.append(f"weekly release: {str(e)[:100]}") if problems is not None else None)
+        try:
             from . import signals; signals.backfill(R, J, log)          # phase E d: once per new signal family
         except Exception as e: (problems.append(f"signal back-fill: {str(e)[:100]}") if problems is not None else None)
         st0 = (LY.members(R), (R.get("layers") or {}).get("fit"))
@@ -364,9 +367,13 @@ def step(mem, J, now_iso, log=print, problems=None):
             if problems is not None: problems.append(f"data family door shut: {'; '.join(f'{k} {v}' for k, v in DOOR_ERRORS.items())[:200]}")
             DOOR_ERRORS.clear()
         CH.online_update(R, B, newly); trust_tables(R); CH.evaluate(R, log); CH.promote(R, log)
+
         if newly: measure_drift(J, R, Hd)
     except Exception as e:
         if problems is not None: problems.append(f"challengers: {e}")
+    try:
+        from . import releases as RL; RL.finish(R)                       # phase E (f): ALWAYS close this run's release window; fill before/after records
+    except Exception as e: (problems.append(f"weekly release: {str(e)[:100]}") if problems is not None else None)
     for x in A["closed"][-10:]:
         if "pm" not in x:
             try: x["pm"] = postmortem(J, x)

@@ -337,13 +337,18 @@ def apply_approvals(R, rows=None, log=print):
         def final(outcome):
             CH._receipt(R, key, at, outcome); used.append(f"{key}|{at}"); del used[:-200]
         if no.get(key, "") >= at: final(f"withdrawn: you declined it at {no[key]}"); continue
-        if _age_days(at) > APPROVAL_DAYS: final(f"expired: not applied within {APPROVAL_DAYS} days (approve it again if you still want it)"); continue
+        from . import releases as RL
+        if _age_days(at) > APPROVAL_DAYS and not RL.was_queued(R, key): final(f"expired: not applied within {APPROVAL_DAYS} days (approve it again if you still want it)"); continue
         if kind == "layer":
             if n in members(R): final("nothing to change: already stacked"); continue
             if n not in S["pending"]: CH._receipt(R, key, at, "waiting: its add-on test is not passing right now"); continue
-            stack_now(R, n, at, log, rows); final(f"applied {now}: stacked as a layer; recal refit on top")
+            if not RL.window_open(R): RL.queue(R, key, f"stack {n}"); CH._receipt(R, key, at, f"approved: queued for the weekly release ({RL.next_release()})"); continue
+            stack_now(R, n, at, log, rows); RL.note(R, key, f"stacked {n}"); final(f"applied {now} (weekly release): stacked as a layer; recal refit on top")
         else:
             if n not in members(R): final("nothing to change: not stacked"); continue
+            if n not in S["decayed"]: CH._receipt(R, key, at, "waiting: the 'without' check no longer says it adds nothing"); continue
+            if not RL.window_open(R): RL.queue(R, key, f"remove {n}"); CH._receipt(R, key, at, f"approved: queued for the weekly release ({RL.next_release()})"); continue
+            RL.note(R, key, f"removed {n}")
             if n == STATE_OPT: S["perState"] = False
             else: S["stack"].remove(n)
             S["decayed"].pop(n, None); S["done"][n] = {"at": now, "why": "removed with the owner's approval (decayed); may race again after 30 days"}

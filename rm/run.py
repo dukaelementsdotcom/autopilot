@@ -331,7 +331,7 @@ def run(budget=None, log=print):
     if rv: mem["regimeVotes"] = rv
     from . import squeeze                                   # owner, Dec 9: squeeze guard + Fed window, read before any new entry
     safe("squeeze guard", squeeze.update, mem.setdefault("referee", {}), log=log)
-    safe("referee account", referee.step, mem, J, now_iso(), log=log)
+    safe("referee account", referee.step, mem, J, now_iso(), log=log, problems=problems)     # review (E f): inner problems are no longer dropped
     from . import realcopy                                  # owner, Dec 9: REAL money, Blitz copied on the owner's Binance account (owner, Dec 10: right after Blitz decides, so the real entry follows within seconds)
     if safe("REAL account (Blitz copy)", realcopy.run, mem.get("referee") or {}, log=log) is None and mem.get("referee"):
         x_ = mem["referee"].setdefault("real", {}); x_["error"] = (problems[-1] if problems else "the real-account step failed")[:200]; x_["errorAt"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())

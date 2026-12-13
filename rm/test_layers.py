@@ -2,6 +2,14 @@
 import numpy as np, math
 from rm import layers as LY, challengers as CH, integrity as IG
 
+import pytest as _pt
+@_pt.fixture(autouse=True)
+def _release_window_open(monkeypatch):
+    """these tests check what an approval does; the weekly release timing is tested in rm/test_releases.py"""
+    from rm import releases as RL
+    monkeypatch.setattr(RL, "window_open", lambda R, t=None: True)
+
+
 H = 3600
 
 def ledger(n_moves=400, fams=("witness-good", "witness-noise"), seed=0, good=1.0):

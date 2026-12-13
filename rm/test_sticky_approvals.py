@@ -2,6 +2,14 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from rm import challengers as CH
+
+import pytest as _pt
+@_pt.fixture(autouse=True)
+def _release_window_open(monkeypatch):
+    """these tests check what an approval does; the weekly release timing is tested in rm/test_releases.py"""
+    from rm import releases as RL
+    monkeypatch.setattr(RL, "window_open", lambda R, t=None: True)
+
 CH.APPROVAL_DAYS = 10 ** 6        # the fixed test dates must not expire
 
 def _R():
