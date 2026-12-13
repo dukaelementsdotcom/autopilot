@@ -142,6 +142,9 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <h2>Racing into the Arbiter <span class="tag" id="laneCount"></span></h2>
 <p class="help">Contestants in the Arbiter lane: data and ways of weighing the evidence, each judged on the Arbiter's own calls. One can replace part of the Arbiter only with a proven lead AND your Approve. Retired contestants are not counted (their records are kept).</p>
 <div id="lane"></div>
+<h2>Data families: layered odds <span class="tag">Arbiter lane · add-on test</span></h2>
+<p class="help">Every data family has one door into the Arbiter: its own odds for a call. A family races against the WHOLE current Arbiter (walk-forward on the scored calls, one vote per market move); 3-4 race at a time, the rest wait in line. A pass comes to you under Needs you; with your Approve it is stacked as a layer on the Arbiter's odds and recal is refit on top. A family may not lower Grade-A-level calls a day unless it earns more a day. Stacked families are re-checked ("without family X") and offered for removal when they stop adding anything.</p>
+<div id="layersBox"></div>
 <h2>Arbiter exit and stop tests <span class="tag">Arbiter lane · one flat size</span></h2>
 <p class="help">Exits and stops belong to the Arbiter (your rule, Dec 13). Each arm takes exactly the Arbiter's best graded call (the call Blitz trades), all at the same one size (size is never under test), and changes only the exit (target, stop, time limit). Each is compared with <b>blitz_control</b>, today's exits simulated the same way. A winner comes to you under Needs you; with your Approve it becomes the Arbiter's exit rule in a reviewed change, and Blitz and the real account then follow it.</p>
 <div id="blitzLab"></div>
@@ -385,6 +388,18 @@ sec("lane",()=>{const L=RF.lane||[];$("laneCount").textContent=`${L.length} raci
   +(held?card("Promotions held back",held,"warn"):"")
   +(W.length?`<details class="card" style="margin-top:10px"><summary>Outside-data witnesses (${W.length})</summary>${W.map(([n,w])=>`<div class="mute" style="font-size:13px;margin-top:3px"><b>${esc(n)}</b>: ${esc(w.state||"–")}</div>`).join("")}</details>`:"")
   +(rj.length?`<details class="card" style="margin-top:10px"><summary>Not admitted yet (${rj.length})</summary>${rj.map(([n,w])=>`<div class="mute" style="font-size:13px;margin-top:3px"><b>${esc(n)}</b>: ${esc(w)}</div>`).join("")}</details>`:"")});
+sec("layersBox",()=>{const Y=RF.layers||{},T=Y.tests||{},sg=v=>v==null?"–":(v>=0?"+":"")+v,
+ row=(n,v,lbl)=>`<tr><td><b>${esc(n)}</b>${lbl?`<div class="mute" style="font-size:12px">${esc(lbl)}</div>`:""}</td><td>${v.moves??0}</td><td>${v.t??"–"}</td><td>${(v.callsPerDay||{}).before??"–"} → ${(v.callsPerDay||{}).after??"–"}</td><td>${sg((v.earnPerDay||{}).before)}% → ${sg((v.earnPerDay||{}).after)}%</td><td>${esc(v.verdict||"–")}</td></tr>`,
+ head=`<tr><th>Family</th><th>Days judged</th><th>t</th><th>Calls taken a day</th><th>Their results a day</th><th>Verdict</th></tr>`;
+ const st=(Y.stack||[]).length?`Stacked now: <b>${Y.stack.map(esc).join(", ")}</b>`:"Nothing stacked yet: the Arbiter's odds are the brain's odds corrected by recal, exactly as before.";
+ const rc=(Y.racing||[]).map(n=>row(n,T[n]||{},"racing")).join(""),q=(Y.queue||[]).length?`<div class="mute" style="font-size:12.5px">Waiting in line: ${Y.queue.map(esc).join(", ")}</div>`:"";
+ const wo=Object.entries(Y.without||{}).map(([n,v])=>row(n,v,"stack without it vs with it (positive = it still helps)")).join("");
+ const bs=Object.entries(Y.base||{}).map(([n,v])=>row(n,v,"the brain's own family: with vs without (report only; removing one needs a retrain)")).join("");
+ const dn=Object.entries(Y.done||{}).map(([n,v])=>`<div class="mute" style="font-size:13px"><b>${esc(n)}</b> (${esc(v.at||"")}): ${esc(v.why||"")}</div>`).join("");
+ return card("The stack",`<div style="font-size:13.5px;margin-top:4px">${st}</div>`)+(rc?`<div class="scroll"><table>${head}${rc}</table></div>`:'<p class="mute">No family racing right now.</p>')+q
+  +(wo?`<h3>Stacked families: "without family X" check</h3><div class="scroll"><table>${head}${wo}</table></div>`:"")
+  +(bs?`<details class="card" style="margin-top:10px"><summary>The brain's own families (decay check)</summary><div class="scroll"><table>${head}${bs}</table></div></details>`:"")
+  +(dn?`<details class="card" style="margin-top:10px"><summary>Left the race (records kept)</summary>${dn}</details>`:"")});
 sec("blitzLab",()=>{const bl=D.blitz;if(!bl||!bl.arms)return'<div class="card mute">The exit tests start on the next run.</div>';
  const utc=t=>t?new Date(t*1000).toISOString().slice(5,16).replace("T"," ")+" UTC":"–";
  const E=Object.entries(bl.arms).map(([k,a])=>{const cl=a.closed||[],w=cl.filter(x=>x.pnl>0);return {k,a,n:cl.length,ret:(a.equity/(a.start||500)-1)*100,win:cl.length?100*w.length/cl.length:null,per:cl.length?cl.reduce((s,x)=>s+(+x.ret_pct||0),0)/cl.length:null}}).sort((x,y)=>(x.k=="blitz_control"?-1:y.k=="blitz_control"?1:y.ret-x.ret));
@@ -714,6 +729,8 @@ def latest_call(R, B2):
         near = sorted(near, key=lambda r: -(r["odds"] - r["needB"]))[:3]
     return {"t": S.get("t"), "regime": S.get("regime"), "calls": calls, "near": near, "scanT": (R.get("look") or {}).get("t")}
 
+def pend_d(d): return [(k, v) for k, v in (d or {}).items() if isinstance(v, dict)]
+
 def needs(R, mem=None):
     """decisions and problems waiting for the owner, each with its own key (rm/truth.py re-derives the keys independently)"""
     N = []; X = R.get("real") or {}
@@ -739,6 +756,21 @@ def needs(R, mem=None):
         p = p if isinstance(p, dict) else {}
         add(f"promo:{n}", f"Contestant {n} has earned promotion into the Arbiter (since {p.get('since') or ''}): {str(p.get('what') or '')[:160]}. Nothing changes until you decide.",
             [["Approve", "approve", n], ["Decline", "decline", n]])
+    from .truth import _recent
+    LYS = R.get("layers") or {}                                       # phase E: layered odds
+    dcl = LYS.get("declined") or {}
+    for n, p in pend_d(LYS.get("pending")):
+        if _recent(dcl.get(f"layer:{n}")): continue
+        e = p.get("evidence") or {}; c = e.get("callsPerDay") or {}; m = e.get("earnPerDay") or {}
+        add(f"layer:{n}", f"Data family {n} passed its add-on test against the whole current Arbiter: better odds on {e.get('moves')} separate days "
+            f"judged out of sample (t {e.get('t')}); calls the Arbiter would take a day {c.get('before')} -> {c.get('after')}, their results a day {m.get('before')}% -> {m.get('after')}%. "
+            "Approve = it is stacked as a layer on the Arbiter's odds (recal refit on top). That changes the odds Blitz and the real account trade on.",
+            [["Approve", "approve", f"layer:{n}"], ["Decline", "decline", f"layer:{n}"]])
+    for n, p in pend_d(LYS.get("decayed")):
+        if _recent(dcl.get(f"unlayer:{n}")): continue
+        e = p.get("evidence") or {}
+        add(f"unlayer:{n}", f"Stacked data family {n} adds nothing lately: the Arbiter's odds are no worse without it on {e.get('moves')} recent days (t {e.get('t')}). Approve = remove its layer.",
+            [["Approve", "approve", f"unlayer:{n}"], ["Decline", "decline", f"unlayer:{n}"]])
     mc = next((c for c in ((mem or {}).get("healthSummary") or {}).get("checks") or [] if c[0] == "saved memory size"), None)
     if mc and mc[1] != "OK": add("memory", f"Saved memory is getting big ({str(mc[2])[:90]}); GitHub refuses files over 100 MB: ask Claude to slim it down.")
     return N
@@ -802,7 +834,17 @@ def referee_view(R, mem):
             "squeeze": R.get("squeeze"), "arbiterTests": R.get("arbiterTests"), "v2Note": _v2_note(),
             "champ": {k: (R.get("champ") or {}).get(k) for k in ("cfg", "since", "history")}, "judge": (R.get("obs") or {}).get("judge"),
             "lane": arbiter_lane(R), "witnesses": R.get("witnesses"), "chalRejected": {k: v for k, v in (R.get("chalRejected") or {}).items()},
-            "riskLab": R.get("riskLab"), "events": R.get("events"), "brief": R.get("brief"), "arbiterRecord": _arbiter_paused(R)}
+            "riskLab": R.get("riskLab"), "events": R.get("events"), "brief": R.get("brief"), "arbiterRecord": _arbiter_paused(R), "layers": layers_view(R)}
+
+def layers_view(R):
+    """phase E: what the page shows about layered odds (stack, racing families, decay checks, the brain's own families)"""
+    S = R.get("layers") or {}
+    keep = lambda v: {k: (v or {}).get(k) for k in ("moves", "gain", "t", "callsPerDay", "earnPerDay", "verdict", "at")}
+    return {"stack": S.get("stack") or [], "fit": {s: {k: (f or {}).get(k) for k in ("fams", "coef", "moves", "at")} for s, f in (S.get("fit") or {}).items()},
+            "racing": S.get("racing") or [], "queue": S.get("queue") or [], "tests": {n: keep(v) for n, v in (S.get("tests") or {}).items()},
+            "done": {n: {"at": v.get("at"), "why": v.get("why")} for n, v in (S.get("done") or {}).items() if isinstance(v, dict)},
+            "without": {n: keep(v) for n, v in (S.get("without") or {}).items()}, "base": {n: keep(v) for n, v in (S.get("baseFamilies") or {}).items()},
+            "history": (S.get("history") or [])[-10:]}
 
 def _arbiter_paused(R):
     A = __import__("rm.lanes", fromlist=["arbiter_acct"]).arbiter_acct(R) or {}

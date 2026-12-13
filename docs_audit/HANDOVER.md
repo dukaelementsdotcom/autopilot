@@ -325,6 +325,15 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   contestants (lanes.EXIT_ARMS_LANE, dashboard "Arbiter exit and stop tests"; Approve -> reviewed change, Blitz/real then follow). AI agent team retired
   (agent_team.yml no schedule; nightly evolution no longer dispatched; staged evo voters stay as inputs). Blitz/real unchanged (reviewed).
 
+- **Phase E(b) DONE (layered odds, rm/layers.py)**: every data family (witness-*, full-data, sig-*) has ONE door (referee.odds_door; ledger cp[name].p
+  is the same door). Odds = raw brain odds -> stack (logistic on logit(raw) + each stacked family's delta; raw unpenalised, deltas L2) -> recal
+  (refit on the stack's output = the top layer). Empty stack = exactly the old odds. Add-on test (layers.walk_forward): 5 time folds, 48 h embargo,
+  both arms calibrated in-fold, log loss per DAY, pass = 30+ judged days, t >= 2 AND the trade-count rule (calls the Arbiter would take per day not
+  lower unless they earn more). 4 race at a time (rest queued; out after 60 days t<0.5 or 90 days unpassed; may re-race after 30 days). Pass ->
+  Needs you "layer:<name>" -> Approve stacks it (used once, 14-day life, Decline hides 14 days). "Without X" decay on stacked families (unlayer: card)
+  and on the brain's 9 families via without-* contestants (report only). Recal-swap hold LIFTED for data families (they stack); non-family odds
+  swaps (online-*) stay held. Testing tab "Data families: layered odds". Dec 13 live: nothing stacked; racing full-data, defidaily, book, flows.
+
 ## OWNER DECISIONS Dec 13 00:30-00:39 Nairobi (supersede the Dec 11 lane split where they differ)
 - **The Arbiter makes NO sizing decisions.** It owns trade QUALITY: what to trade, entries, exits, take-profit and stops (key levels).
   Blitz = size only (30% margin, 20x, fixed; the owner changes it by hand; a sizing experiment, if he ever asks, is a separate paper lab).

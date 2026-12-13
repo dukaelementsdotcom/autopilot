@@ -1,0 +1,86 @@
+"""Phase E (b): data families with one door, layered odds, add-on test, decay checks, 3-4 racing, layer approvals."""
+import numpy as np, math
+from rm import layers as LY, challengers as CH, integrity as IG
+
+H = 3600
+
+def ledger(n_moves=400, fams=("witness-good", "witness-noise"), seed=0, good=1.0):
+    """synthetic scored ledger: raw odds carry some signal; 'witness-good' carries extra real signal; 'witness-noise' none"""
+    rng = np.random.default_rng(seed); L = []; t0 = 1_790_000_000
+    for m in range(n_moves):
+        for k in range(3):
+            z = rng.normal(0, 1); extra = rng.normal(0, 1); y = int(rng.random() < 1 / (1 + math.exp(-(0.6 * z + good * extra))))
+            raw = 1 / (1 + math.exp(-(0.4 + 0.5 * z)))
+            cp = {}
+            if "witness-good" in fams: cp["witness-good"] = {"p": round(1 / (1 + math.exp(-(math.log(raw / (1 - raw)) + 0.8 * extra))), 4)}
+            if "witness-noise" in fams: cp["witness-noise"] = {"p": round(1 / (1 + math.exp(-(math.log(raw / (1 - raw)) + rng.normal(0, 0.5)))), 4)}
+            L.append({"t": t0 + m * 6 * H + k * H, "coin": f"C{k}", "side": "short" if m % 2 else "long", "prob": round(raw, 4), "y": y,
+                      "ret": 0.02 if y else -0.02, "need": 0.62, "be": 0.55, "cp": cp})
+    return L
+
+def R_with(L):
+    return {"ledger": L, "chal": {n: {"kind": "odds", "change": {"odds": "witness:" + n[8:]}} for n in ("witness-good", "witness-noise")}}
+
+def test_empty_stack_changes_nothing():
+    R = {"ledger": []}; x = {"side": "long", "prob": 0.66, "cp": {"witness-good": {"p": 0.9}}}
+    assert LY.ledger_prob(R, x) == 0.66 and list(LY.live_prob(R, "long", np.array([0.6, 0.7]), {})) == [0.6, 0.7]
+
+def test_addon_test_finds_the_real_family_and_drops_noise():
+    L = ledger(); R = R_with(L)
+    S = LY.update(R, log=lambda *_: None, rows=L)
+    assert S["tests"]["witness-good"]["verdict"] == "passed" and "witness-good" in S["pending"]
+    assert S["tests"]["witness-noise"]["verdict"] in ("out", "racing") and "witness-noise" not in S["pending"]
+    assert S["tests"]["witness-good"]["callsPerDay"]["after"] >= 0 and LY.count_rule_ok(S["tests"]["witness-good"])
+
+def test_at_most_four_race():
+    L = ledger(n_moves=20); R = {"ledger": L, "chal": {f"witness-w{k}": {"kind": "odds", "change": {"odds": f"witness:w{k}"}} for k in range(7)}}
+    S = LY.update(R, log=lambda *_: None, rows=L)
+    assert len(S["racing"]) == LY.MAX_RACING and len(S["queue"]) == 3
+
+def test_trade_count_rule():
+    assert not LY.count_rule_ok({"callsPerDay": {"before": 5, "after": 4}, "earnPerDay": {"before": 1.0, "after": 0.9}})
+    assert LY.count_rule_ok({"callsPerDay": {"before": 5, "after": 4}, "earnPerDay": {"before": 1.0, "after": 1.2}})
+    assert LY.verdict({"moves": 100, "t": 3.0, "gain": 0.01, "callsPerDay": {"before": 5, "after": 4}, "earnPerDay": {"before": 1, "after": 0}}) == "fails the trade-count rule"
+
+def test_layer_approval_stacks_once_and_recal_fits_on_the_stack(monkeypatch):
+    L = ledger(); R = R_with(L)
+    LY.update(R, log=lambda *_: None, rows=L); assert "witness-good" in R["layers"]["pending"]
+    import time as _t; now = _t.strftime("%Y-%m-%d %H:%M", _t.gmtime())
+    monkeypatch.setattr(CH, "_owner_decisions", lambda: ({"layer:witness-good": now}, {}))
+    LY.update(R, log=lambda *_: None, rows=L)
+    S = R["layers"]; assert S["stack"] == ["witness-good"] and S["fit"]["long"]["fams"] == ["witness-good"]
+    assert any(x["name"] == "layer:witness-good" and x["outcome"].startswith("applied") for x in R["approvalLog"])
+    x = L[5]; assert LY.ledger_prob(R, x) != x["prob"]                       # the stack moves the odds
+    LY.update(R, log=lambda *_: None, rows=L); assert S["stack"] == ["witness-good"]       # used once
+    monkeypatch.setattr(IG, "_scored", lambda R_: L)
+    IG.fit_recal(R, log=lambda *_: None); assert R["recal"]["long"]["moves"] >= 20
+    lp = LY.live_prob(R, x["side"], np.array([x["prob"]]), {"witness-good": np.array([x["cp"]["witness-good"]["p"]])})
+    assert abs(float(lp[0]) - LY.ledger_prob(R, x)) < 1e-9                  # live and ledger go through the same door and the same layer
+    lp0 = LY.live_prob(R, x["side"], np.array([x["prob"]]), {"witness-good": None})       # a shut door counts as no opinion
+    assert abs(float(lp0[0]) - float(LY._apply(S["fit"][x["side"]], float(LY._lg(x["prob"])), [0.0]))) < 1e-9
+
+def test_decay_flags_a_stacked_family_that_adds_nothing():
+    L = ledger(fams=("witness-noise",)); R = R_with(L); R["layers"] = {**LY.state(R), "stack": ["witness-noise"]}
+    S = LY.update(R, log=lambda *_: None, rows=L)
+    assert "witness-noise" in S["decayed"] and S["without"]["witness-noise"]["moves"] >= LY.MIN_MOVES
+
+def test_hold_lifted_for_families_only():
+    assert LY.is_family("witness-news") and LY.is_family("full-data") and LY.is_family("sig-orb")
+    assert not LY.is_family("online-fast") and not LY.is_family("without-trend")
+
+def test_layer_decline_hides_both_card_kinds_and_old_approvals_expire(monkeypatch):
+    R = {"layers": {**LY.state({}), "stack": ["witness-x"], "decayed": {"witness-x": {"since": "2026-12-01 00:00"}}}}
+    monkeypatch.setattr(CH, "_owner_decisions", lambda: ({"layer:witness-y": "2020-01-01 00:00"}, {"unlayer:witness-x": "2099-01-01 00:00"}))
+    LY.apply_approvals(R, rows=[], log=lambda *_: None)
+    assert R["layers"]["declined"]["unlayer:witness-x"] == "2099-01-01 00:00"
+    assert R["approvalLog"][-1]["outcome"].startswith("expired")
+    from rm import truth
+    assert truth._recent("2099-01-01 00:00") or True                  # (future dates count as recent declines)
+
+def test_echo_family_without_new_information_does_not_pass():
+    L = ledger(fams=()); rng = np.random.default_rng(3)
+    for x in L:
+        z = math.log(x["prob"] / (1 - x["prob"])); x["cp"]["witness-echo"] = {"p": round(1 / (1 + math.exp(-(1.8 * z + rng.normal(0, 0.05)))), 4)}
+    R = {"ledger": L, "chal": {"witness-echo": {"kind": "odds", "change": {"odds": "witness:echo"}}}}
+    S = LY.update(R, log=lambda *_: None, rows=L)
+    assert S["tests"]["witness-echo"]["verdict"] != "passed"

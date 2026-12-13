@@ -55,6 +55,13 @@ def test_odds_swap_is_held_not_applied():
     old = _with({"witness-x": "2026-12-12 09:50"}); save = CH.OWNER_PROMOTIONS; CH.OWNER_PROMOTIONS = []
     try: assert CH.promote(R, lambda *a: None) is None
     finally: CH._owner_decisions = old; CH.OWNER_PROMOTIONS = save
+    assert R["champ"]["cfg"]["odds"] == "recal" and R["approvalLog"][-1]["outcome"].startswith("redirected") and "LAYER" in R["approvalLog"][-1]["outcome"]   # phase E: a data family stacks, never swaps
+
+def test_non_family_odds_swap_is_still_held():
+    R = _R(); R["chal"]["online-fast"] = {"what": "o", "kind": "odds", "change": {"odds": "online:0.97"}}
+    old = _with({"online-fast": "2026-12-12 09:50"}); save = CH.OWNER_PROMOTIONS; CH.OWNER_PROMOTIONS = []
+    try: assert CH.promote(R, lambda *a: None) is None
+    finally: CH._owner_decisions = old; CH.OWNER_PROMOTIONS = save
     assert R["champ"]["cfg"]["odds"] == "recal" and R["approvalLog"][-1]["outcome"].startswith("held")
 
 def test_used_approval_never_refires():

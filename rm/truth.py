@@ -21,6 +21,12 @@ DAY = 86400
 REMOVED = ("cautious", "Binance demo", "Volvox is growing", "This week's plan", "Old regime composite", "Kelly", "best-rule account",
            "Waiting for you</span>", "On track</span>")        # removed panels (Dec 13); their wording must not come back
 
+def _recent(at, days=14):
+    """a Decline pressed within the last 14 days hides a layer card"""
+    if not at: return False
+    try: return __import__("time").time() - __import__("calendar").timegm(__import__("time").strptime(str(at)[:16], "%Y-%m-%d %H:%M")) < days * 86400
+    except Exception: return False
+
 def expected(mem):
     """the claims as the executed state says they are"""
     from . import lanes as LN
@@ -38,6 +44,10 @@ def expected(mem):
     for pre, q in (("lab", "labPending"), ("arbiter", "arbiterPending"), ("aftershock", "aftershockPending")):
         keys |= {f"{pre}:{k}" for k, v in (R.get(q) or {}).items() if isinstance(v, dict) and not v.get("approved")}
     keys |= {f"promo:{k}" for k in (R.get("promotionPending") or {})}
+    LYS = R.get("layers") or {}                                        # phase E: layered odds decisions
+    dcl = LYS.get("declined") or {}
+    keys |= {f"layer:{k}" for k, v in (LYS.get("pending") or {}).items() if isinstance(v, dict) and not _recent(dcl.get(f"layer:{k}"))}
+    keys |= {f"unlayer:{k}" for k, v in (LYS.get("decayed") or {}).items() if isinstance(v, dict) and not _recent(dcl.get(f"unlayer:{k}"))}
     mc = [c for c in ((mem.get("healthSummary") or {}).get("checks") or []) if c[0] == "saved memory size" and c[1] != "OK"]
     if mc: keys.add("memory")
     M = R.get("model") or {}; reg = R.get("regimeNow")

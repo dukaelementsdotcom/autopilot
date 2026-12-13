@@ -60,7 +60,9 @@ def _weights(rows):
 def fit_recal(R, log=print):
     """isotonic map raw odds -> what really happened, per side, shrunk toward 'no change' while evidence is thin. Version-stamped."""
     from sklearn.isotonic import IsotonicRegression
+    from . import layers as LY
     L = _scored(R); out = {}
+    if LY.stack_of(R): L = [dict(x, prob=LY.ledger_prob(R, x)) for x in L]      # phase E: recal is the top layer, fitted on the stack's output
     for side in ("long", "short"):
         d = [x for x in L if x["side"] == side]
         if not d: continue
@@ -204,8 +206,8 @@ def observe(mem, J=None, log=print):
     L = _scored(R); since = (R.get("champ") or {}).get("since"); t_since = __import__("calendar").timegm(time.strptime(since, "%Y-%m-%d %H:%M")) if since else 0
     Ls = [x for x in L if x["t"] >= t_since]; sc = R.get("chalScores") or {}
     top = sorted([(n, s) for n, s in sc.items() if s.get("lead") is not None], key=lambda kv: -kv[1]["lead"])[:3]
-    days = {}
-    for x in [x for x in L if x.get("grade")]: days.setdefault(time.strftime("%m-%d", time.gmtime(x["t"])), {}).setdefault(x["t"] // (6 * H), []).append((x["y"], x["be"], recal_prob(R, x["side"], x["prob"])))
+    days = {}; from .layers import ledger_prob as _LYP
+    for x in [x for x in L if x.get("grade")]: days.setdefault(time.strftime("%m-%d", time.gmtime(x["t"])), {}).setdefault(x["t"] // (6 * H), []).append((x["y"], x["be"], recal_prob(R, x["side"], _LYP(R, x))))
     edge = [{"day": d, "calibratedEdge": round(float(np.mean([np.mean([c - b for _, b, c in v]) for v in mv.values()])), 3),
              "realisedEdge": round(float(np.mean([np.mean([y - b for y, b, _ in v]) for v in mv.values()])), 3), "moves": len(mv)} for d, mv in sorted(days.items())][-30:]
     o["learning"] = {"nEffSincePromotion": len({(x["side"], x["t"] // (6 * H)) for x in Ls}), "scoredCandidates": len(Ls), "lastPromotion": since or "none yet",

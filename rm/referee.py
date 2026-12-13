@@ -294,11 +294,12 @@ def step(mem, J, now_iso, log=print, problems=None):
             S = score(J, B, rows, damp={s: {f: v["d"] for f, v in d.items()} for s, d in (R.get("damp") or {}).items() if d and not s.startswith("_")}); V = votes(mem, J, rows); REG = regimes(J, np.unique(J.t[rows])); R["regimeNow"] = REG.get(int(J.t[rows].max()))
             R["_votes"] = {int(k): v for k, v in V.items() if v}
             look = []; newest_rows = np.flatnonzero(J.t[rows] == J.t[rows].max())
+            LAY = {name: layered_raw(R, B, Hd, name, J, rows, S, np.asarray(S[name]["prob"], float), REG) for name in B["sides"]}   # phase E: the stack's odds
             for pos in newest_rows:
                 i = int(rows[pos]); stp = float(stop_pct(J.dvol[i])); be = breakeven(stp)
                 for name, sd in B["sides"].items():
                     fp = {f: float(v[pos]) for f, v in S[name]["fams"].items()}
-                    pr = float(np.clip(float(S[name]["prob"][pos]) + _online_interact_adj(R, name, fp, sd["base"]), 0.01, 0.99))
+                    pr = float(np.clip(float(LAY[name][pos]) + _online_interact_adj(R, name, fp, sd["base"]), 0.01, 0.99))
                     sup = [f for f, p in fp.items() if p >= sd["base"] + 0.03]; ag = [f for f, p in fp.items() if p <= sd["base"] - 0.03]
                     row = {"coin": str(J.coin[i]), "side": name.upper(), "prob": round(pr, 3), "for": sup, "against": ag,
                            "unfamiliar": bool(S[name]["unfamiliar"][pos]), "off": not side_live(R, name, sd, REG.get(int(J.t[i]))),
@@ -347,7 +348,15 @@ def step(mem, J, now_iso, log=print, problems=None):
     except Exception as e: (problems.append(f"drift damper: {e}") if problems is not None else None)
     try:
         from . import integrity as IG
-        if newly or "recal" not in R: IG.fit_recal(R, log)
+        from . import layers as LY
+        st0 = (list(LY.stack_of(R)), (R.get("layers") or {}).get("fit"))
+        try: LY.update(R, log)                                    # phase E: refit the stack, race 3-4 families, decay checks, layer approvals
+        except Exception as e: (problems.append(f"layers: {str(e)[:100]}") if problems is not None else None)
+        if newly or "recal" not in R or st0 != (list(LY.stack_of(R)), (R.get("layers") or {}).get("fit")): IG.fit_recal(R, log)   # recal = the top layer, refit on the stack's output
+        if R.get("layers") is not None: R["layers"]["doorErrors"] = dict(DOOR_ERRORS)      # this hour's only (cleared once a door recovers)
+        if DOOR_ERRORS:
+            if problems is not None: problems.append(f"data family door shut: {'; '.join(f'{k} {v}' for k, v in DOOR_ERRORS.items())[:200]}")
+            DOOR_ERRORS.clear()
         CH.online_update(R, B, newly); trust_tables(R); CH.evaluate(R, log); CH.promote(R, log)
         if newly: measure_drift(J, R, Hd)
     except Exception as e:
@@ -422,28 +431,54 @@ def _corr(J, newest, days=14):
         return (0.5 * cm + 0.5 * avg).to_dict()
     except Exception: return {}
 
+def odds_door(o_, name, J, rows, fams, B, raw):
+    """THE ONE DOOR of a data family (phase E): its odds for candidate rows, from the brain's raw odds. o_ = the family's odds setting
+    ('witness:<w>', 'fulldata', 'sig:<s>'). None = its door is shut right now (no model): the caller treats it as no opinion."""
+    try:
+        if o_.startswith("witness:"):
+            from . import witnesses; p = witnesses.prob_rows(o_[8:], name, J, rows, fams, B, base=raw)
+        elif o_ == "fulldata":
+            from . import fulldata; p = fulldata.prob_rows(name, J, rows, fams, B, base=raw)
+        elif o_.startswith("sig:"):
+            from . import signals; p = signals.prob_rows(o_[4:], name, J, rows, raw)
+        else: p = None
+    except Exception as e:                                        # review: a shut door is visible (health problems), never silent
+        DOOR_ERRORS[o_] = f"{time.strftime('%Y-%m-%d %H:%M', time.gmtime())}: {str(e)[:120]}"; p = None
+    return None if p is None else np.asarray(p, float)
+
+DOOR_ERRORS = {}
+
+def layered_raw(R, B, Hd, name, J, rows, S, raw, REG=None):
+    """raw odds -> the stack of approved data families (rm/layers.py). Nothing stacked = the raw odds unchanged."""
+    from . import layers as LY
+    st = LY.stack_of(R)
+    if not st: return raw
+    from . import challengers as CH
+    doors = {f: odds_door(CH.cfg_of(R, f).get("odds", ""), name, J, rows, S[name]["fams"], B, raw) for f in st}
+    return LY.live_prob(R, name, raw, doors)
+
 def _cands(J, B, R, Hd, cfg, rows, S, REG):
     """for every candidate row and side, under this configuration: probability, grade (S/A/B), trade shape and expected value"""
     from . import challengers as CH
     out = {}
     for name, sd in B["sides"].items():
         fams = S[name]["fams"]; n = len(rows); stp = stop_pct(J.dvol[rows]); be = breakeven(stp); mg = margin_of(R, name, sd)
-        prob = np.array(S[name]["prob"], float)
-        if cfg.get("odds", "weekly").startswith("witness:"):
-            from . import witnesses
-            pw = witnesses.prob_rows(cfg["odds"][8:], name, J, rows, fams, B, base=prob)
-            if pw is not None: prob = np.asarray(pw, float)
-        elif cfg.get("odds", "weekly") == "fulldata":              # owner, Dec 8: the full-data Arbiter's odds (every collected source); no model for this brain = the Arbiter's odds
-            from . import fulldata
-            pf = fulldata.prob_rows(name, J, rows, fams, B, base=prob)
-            if pf is not None: prob = np.asarray(pf, float)
-            if fulldata.LIVE_GRADE_AT_MEASURED_COST and pf is not None: be = fulldata.breakeven(stp, fulldata.fee_of(R))
-        elif cfg.get("odds", "weekly") != "weekly":
-            prob = np.array([CH.odds(R, B, None if not Hd else Hd, cfg, name, {f: float(v[k]) for f, v in fams.items()}, REG.get(int(J.t[rows[k]])), prob[k]) for k in range(n)])
+        raw = np.array(S[name]["prob"], float); prob = raw
+        lay = layered_raw(R, B, Hd, name, J, rows, S, raw, REG)   # phase E: raw odds + stacked data families (= raw while nothing is stacked)
+        o_ = cfg.get("odds", "weekly")
+        if o_.startswith("witness:") or o_ == "fulldata":          # a data family's own odds: its ONE door (odds_door), also used by the stack
+            pw = odds_door(o_, name, J, rows, fams, B, raw)
+            if pw is not None:
+                prob = np.asarray(pw, float)
+                if o_ == "fulldata":
+                    from . import fulldata
+                    if fulldata.LIVE_GRADE_AT_MEASURED_COST: be = fulldata.breakeven(stp, fulldata.fee_of(R))
+        elif o_ != "weekly":
+            prob = np.array([CH.odds(R, B, None if not Hd else Hd, cfg, name, {f: float(v[k]) for f, v in fams.items()}, REG.get(int(J.t[rows[k]])), lay[k]) for k in range(n)])
         v2 = None
         if cfg.get("v2"):                                          # owner, Dec 9: ACTIVE ARBITER v2 (and Blitz's entries); see V2_NOTE
             v2 = _v2_side(R, J, rows, name, sd, REG)
-            prob = np.array([IG_recal(R, name, float(v), fast=True) for v in np.array(S[name]["prob"], float)])
+            prob = np.array([IG_recal(R, name, float(v), fast=True) for v in lay])
             be = (stp + v2["fee"]) / (TARGET + stp)
             mg = np.where(v2["proven"], np.maximum(V2_MIN_MARGIN, v2["mg"] * V2_PROVEN_FACTOR), np.maximum(V2_MIN_MARGIN, v2["mg"]))
         sup, ag = CH._support(fams, sd["base"]); unf = np.asarray(S[name]["unfamiliar"])
@@ -540,6 +575,11 @@ def _v2_side(R, J, rows, name, sd, REG):
     # the quick brake (Dec 9) is a WARNING only: tested on 30 days, the calls it would have skipped earned as much as the ones it let through
     return {"blocked": blocked, "proven": proven & ~blocked, "mg": max(0.0, float(sd["margin"]) + adj), "adj": adj, "fee": v2_fee(R)}
 
+def _lprob(R, x):
+    """a ledger row's odds before recal: the raw odds, or the stack's when data families are stacked (rm/layers.py)"""
+    from . import layers as LY
+    return LY.ledger_prob(R, x)
+
 def adapt2(R):
     """two-way live adjustment for v2: every familiar scored candidate within 5 points below break-even or above (one per coin, side
     and 6 hours), compared with the odds v2 really trades on (the 30-day calibration). Calls hitting more often than predicted lower
@@ -547,7 +587,7 @@ def adapt2(R):
     seen = set(); d = {"long": [], "short": []}
     for x in (R.get("ledger") or [])[-3000:]:
         if x.get("y") is None or x.get("unf") or x["side"] not in d: continue
-        p = IG_recal(R, x["side"], float(x["prob"]), fast=True)
+        p = IG_recal(R, x["side"], _lprob(R, x), fast=True)
         if p < x["be"] - 0.05: continue
         k = (x["coin"], x["side"], x["t"] // (6 * H))
         if k in seen: continue
@@ -566,7 +606,7 @@ def adapt2(R):
             if x["side"] != name or x.get("unf"): continue
             y_, r_ = (x.get("y"), x.get("ret")) if x.get("y") is not None else (x.get("yE"), x.get("retE"))
             if y_ is None or r_ is None: continue
-            p = IG_recal(R, name, float(x["prob"]), fast=True)
+            p = IG_recal(R, name, _lprob(R, x), fast=True)
             if p < x["be"]: continue
             k = (x["coin"], x["t"] // (6 * H))
             if k in seen2: continue
