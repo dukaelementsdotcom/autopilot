@@ -1,8 +1,8 @@
 """Owner decision card 'bbar:raise' (handover: the v2 'B bar' does not really rise when calls hit less than they predicted).
 Blitz's entry bar (grade B) is the LOWER of two: the ladder's B (break-even + half the margin) and the relaxed bar (break-even + the +-8 pt two-way
 adjustment, referee._cands). When half the margin is below the adjustment, the adjustment never binds. This module only SHOWS that problem with today's
-numbers and RECORDS the owner's Approve (R['bbarChange'], receipt, same rules as rm/voters.py apply_approvals). It changes no trading behaviour: the fix is
-built afterwards in a separately reviewed change and goes live at a Monday release. The fix would apply only to a side where the adjustment is bigger than half
+numbers and RECORDS the owner's Approve (R['bbarChange'], receipt, same rules as rm/voters.py apply_approvals). Trading changes ONLY while the owner's approval is live (flag raise_on, read in referee._b_bar_add): OFF by default; his Approve is the gate (no weekly queue,
+his word Dec 13); a Decline withdraws it. The fix would apply only to a side where the adjustment is bigger than half
 the margin; it does not raise the bar of a side that has no such problem."""
 import time
 import numpy as np
@@ -10,6 +10,7 @@ import numpy as np
 KEY = "bbar:raise"
 WAIT_MONDAY = "waiting for Monday's release"
 WITHDRAWN = "withdrawn by your Decline"
+LIVE = "live since"
 APPROVAL_DAYS_ = 14
 H = 3600
 
@@ -32,6 +33,14 @@ def sides(R):
         out[s] = {"margin": float(sd["margin"]), "adj": adj, "proven": proven, "ladder": mg / 2, "relaxed": max(0.0, adj),
                   "now": min(mg / 2, max(0.0, adj)), "fix": adj if prob else min(mg / 2, max(0.0, adj)), "problem": prob}
     return out
+
+def raise_on(R):
+    """THE FLAG. True only while the owner's approval is live (R['bbarChange']['state'] starts with 'live since'). Missing, withdrawn, old or odd = OFF.
+    Read in exactly one place: referee._b_bar_add (the grade-B bar of the Active Arbiter v2 / Blitz)."""
+    try:
+        ch = R.get("bbarChange") if isinstance(R, dict) else None
+        return isinstance(ch, dict) and _live_state(ch.get("state"))
+    except Exception: return False
 
 def problem(R):
     return any(v["problem"] for v in sides(R).values())
@@ -70,6 +79,8 @@ def effect(R):
 def update(R, log=print):
     """hourly (called from voters.build): record decisions, then refresh today's numbers into R['bbar'] (plain types only)"""
     apply_approvals(R, log)
+    try: go_live(R, log)
+    except Exception as e: log(f"bbar: go live failed: {str(e)[:100]}")
     B = R.setdefault("bbar", {})
     if problem(R):
         try: B["effect"] = effect(R); B.pop("error", None)
@@ -77,11 +88,28 @@ def update(R, log=print):
         B["sides"] = sides(R); B["at"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
     else: B.pop("effect", None)
 
+def _live_state(st): return isinstance(st, str) and st.startswith(LIVE)
+
+def go_live(R, log=print):
+    """the owner's Approve IS the gate (his word, Dec 13: 'implemented and to be used from now onwards'): an approved, not withdrawn decision ('waiting' from an older
+    run, or just recorded) becomes 'live since <time>' with a BEFORE record of today's sides and effect, and its receipt says applied. A Decline withdraws it (state
+    'withdrawn', flag OFF). The flag changes nothing on a side where the adjustment is not bigger than half the margin."""
+    from . import challengers as CH
+    ch = R.get("bbarChange")
+    if not isinstance(ch, dict) or ch.get("state") != WAIT_MONDAY: return False
+    now = time.strftime("%Y-%m-%d %H:%M", time.gmtime()); S = sides(R)
+    try: eff = effect(R)
+    except Exception as e: eff = {"error": str(e)[:100]}
+    ch.update(state=f"{LIVE} {now}", liveSince=now, before={"sides": S, "effect": eff})
+    CH._receipt(R, KEY, ch.get("approvedAt") or "", f"applied {now}: grade B now needs break-even + the live adjustment on the side where the adjustment is bigger than half the margin ("
+                + (", ".join(k + "s" for k, v in S.items() if v["problem"]) or "none today") + "); other sides and grades above B are unchanged")
+    log(f"bbar: live since {now}"); return True
+
 def open_card(R):
     """True while the card is proposed: the problem exists, not declined in the last 14 days, not already approved (recorded)"""
     from .truth import _recent
     ch = R.get("bbarChange")
-    if isinstance(ch, dict) and ch.get("state") == WAIT_MONDAY: return False
+    if isinstance(ch, dict) and (ch.get("state") == WAIT_MONDAY or _live_state(ch.get("state"))): return False
     return problem(R) and not _recent(((R.get("bbar") or {}).get("declined") or {}).get(KEY))
 
 def card_text(R):
@@ -107,12 +135,12 @@ def card_text(R):
         if E.get("tradesFewerPerDay") is not None:
             parts.append(f"That is about {E['tradesFewerPerDay']} fewer Blitz trades a day (Blitz takes about {E['blitzTradesPerDay']} a day now); it only skips calls, it never adds trades.")
     else: parts.append("The effect on Blitz's entries is worked out at the next hourly run.")
-    parts.append("Approve only records your decision (nothing changes now). The fix is built afterwards in a separately reviewed change and goes live at a Monday release. The size (30% margin at 20x) is untouched.")
+    parts.append("Your Approve switches the fix on at the next hourly run (it only ever skips calls; a Decline switches it off). The size (30% margin at 20x) is untouched.")
     return " ".join(parts)
 
 def apply_approvals(R, log=print):
-    """Approve on 'bbar:raise' = recorded with a receipt in R['bbarChange'] = {approvedAt, state: waiting for Monday's release}. Same rules as
-    voters.apply_approvals: used once, 14-day life, a Decline withdraws it, newest decision wins, only while the card is proposed. Nothing reads R['bbarChange']."""
+    """Approve on 'bbar:raise' = recorded with a receipt in R['bbarChange'] = {approvedAt, state: pending (old label 'waiting for Monday's release'), then go_live() -> 'live since <time>'}. Same rules as
+    voters.apply_approvals: used once, 14-day life, a Decline withdraws it, newest decision wins, only while the card is proposed. go_live() and raise_on() read R['bbarChange']."""
     from . import challengers as CH
     ok, no = CH._owner_decisions(); used = R.setdefault("approvalsUsed", []); B = R.setdefault("bbar", {})
     at_ok, at_no = ok.get(KEY), no.get(KEY)
@@ -120,12 +148,12 @@ def apply_approvals(R, log=print):
         def final(outcome): CH._receipt(R, KEY, at_ok, outcome); used.append(f"{KEY}|{at_ok}"); del used[:-200]
         if (at_no or "") >= at_ok: final(f"withdrawn: you declined it at {at_no}")
         elif _age_days_(at_ok) > APPROVAL_DAYS_: final(f"expired: not applied within {APPROVAL_DAYS_} days (approve it again if you still want it)")
-        elif not problem(R) or ((R.get("bbarChange") or {}).get("state") == WAIT_MONDAY and (R["bbarChange"].get("approvedAt") or "") >= at_ok):
+        elif not problem(R) or (((R.get("bbarChange") or {}).get("state") == WAIT_MONDAY or _live_state((R.get("bbarChange") or {}).get("state"))) and (R["bbarChange"].get("approvedAt") or "") >= at_ok):
             final("not applied: that card is no longer proposed (no side has the problem now, or it was already decided); approve it again if it comes back")
         else:
             R["bbarChange"] = {"approvedAt": at_ok, "state": WAIT_MONDAY}
-            final(f"{WAIT_MONDAY}: raise the B bar where the adjustment is bigger than half the margin; built in a separately reviewed change, nothing in the brain changes before that")
+            final(f"waiting, going live at the next hourly run: raise the B bar where the adjustment is bigger than half the margin; it goes live at the next hourly run (your word, Dec 13)")
             log(f"bbar: {KEY} approved at {at_ok}: {WAIT_MONDAY}")
     ch = R.get("bbarChange")
-    if isinstance(ch, dict) and ch.get("state") == WAIT_MONDAY and (at_no or "") >= ch.get("approvedAt", ""): ch["state"] = WITHDRAWN
+    if isinstance(ch, dict) and (ch.get("state") == WAIT_MONDAY or _live_state(ch.get("state"))) and (at_no or "") >= ch.get("approvedAt", ""): ch["state"] = WITHDRAWN   # a Decline switches it OFF
     if at_no and at_no > (B.setdefault("declined", {}).get(KEY) or ""): B["declined"][KEY] = at_no

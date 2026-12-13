@@ -510,6 +510,18 @@ def layered_raw(R, B, Hd, name, J, rows, S, raw, REG=None):
     regs = [(REG or {}).get(int(t)) for t in J.t[rows]]                 # per-state weights (phase E c): each call's market state
     return LY.live_prob(R, name, raw, doors, brain={f: np.asarray(v, float) for f, v in S[name]["fams"].items()}, base=float(B["sides"][name]["base"]), regs=regs)
 
+def _b_bar_add(R, v2, mg):
+    """the add-on above break-even that the LADDER's grade B needs: half the margin. Owner-approved fix 'bbar:raise' (rm/bbar.py, live from the owner's Approve): on a
+    side where the live adjustment is bigger than half the margin, B needs break-even + the adjustment (the relaxed bar already is break-even + adjustment). The flag
+    (R['bbarChange'] state 'live since ...') is read HERE ONLY; missing / old / any error = OFF = exactly half the margin, as before. Never lowers a bar."""
+    half = mg / 2
+    try:
+        from . import bbar as BB
+        if not BB.raise_on(R): return half
+        adj = float(v2["adj"])
+        return np.where(adj > half + 1e-9, np.maximum(half, adj), half)
+    except Exception: return half
+
 def _cands(J, B, R, Hd, cfg, rows, S, REG):
     """for every candidate row and side, under this configuration: probability, grade (S/A/B), trade shape and expected value"""
     from . import challengers as CH
@@ -563,8 +575,9 @@ def _cands(J, B, R, Hd, cfg, rows, S, REG):
                          np.where((ptarget >= beT + mgT / 2) & (sup >= 2) & (ag <= 2), "B", None))))
             be = beT
         else:
+            badd = mg / 2 if v2 is None else _b_bar_add(R, v2, mg)         # the ladder's B add-on (bbar:raise; OFF = mg / 2)
             g = np.where(unf, None, np.where((prob >= be + 2 * mg) & (sup >= 3) & (ag == 0), "S", np.where((prob >= be + mg) & (sup >= 2) & (ag <= 1), "A",
-                         np.where((prob >= be + mg / 2) & (sup >= 2) & (ag <= 2), "B", None))))
+                         np.where((prob >= be + badd) & (sup >= 2) & (ag <= 2), "B", None))))
         if cfg.get("statebar") and Hd and (Hd.get("statebar") or {}).get("plan"):        # the bar depends on the trend state; a side trades only in its planned states
             from . import compass
             plan = Hd["statebar"]["plan"]; st = compass.states_for(J, J.t[rows]); mgs = np.array([plan.get(f"{name}|{x}", np.nan) for x in st])

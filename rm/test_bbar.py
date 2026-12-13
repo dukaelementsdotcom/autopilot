@@ -26,13 +26,13 @@ def test_problem_numbers_and_card_appears_and_disappears():
 def test_card_text_plain_and_numbers_from_state():
     R = mk(); t = BB.card_text(R)
     assert "4.1 points" in t and "3.5 points" in t and "shorts" in t and "does not raise the long bar" in t
-    assert "only records" in t and "Monday" in t and "30% margin at 20x" in t
+    assert "switches the fix on" in t and "30% margin at 20x" in t
     n = [n for n in RP.needs(R, {}) if n["key"] == "bbar:raise"][0]; assert [b[0] for b in n["btn"]] == ["Approve", "Decline"]
 
 def test_approve_recorded_with_receipt_used_once_and_card_goes(monkeypatch):
     R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.apply_approvals(R, log=lambda *_: None); BB.apply_approvals(R, log=lambda *_: None)
     assert R["bbarChange"] == {"approvedAt": AT, "state": "waiting for Monday's release"} and len(R["approvalLog"]) == 1
-    assert R["approvalLog"][0]["outcome"].startswith("waiting for Monday's release")
+    assert R["approvalLog"][0]["outcome"].startswith("waiting, going live")
     assert "bbar:raise" not in keys(R) and "bbar:raise" not in TR.expected({"referee": R})["needs"]
     json.dumps(R)
 
@@ -64,3 +64,106 @@ def test_effect_only_for_problem_side_and_update_is_plain_types():
     R["recal"] = {}
     BB.update(R, log=lambda *_: None); json.dumps(R["bbar"])
     assert R["bbar"]["sides"]["short"]["problem"] and (R["bbar"].get("effect") is None or set(R["bbar"]["effect"]["sides"]) <= {"short", "long"})
+
+# ── the fix itself: flag OFF by default, switched on only by the weekly release ───────────────────────────────────────
+import types, numpy as np
+from rm import referee as RF, config as C
+
+H_, DAY_ = 3600, 86400
+T0_ = 1_790_000_000 // DAY_ * DAY_
+
+def _stub(prob, ag_hi=0):
+    n = len(prob); rows = np.arange(n)
+    J = types.SimpleNamespace(t=T0_ + rows * H_, dvol=np.full(n, 0.02))
+    fams = {f"f{k}": np.full(n, 0.70 if k < 3 else 0.60) for k in range(4)}
+    S = {s: {"prob": np.array(prob, float), "fams": fams, "unfamiliar": np.full(n, False)} for s in ("short", "long")}
+    B = {"sides": {s: {"margin": 0.1 if s == "short" else 0.04, "base": 0.62, "order": [], "live": True} for s in ("short", "long")}}
+    return J, B, S, rows
+
+def _R(adj_short=0.041, adj_long=0.0, change=None):
+    R = {"override": {"short": {"live": True}, "long": {"live": True}}, "costs": {"estimate": 0.002, "measuredFills": 20},
+         "adapt2": {"short": {"marginAdj": adj_short}, "long": {"marginAdj": adj_long}}}
+    if change is not None: R["bbarChange"] = change
+    return R
+
+def _grades(R, prob, monkeypatch, cfg=None):
+    monkeypatch.setattr(RF, "stop_pct", lambda d: np.full(len(np.atleast_1d(d)), 0.04))
+    J, B, S, rows = _stub(prob); cfg = cfg or {**CH.cfg_of({"chal": {"active": {"change": {"active": True}}}}, "active")}
+    K = RF._cands(J, B, R, None, cfg, rows, S, {}); return {s: list(K[s]["grade"]) for s in K}, K
+
+PROBS = list(np.linspace(0.55, 0.95, 81))
+ON = {"approvedAt": AT, "state": "live since 2026-12-14 06:20", "liveSince": "2026-12-14 06:20"}
+
+def test_flag_off_is_identical_for_every_state_but_released(monkeypatch):
+    base, _ = _grades(_R(), PROBS, monkeypatch)
+    for ch in (None, {}, "junk", {"state": BB.WAIT_MONDAY}, {"state": BB.WITHDRAWN}, {"approvedAt": AT}, {"state": "released"}, {"state": "Live since x"}):
+        g, _k = _grades(_R(change=ch), PROBS, monkeypatch); assert g == base
+    assert not BB.raise_on({}) and not BB.raise_on({"bbarChange": 5}) and BB.raise_on({"bbarChange": ON})
+
+def test_flag_on_raises_B_only_where_adj_exceeds_half_margin(monkeypatch):
+    off, K0 = _grades(_R(), PROBS, monkeypatch); on, K1 = _grades(_R(change=ON), PROBS, monkeypatch)
+    assert on["long"] == off["long"]                                                     # long: adj 0 <= mg/2, exactly as before
+    be = K0["short"]["be"]; p = np.array(PROBS); adj = 0.041
+    for i, (a, b) in enumerate(zip(off["short"], on["short"])):
+        if a in ("A", "S"): assert b == a                                                # grades above B unchanged
+        if a == "B": assert b == ("B" if p[i] >= be[i] + adj - 1e-12 else None)
+        if a is None: assert b is None                                                   # never adds a call
+    nB0, nB1 = off["short"].count("B"), on["short"].count("B")
+    assert 0 < nB1 < nB0 and nB1 == sum(1 for i, a in enumerate(off["short"]) if a == "B" and p[i] >= be[i] + adj - 1e-12)
+    assert [x for x in on["short"] if x in ("A", "S")] == [x for x in off["short"] if x in ("A", "S")]
+
+def test_flag_on_but_no_problem_side_is_identical(monkeypatch):
+    R0 = _R(adj_short=0.02); off, _ = _grades(R0, PROBS, monkeypatch); on, _ = _grades(_R(adj_short=0.02, change=ON), PROBS, monkeypatch)
+    assert on == off                                                                     # half the margin (3.5 pts) covers a 2-point adjustment
+    R1 = _R(adj_short=-0.03); assert _grades(R1, PROBS, monkeypatch)[0] == _grades(_R(adj_short=-0.03, change=ON), PROBS, monkeypatch)[0]
+
+def test_cautious_champion_is_not_touched(monkeypatch):
+    c = CH.cfg_of({}, "champion"); a, _ = _grades(_R(), PROBS, monkeypatch, c); b, _ = _grades(_R(change=ON), PROBS, monkeypatch, c); assert a == b
+
+def _ledger_sample():
+    import os
+    if not os.path.exists("/tmp/mem.json"): return None
+    return (json.load(open("/tmp/mem.json")).get("referee") or {})
+
+def _regrade(Rm, flag):
+    """grade every scored ledger row with the REAL _cands arrays: row-wise be / prob / support, one candidate per row"""
+    L = [x for x in Rm["ledger"] if x.get("be") is not None and x.get("prob") is not None]; out = []
+    return L
+
+def test_ledger_sample_off_identical_and_on_is_subset(monkeypatch):
+    Rm = _ledger_sample()
+    if not Rm: return
+    # replay the ledger's own grading rule row by row through _b_bar_add (the one place the flag is read)
+    S = BB.sides(Rm)
+    for side, v in S.items():
+        rows = [x for x in Rm["ledger"] if x.get("side") == side and x.get("be") is not None and int(x.get("nfor") or 0) >= 2 and not x.get("unf")]
+        mg = np.full(len(rows), v["ladder"] * 2); v2 = {"adj": v["adj"]}
+        ladder_off = RF._b_bar_add(Rm, v2, mg); assert np.array_equal(ladder_off, mg / 2)                       # OFF: the very same numbers
+        R_on = {**Rm, "bbarChange": ON}; ladder_on = RF._b_bar_add(R_on, v2, mg)
+        assert np.all(ladder_on >= ladder_off)                                                                  # never lowers a bar
+        assert (np.array_equal(ladder_on, ladder_off) if not v["problem"] else np.allclose(ladder_on, max(v["ladder"], v["adj"])))
+
+# ── gating: his Approve is the gate (no weekly queue) ─────────────────────────────────────────────────────────────────
+def test_approve_goes_live_with_receipt_and_watchdog_applied(monkeypatch):
+    R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=lambda *_: None); BB.update(R, log=lambda *_: None)
+    ch = R["bbarChange"]; assert ch["state"].startswith("live since ") and ch["liveSince"] and ch["before"]["sides"]["short"]["problem"] and BB.raise_on(R)
+    assert len(R["approvalLog"]) == 1 and R["approvalLog"][0]["outcome"].startswith("applied") and "bbar:raise" not in keys(R)
+    ents = [{"kind": "approve", "name": "bbar:raise", "at": AT, "issue": 1}]; f = lambda p: [] if p.startswith("issues") else {"workflow_runs": []}
+    d = DC.update(R, now=NOW, log=lambda *_: None, fetch=f, ents=ents); assert d["list"][0]["state"] == "applied" and not d["problems"]
+    R["approvalLog"] = []; assert DC.update(R, now=NOW + 86400, log=lambda *_: None, fetch=f, ents=ents)["list"][0]["state"] == "applied"
+    json.dumps(R)
+
+def test_old_waiting_state_goes_live_at_next_run(monkeypatch):
+    R = mk(); R["bbarChange"] = {"approvedAt": AT, "state": BB.WAIT_MONDAY}; decide(monkeypatch); BB.update(R, log=lambda *_: None)
+    assert BB.raise_on(R) and R["bbarChange"]["state"].startswith("live since")
+
+def test_decline_switches_it_off_and_never_goes_live(monkeypatch):
+    R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=lambda *_: None); assert BB.raise_on(R)
+    decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": "2026-12-14 02:00"}); BB.update(R, log=lambda *_: None)
+    assert R["bbarChange"]["state"] == BB.WITHDRAWN and not BB.raise_on(R)
+    BB.update(R, log=lambda *_: None); assert not BB.raise_on(R)
+    R2 = mk(); decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": AT}); BB.update(R2, log=lambda *_: None); assert "bbarChange" not in R2 and not BB.raise_on(R2)
+    R3 = mk(); decide(monkeypatch, {"bbar:raise": AT}); monkeypatch.setattr(BB, "_age_days_", lambda at: 15.0); BB.update(R3, log=lambda *_: None); assert not BB.raise_on(R3)   # expired
+
+def test_no_problem_side_means_no_flag_effect_after_going_live(monkeypatch):
+    R = mk(adj_short=0.0); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=lambda *_: None); assert not BB.raise_on(R)    # not proposed: not applied
