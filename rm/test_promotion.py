@@ -24,14 +24,14 @@ def test_retired_not_in_registry():
     for n in ("runner", "pairs", "online-slow", "without-trend", "lowbar", "blitz-smart", "shape", "statebar", "tide", "trend2", "kelly", "guard", "alloc", "weekpace"): assert n not in reg
     for n in ("recal", "online-fast", "blitz", "active", "climate-side"): assert n in reg or n in ("blitz",)
 
-def test_recal_no_cliff_beyond_data():
+def test_recal_no_cliff_beyond_data(monkeypatch):
     import numpy as np
     from rm import integrity as IG
     H = 3600; rng = np.random.default_rng(1); L = []
     for i in range(3000):
         p = float(rng.uniform(0.45, 0.70)); L.append({"side": "long", "t": i * 6 * H, "prob": p, "y": int(rng.random() < p - 0.05)})
     L += [{"side": "long", "t": (3000 + i) * 6 * H, "prob": 0.74, "y": 1} for i in range(3)]          # a few lucky high-odds wins
-    R = {}; IG._scored = lambda R_: L
+    R = {}; monkeypatch.setattr(IG, "_scored", lambda R_: L)      # (was a permanent replacement that leaked into later tests)
     IG.fit_recal(R, lambda *a: None)
     assert abs(IG.recal_prob(R, "long", 0.80) - 0.80) < 1e-9 and IG.recal_prob(R, "long", 0.75) <= 0.76
 

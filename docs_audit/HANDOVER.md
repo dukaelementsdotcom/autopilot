@@ -338,6 +338,9 @@ risk-management invention: one big graded trade at a time; it runs beside the Ar
   state up/down x calm/wild, shrunk to the all-states weight; trust = days/(days+20)). It races in the add-on test against a control (same families
   without states) AND the current whole; on only with the owner's Approve (R["layers"]["perState"]). Family x state grid: Testing tab (R["layers"]["grid"]).
 
+- **Phase E(d) DONE**: rm/signals.py: orb / donchian (both directions) / plumbing proxy (3 of 7 checks) as data families sig-* with one door each,
+  racing in the layered-odds add-on test; their odds back-filled once for already-scored calls (archive ledger_sig). Door failures show in health.
+
 ## OWNER DECISIONS Dec 13 00:30-00:39 Nairobi (supersede the Dec 11 lane split where they differ)
 - **The Arbiter makes NO sizing decisions.** It owns trade QUALITY: what to trade, entries, exits, take-profit and stops (key levels).
   Blitz = size only (30% margin, 20x, fixed; the owner changes it by hand; a sizing experiment, if he ever asks, is a separate paper lab).

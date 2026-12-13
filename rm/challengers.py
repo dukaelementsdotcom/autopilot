@@ -95,6 +95,8 @@ def registry(B=None):
     if B is not None:                                              # owner, Dec 8: ONE contestant that sees every collected source (rm/fulldata.py); odds only, never changes the champion
         from . import fulldata
         if fulldata.ready(B): reg[fulldata.NAME] = ({"odds": "fulldata"}, fulldata.WHAT, "odds")
+    from . import signals                                         # phase E d: the retired strategies' signals as data families (odds kind)
+    for k_, w_ in signals.WHAT.items(): reg[f"sig-{k_}"] = ({"odds": f"sig:{k_}"}, w_, "odds")
     for n_ in PARKED: reg.pop(n_, None)
     from . import lanes as LN                                      # owner, Dec 12: only the two lanes race (rm/lanes.py); strategies and sizing rules are retired
     for n_ in [n_ for n_, v in reg.items() if LN.lane_of(n_, {"kind": v[2]}) == "retired" and n_ not in LN.GRANDFATHERED]: reg.pop(n_)

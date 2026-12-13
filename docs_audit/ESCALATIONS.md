@@ -180,3 +180,8 @@
 - Option 'state-weights' (up/down x calm/wild, over stacked families and the brain's nine families, shrunk to overall: trust = days/(days+20)) races like a family; on only by the owner's Approve (layer:state-weights). Grid shown in the Testing tab.
 - Reviewer: independent Opus agent, two passes. Found: empty/unapproved = identical live paths (verified); IMPORTANT: the test mixed "re-weight the brain's families" with "per state" (passed t 6.1 on a ledger with no state effect) -> control arm added (same families without states) AND must also beat the current whole. Minor fixed: card shows before/after vs the current Arbiter; blocked option leaves after 90 days; panel wording. Accepted: small-state fits shrink toward 0 before blending.
 - Changed the change: yes. Second pass: ship. 316 tests.
+
+## 2026-12-13 (Nairobi): Phase E(d) orb / donchian / plumbing signals as data families (rm/signals.py)
+- Door = sigmoid(logit(raw) + side x s); contestants sig-orb / sig-donchian / sig-plumbing (odds kind: no accounts, never promoted outside the layer path); one-time back-fill of their odds for scored ledger rows (archive 'ledger_sig', merged in integrity._scored, recorded opinions never overwritten).
+- Reviewer: independent Opus agent. Found: no look-ahead (bars closed before the decision hour; mirrored down-breaks correct), no live effect today. IMPORTANT: door failures looked like "no signal" -> now reported (DOOR_ERRORS -> health), back-fill skips rows without data. Minor fixed: plumbing renamed a 3-of-7 proxy (honest description), damaged side file cannot stop recal, cache keyed on path. Also found and fixed by tests: integrity.py lacked `import os`; test_promotion leaked a replaced IG._scored into later tests.
+- Changed the change: yes. 322 tests.

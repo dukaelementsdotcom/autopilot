@@ -39,6 +39,7 @@ MARGIN = 0.02                   # the live bar's minimum above break-even (refer
 RECENT_DAYS = 60                # decay checks look at the recent ledger only
 FAMILY_PREFIX = ("witness-", "sig-")
 FAMILY_NAMES = ("full-data",)
+SIG_CACHE = {}                  # back-filled signal-family odds (integrity._sig_back)
 
 def is_family(name):
     return bool(name) and (name.startswith(FAMILY_PREFIX) or name in FAMILY_NAMES)

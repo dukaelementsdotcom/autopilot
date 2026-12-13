@@ -349,6 +349,9 @@ def step(mem, J, now_iso, log=print, problems=None):
     try:
         from . import integrity as IG
         from . import layers as LY
+        try:
+            from . import signals; signals.backfill(R, J, log)          # phase E d: once per new signal family
+        except Exception as e: (problems.append(f"signal back-fill: {str(e)[:100]}") if problems is not None else None)
         st0 = (LY.members(R), (R.get("layers") or {}).get("fit"))
         try: LY.update(R, log)                                    # phase E: refit the stack, race 3-4 families, decay checks, layer approvals
         except Exception as e: (problems.append(f"layers: {str(e)[:100]}") if problems is not None else None)
@@ -467,7 +470,7 @@ def _cands(J, B, R, Hd, cfg, rows, S, REG):
         raw = np.array(S[name]["prob"], float); prob = raw
         lay = layered_raw(R, B, Hd, name, J, rows, S, raw, REG)   # phase E: raw odds + stacked data families (= raw while nothing is stacked)
         o_ = cfg.get("odds", "weekly")
-        if o_.startswith("witness:") or o_ == "fulldata":          # a data family's own odds: its ONE door (odds_door), also used by the stack
+        if o_.startswith(("witness:", "sig:")) or o_ == "fulldata":   # a data family's own odds: its ONE door (odds_door), also used by the stack
             pw = odds_door(o_, name, J, rows, fams, B, raw)
             if pw is not None:
                 prob = np.asarray(pw, float)

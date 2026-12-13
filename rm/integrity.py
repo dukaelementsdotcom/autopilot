@@ -7,7 +7,7 @@
   - per-account expectancy, drawdown and result per market state
   - the mechanical kill switch (human reset)
   - one audit log line per decision kind, carried into the health report"""
-import time, json, math, hashlib, inspect, numpy as np
+import os, time, json, math, hashlib, inspect, numpy as np
 from . import config as C
 
 H = 3600; DAY = 86400
@@ -49,7 +49,23 @@ def audit(R, kind, text, log=None):
 # ── recalibration from the live ledger ──────────────────────────────────────────────────────────────────────────────────
 def _scored(R):
     from . import archive
-    return [x for x in archive.read("ledger") + (R.get("ledger") or []) if x.get("y") is not None]
+    L = [x for x in archive.read("ledger") + (R.get("ledger") or []) if x.get("y") is not None]
+    sig = _sig_back()                                                  # phase E d: back-filled signal-family odds (rm/signals.backfill)
+    if sig: L = [dict(x, cp={**sig[k], **(x.get("cp") or {})}) if (k := (x.get("coin"), x.get("side"), x.get("t"))) in sig else x for x in L]
+    return L
+
+def _sig_back():
+    from . import archive, layers as LY
+    p = archive._path("ledger_sig")
+    if not os.path.exists(p): return {}
+    key = os.path.getmtime(p)
+    if LY.SIG_CACHE.get("key") != (p, key):
+        d = {}
+        try:
+            for r in archive.read("ledger_sig"): d.setdefault((r["coin"], r["side"], r["t"]), {}).update(r.get("cp") or {})
+        except Exception: d = {}                                       # review: a damaged side file never stops recal or the layers
+        LY.SIG_CACHE.clear(); LY.SIG_CACHE.update(key=(p, key), d=d)
+    return LY.SIG_CACHE["d"]
 
 def _weights(rows):
     from .challengers import icc
