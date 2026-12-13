@@ -1,0 +1,2785 @@
+{
+ "at": "2026-12-13 03:24",
+ "N": 154929,
+ "bar": 4.81,
+ "filled": 74,
+ "cells": 128,
+ "lastNight": {
+  "at": "2026-12-13 03:24",
+  "evals": 3779,
+  "new": 33,
+  "filled": 74,
+  "N": 154929,
+  "bar": 4.81,
+  "mode": "explore",
+  "focus": 107,
+  "rejected": {
+   "error": 36,
+   "too little data": 3,
+   "no gain": 1086,
+   "shy (fails ranking / profit / volume)": 1126,
+   "correlated with the Arbiter": 583,
+   "twin": 150,
+   "worse than its niche": 762
+  },
+  "origins": {
+   "mutation": 33
+  },
+  "llmCalls": 8,
+  "staged": [],
+  "mins": 100.9,
+  "fitness": "Arbiter odds-error drop"
+ },
+ "fitness": "Arbiter odds-error drop (t per market move)",
+ "arbiterLL": {
+  "1": {
+   "disc": 0.6786280353565365,
+   "val": 0.6776248193953811,
+   "exam": 0.6667142602542578
+  },
+  "-1": {
+   "disc": 0.6585616034458426,
+   "val": 0.659402751445684,
+   "exam": 0.626020429631231
+  }
+ },
+ "misses": {
+  "confidentLosers": {
+   "long": [
+    {
+     "losses": 1131,
+     "share": 0.24,
+     "where": "p_r24 low (-1.1 sd), p_btc_r24 low (-1.1 sd), p_oi24 low (-0.8 sd)"
+    },
+    {
+     "losses": 1842,
+     "share": 0.39,
+     "where": "hour high (+0.9 sd), p_vol24 low (-0.3 sd), p_r24 high (+0.3 sd)"
+    },
+    {
+     "losses": 1729,
+     "share": 0.37,
+     "where": "hour low (-0.9 sd), p_r24 high (+0.4 sd), p_vol24 low (-0.3 sd)"
+    }
+   ],
+   "short": [
+    {
+     "losses": 1699,
+     "share": 0.37,
+     "where": "p_r24 high (+0.9 sd), p_btc_r24 high (+0.8 sd), p_glob low (-0.5 sd)"
+    },
+    {
+     "losses": 902,
+     "share": 0.2,
+     "where": "p_r24 low (-1.2 sd), p_vol24 high (+1.1 sd), p_btc_r24 low (-1.0 sd)"
+    },
+    {
+     "losses": 1938,
+     "share": 0.43,
+     "where": "p_glob high (+0.5 sd), p_vol24 low (-0.4 sd), p_basis low (-0.3 sd)"
+    }
+   ]
+  },
+  "nearMissWinners": {
+   "long": [
+    {
+     "winners": 4035,
+     "share": 0.3,
+     "where": "p_r24 low (-1.2 sd), p_btc_r24 low (-1.0 sd), p_oi24 low (-0.9 sd)"
+    },
+    {
+     "winners": 4712,
+     "share": 0.35,
+     "where": "p_vol24 low (-0.8 sd), p_glob high (+0.4 sd), p_basis low (-0.1 sd)"
+    },
+    {
+     "winners": 4613,
+     "share": 0.35,
+     "where": "p_r24 high (+1.1 sd), p_btc_r24 high (+0.8 sd), p_oi24 high (+0.8 sd)"
+    }
+   ],
+   "short": [
+    {
+     "winners": 7557,
+     "share": 0.43,
+     "where": "p_vol24 low (-0.6 sd), p_glob high (+0.3 sd), p_btc_r24 high (+0.2 sd)"
+    },
+    {
+     "winners": 5842,
+     "share": 0.33,
+     "where": "p_r24 low (-1.0 sd), p_btc_r24 low (-1.0 sd), p_vol24 high (+0.8 sd)"
+    },
+    {
+     "winners": 4083,
+     "share": 0.23,
+     "where": "p_r24 high (+1.2 sd), p_btc_r24 high (+0.9 sd), p_glob low (-0.8 sd)"
+    }
+   ]
+  }
+ },
+ "top": [
+  {
+   "text": "SHORT when z(lag72(min(zs720(div(zs24(w_vix5), resid_btc(24h,4h))), diff24(div(resid_btc(168h,72h), resid_btc(72h,1h)))))) <= -1.0",
+   "fit": 15.72,
+   "gain": {
+    "long": {
+     "milli": 0.262,
+     "bandMilli": 0.17,
+     "aucBand": [
+      0.6048,
+      0.6038
+     ]
+    },
+    "short": {
+     "milli": 0.374,
+     "bandMilli": 0.593,
+     "aucBand": [
+      0.6214,
+      0.6223
+     ]
+    },
+    "t": 15.72,
+    "milli": 0.319,
+    "windows": 2124,
+    "grades": {
+     "before": 762,
+     "after": 714,
+     "profitBefore": -4.53,
+     "profitAfter": -2.59
+    },
+    "aucGain": -0.0,
+    "gates": {
+     "ranking": true,
+     "profit": true,
+     "volume": true
+    },
+    "passesGates": true
+   },
+   "stats": {
+    "n": 18336,
+    "windows": 6386,
+    "t": -6.71,
+    "mean": -0.161,
+    "win": 65.1,
+    "freq": 313.7,
+    "hold": 11.3,
+    "btc": 0.25
+   },
+   "cell": "short \u00b7 busy \u00b7 8-20h \u00b7 BTC-ish",
+   "origin": "mutation",
+   "born": "2026-12-13 01:49",
+   "checks": {
+    "bar": 4.81,
+    "N": 154929,
+    "pLuck": 0.0,
+    "valGain": {
+     "long": {
+      "milli": 0.149,
+      "bandMilli": -0.386,
+      "aucBand": [
+       0.6305,
+       0.6264
+      ]
+     },
+     "short": {
+      "milli": 0.132,
+      "bandMilli": -0.155,
+      "aucBand": [
+       0.5812,
+       0.5811
+      ]
+     },
+     "t": 4.03,
+     "milli": 0.139,
+     "windows": 1460,
+     "grades": {
+      "before": 331,
+      "after": 290,
+      "profitBefore": 0.94,
+      "profitAfter": 1.02
+     },
+     "aucGain": -0.0021,
+     "gates": {
+      "ranking": false,
+      "profit": true,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "examGain": {
+     "long": {
+      "milli": 0.115,
+      "bandMilli": 0.784,
+      "aucBand": [
+       0.7172,
+       0.7233
+      ]
+     },
+     "short": {
+      "milli": -0.126,
+      "bandMilli": -0.448,
+      "aucBand": [
+       0.5602,
+       0.5576
+      ]
+     },
+     "t": 0.15,
+     "milli": -0.022,
+     "windows": 472,
+     "grades": {
+      "before": 86,
+      "after": 91,
+      "profitBefore": 3.59,
+      "profitAfter": 2.19
+     },
+     "aucGain": 0.0018,
+     "gates": {
+      "ranking": true,
+      "profit": false,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "passed": false
+   },
+   "corr": 0.004
+  },
+  {
+   "text": "SHORT when z(lag72(min(zs720(div(zs24(w_vix5), resid_btc(24h,4h))), diff24(div(resid_btc(168h,72h), resid_btc(72h,1h)))))) <= -1.0; only when z(w_r_imb) < 1.0",
+   "fit": 15.72,
+   "gain": {
+    "long": {
+     "milli": 0.262,
+     "bandMilli": 0.17,
+     "aucBand": [
+      0.6048,
+      0.6038
+     ]
+    },
+    "short": {
+     "milli": 0.374,
+     "bandMilli": 0.593,
+     "aucBand": [
+      0.6214,
+      0.6223
+     ]
+    },
+    "t": 15.72,
+    "milli": 0.319,
+    "windows": 2124,
+    "grades": {
+     "before": 762,
+     "after": 714,
+     "profitBefore": -4.53,
+     "profitAfter": -2.59
+    },
+    "aucGain": -0.0,
+    "gates": {
+     "ranking": true,
+     "profit": true,
+     "volume": true
+    },
+    "passesGates": true
+   },
+   "stats": null,
+   "cell": "short \u00b7 rare \u00b7 20-36h \u00b7 own",
+   "origin": "mutation",
+   "born": "2026-12-13 01:52",
+   "checks": {
+    "bar": 4.81,
+    "N": 154929,
+    "pLuck": 0.0,
+    "valGain": {
+     "long": {
+      "milli": 0.149,
+      "bandMilli": -0.386,
+      "aucBand": [
+       0.6305,
+       0.6264
+      ]
+     },
+     "short": {
+      "milli": 0.132,
+      "bandMilli": -0.155,
+      "aucBand": [
+       0.5812,
+       0.5811
+      ]
+     },
+     "t": 4.03,
+     "milli": 0.139,
+     "windows": 1460,
+     "grades": {
+      "before": 331,
+      "after": 290,
+      "profitBefore": 0.94,
+      "profitAfter": 1.02
+     },
+     "aucGain": -0.0021,
+     "gates": {
+      "ranking": false,
+      "profit": true,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "examGain": {
+     "long": {
+      "milli": 0.115,
+      "bandMilli": 0.784,
+      "aucBand": [
+       0.7172,
+       0.7233
+      ]
+     },
+     "short": {
+      "milli": -0.126,
+      "bandMilli": -0.448,
+      "aucBand": [
+       0.5602,
+       0.5576
+      ]
+     },
+     "t": 0.15,
+     "milli": -0.022,
+     "windows": 472,
+     "grades": {
+      "before": 86,
+      "after": 91,
+      "profitBefore": 3.59,
+      "profitAfter": 2.19
+     },
+     "aucGain": 0.0018,
+     "gates": {
+      "ranking": true,
+      "profit": false,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "passed": false
+   },
+   "corr": 0.004
+  },
+  {
+   "text": "LONG when z(lag72(min(zs720(div(zs24(w_vix5), resid_btc(24h,4h))), diff24(div(resid_btc(168h,72h), resid_btc(72h,1h)))))) <= -1.0; only when z(w_r_imb) < 1.0",
+   "fit": 15.72,
+   "gain": {
+    "long": {
+     "milli": 0.262,
+     "bandMilli": 0.17,
+     "aucBand": [
+      0.6048,
+      0.6038
+     ]
+    },
+    "short": {
+     "milli": 0.374,
+     "bandMilli": 0.593,
+     "aucBand": [
+      0.6214,
+      0.6223
+     ]
+    },
+    "t": 15.72,
+    "milli": 0.319,
+    "windows": 2124,
+    "grades": {
+     "before": 762,
+     "after": 714,
+     "profitBefore": -4.53,
+     "profitAfter": -2.59
+    },
+    "aucGain": -0.0,
+    "gates": {
+     "ranking": true,
+     "profit": true,
+     "volume": true
+    },
+    "passesGates": true
+   },
+   "stats": null,
+   "cell": "long \u00b7 rare \u00b7 20-36h \u00b7 own",
+   "origin": "mutation",
+   "born": "2026-12-13 02:06",
+   "checks": {
+    "bar": 4.81,
+    "N": 154929,
+    "pLuck": 0.0,
+    "valGain": {
+     "long": {
+      "milli": 0.149,
+      "bandMilli": -0.386,
+      "aucBand": [
+       0.6305,
+       0.6264
+      ]
+     },
+     "short": {
+      "milli": 0.132,
+      "bandMilli": -0.155,
+      "aucBand": [
+       0.5812,
+       0.5811
+      ]
+     },
+     "t": 4.03,
+     "milli": 0.139,
+     "windows": 1460,
+     "grades": {
+      "before": 331,
+      "after": 290,
+      "profitBefore": 0.94,
+      "profitAfter": 1.02
+     },
+     "aucGain": -0.0021,
+     "gates": {
+      "ranking": false,
+      "profit": true,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "examGain": {
+     "long": {
+      "milli": 0.115,
+      "bandMilli": 0.784,
+      "aucBand": [
+       0.7172,
+       0.7233
+      ]
+     },
+     "short": {
+      "milli": -0.126,
+      "bandMilli": -0.448,
+      "aucBand": [
+       0.5602,
+       0.5576
+      ]
+     },
+     "t": 0.15,
+     "milli": -0.022,
+     "windows": 472,
+     "grades": {
+      "before": 86,
+      "after": 91,
+      "profitBefore": 3.59,
+      "profitAfter": 2.19
+     },
+     "aucGain": 0.0018,
+     "gates": {
+      "ranking": true,
+      "profit": false,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "passed": false
+   },
+   "corr": 0.004
+  },
+  {
+   "text": "LONG when z(lag72(min(zs4(div(lag720(p_oi4), resid_btc(24h,4h))), lag12(div(lag4(resid_btc(168h,72h)), resid_btc(72h,1h)))))) <= -2.5",
+   "fit": 15.66,
+   "gain": {
+    "long": {
+     "milli": 0.251,
+     "bandMilli": 0.277,
+     "aucBand": [
+      0.6048,
+      0.6046
+     ]
+    },
+    "short": {
+     "milli": 0.388,
+     "bandMilli": 0.683,
+     "aucBand": [
+      0.6214,
+      0.6229
+     ]
+    },
+    "t": 15.66,
+    "milli": 0.32,
+    "windows": 2124,
+    "grades": {
+     "before": 762,
+     "after": 705,
+     "profitBefore": -4.53,
+     "profitAfter": -2.11
+    },
+    "aucGain": 0.0007,
+    "gates": {
+     "ranking": true,
+     "profit": true,
+     "volume": true
+    },
+    "passesGates": true
+   },
+   "stats": {
+    "n": 9496,
+    "windows": 4867,
+    "t": -11.25,
+    "mean": -0.409,
+    "win": 60.4,
+    "freq": 162.46,
+    "hold": 12.0,
+    "btc": 0.276
+   },
+   "cell": "long \u00b7 busy \u00b7 8-20h \u00b7 BTC-ish",
+   "origin": "mutation",
+   "born": "2026-12-13 02:07",
+   "checks": {
+    "bar": 4.81,
+    "N": 154929,
+    "pLuck": 0.0,
+    "valGain": {
+     "long": {
+      "milli": 0.094,
+      "bandMilli": -0.092,
+      "aucBand": [
+       0.6305,
+       0.6306
+      ]
+     },
+     "short": {
+      "milli": 0.051,
+      "bandMilli": -0.27,
+      "aucBand": [
+       0.5812,
+       0.5794
+      ]
+     },
+     "t": 2.52,
+     "milli": 0.069,
+     "windows": 1460,
+     "grades": {
+      "before": 331,
+      "after": 293,
+      "profitBefore": 0.94,
+      "profitAfter": 0.34
+     },
+     "aucGain": -0.0008,
+     "gates": {
+      "ranking": false,
+      "profit": false,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "examGain": {
+     "long": {
+      "milli": 0.419,
+      "bandMilli": 1.662,
+      "aucBand": [
+       0.7172,
+       0.7273
+      ]
+     },
+     "short": {
+      "milli": -0.257,
+      "bandMilli": -1.022,
+      "aucBand": [
+       0.5602,
+       0.5553
+      ]
+     },
+     "t": 1.02,
+     "milli": 0.033,
+     "windows": 472,
+     "grades": {
+      "before": 86,
+      "after": 92,
+      "profitBefore": 3.59,
+      "profitAfter": -0.46
+     },
+     "aucGain": 0.0026,
+     "gates": {
+      "ranking": true,
+      "profit": false,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "passed": false
+   },
+   "corr": 0.006
+  },
+  {
+   "text": "LONG when z(lag72(min(zs4(div(lag720(p_oi4), resid_btc(24h,4h))), lag12(div(lag4(resid_btc(168h,72h)), resid_btc(72h,1h)))))) >=2.5",
+   "fit": 15.66,
+   "gain": {
+    "long": {
+     "milli": 0.251,
+     "bandMilli": 0.277,
+     "aucBand": [
+      0.6048,
+      0.6046
+     ]
+    },
+    "short": {
+     "milli": 0.388,
+     "bandMilli": 0.683,
+     "aucBand": [
+      0.6214,
+      0.6229
+     ]
+    },
+    "t": 15.66,
+    "milli": 0.32,
+    "windows": 2124,
+    "grades": {
+     "before": 762,
+     "after": 705,
+     "profitBefore": -4.53,
+     "profitAfter": -2.11
+    },
+    "aucGain": 0.0007,
+    "gates": {
+     "ranking": true,
+     "profit": true,
+     "volume": true
+    },
+    "passesGates": true
+   },
+   "stats": {
+    "n": 1328,
+    "windows": 978,
+    "t": -4.42,
+    "mean": -0.479,
+    "win": 61.8,
+    "freq": 22.72,
+    "hold": 7.8,
+    "btc": 0.19
+   },
+   "cell": "long \u00b7 daily \u00b7 <8h \u00b7 own",
+   "origin": "mutation",
+   "born": "2026-12-13 02:50",
+   "checks": {
+    "bar": 4.81,
+    "N": 154929,
+    "pLuck": 0.0,
+    "valGain": {
+     "long": {
+      "milli": 0.094,
+      "bandMilli": -0.092,
+      "aucBand": [
+       0.6305,
+       0.6306
+      ]
+     },
+     "short": {
+      "milli": 0.051,
+      "bandMilli": -0.27,
+      "aucBand": [
+       0.5812,
+       0.5794
+      ]
+     },
+     "t": 2.52,
+     "milli": 0.069,
+     "windows": 1460,
+     "grades": {
+      "before": 331,
+      "after": 293,
+      "profitBefore": 0.94,
+      "profitAfter": 0.34
+     },
+     "aucGain": -0.0008,
+     "gates": {
+      "ranking": false,
+      "profit": false,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "examGain": {
+     "long": {
+      "milli": 0.419,
+      "bandMilli": 1.662,
+      "aucBand": [
+       0.7172,
+       0.7273
+      ]
+     },
+     "short": {
+      "milli": -0.257,
+      "bandMilli": -1.022,
+      "aucBand": [
+       0.5602,
+       0.5553
+      ]
+     },
+     "t": 1.02,
+     "milli": 0.033,
+     "windows": 472,
+     "grades": {
+      "before": 86,
+      "after": 92,
+      "profitBefore": 3.59,
+      "profitAfter": -0.46
+     },
+     "aucGain": 0.0026,
+     "gates": {
+      "ranking": true,
+      "profit": false,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "passed": false
+   },
+   "corr": 0.006
+  },
+  {
+   "text": "LONG when z(lag72(min(zs4(div(lag168(p_oi4), resid_btc(24h,4h))), lag12(div(lag4(resid_btc(168h,72h)), resid_btc(72h,1h)))))) >=2.5",
+   "fit": 15.54,
+   "gain": {
+    "long": {
+     "milli": 0.244,
+     "bandMilli": 0.181,
+     "aucBand": [
+      0.6147,
+      0.6137
+     ]
+    },
+    "short": {
+     "milli": 0.42,
+     "bandMilli": 0.821,
+     "aucBand": [
+      0.6226,
+      0.6248
+     ]
+    },
+    "t": 15.54,
+    "milli": 0.334,
+    "windows": 2123,
+    "grades": {
+     "before": 648,
+     "after": 755,
+     "profitBefore": -2.93,
+     "profitAfter": -2.86
+    },
+    "aucGain": 0.0006,
+    "gates": {
+     "ranking": true,
+     "profit": true,
+     "volume": true
+    },
+    "passesGates": true
+   },
+   "stats": {
+    "n": 1226,
+    "windows": 892,
+    "t": -4.44,
+    "mean": -0.512,
+    "win": 61.4,
+    "freq": 20.99,
+    "hold": 7.7,
+    "btc": 0.205
+   },
+   "cell": "long \u00b7 daily \u00b7 <8h \u00b7 BTC-ish",
+   "origin": "mutation",
+   "born": "2026-12-12 02:42",
+   "checks": {
+    "bar": 4.8,
+    "N": 151150,
+    "pLuck": 0.0,
+    "valGain": {
+     "long": {
+      "milli": 0.131,
+      "bandMilli": 0.897,
+      "aucBand": [
+       0.5576,
+       0.5526
+      ]
+     },
+     "short": {
+      "milli": 0.028,
+      "bandMilli": -0.345,
+      "aucBand": [
+       0.5808,
+       0.579
+      ]
+     },
+     "t": 2.65,
+     "milli": 0.072,
+     "windows": 1460,
+     "grades": {
+      "before": 297,
+      "after": 323,
+      "profitBefore": -2.03,
+      "profitAfter": -1.74
+     },
+     "aucGain": -0.0034,
+     "gates": {
+      "ranking": false,
+      "profit": true,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "examGain": {
+     "long": {
+      "milli": 0.386,
+      "bandMilli": 1.149,
+      "aucBand": [
+       0.7701,
+       0.7881
+      ]
+     },
+     "short": {
+      "milli": -0.236,
+      "bandMilli": -0.991,
+      "aucBand": [
+       0.5603,
+       0.5557
+      ]
+     },
+     "t": 0.97,
+     "milli": 0.033,
+     "windows": 472,
+     "grades": {
+      "before": 85,
+      "after": 108,
+      "profitBefore": 2.79,
+      "profitAfter": 3.95
+     },
+     "aucGain": 0.0067,
+     "gates": {
+      "ranking": true,
+      "profit": true,
+      "volume": true
+     },
+     "passesGates": true
+    },
+    "passed": false
+   },
+   "corr": 0.004
+  },
+  {
+   "text": "LONG when z(lag72(min(zs4(div(lag168(p_oi4), resid_btc(24h,4h))), lag12(div(lag4(resid_btc(168h,72h)), resid_btc(72h,1h)))))) >=1.5",
+   "fit": 15.42,
+   "gain": {
+    "long": {
+     "milli": 0.26,
+     "bandMilli": 0.288,
+     "aucBand": [
+      0.6048,
+      0.605
+     ]
+    },
+    "short": {
+     "milli": 0.385,
+     "bandMilli": 0.661,
+     "aucBand": [
+      0.6214,
+      0.623
+     ]
+    },
+    "t": 15.42,
+    "milli": 0.323,
+    "windows": 2124,
+    "grades": {
+     "before": 762,
+     "after": 707,
+     "profitBefore": -4.53,
+     "profitAfter": -2.04
+    },
+    "aucGain": 0.0009,
+    "gates": {
+     "ranking": true,
+     "profit": true,
+     "volume": true
+    },
+    "passesGates": true
+   },
+   "stats": {
+    "n": 1840,
+    "windows": 1174,
+    "t": -5.03,
+    "mean": -0.423,
+    "win": 62.8,
+    "freq": 31.48,
+    "hold": 7.7,
+    "btc": 0.218
+   },
+   "cell": "long \u00b7 busy \u00b7 <8h \u00b7 BTC-ish",
+   "origin": "mutation",
+   "born": "2026-12-13 01:59",
+   "checks": {
+    "bar": 4.81,
+    "N": 154929,
+    "pLuck": 0.0,
+    "valGain": {
+     "long": {
+      "milli": 0.086,
+      "bandMilli": -0.216,
+      "aucBand": [
+       0.6305,
+       0.6294
+      ]
+     },
+     "short": {
+      "milli": 0.048,
+      "bandMilli": -0.267,
+      "aucBand": [
+       0.5812,
+       0.5794
+      ]
+     },
+     "t": 2.42,
+     "milli": 0.064,
+     "windows": 1460,
+     "grades": {
+      "before": 331,
+      "after": 292,
+      "profitBefore": 0.94,
+      "profitAfter": 0.08
+     },
+     "aucGain": -0.0015,
+     "gates": {
+      "ranking": false,
+      "profit": false,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "examGain": {
+     "long": {
+      "milli": 0.444,
+      "bandMilli": 1.632,
+      "aucBand": [
+       0.7172,
+       0.7288
+      ]
+     },
+     "short": {
+      "milli": -0.27,
+      "bandMilli": -0.992,
+      "aucBand": [
+       0.5602,
+       0.5555
+      ]
+     },
+     "t": 1.04,
+     "milli": 0.036,
+     "windows": 472,
+     "grades": {
+      "before": 86,
+      "after": 92,
+      "profitBefore": 3.59,
+      "profitAfter": -0.08
+     },
+     "aucGain": 0.0035,
+     "gates": {
+      "ranking": true,
+      "profit": false,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "passed": false
+   },
+   "corr": 0.006
+  },
+  {
+   "text": "LONG when z(lag72(min(zs72(div(ema168(p_oi4), resid_btc(24h,4h))), diff24(div(resid_btc(168h,72h), resid_btc(72h,1h)))))) >=2.0",
+   "fit": 15.33,
+   "gain": {
+    "long": {
+     "milli": 0.237,
+     "bandMilli": 0.138,
+     "aucBand": [
+      0.6048,
+      0.6037
+     ]
+    },
+    "short": {
+     "milli": 0.371,
+     "bandMilli": 0.605,
+     "aucBand": [
+      0.6214,
+      0.6224
+     ]
+    },
+    "t": 15.33,
+    "milli": 0.304,
+    "windows": 2124,
+    "grades": {
+     "before": 762,
+     "after": 710,
+     "profitBefore": -4.53,
+     "profitAfter": -2.62
+    },
+    "aucGain": -0.0,
+    "gates": {
+     "ranking": true,
+     "profit": true,
+     "volume": true
+    },
+    "passesGates": true
+   },
+   "stats": {
+    "n": 1819,
+    "windows": 1144,
+    "t": -4.04,
+    "mean": -0.303,
+    "win": 64.9,
+    "freq": 31.12,
+    "hold": 7.2,
+    "btc": 0.16
+   },
+   "cell": "long \u00b7 busy \u00b7 <8h \u00b7 own",
+   "origin": "mutation",
+   "born": "2026-12-13 02:12",
+   "checks": {
+    "bar": 4.81,
+    "N": 154929,
+    "pLuck": 0.0,
+    "valGain": {
+     "long": {
+      "milli": 0.147,
+      "bandMilli": -0.235,
+      "aucBand": [
+       0.6305,
+       0.6285
+      ]
+     },
+     "short": {
+      "milli": 0.141,
+      "bandMilli": -0.094,
+      "aucBand": [
+       0.5812,
+       0.581
+      ]
+     },
+     "t": 4.59,
+     "milli": 0.143,
+     "windows": 1460,
+     "grades": {
+      "before": 331,
+      "after": 288,
+      "profitBefore": 0.94,
+      "profitAfter": 0.6
+     },
+     "aucGain": -0.0011,
+     "gates": {
+      "ranking": false,
+      "profit": false,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "examGain": {
+     "long": {
+      "milli": 0.15,
+      "bandMilli": 0.359,
+      "aucBand": [
+       0.7172,
+       0.7207
+      ]
+     },
+     "short": {
+      "milli": -0.105,
+      "bandMilli": -0.386,
+      "aucBand": [
+       0.5602,
+       0.558
+      ]
+     },
+     "t": 0.42,
+     "milli": 0.004,
+     "windows": 472,
+     "grades": {
+      "before": 86,
+      "after": 90,
+      "profitBefore": 3.59,
+      "profitAfter": 2.66
+     },
+     "aucGain": 0.0007,
+     "gates": {
+      "ranking": true,
+      "profit": false,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "passed": false
+   },
+   "corr": 0.007
+  },
+  {
+   "text": "SHORT when z(lag72(min(zs12(div(ema168(p_oi4), resid_btc(24h,4h))), lag12(div(lag4(resid_btc(168h,72h)), resid_btc(72h,1h)))))) <= -1.0; only when z(div(zs72(c[t-1]), resid_btc(72h,24h))) > 1.0",
+   "fit": 15.04,
+   "gain": {
+    "long": {
+     "milli": 0.245,
+     "bandMilli": 0.254,
+     "aucBand": [
+      0.6147,
+      0.6148
+     ]
+    },
+    "short": {
+     "milli": 0.432,
+     "bandMilli": 0.813,
+     "aucBand": [
+      0.6226,
+      0.6252
+     ]
+    },
+    "t": 15.04,
+    "milli": 0.34,
+    "windows": 2123,
+    "grades": {
+     "before": 648,
+     "after": 754,
+     "profitBefore": -2.93,
+     "profitAfter": -2.76
+    },
+    "aucGain": 0.0013,
+    "gates": {
+     "ranking": true,
+     "profit": true,
+     "volume": true
+    },
+    "passesGates": true
+   },
+   "stats": {
+    "n": 374,
+    "windows": 360,
+    "t": -0.66,
+    "mean": -0.08,
+    "win": 65.8,
+    "freq": 6.4,
+    "hold": 12.7,
+    "btc": 0.211
+   },
+   "cell": "short \u00b7 weekly \u00b7 8-20h \u00b7 BTC-ish",
+   "origin": "mutation",
+   "born": "2026-12-12 01:49",
+   "checks": {
+    "bar": 4.8,
+    "N": 151150,
+    "pLuck": 0.0,
+    "valGain": {
+     "long": {
+      "milli": 0.124,
+      "bandMilli": 0.826,
+      "aucBand": [
+       0.5576,
+       0.5533
+      ]
+     },
+     "short": {
+      "milli": -0.015,
+      "bandMilli": -0.403,
+      "aucBand": [
+       0.5808,
+       0.5792
+      ]
+     },
+     "t": 1.86,
+     "milli": 0.044,
+     "windows": 1460,
+     "grades": {
+      "before": 297,
+      "after": 324,
+      "profitBefore": -2.03,
+      "profitAfter": -1.9
+     },
+     "aucGain": -0.0029,
+     "gates": {
+      "ranking": false,
+      "profit": true,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "examGain": {
+     "long": {
+      "milli": 0.422,
+      "bandMilli": 1.126,
+      "aucBand": [
+       0.7701,
+       0.7895
+      ]
+     },
+     "short": {
+      "milli": -0.217,
+      "bandMilli": -1.011,
+      "aucBand": [
+       0.5603,
+       0.554
+      ]
+     },
+     "t": 1.17,
+     "milli": 0.06,
+     "windows": 472,
+     "grades": {
+      "before": 85,
+      "after": 106,
+      "profitBefore": 2.79,
+      "profitAfter": 2.75
+     },
+     "aucGain": 0.0066,
+     "gates": {
+      "ranking": true,
+      "profit": false,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "passed": false
+   },
+   "corr": 0.004
+  },
+  {
+   "text": "LONG when z(lag72(min(zs12(div(ema168(p_oi4), resid_btc(24h,4h))), lag12(div(lag4(resid_btc(168h,72h)), resid_btc(72h,1h)))))) <= -2.5; only when z(div(zs72(c[t-1]), resid_btc(72h,24h))) > 1.0",
+   "fit": 15.04,
+   "gain": {
+    "long": {
+     "milli": 0.245,
+     "bandMilli": 0.254,
+     "aucBand": [
+      0.6147,
+      0.6148
+     ]
+    },
+    "short": {
+     "milli": 0.432,
+     "bandMilli": 0.813,
+     "aucBand": [
+      0.6226,
+      0.6252
+     ]
+    },
+    "t": 15.04,
+    "milli": 0.34,
+    "windows": 2123,
+    "grades": {
+     "before": 648,
+     "after": 754,
+     "profitBefore": -2.93,
+     "profitAfter": -2.76
+    },
+    "aucGain": 0.0013,
+    "gates": {
+     "ranking": true,
+     "profit": true,
+     "volume": true
+    },
+    "passesGates": true
+   },
+   "stats": {
+    "n": 152,
+    "windows": 151,
+    "t": -1.65,
+    "mean": -0.373,
+    "win": 58.6,
+    "freq": 2.6,
+    "hold": 13.5,
+    "btc": 0.061
+   },
+   "cell": "long \u00b7 rare \u00b7 8-20h \u00b7 own",
+   "origin": "mutation",
+   "born": "2026-12-12 03:19",
+   "checks": {
+    "bar": 4.8,
+    "N": 151150,
+    "pLuck": 0.0,
+    "valGain": {
+     "long": {
+      "milli": 0.124,
+      "bandMilli": 0.826,
+      "aucBand": [
+       0.5576,
+       0.5533
+      ]
+     },
+     "short": {
+      "milli": -0.015,
+      "bandMilli": -0.403,
+      "aucBand": [
+       0.5808,
+       0.5792
+      ]
+     },
+     "t": 1.86,
+     "milli": 0.044,
+     "windows": 1460,
+     "grades": {
+      "before": 297,
+      "after": 324,
+      "profitBefore": -2.03,
+      "profitAfter": -1.9
+     },
+     "aucGain": -0.0029,
+     "gates": {
+      "ranking": false,
+      "profit": true,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "examGain": {
+     "long": {
+      "milli": 0.422,
+      "bandMilli": 1.126,
+      "aucBand": [
+       0.7701,
+       0.7895
+      ]
+     },
+     "short": {
+      "milli": -0.217,
+      "bandMilli": -1.011,
+      "aucBand": [
+       0.5603,
+       0.554
+      ]
+     },
+     "t": 1.17,
+     "milli": 0.06,
+     "windows": 472,
+     "grades": {
+      "before": 85,
+      "after": 106,
+      "profitBefore": 2.79,
+      "profitAfter": 2.75
+     },
+     "aucGain": 0.0066,
+     "gates": {
+      "ranking": true,
+      "profit": false,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "passed": false
+   },
+   "corr": 0.004
+  },
+  {
+   "text": "SHORT when z(lag72(min(zs12(div(ema168(p_oi4), resid_btc(24h,4h))), lag12(div(lag4(resid_btc(168h,72h)), resid_btc(72h,1h)))))) >=1.0; only when z(div(zs72(c[t-1]), resid_btc(72h,24h))) > 1.0",
+   "fit": 15.04,
+   "gain": {
+    "long": {
+     "milli": 0.245,
+     "bandMilli": 0.254,
+     "aucBand": [
+      0.6147,
+      0.6148
+     ]
+    },
+    "short": {
+     "milli": 0.432,
+     "bandMilli": 0.813,
+     "aucBand": [
+      0.6226,
+      0.6252
+     ]
+    },
+    "t": 15.04,
+    "milli": 0.34,
+    "windows": 2123,
+    "grades": {
+     "before": 648,
+     "after": 754,
+     "profitBefore": -2.93,
+     "profitAfter": -2.76
+    },
+    "aucGain": 0.0013,
+    "gates": {
+     "ranking": true,
+     "profit": true,
+     "volume": true
+    },
+    "passesGates": true
+   },
+   "stats": {
+    "n": 42,
+    "windows": 40,
+    "t": -1.7,
+    "mean": -0.95,
+    "win": 54.8,
+    "freq": 0.72,
+    "hold": 9.5,
+    "btc": 0.263
+   },
+   "cell": "short \u00b7 rare \u00b7 8-20h \u00b7 BTC-ish",
+   "origin": "mutation",
+   "born": "2026-12-12 01:47",
+   "checks": {
+    "bar": 4.8,
+    "N": 151150,
+    "pLuck": 0.0,
+    "valGain": {
+     "long": {
+      "milli": 0.124,
+      "bandMilli": 0.826,
+      "aucBand": [
+       0.5576,
+       0.5533
+      ]
+     },
+     "short": {
+      "milli": -0.015,
+      "bandMilli": -0.403,
+      "aucBand": [
+       0.5808,
+       0.5792
+      ]
+     },
+     "t": 1.86,
+     "milli": 0.044,
+     "windows": 1460,
+     "grades": {
+      "before": 297,
+      "after": 324,
+      "profitBefore": -2.03,
+      "profitAfter": -1.9
+     },
+     "aucGain": -0.0029,
+     "gates": {
+      "ranking": false,
+      "profit": true,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "examGain": {
+     "long": {
+      "milli": 0.422,
+      "bandMilli": 1.126,
+      "aucBand": [
+       0.7701,
+       0.7895
+      ]
+     },
+     "short": {
+      "milli": -0.217,
+      "bandMilli": -1.011,
+      "aucBand": [
+       0.5603,
+       0.554
+      ]
+     },
+     "t": 1.17,
+     "milli": 0.06,
+     "windows": 472,
+     "grades": {
+      "before": 85,
+      "after": 106,
+      "profitBefore": 2.79,
+      "profitAfter": 2.75
+     },
+     "aucGain": 0.0066,
+     "gates": {
+      "ranking": true,
+      "profit": false,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "passed": false
+   },
+   "corr": 0.004
+  },
+  {
+   "text": "SHORT when z(lag24(div(ema12(ema4(w_g_chips5)), resid_btc(72h,1h)))) >=2.5; only when z(lag72(div(zs72(c[t-1]), diff720(resid_btc(168h,72h))))) > 1.0",
+   "fit": 15.02,
+   "gain": {
+    "long": {
+     "milli": 0.272,
+     "bandMilli": 0.239,
+     "aucBand": [
+      0.6048,
+      0.6043
+     ]
+    },
+    "short": {
+     "milli": 0.354,
+     "bandMilli": 0.652,
+     "aucBand": [
+      0.6214,
+      0.6222
+     ]
+    },
+    "t": 15.02,
+    "milli": 0.313,
+    "windows": 2124,
+    "grades": {
+     "before": 762,
+     "after": 713,
+     "profitBefore": -4.53,
+     "profitAfter": -2.79
+    },
+    "aucGain": 0.0001,
+    "gates": {
+     "ranking": true,
+     "profit": true,
+     "volume": true
+    },
+    "passesGates": true
+   },
+   "stats": {
+    "n": 101,
+    "windows": 99,
+    "t": -1.69,
+    "mean": -0.492,
+    "win": 60.4,
+    "freq": 1.73,
+    "hold": 11.7,
+    "btc": 0.463
+   },
+   "cell": "short \u00b7 rare \u00b7 8-20h \u00b7 BTC-beta",
+   "origin": "mutation",
+   "born": "2026-12-13 02:07",
+   "checks": {
+    "bar": 4.81,
+    "N": 154929,
+    "pLuck": 0.0,
+    "valGain": {
+     "long": {
+      "milli": 0.145,
+      "bandMilli": 0.347,
+      "aucBand": [
+       0.6305,
+       0.6321
+      ]
+     },
+     "short": {
+      "milli": 0.123,
+      "bandMilli": -0.088,
+      "aucBand": [
+       0.5812,
+       0.5803
+      ]
+     },
+     "t": 3.9,
+     "milli": 0.132,
+     "windows": 1460,
+     "grades": {
+      "before": 331,
+      "after": 294,
+      "profitBefore": 0.94,
+      "profitAfter": 1.29
+     },
+     "aucGain": 0.0004,
+     "gates": {
+      "ranking": true,
+      "profit": true,
+      "volume": true
+     },
+     "passesGates": true
+    },
+    "examGain": {
+     "long": {
+      "milli": 0.211,
+      "bandMilli": -2.38,
+      "aucBand": [
+       0.7172,
+       0.7185
+      ]
+     },
+     "short": {
+      "milli": -0.261,
+      "bandMilli": -0.487,
+      "aucBand": [
+       0.5602,
+       0.5629
+      ]
+     },
+     "t": -0.09,
+     "milli": -0.058,
+     "windows": 472,
+     "grades": {
+      "before": 86,
+      "after": 91,
+      "profitBefore": 3.59,
+      "profitAfter": 1.33
+     },
+     "aucGain": 0.002,
+     "gates": {
+      "ranking": true,
+      "profit": false,
+      "volume": true
+     },
+     "passesGates": false
+    },
+    "passed": false
+   },
+   "corr": 0.004
+  }
+ ],
+ "map": {
+  "short \u00b7 busy \u00b7 8-20h \u00b7 own": 12.94,
+  "long \u00b7 busy \u00b7 8-20h \u00b7 BTC-ish": 15.66,
+  "short \u00b7 busy \u00b7 8-20h \u00b7 BTC-ish": 15.72,
+  "short \u00b7 rare \u00b7 20-36h \u00b7 own": 15.72,
+  "long \u00b7 busy \u00b7 <8h \u00b7 BTC-ish": 15.42,
+  "short \u00b7 daily \u00b7 8-20h \u00b7 BTC-ish": 14.86,
+  "long \u00b7 busy \u00b7 8-20h \u00b7 own": 12.11,
+  "short \u00b7 weekly \u00b7 8-20h \u00b7 BTC-ish": 15.04,
+  "long \u00b7 rare \u00b7 20-36h \u00b7 own": 15.72,
+  "long \u00b7 daily \u00b7 <8h \u00b7 own": 15.66,
+  "short \u00b7 busy \u00b7 <8h \u00b7 own": 14.37,
+  "long \u00b7 daily \u00b7 8-20h \u00b7 own": 14.36,
+  "short \u00b7 weekly \u00b7 8-20h \u00b7 BTC-beta": 7.81,
+  "long \u00b7 rare \u00b7 8-20h \u00b7 own": 15.04,
+  "short \u00b7 weekly \u00b7 <8h \u00b7 BTC-ish": 14.08,
+  "long \u00b7 daily \u00b7 8-20h \u00b7 BTC-ish": 13.99,
+  "long \u00b7 daily \u00b7 8-20h \u00b7 BTC-beta": 4.18,
+  "short \u00b7 daily \u00b7 8-20h \u00b7 own": 12.94,
+  "long \u00b7 busy \u00b7 <8h \u00b7 own": 15.33,
+  "long \u00b7 weekly \u00b7 8-20h \u00b7 BTC-ish": 14.97,
+  "long \u00b7 rare \u00b7 <8h \u00b7 BTC-ish": 13.77,
+  "short \u00b7 weekly \u00b7 8-20h \u00b7 own": 13.33,
+  "short \u00b7 daily \u00b7 <8h \u00b7 own": 14.86,
+  "long \u00b7 weekly \u00b7 8-20h \u00b7 own": 14.88,
+  "short \u00b7 rare \u00b7 <8h \u00b7 own": 12.83,
+  "short \u00b7 weekly \u00b7 <8h \u00b7 own": 13.4,
+  "long \u00b7 weekly \u00b7 8-20h \u00b7 BTC-beta": 8.01,
+  "long \u00b7 weekly \u00b7 <8h \u00b7 own": 13.99,
+  "long \u00b7 weekly \u00b7 <8h \u00b7 BTC-ish": 13.52,
+  "short \u00b7 rare \u00b7 8-20h \u00b7 own": 15.0,
+  "long \u00b7 rare \u00b7 <8h \u00b7 anti-BTC": 12.01,
+  "short \u00b7 rare \u00b7 8-20h \u00b7 BTC-ish": 15.04,
+  "short \u00b7 weekly \u00b7 8-20h \u00b7 anti-BTC": 11.88,
+  "long \u00b7 rare \u00b7 8-20h \u00b7 anti-BTC": 12.05,
+  "short \u00b7 daily \u00b7 <8h \u00b7 BTC-ish": 11.18,
+  "short \u00b7 busy \u00b7 <8h \u00b7 BTC-ish": 13.98,
+  "short \u00b7 rare \u00b7 <8h \u00b7 BTC-ish": 14.63,
+  "short \u00b7 weekly \u00b7 20-36h \u00b7 own": 4.68,
+  "long \u00b7 rare \u00b7 8-20h \u00b7 BTC-ish": 14.88,
+  "long \u00b7 rare \u00b7 8-20h \u00b7 BTC-beta": 10.13,
+  "long \u00b7 rare \u00b7 <8h \u00b7 own": 14.93,
+  "short \u00b7 rare \u00b7 20-36h \u00b7 anti-BTC": 6.65,
+  "short \u00b7 rare \u00b7 8-20h \u00b7 anti-BTC": 12.59,
+  "short \u00b7 rare \u00b7 8-20h \u00b7 BTC-beta": 15.02,
+  "long \u00b7 rare \u00b7 20-36h \u00b7 BTC-beta": 9.5,
+  "short \u00b7 rare \u00b7 <8h \u00b7 anti-BTC": 12.88,
+  "long \u00b7 daily \u00b7 20-36h \u00b7 BTC-beta": 5.34,
+  "long \u00b7 weekly \u00b7 8-20h \u00b7 anti-BTC": 12.41,
+  "long \u00b7 rare \u00b7 20-36h \u00b7 BTC-ish": 9.57,
+  "long \u00b7 weekly \u00b7 20-36h \u00b7 BTC-beta": 6.15,
+  "long \u00b7 weekly \u00b7 20-36h \u00b7 own": 5.76,
+  "long \u00b7 rare \u00b7 <8h \u00b7 BTC-beta": 11.51,
+  "short \u00b7 rare \u00b7 20-36h \u00b7 BTC-ish": 12.83,
+  "long \u00b7 weekly \u00b7 20-36h \u00b7 anti-BTC": 3.2,
+  "long \u00b7 rare \u00b7 20-36h \u00b7 anti-BTC": 6.64,
+  "short \u00b7 rare \u00b7 <8h \u00b7 BTC-beta": 8.71,
+  "long \u00b7 weekly \u00b7 20-36h \u00b7 BTC-ish": 9.57,
+  "short \u00b7 daily \u00b7 8-20h \u00b7 anti-BTC": 12.59,
+  "long \u00b7 daily \u00b7 <8h \u00b7 BTC-ish": 15.54,
+  "long \u00b7 weekly \u00b7 <8h \u00b7 anti-BTC": 11.15,
+  "short \u00b7 rare \u00b7 20-36h \u00b7 BTC-beta": 12.18,
+  "short \u00b7 weekly \u00b7 20-36h \u00b7 BTC-ish": 5.83,
+  "short \u00b7 weekly \u00b7 20-36h \u00b7 BTC-beta": 6.59,
+  "short \u00b7 daily \u00b7 20-36h \u00b7 BTC-beta": 5.55,
+  "short \u00b7 weekly \u00b7 <8h \u00b7 BTC-beta": 5.78,
+  "short \u00b7 daily \u00b7 8-20h \u00b7 BTC-beta": 5.9,
+  "short \u00b7 rare \u00b7 >36h \u00b7 BTC-ish": 2.67,
+  "long \u00b7 daily \u00b7 <8h \u00b7 BTC-beta": 3.64,
+  "short \u00b7 weekly \u00b7 <8h \u00b7 anti-BTC": 9.25,
+  "short \u00b7 rare \u00b7 >36h \u00b7 own": 2.48,
+  "short \u00b7 daily \u00b7 <8h \u00b7 BTC-beta": 4.0,
+  "long \u00b7 weekly \u00b7 <8h \u00b7 BTC-beta": 5.83,
+  "long \u00b7 busy \u00b7 8-20h \u00b7 BTC-beta": 2.83,
+  "short \u00b7 busy \u00b7 8-20h \u00b7 BTC-beta": 2.79
+ },
+ "staged": {
+  "active": [
+   {
+    "id": "evo69be3c12",
+    "genome": {
+     "sig": [
+      "mul",
+      [
+       "lag",
+       24,
+       [
+        "div",
+        [
+         "col",
+         "w_g_chips5"
+        ],
+        [
+         "resid",
+         72,
+         1
+        ]
+       ]
+      ],
+      [
+       "col",
+       "w_vix5"
+      ]
+     ],
+     "side": -1,
+     "tail": "lo",
+     "z": 2.5,
+     "flt": {
+      "node": [
+       "div",
+       [
+        "zs",
+        72,
+        [
+         "raw",
+         "c"
+        ]
+       ],
+       [
+        "diff",
+        720,
+        [
+         "resid",
+         168,
+         72
+        ]
+       ]
+      ],
+      "dir": "above",
+      "z": 1.0,
+      "veto": false
+     }
+    },
+    "what": "Evolved voter (short \u00b7 rare \u00b7 8-20h \u00b7 BTC-beta): SHORT when z(mul(lag24(div(w_g_chips5, resid_btc(72h,1h))), w_vix5)) <= -2.5; only when z(div(zs72(c[t-1]), diff720(resid_btc(168h,72h)))) > 1.0",
+    "stagedAt": "2026-11-26 03:24",
+    "checks": {
+     "bar": 4.67,
+     "N": 78303,
+     "pLuck": 0.0,
+     "valGain": {
+      "long": {
+       "milli": 0.167,
+       "bandMilli": 0.261,
+       "aucBand": [
+        0.5764,
+        0.5787
+       ]
+      },
+      "short": {
+       "milli": -0.053,
+       "bandMilli": -0.246,
+       "aucBand": [
+        0.5632,
+        0.5627
+       ]
+      },
+      "t": 1.85,
+      "milli": 0.037,
+      "windows": 1460,
+      "grades": {
+       "before": 486,
+       "after": 721,
+       "profitBefore": 2.27,
+       "profitAfter": 4.88
+      },
+      "aucGain": 0.0009,
+      "gates": {
+       "ranking": true,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": true
+     },
+     "examGain": {
+      "long": {
+       "milli": 0.308,
+       "bandMilli": 2.544,
+       "aucBand": [
+        0.6272,
+        0.6252
+       ]
+      },
+      "short": {
+       "milli": -0.025,
+       "bandMilli": 0.222,
+       "aucBand": [
+        0.5881,
+        0.5907
+       ]
+      },
+      "t": 1.47,
+      "milli": 0.11,
+      "windows": 472,
+      "grades": {
+       "before": 207,
+       "after": 319,
+       "profitBefore": 6.3,
+       "profitAfter": 6.95
+      },
+      "aucGain": 0.0003,
+      "gates": {
+       "ranking": true,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": true
+     },
+     "causal": true,
+     "noLeak": true,
+     "leaky": null,
+     "passed": true
+    },
+    "fit": 11.58
+   },
+   {
+    "id": "evo7a91d02f",
+    "genome": {
+     "sig": [
+      "lag",
+      720,
+      [
+       "min",
+       [
+        "lag",
+        4,
+        [
+         "zs",
+         72,
+         [
+          "div",
+          [
+           "col",
+           "p_oi4"
+          ],
+          [
+           "resid",
+           24,
+           4
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        [
+         "sub",
+         [
+          "const",
+          -1.84
+         ],
+         [
+          "diff",
+          24,
+          [
+           "col",
+           "w_l_mnet1"
+          ]
+         ]
+        ],
+        [
+         "resid",
+         72,
+         1
+        ]
+       ]
+      ]
+     ],
+     "side": 1,
+     "tail": "hi",
+     "z": 2.0,
+     "flt": null
+    },
+    "what": "Evolved voter (long \u00b7 daily \u00b7 <8h \u00b7 BTC-ish): LONG when z(lag720(min(lag4(zs72(div(p_oi4, resid_btc(24h,4h)))), div(sub(-1.84, diff24(w_l_mnet1)), resid_btc(72h,1h))))) >=2.0",
+    "stagedAt": "2026-11-28 03:23",
+    "checks": {
+     "bar": 4.69,
+     "N": 87771,
+     "pLuck": 0.0,
+     "valGain": {
+      "long": {
+       "milli": 0.147,
+       "bandMilli": 0.329,
+       "aucBand": [
+        0.5794,
+        0.5804
+       ]
+      },
+      "short": {
+       "milli": 0.003,
+       "bandMilli": -0.196,
+       "aucBand": [
+        0.563,
+        0.5626
+       ]
+      },
+      "t": 3.21,
+      "milli": 0.062,
+      "windows": 1460,
+      "grades": {
+       "before": 528,
+       "after": 680,
+       "profitBefore": -1.27,
+       "profitAfter": 1.43
+      },
+      "aucGain": 0.0003,
+      "gates": {
+       "ranking": true,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": true
+     },
+     "examGain": {
+      "long": {
+       "milli": 0.05,
+       "bandMilli": 1.116,
+       "aucBand": [
+        0.6677,
+        0.6682
+       ]
+      },
+      "short": {
+       "milli": 0.183,
+       "bandMilli": 0.219,
+       "aucBand": [
+        0.5972,
+        0.5989
+       ]
+      },
+      "t": 3.01,
+      "milli": 0.129,
+      "windows": 472,
+      "grades": {
+       "before": 204,
+       "after": 325,
+       "profitBefore": 6.54,
+       "profitAfter": 8.42
+      },
+      "aucGain": 0.0011,
+      "gates": {
+       "ranking": true,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": true
+     },
+     "causal": true,
+     "noLeak": true,
+     "leaky": null,
+     "passed": true
+    },
+    "fit": 7.17
+   },
+   {
+    "id": "evo4f9d8652",
+    "genome": {
+     "sig": [
+      "lag",
+      72,
+      [
+       "min",
+       [
+        "zs",
+        72,
+        [
+         "div",
+         [
+          "col",
+          "w_a_defidaily_dexvolsola"
+         ],
+         [
+          "resid",
+          24,
+          4
+         ]
+        ]
+       ],
+       [
+        "diff",
+        720,
+        [
+         "div",
+         [
+          "resid",
+          168,
+          72
+         ],
+         [
+          "resid",
+          72,
+          1
+         ]
+        ]
+       ]
+      ]
+     ],
+     "side": 1,
+     "tail": "hi",
+     "z": 1.5,
+     "flt": null
+    },
+    "what": "Evolved voter (long \u00b7 daily \u00b7 <8h \u00b7 own): LONG when z(lag72(min(zs72(div(w_a_defidaily_dexvolsola, resid_btc(24h,4h))), diff720(div(resid_btc(168h,72h), resid_btc(72h,1h)))))) >=1.5",
+    "stagedAt": "2026-11-29 03:21",
+    "checks": {
+     "bar": 4.7,
+     "N": 91878,
+     "pLuck": 0.0,
+     "valGain": {
+      "long": {
+       "milli": 0.148,
+       "bandMilli": 0.219,
+       "aucBand": [
+        0.573,
+        0.5731
+       ]
+      },
+      "short": {
+       "milli": -0.011,
+       "bandMilli": -0.16,
+       "aucBand": [
+        0.5595,
+        0.5604
+       ]
+      },
+      "t": 3.09,
+      "milli": 0.054,
+      "windows": 1460,
+      "grades": {
+       "before": 556,
+       "after": 708,
+       "profitBefore": -3.17,
+       "profitAfter": 3.83
+      },
+      "aucGain": 0.0005,
+      "gates": {
+       "ranking": true,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": true
+     },
+     "examGain": {
+      "long": {
+       "milli": 0.012,
+       "bandMilli": -0.408,
+       "aucBand": [
+        0.6672,
+        0.6601
+       ]
+      },
+      "short": {
+       "milli": 0.107,
+       "bandMilli": 0.167,
+       "aucBand": [
+        0.5934,
+        0.5956
+       ]
+      },
+      "t": 1.24,
+      "milli": 0.068,
+      "windows": 472,
+      "grades": {
+       "before": 205,
+       "after": 297,
+       "profitBefore": -0.88,
+       "profitAfter": 1.07
+      },
+      "aucGain": -0.0025,
+      "gates": {
+       "ranking": false,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": false
+     },
+     "causal": true,
+     "noLeak": true,
+     "leaky": null,
+     "passed": true
+    },
+    "fit": 8.54
+   }
+  ],
+  "retired": [
+   {
+    "id": "evo47d9c47e",
+    "genome": {
+     "sig": [
+      "div",
+      [
+       "resid",
+       72,
+       1
+      ],
+      [
+       "resid",
+       168,
+       24
+      ]
+     ],
+     "side": 1,
+     "tail": "hi",
+     "z": 1.5,
+     "flt": null
+    },
+    "what": "Evolved voter (long \u00b7 busy \u00b7 8-20h \u00b7 BTC-ish): LONG when z(div(resid_btc(72h,1h), resid_btc(168h,24h))) >=1.5",
+    "stagedAt": "2026-11-13 10:16",
+    "checks": {
+     "bar": 3.72,
+     "N": 1166,
+     "pLuck": 0.0,
+     "valGain": {
+      "long": {
+       "milli": 0.353,
+       "bandMilli": 0.258
+      },
+      "short": {
+       "milli": 0.03,
+       "bandMilli": -0.141
+      },
+      "t": 6.5,
+      "milli": 0.165,
+      "windows": 1460
+     },
+     "examGain": {
+      "long": {
+       "milli": 0.428,
+       "bandMilli": 2.939
+      },
+      "short": {
+       "milli": -0.126,
+       "bandMilli": -0.275
+      },
+      "t": 2.45,
+      "milli": 0.102,
+      "windows": 472
+     },
+     "causal": true,
+     "noLeak": true,
+     "leaky": null,
+     "passed": true
+    },
+    "fit": 11.38,
+    "retiredWhy": "failed the validation-year odds-error gate ({'long': {'milli': 0.352, 'bandMilli': 0.265, 'aucBand': [0.5871, 0.587]}, 'short': {'milli': 0.027, 'bandMilli': -0.138, 'aucBand': [0.5557, 0.5552]}, 't': 6.44, 'milli': 0.163, 'windows': 1460, 'grades': {'before': 610, 'after': 771, 'profitBefore': np.float64(-3.65), 'profitAfter': np.float64(6.36)}, 'aucGain': -0.0003, 'gates': {'ranking': False, 'profit': True, 'volume': True}, 'passesGates': False})"
+   },
+   {
+    "id": "evoafcc7993",
+    "genome": {
+     "sig": [
+      "lag",
+      72,
+      [
+       "min",
+       [
+        "zs",
+        72,
+        [
+         "div",
+         [
+          "col",
+          "p_oi4"
+         ],
+         [
+          "resid",
+          24,
+          4
+         ]
+        ]
+       ],
+       [
+        "div",
+        [
+         "resid",
+         168,
+         72
+        ],
+        [
+         "resid",
+         72,
+         1
+        ]
+       ]
+      ]
+     ],
+     "side": 1,
+     "tail": "lo",
+     "z": 1.5,
+     "flt": null
+    },
+    "what": "Evolved voter (long \u00b7 busy \u00b7 8-20h \u00b7 BTC-ish): LONG when z(lag72(min(zs72(div(p_oi4, resid_btc(24h,4h))), div(resid_btc(168h,72h), resid_btc(72h,1h))))) <= -1.5",
+    "stagedAt": "2026-11-26 03:24",
+    "checks": {
+     "bar": 4.67,
+     "N": 78303,
+     "pLuck": 0.0,
+     "valGain": {
+      "long": {
+       "milli": 0.229,
+       "bandMilli": 0.156,
+       "aucBand": [
+        0.5764,
+        0.5771
+       ]
+      },
+      "short": {
+       "milli": 0.019,
+       "bandMilli": -0.163,
+       "aucBand": [
+        0.5632,
+        0.5631
+       ]
+      },
+      "t": 3.83,
+      "milli": 0.104,
+      "windows": 1460,
+      "grades": {
+       "before": 486,
+       "after": 719,
+       "profitBefore": 2.27,
+       "profitAfter": 3.68
+      },
+      "aucGain": 0.0003,
+      "gates": {
+       "ranking": true,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": true
+     },
+     "examGain": {
+      "long": {
+       "milli": 0.141,
+       "bandMilli": 1.783,
+       "aucBand": [
+        0.6272,
+        0.6243
+       ]
+      },
+      "short": {
+       "milli": 0.09,
+       "bandMilli": 0.054,
+       "aucBand": [
+        0.5881,
+        0.5872
+       ]
+      },
+      "t": 1.51,
+      "milli": 0.111,
+      "windows": 472,
+      "grades": {
+       "before": 207,
+       "after": 326,
+       "profitBefore": 6.3,
+       "profitAfter": 8.9
+      },
+      "aucGain": -0.0019,
+      "gates": {
+       "ranking": false,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": false
+     },
+     "causal": true,
+     "noLeak": true,
+     "leaky": null,
+     "passed": true
+    },
+    "fit": 12.8
+   },
+   {
+    "id": "evoc599c869",
+    "genome": {
+     "sig": [
+      "lag",
+      72,
+      [
+       "min",
+       [
+        "zs",
+        72,
+        [
+         "div",
+         [
+          "col",
+          "p_oi4"
+         ],
+         [
+          "resid",
+          24,
+          4
+         ]
+        ]
+       ],
+       [
+        "div",
+        [
+         "resid",
+         168,
+         72
+        ],
+        [
+         "resid",
+         72,
+         1
+        ]
+       ]
+      ]
+     ],
+     "side": 1,
+     "tail": "hi",
+     "z": 1.5,
+     "flt": null
+    },
+    "what": "Evolved voter (long \u00b7 busy \u00b7 <8h \u00b7 own): LONG when z(lag72(min(zs72(div(p_oi4, resid_btc(24h,4h))), div(resid_btc(168h,72h), resid_btc(72h,1h))))) >=1.5",
+    "stagedAt": "2026-11-26 03:24",
+    "checks": {
+     "bar": 4.67,
+     "N": 78303,
+     "pLuck": 0.0,
+     "valGain": {
+      "long": {
+       "milli": 0.229,
+       "bandMilli": 0.156,
+       "aucBand": [
+        0.5764,
+        0.5771
+       ]
+      },
+      "short": {
+       "milli": 0.019,
+       "bandMilli": -0.163,
+       "aucBand": [
+        0.5632,
+        0.5631
+       ]
+      },
+      "t": 3.83,
+      "milli": 0.104,
+      "windows": 1460,
+      "grades": {
+       "before": 486,
+       "after": 719,
+       "profitBefore": 2.27,
+       "profitAfter": 3.68
+      },
+      "aucGain": 0.0003,
+      "gates": {
+       "ranking": true,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": true
+     },
+     "examGain": {
+      "long": {
+       "milli": 0.141,
+       "bandMilli": 1.783,
+       "aucBand": [
+        0.6272,
+        0.6243
+       ]
+      },
+      "short": {
+       "milli": 0.09,
+       "bandMilli": 0.054,
+       "aucBand": [
+        0.5881,
+        0.5872
+       ]
+      },
+      "t": 1.51,
+      "milli": 0.111,
+      "windows": 472,
+      "grades": {
+       "before": 207,
+       "after": 326,
+       "profitBefore": 6.3,
+       "profitAfter": 8.9
+      },
+      "aucGain": -0.0019,
+      "gates": {
+       "ranking": false,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": false
+     },
+     "causal": true,
+     "noLeak": true,
+     "leaky": null,
+     "passed": true
+    },
+    "fit": 12.8
+   },
+   {
+    "id": "evodcfcd758",
+    "genome": {
+     "sig": [
+      "mul",
+      [
+       "lag",
+       24,
+       [
+        "div",
+        [
+         "col",
+         "w_g_chips5"
+        ],
+        [
+         "resid",
+         72,
+         1
+        ]
+       ]
+      ],
+      [
+       "col",
+       "w_vix5"
+      ]
+     ],
+     "side": -1,
+     "tail": "hi",
+     "z": 2.5,
+     "flt": null
+    },
+    "what": "Evolved voter (short \u00b7 busy \u00b7 8-20h \u00b7 BTC-ish): SHORT when z(mul(lag24(div(w_g_chips5, resid_btc(72h,1h))), w_vix5)) >=2.5",
+    "stagedAt": "2026-11-26 03:24",
+    "checks": {
+     "bar": 4.67,
+     "N": 78303,
+     "pLuck": 0.0,
+     "valGain": {
+      "long": {
+       "milli": 0.172,
+       "bandMilli": 0.315,
+       "aucBand": [
+        0.5764,
+        0.5787
+       ]
+      },
+      "short": {
+       "milli": -0.049,
+       "bandMilli": -0.242,
+       "aucBand": [
+        0.5632,
+        0.5628
+       ]
+      },
+      "t": 1.96,
+      "milli": 0.041,
+      "windows": 1460,
+      "grades": {
+       "before": 486,
+       "after": 718,
+       "profitBefore": 2.27,
+       "profitAfter": 4.34
+      },
+      "aucGain": 0.0009,
+      "gates": {
+       "ranking": true,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": true
+     },
+     "examGain": {
+      "long": {
+       "milli": 0.343,
+       "bandMilli": 2.686,
+       "aucBand": [
+        0.6272,
+        0.6252
+       ]
+      },
+      "short": {
+       "milli": -0.029,
+       "bandMilli": 0.225,
+       "aucBand": [
+        0.5881,
+        0.5907
+       ]
+      },
+      "t": 1.58,
+      "milli": 0.122,
+      "windows": 472,
+      "grades": {
+       "before": 207,
+       "after": 317,
+       "profitBefore": 6.3,
+       "profitAfter": 7.86
+      },
+      "aucGain": 0.0003,
+      "gates": {
+       "ranking": true,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": true
+     },
+     "causal": true,
+     "noLeak": true,
+     "leaky": null,
+     "passed": true
+    },
+    "fit": 12.23
+   },
+   {
+    "id": "evo51dc5e0e",
+    "genome": {
+     "sig": [
+      "mul",
+      [
+       "lag",
+       24,
+       [
+        "div",
+        [
+         "col",
+         "w_g_chips5"
+        ],
+        [
+         "resid",
+         72,
+         1
+        ]
+       ]
+      ],
+      [
+       "col",
+       "w_vix5"
+      ]
+     ],
+     "side": 1,
+     "tail": "lo",
+     "z": 2.0,
+     "flt": {
+      "node": [
+       "lag",
+       72,
+       [
+        "col",
+        "w_a_poly_vol24_z"
+       ]
+      ],
+      "dir": "above",
+      "z": 0.0,
+      "veto": false
+     }
+    },
+    "what": "Evolved voter (long \u00b7 rare \u00b7 20-36h \u00b7 own): LONG when z(mul(lag24(div(w_g_chips5, resid_btc(72h,1h))), w_vix5)) <= -2.0; only when z(lag72(w_a_poly_vol24_z)) > 0.0",
+    "stagedAt": "2026-11-26 03:24",
+    "checks": {
+     "bar": 4.67,
+     "N": 78303,
+     "pLuck": 0.0,
+     "valGain": {
+      "long": {
+       "milli": 0.172,
+       "bandMilli": 0.315,
+       "aucBand": [
+        0.5764,
+        0.5787
+       ]
+      },
+      "short": {
+       "milli": -0.049,
+       "bandMilli": -0.242,
+       "aucBand": [
+        0.5632,
+        0.5628
+       ]
+      },
+      "t": 1.96,
+      "milli": 0.041,
+      "windows": 1460,
+      "grades": {
+       "before": 486,
+       "after": 718,
+       "profitBefore": 2.27,
+       "profitAfter": 4.34
+      },
+      "aucGain": 0.0009,
+      "gates": {
+       "ranking": true,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": true
+     },
+     "examGain": {
+      "long": {
+       "milli": 0.343,
+       "bandMilli": 2.686,
+       "aucBand": [
+        0.6272,
+        0.6252
+       ]
+      },
+      "short": {
+       "milli": -0.029,
+       "bandMilli": 0.225,
+       "aucBand": [
+        0.5881,
+        0.5907
+       ]
+      },
+      "t": 1.58,
+      "milli": 0.122,
+      "windows": 472,
+      "grades": {
+       "before": 207,
+       "after": 317,
+       "profitBefore": 6.3,
+       "profitAfter": 7.86
+      },
+      "aucGain": 0.0003,
+      "gates": {
+       "ranking": true,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": true
+     },
+     "causal": true,
+     "noLeak": true,
+     "leaky": null,
+     "passed": true
+    },
+    "fit": 12.23
+   },
+   {
+    "id": "evo06f66727",
+    "genome": {
+     "sig": [
+      "mul",
+      [
+       "lag",
+       24,
+       [
+        "div",
+        [
+         "col",
+         "w_g_chips5"
+        ],
+        [
+         "resid",
+         72,
+         1
+        ]
+       ]
+      ],
+      [
+       "col",
+       "w_vix5"
+      ]
+     ],
+     "side": -1,
+     "tail": "lo",
+     "z": 1.0,
+     "flt": {
+      "node": [
+       "div",
+       [
+        "zs",
+        72,
+        [
+         "raw",
+         "c"
+        ]
+       ],
+       [
+        "diff",
+        720,
+        [
+         "resid",
+         168,
+         72
+        ]
+       ]
+      ],
+      "dir": "above",
+      "z": 1.0,
+      "veto": false
+     }
+    },
+    "what": "Evolved voter (short \u00b7 weekly \u00b7 8-20h \u00b7 BTC-ish): SHORT when z(mul(lag24(div(w_g_chips5, resid_btc(72h,1h))), w_vix5)) <= -1.0; only when z(div(zs72(c[t-1]), diff720(resid_btc(168h,72h)))) > 1.0",
+    "stagedAt": "2026-11-26 03:24",
+    "checks": {
+     "bar": 4.67,
+     "N": 78303,
+     "pLuck": 0.0,
+     "valGain": {
+      "long": {
+       "milli": 0.167,
+       "bandMilli": 0.261,
+       "aucBand": [
+        0.5764,
+        0.5787
+       ]
+      },
+      "short": {
+       "milli": -0.053,
+       "bandMilli": -0.246,
+       "aucBand": [
+        0.5632,
+        0.5627
+       ]
+      },
+      "t": 1.85,
+      "milli": 0.037,
+      "windows": 1460,
+      "grades": {
+       "before": 486,
+       "after": 721,
+       "profitBefore": 2.27,
+       "profitAfter": 4.88
+      },
+      "aucGain": 0.0009,
+      "gates": {
+       "ranking": true,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": true
+     },
+     "examGain": {
+      "long": {
+       "milli": 0.308,
+       "bandMilli": 2.544,
+       "aucBand": [
+        0.6272,
+        0.6252
+       ]
+      },
+      "short": {
+       "milli": -0.025,
+       "bandMilli": 0.222,
+       "aucBand": [
+        0.5881,
+        0.5907
+       ]
+      },
+      "t": 1.47,
+      "milli": 0.11,
+      "windows": 472,
+      "grades": {
+       "before": 207,
+       "after": 319,
+       "profitBefore": 6.3,
+       "profitAfter": 6.95
+      },
+      "aucGain": 0.0003,
+      "gates": {
+       "ranking": true,
+       "profit": true,
+       "volume": true
+      },
+      "passesGates": true
+     },
+     "causal": true,
+     "noLeak": true,
+     "leaky": null,
+     "passed": true
+    },
+    "fit": 11.58
+   }
+  ]
+ }
+}
