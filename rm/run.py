@@ -332,8 +332,6 @@ def run(budget=None, log=print):
     from . import squeeze                                   # owner, Dec 9: squeeze guard + Fed window, read before any new entry
     safe("squeeze guard", squeeze.update, mem.setdefault("referee", {}), log=log)
     safe("referee account", referee.step, mem, J, now_iso(), log=log, problems=problems)     # review (E f): inner problems are no longer dropped
-    from . import decisions as DC                           # owner, Dec 13: the decision watchdog (every Approve / Decline must reach the code)
-    safe("decision watchdog", DC.update, mem.setdefault("referee", {}), log=log)
     from . import realcopy                                  # owner, Dec 9: REAL money, Blitz copied on the owner's Binance account (owner, Dec 10: right after Blitz decides, so the real entry follows within seconds)
     if safe("REAL account (Blitz copy)", realcopy.run, mem.get("referee") or {}, log=log) is None and mem.get("referee"):
         x_ = mem["referee"].setdefault("real", {}); x_["error"] = (problems[-1] if problems else "the real-account step failed")[:200]; x_["errorAt"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
@@ -359,6 +357,8 @@ def run(budget=None, log=print):
     ai = ideas.AI_LOG; mem["aiStatus"] = {"calls": len(ai), "ok": (all(x["ok"] for x in ai) if ai else True), "last": ai[-3:]} if ai else mem.get("aiStatus")
     from . import integrity
     safe("rule haircut", integrity.haircut, mem); safe("observability", integrity.observe, mem, J, log=log)
+    from . import decisions as DC                           # owner, Dec 13: the decision watchdog, after every reader has run (every Approve / Decline must reach the code)
+    safe("decision watchdog", DC.update, mem.setdefault("referee", {}), log=log)
     safe("health report", health.write, mem, J, timings, problems, live, t0, log=log)
     save_memory(mem)
     if safe("dashboard", report.write, mem, J, log=log) is None and problems and problems[-1].startswith("dashboard"):

@@ -37,5 +37,7 @@ jobs:
           PY
           git config user.name "owner-decision" && git config user.email "owner-decision@users.noreply.github.com"
           git add rm/approvals.json && git commit -qm "Owner decision: $TITLE (issue #$NUM)"
-          for i in 1 2 3; do git pull -q --rebase origin main && git push -q && break; sleep 5; done
+          ok=0
+          for i in 1 2 3 4 5; do if git pull -q --rebase origin main && git push -q; then ok=1; break; fi; sleep 5; done
+          if [ "$ok" != "1" ]; then gh issue comment "$NUM" -R "$GITHUB_REPOSITORY" -b "NOT recorded: the save to the repository failed. Press the button again (the dashboard watchdog also flags this)."; exit 1; fi
           gh issue close "$NUM" -R "$GITHUB_REPOSITORY" -c "Recorded: **$TITLE**. The next hourly run applies it (within about an hour)."

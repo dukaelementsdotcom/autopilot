@@ -23,7 +23,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     env:
-      GH_TOKEN: ${{ github.token }}            # owner, Dec 13: the decision watchdog reads open approve/decline issues and failed 'owner decision' runs (read only)
       RM_RELAY_KEY: ${{ secrets.RM_RELAY_KEY }}
       RM_OWN_RELAY: ${{ secrets.RM_OWN_RELAY }}
       BINANCE_DEMO_KEY: ${{ secrets.BINANCE_DEMO_KEY }}
@@ -83,7 +82,7 @@ jobs:
 
       - name: research day
         env:
-          GH_TOKEN: ${{ github.token }}          # the overseer: checks the fast lane, posts the daily report
+          GH_TOKEN: ${{ github.token }}          # the overseer: checks the fast lane, posts the daily report; the decision watchdog reads issues and workflow runs with it (Dec 13)
         run: python -m rm.run
 
       # the nightly evolution (rm/evo, Groq/Gemini) is RETIRED (owner, Dec 13): nothing starts it. Voters it staged earlier stay as features.

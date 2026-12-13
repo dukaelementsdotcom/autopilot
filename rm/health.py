@@ -197,7 +197,8 @@ def write(mem, J, timings, problems, live, t0, log=print):
       DD = (mem.get("referee") or {}).get("decisions")
       if isinstance(DD, dict):
         pr = DD.get("problems") or []
-        chk("your decisions reach the code", not pr, detail="; ".join(p_["text"][:110] for p_ in pr[:3]) or f"{len(DD.get('list') or [])} decisions on record, all with a receipt or a waiting reason (GitHub: {DD.get('github')})")
+        stale = (time.time() - (__import__("calendar").timegm(time.strptime(DD.get("at") or "1970-01-01 00:00", "%Y-%m-%d %H:%M")))) > 2 * 3600
+        chk("your decisions reach the code", not pr and not stale and str(DD.get("github")).startswith("checked"), warn=not pr, detail=("the watchdog has not run for 2 hours; " if stale else "") + "; ".join(p_["text"][:110] for p_ in pr[:3]) or f"{len(DD.get('list') or [])} decisions on record, all with a receipt or a waiting reason (GitHub: {DD.get('github')})")
     except Exception as e: chk("your decisions reach the code", False, warn=True, detail=f"check failed: {str(e)[:80]}")
     try:                                                   # owner, Dec 13: the page's claims vs what executed, once a day (rm/truth.py); WARN at most
       tc = mem.get("truthCheck")
