@@ -9,6 +9,9 @@ NEXT - owner: "make sure you do them ALL, don't forget them" (scheduled session 
   0. FIRST (owner, Dec 13: "make sure my Approve buttons and decisions really go through, never missed like last time"): audit every card
      kind end to end (button -> issue -> owner_decision.yml -> rm/approvals.json -> reader -> receipt) and add a DECISION WATCHDOG (a decision
      with no receipt within 2 h, or a failed owner_decision run = red health + Needs you; "Your decisions" shows every decision's state).
+  0b. Voters board, EVERY voter in detail (owner, Dec 13 08:05): each measurement inside each group in plain English, its importance in its group,
+     live value, history; explain 'invented' (the retired evolution engine's staged formulas: short weight ~0, long weight negative) and offer a
+     group with ~0 influence for weeks for the decay check / removal via Needs you (never silently).
   1. Events (event phase: stand clear / settle / aftermath) - archive test first; build only if it earns more per day without fewer good calls.
   2. Blitz "target from the real fill" (real wins ~18% vs 22.5%) - test; a winner goes to Needs you as an Arbiter exit rule (real money: review).
   3. Tick data - archive add-on test first (large prints against us, spread at entry); live service only if it passes and the owner agrees.
