@@ -97,7 +97,7 @@ def test_receipts_and_needs(page):
     assert 'id="receipts"' in report.PAGE and "receiptsHTML()" in report.PAGE
     R = mem()["referee"]; R["real"]["paused"] = "fell below the floor"; R["labPending"] = {"wide": {"label": "wide", "perTrade": 3, "blitzPerTrade": 1}}
     keys = [n["key"] for n in report.needs(R)]
-    assert keys == ["real:resume", "lab:wide"] and report.needs(R)[0]["btn"] == [["Resume", "approve", "real:resume"]]
+    assert keys == ["real:resume", "lab:wide", "bbar:raise"] and report.needs(R)[0]["btn"] == [["Resume", "approve", "real:resume"]]
 
 def test_retired_contestants_not_counted(page):
     _, d, _, _ = page
@@ -178,9 +178,9 @@ def test_truth_check_never_raises(page, monkeypatch):
 
 def test_broken_pending_entries_do_not_crash_the_page():
     R = mem()["referee"]; R["labPending"] = {"x": None}; R["arbiterPending"] = {"shape": "oops"}; R["aftershockPending"] = {"a": None}; R["promotionPending"] = {"p": None}
-    assert [n["key"] for n in report.needs(R)] == ["promo:p"]
+    assert [n["key"] for n in report.needs(R)] == ["promo:p", "bbar:raise"]
     M = mem(); M["referee"] = R
-    assert truth.expected(M)["needs"] == ["promo:p"]
+    assert truth.expected(M)["needs"] == ["bbar:raise", "promo:p"]
 
 def test_stored_equity_is_never_replaced_by_live_prices():
     tpl = report.PAGE

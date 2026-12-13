@@ -57,6 +57,10 @@ def _state(R, e, now, later_decline, newer=None):
         fid = name.split(":")[2] if name.count(":") >= 2 else ""; ch = (R.get("voterChanges") or {}).get(fid) or {}
         if ch.get("approvedAt") == at or ch.get("approvedAt", "") > at: return "waiting", "waiting for Monday's release: your approval is recorded; the change is built in a separately reviewed change", None
         if age_h < ACK_HOURS: return "waiting", "recorded; the next hourly run picks it up", None
+    if name == "bbar:raise":                                         # handover: waits for the Monday release (R['bbarChange']); nothing acts on it
+        ch = R.get("bbarChange") or {}
+        if ch.get("approvedAt") == at or ch.get("approvedAt", "") > at: return "waiting", "waiting for Monday's release: your approval is recorded; the change is built in a separately reviewed change", None
+        if age_h < ACK_HOURS: return "waiting", "recorded; the next hourly run picks it up", None
     if f"{name}|{at}" in (R.get("approvalsUsed") or []): return "done", "carried out (its receipt has rotated out of the last 40)", None
     pre = name.split(":", 1)[0] if ":" in name else ""
     if pre in READERS:

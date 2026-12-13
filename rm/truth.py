@@ -53,6 +53,10 @@ def expected(mem):
         from . import voters as VT
         keys |= {VT.card_key(p_) for p_ in VT.open_cards(R)}
     except Exception: pass
+    try:                                                               # handover: the B-bar decision card (rm/bbar.py)
+        from . import bbar as BB
+        if BB.open_card(R): keys.add(BB.KEY)
+    except Exception: pass
     keys |= {f"release:{b.get('at')}" for b in ((R.get("releases") or {}).get("batches") or [])[-4:] if (b.get("countRule") or {}) and not b["countRule"].get("ok")}
     mc = [c for c in ((mem.get("healthSummary") or {}).get("checks") or []) if c[0] == "saved memory size" and c[1] != "OK"]
     if mc: keys.add("memory")
