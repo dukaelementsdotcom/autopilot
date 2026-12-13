@@ -285,6 +285,7 @@ const floorTxt=()=>`kill floor <b>${usd(FLOOR.floor)}</b> <span class="mute">(ne
 const needsList=full=>NEEDS.length?NEEDS.map(n=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:14px">${esc(n.text)}<div>${(n.btn||[]).map(b=>btn(b[0],b[1],b[2])).join("")}</div></div>`).join(""):`<div class="mute">Nothing is waiting for you.</div>`;
 const RCP=RF.receipts||{};
 const receiptsHTML=()=>`${(RCP.held||[]).length?`<div style="margin-bottom:8px">${RCP.held.map(h=>`<div style="font-size:13.5px;padding:4px 0"><span class="tag near">held</span><b>${esc(h.name)}</b> since ${esc(h.since)}: ${esc(h.why)}</div>`).join("")}</div>`:""}
+ ${(RCP.decisions||[]).length?`<div style="margin-bottom:10px"><div class="mute" style="margin-bottom:4px">Every decision you pressed, checked every hour (applied / queued for Monday's release / waiting / withdrawn / expired / not picked up). GitHub check: ${esc(RCP.decisionsGithub||"-")}</div><div class="scroll"><table><tr><th>Decision</th><th>You pressed</th><th>State</th><th>Detail</th></tr>${RCP.decisions.map(r=>`<tr><td><b>${esc(r.kind)}: ${esc(r.name)}</b></td><td>${esc(r.at)} UTC</td><td><span class="tag ${r.state==="not picked up"?"far":r.state==="applied"?"near":""}">${esc(r.state)}</span></td><td class="mute">${esc(r.detail)}</td></tr>`).join("")}</table></div></div>`:""}
  ${(RCP.log||[]).length?`<div class="scroll"><table><tr><th>Contestant</th><th>You decided</th><th>What became of it</th><th>Checked</th></tr>${RCP.log.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.at)} UTC</td><td>${esc(r.outcome)}</td><td class="mute">${esc(r.checked)} UTC</td></tr>`).join("")}</table></div>`:'<div class="mute">No Approve / Decline recorded yet.</div>'}`;
 // ── NOW ─────────────────────────────────────────────────────────────
 sec("tiles",()=>{const t=(lab,val,sub,col,go)=>`<div class="card"${go?` data-go="${go}" style="cursor:pointer"`:""}><div class="mute">${lab}</div><div class="big"${col?` style="color:var(--${col})"`:""}>${val}</div><div class="mute" style="font-size:13px">${sub}</div></div>`;
@@ -779,6 +780,7 @@ def needs(R, mem=None):
     N = []; X = R.get("real") or {}
     add = lambda key, text, btn=None: N.append({"key": key, "text": text, "btn": btn or []})
     if X.get("paused"): add("real:resume", f"REAL account paused: {X['paused']}", [["Resume", "approve", "real:resume"]])
+    for pr_ in ((R.get("decisions") or {}).get("problems") or []): add(pr_["key"], "A decision of yours did not go through: " + pr_["text"])
     if X.get("error"): add("real:error", f"REAL account problem ({X.get('errorAt') or ''}): {X['error']}")
     if X.get("alarm"): add("real:alarm", f"REAL account alarm: {X['alarm']}")
     if X.get("unknown"): add("real:unknown", f"Open on Binance but not managed by Volvox (left alone): {', '.join(X['unknown'])}")
@@ -833,7 +835,8 @@ def receipts(R):
     """what became of each Approve / Decline (challengers._receipt) and promotions held back (R['promotionHeld'])"""
     out = [{"name": x.get("name"), "at": x.get("at"), "outcome": x.get("outcome"), "checked": x.get("checked")} for x in (R.get("approvalLog") or []) if isinstance(x, dict)][::-1][:15]
     held = [{"name": n, "since": v.get("since"), "why": v.get("why")} for n, v in (R.get("promotionHeld") or {}).items() if isinstance(v, dict)]
-    return {"log": out, "held": held}
+    dec = [{"name": x.get("name"), "kind": x.get("kind"), "at": x.get("at"), "state": x.get("state"), "detail": x.get("detail")} for x in ((R.get("decisions") or {}).get("list") or [])][::-1][:20]
+    return {"log": out, "held": held, "decisions": dec, "decisionsAt": (R.get("decisions") or {}).get("at"), "decisionsGithub": (R.get("decisions") or {}).get("github")}
 
 def blitz_by_side(R):
     """Blitz's own executed record per side (what actually traded)"""

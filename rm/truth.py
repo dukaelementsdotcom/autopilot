@@ -38,6 +38,7 @@ def expected(mem):
     lane = [n for n, c in (R.get("chal") or {}).items() if LN.lane_of(n, c) == "arbiter" and n not in parked and not c.get("parked")]
     keys = set()
     if X.get("paused"): keys.add("real:resume")
+    keys |= {p_["key"] for p_ in ((R.get("decisions") or {}).get("problems") or []) if isinstance(p_, dict) and p_.get("key")}
     if X.get("error"): keys.add("real:error")
     if X.get("alarm"): keys.add("real:alarm")
     if X.get("unknown"): keys.add("real:unknown")

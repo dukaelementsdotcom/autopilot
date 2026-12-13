@@ -193,6 +193,12 @@ def write(mem, J, timings, problems, live, t0, log=print):
         except Exception: age_m = None
         if age_m is not None and age_m > 20: bad.append(f"the real copy has not run for {age_m:.0f} minutes (it should run every 5)")
         chk("REAL account in control", not bad and not soft, warn=not bad, detail="; ".join(bad + soft) or f"${X.get('equity')}; {len(X.get('pos') or {})} open, all protected on Binance")
+    try:                                                   # owner, Dec 13: every Approve / Decline must reach the code (rm/decisions.py)
+      DD = (mem.get("referee") or {}).get("decisions")
+      if isinstance(DD, dict):
+        pr = DD.get("problems") or []
+        chk("your decisions reach the code", not pr, detail="; ".join(p_["text"][:110] for p_ in pr[:3]) or f"{len(DD.get('list') or [])} decisions on record, all with a receipt or a waiting reason (GitHub: {DD.get('github')})")
+    except Exception as e: chk("your decisions reach the code", False, warn=True, detail=f"check failed: {str(e)[:80]}")
     try:                                                   # owner, Dec 13: the page's claims vs what executed, once a day (rm/truth.py); WARN at most
       tc = mem.get("truthCheck")
       if isinstance(tc, dict):
