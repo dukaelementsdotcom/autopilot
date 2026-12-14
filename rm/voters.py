@@ -316,6 +316,14 @@ def dissent(R, ledger):
         else: G["states"][reg] = cell
     return out
 
+def result_word(pct, usd=None):
+    """the word shown for a closed trade follows its shown return: won if > 0, lost if < 0, 'even' if it rounds to 0.0 (display only; stats keep using usd)"""
+    try:
+        v = round(float(pct), 1)
+        return "won" if v > 0 else "lost" if v < 0 else "even"
+    except (TypeError, ValueError):
+        return None if usd is None else ("won" if float(usd) > 0 else "lost")
+
 def _recent_ledger(R):
     rows = list(R.get("ledger") or [])
     try:
@@ -436,7 +444,7 @@ def build(R, mem=None, trades=None, J=None, ledger=None):
         if key in seen: continue
         seen.add(key); side = str(t.get("side", "")).lower(); p = pushes(t["fams"], side, M, R.get("damp")); tp = top(p)
         ag = [g for g, v in sorted(p.items(), key=lambda kv: kv[1]) if v <= AGAINST][:3]                       # who pushed AGAINST it, strongest first
-        rows.append({"who": who, "top": tp, "against": ag, "won": float(t["usd"]) > 0, "pct": t.get("pct"), "t": t.get("t"), "coin": t.get("coin"), "side": side, "push": p})
+        rows.append({"who": who, "top": tp, "against": ag, "won": float(t["usd"]) > 0, "res": result_word(t.get("pct"), t["usd"]), "pct": t.get("pct"), "t": t.get("t"), "coin": t.get("coin"), "side": side, "push": p})
     allw = (sum(r["won"] for r in rows) / len(rows)) if rows else None; stats = {}; infl = {}
     inflS = {}
     for r in rows:

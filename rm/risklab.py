@@ -181,5 +181,6 @@ def graduation(mem, R, log=print):
         if mine > their and dd_ok and day_ok:
             if k not in pend: log(f"risk lab: {k} beats Blitz per trade ({mine * 100:+.1f}% vs {their * 100:+.1f}% on the margin a trade) -> waiting for the owner's approval")
             pend[k] = {"since": pend.get(k, {}).get("since") or time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "label": a.get("label"),
-                       "perTrade": round(mine * 100, 2), "blitzPerTrade": round(their * 100, 2), "trades": len(cl), "blitzTrades": len(theirs)}
+                       "perTrade": round(mine * 100, 2), "blitzPerTrade": round(their * 100, 2), "trades": len(cl), "blitzTrades": len(theirs),
+                       "perDay": round(len(cl) / days_, 2), "blitzPerDay": round(len(theirs) / days_, 2), **({"skipped": a.get("nSkipped") or 0} if "nSkipped" in a else {})}
         else: pend.pop(k, None)
