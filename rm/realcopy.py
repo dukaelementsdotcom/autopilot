@@ -103,6 +103,12 @@ def check_timers(X, srv):
 def _paper(R):
     return (((R.get("chal") or {}).get("blitz") or {}).get("acct")) or None
 
+def mirror_fee(how):
+    """Dec 14: the round-trip cost of a paper trade that mirrors a real one = Binance's commissions only (the real prices already include slippage):
+    entry taker (market order) + exit maker when the real take-profit limit order filled, else taker (stop, trigger, timer, market close)"""
+    from . import config as C
+    return C.FEE_TAKER + (C.FEE_MAKER if "limit order filled" in str(how) else C.FEE_TAKER)
+
 NO_SYNC = ("closed at once",)       # an infrastructure failure (the stop could not be placed) is not the strategy's exit: Blitz keeps its own
 
 def sync_paper(R, p, ex, how, closed_t):
@@ -115,7 +121,9 @@ def sync_paper(R, p, ex, how, closed_t):
     b = next((x for x in A.get("open") or [] if _pid(x) == p["pid"]), None)
     if b is not None:
         n = RF._size(b); b["paperEntry"] = b.get("paperEntry", b["entry"]); b["entry"] = fill; b["units"] = [[fill, n]]
-        RF._close(A, b, float(ex), lab, int(closed_t)); A["equity"] = A["cash"]
+        fee = mirror_fee(how); b["feeMirrored"] = round(fee, 6)
+        # Blitz exits in full (no partial exits), so there is no earlier part to correct; a part banked earlier would keep its config.FEE (no refund: referee._mark overwrites b["notional"] each step, so the original size is not stored)
+        RF._close(A, b, float(ex), lab, int(closed_t), fee=fee); A["equity"] = A["cash"]
         return {"paper": "closed at the real exit", "coin": p["coin"]}
     c = next((x for x in reversed(A.get("closed") or []) if _pid(x) == p["pid"] and not x.get("realSynced")), None)
     if c is None and p.get("adopted") and not any(_pid(x) == p["pid"] for x in A.get("closed") or []):
@@ -123,9 +131,10 @@ def sync_paper(R, p, ex, how, closed_t):
     if c is None: return None
     n = float(c.get("notional") or 0)
     if not n: return None
-    new = round(n * sd * (float(ex) / fill - 1) - n * C.FEE, 2); old = float(c.get("usd") or 0); delta = round(new - old, 2)
+    fee = mirror_fee(how)
+    new = round(n * sd * (float(ex) / fill - 1) - n * fee, 2); old = float(c.get("usd") or 0); delta = round(new - old, 2)
     c["paper"] = {k: c.get(k) for k in ("entry", "exit", "exitT", "how", "usd")}
-    c.update({"entry": fill, "exit": float(ex), "exitPx": float(ex), "exitT": int(closed_t), "how": lab, "usd": new, "realSynced": True,
+    c.update({"entry": fill, "exit": float(ex), "exitPx": float(ex), "exitT": int(closed_t), "how": lab, "usd": new, "realSynced": True, "feeMirrored": round(fee, 6),
               "pct": round(sd * (float(ex) / fill - 1) * 100, 2), "hitTarget": lab.startswith("target"),
               "roe": round(new / max(1e-9, float(c.get("margin") or 0)) * 100, 1) if c.get("margin") else c.get("roe")})
     A["cash"] = round(A["cash"] + delta, 2); A["equity"] = round(float(A.get("equity") or A["cash"]) + delta, 2)
@@ -133,15 +142,15 @@ def sync_paper(R, p, ex, how, closed_t):
 
 def _restore_paper(A, p, ex, lab, closed_t):
     """the paper record of a re-adopted trade was lost with the run that opened it: written back as Blitz would have booked it (30% of
-    Blitz's cash as margin at the real leverage, the real entry and exit, the assumed cost), marked restored"""
+    Blitz's cash as margin at the real leverage, the real entry and exit, Binance's commissions), marked restored"""
     from . import config as C
     sd = 1 if p["side"] == "LONG" else -1; fill = float(p["fill"]); lev = int(p.get("lev") or MAX_LEV)
-    margin = round(float(A.get("cash") or 0) * MAX_BUDGET, 2); n = margin * lev; usd = round(n * sd * (ex / fill - 1) - n * C.FEE, 2)
+    margin = round(float(A.get("cash") or 0) * MAX_BUDGET, 2); n = margin * lev; fee = mirror_fee(lab); usd = round(n * sd * (ex / fill - 1) - n * fee, 2)
     t = int(str(p["pid"]).split("|")[1])
     rec = {"coin": p["coin"], "side": p["side"], "t": t, "entry": fill, "stop": p.get("stop"), "target": p.get("target"), "maxHold": p.get("maxHold"),
            "lev": lev, "margin": margin, "notional": round(n, 2), "exit": ex, "exitPx": ex, "exitT": closed_t, "how": lab, "usd": usd,
            "pct": round(sd * (ex / fill - 1) * 100, 2), "roe": round(usd / max(1e-9, margin) * 100, 1), "hitTarget": lab.startswith("target"),
-           "hours": round((closed_t - t) / H, 1), "realSynced": True, "restored": "re-adopted from Binance after its record was lost (Dec 11)"}
+           "hours": round((closed_t - t) / H, 1), "realSynced": True, "feeMirrored": round(fee, 6), "restored": "re-adopted from Binance after its record was lost (Dec 11)"}
     A["cash"] = round(float(A.get("cash") or 0) + usd, 2); rec["after"] = A["cash"]; A["equity"] = A["cash"]
     A["closed"] = (A.get("closed") or []) + [rec]
     return {"paper": "restored from the real trade", "coin": p["coin"], "usd": usd}

@@ -12,6 +12,11 @@ ARCHIVE = "https://data.binance.vision/data/futures/um"
 FEE = 0.0025                    # owner, Dec 8: 0.25% of the position per round trip = 0.10% Binance taker fees (0.05% each side)
                                 # + ~0.15% slippage (entry and exit). Was 0.1% (fees only). The 12 demo fills so far: median entry
                                 # slippage ~0.11%; rm/costs.py re-measures every hour and health warns if reality is clearly worse.
+FEE_TAKER = 0.0005              # Dec 14: Binance USD-M taker commission, 0.05% per side (entry is always a market order; stop / trigger / timer / market exits)
+FEE_MAKER = 0.0002              # Dec 14: Binance USD-M maker commission, 0.02% (the exit when the real take-profit LIMIT order filled)
+                                # A paper Blitz trade that MIRRORS a real trade (realcopy.sync_paper / _restore_paper) takes the real fill and exit prices, which already
+                                # contain the slippage, so it pays only these commissions (taker entry + maker-or-taker exit), not FEE. Paper trades with no real
+                                # counterpart keep FEE. Forward only: trades already booked are not re-booked.
 COST_FEES = 0.001               # the exchange-fee part of FEE (taker both sides); also the extra cost in the "double costs" stress test
 BE_PCT = 0.002                  # break-even stop offset after half is taken (unchanged from before the cost change; was 2 x the old FEE)
 COST_CHANGE_DAY = "2026-12-08"  # owner, Dec 8: FEE raised; for 7 days a champion that fails its re-exam is PAUSED (reversible), not killed

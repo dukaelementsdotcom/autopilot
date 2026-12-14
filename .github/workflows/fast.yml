@@ -26,6 +26,25 @@ jobs:
       BINANCE_REAL_SECRET: ${{ secrets.BINANCE_REAL_SECRET }}
     steps:
       - uses: actions/checkout@v4
+      - name: start the hourly run early (Dec 14)
+        # The hourly run (research.yml) is dispatched by cron-job.org at :17, but the decision's data is complete at :00 and the real entry should follow
+        # quickly. This lane runs every 5 minutes: between :02 and :14 UTC, if no research run was created since the top of this hour (a cancelled one
+        # does not count), start one now. The :17 dispatch then finds an earlier run in the same hour and ends without research (see research.yml).
+        # First thing after checkout: it needs only the gh CLI. Output `dispatched`: this fast run then skips rm.fast (research does the trading
+        # pass and the real-account step; two realcopy runs at once must never happen).
+        id: early
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "dispatched=false" >> "$GITHUB_OUTPUT"
+          m=$(date -u +%-M)
+          if [ "$m" -lt 2 ] || [ "$m" -gt 14 ]; then echo "early start: minute $m is outside 2..14"; exit 0; fi
+          hour=$(date -u +%Y-%m-%dT%H:00:00Z)
+          n=$(gh run list -R ${{ github.repository }} --workflow research.yml -L 20 --json createdAt,status,conclusion,event -q "[.[] | select(.createdAt >= \"$hour\" and .conclusion != \"cancelled\" and .event == \"workflow_dispatch\")] | length") || { echo "early start: could not read the hourly runs"; exit 0; }
+          if [ "${n:-0}" -gt 0 ]; then echo "early start: a research run was already created this hour"; exit 0; fi
+          echo "early start: no research run this hour yet (minute $m), starting one"
+          gh workflow run research.yml -R ${{ github.repository }} --ref main && echo "dispatched=true" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -43,8 +62,10 @@ jobs:
         id: busy
         env:
           GH_TOKEN: ${{ github.token }}
-        run: echo "n=$(gh run list -R ${{ github.repository }} --workflow research.yml --status in_progress --json databaseId -q length 2>/dev/null || echo 0)" >> "$GITHUB_OUTPUT"
+        # Dec 14: a research run that is still queued / waiting / pending / requested counts as busy too (it is about to run realcopy)
+        run: echo "n=$(gh run list -R ${{ github.repository }} --workflow research.yml -L 30 --json status -q '[.[] | select(.status == "in_progress" or .status == "queued" or .status == "waiting" or .status == "pending" or .status == "requested")] | length' 2>/dev/null || echo 0)" >> "$GITHUB_OUTPUT"
       - name: watchdog - start a missed hourly run
+        id: watchdog
         # Dec 9: the hourly run is started from outside (cron-job.org) and twice it simply never came (Dec 7 and Dec 8, ~19:17 UTC);
         # nothing noticed until a person did. If no hourly run has started for 70 minutes, start one now.
         continue-on-error: true
@@ -54,9 +75,9 @@ jobs:
           last=$(gh run list -R ${{ github.repository }} --workflow research.yml -L 10 --json createdAt,conclusion -q '[.[] | select(.conclusion != "cancelled" and .conclusion != "skipped")][0].createdAt' 2>/dev/null || true)
           if [ -z "$last" ]; then echo "watchdog: could not read the hourly runs"; exit 0; fi
           age=$(( $(date -u +%s) - $(date -u -d "$last" +%s) ))
-          if [ "$age" -gt 4200 ]; then echo "watchdog: no hourly run for $((age / 60)) min, starting one"; gh workflow run research.yml -R ${{ github.repository }} --ref main; else echo "watchdog: last hourly run started $((age / 60)) min ago"; fi
+          if [ "$age" -gt 4200 ]; then echo "watchdog: no hourly run for $((age / 60)) min, starting one"; gh workflow run research.yml -R ${{ github.repository }} --ref main && echo "dispatched=true" >> "$GITHUB_OUTPUT"; else echo "watchdog: last hourly run started $((age / 60)) min ago"; fi
       - run: python -W ignore -m rm.fast
-        if: steps.busy.outputs.n == '0'
+        if: steps.busy.outputs.n == '0' && steps.early.outputs.dispatched != 'true' && steps.watchdog.outputs.dispatched != 'true'
         continue-on-error: true
       - name: save memory (only if something was booked and nobody else saved meanwhile)
         if: hashFiles('fast_changed') != ''

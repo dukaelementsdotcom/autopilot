@@ -2,7 +2,7 @@
 Per coin it keeps two small files: hourly candles (with real taker-buy volume) and hourly positioning
 (open interest, long/short ratios of all accounts and of top traders, taker buy/sell ratio).
 Only what is new is downloaded; missing days are retried for a week, then skipped."""
-import io, os, json, zipfile, datetime as dt
+import io, os, json, time, zipfile, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, pandas as pd, requests
 from . import config as C
@@ -122,7 +122,7 @@ def update(coins=None, today=None, log=print):
     return len(jobs)
 
 
-def update_live(log=print, prefer=None):
+def update_live(log=print, prefer=None, bust=False):
     """the newest hours from the live relay, stored separately and OVERWRITTEN every run ("swap"):
     features.py stitches them onto the archive only where the archive has no data yet, so once Binance publishes those days
     the archive takes over automatically and nothing piles up."""
@@ -143,7 +143,7 @@ def update_live(log=print, prefer=None):
         last = None
         for url in urls:                                  # first relay that answers wins; the others are backups
             try:
-                r = S.get(url, params={"coins": ",".join(part), "pages": npages, "kl": 72}, timeout=90, headers={"x-relay-key": os.environ.get("RM_RELAY_KEY", "")}); r.raise_for_status(); x = r.json()
+                r = S.get(url, params={"coins": ",".join(part), "pages": npages, "kl": 72, **({"_": int(time.time())} if bust else {})}, timeout=90, headers={"x-relay-key": os.environ.get("RM_RELAY_KEY", "")}); r.raise_for_status(); x = r.json()
                 if not x.get("coins"): raise RuntimeError("empty answer")
                 d["coins"].update(x.get("coins", {})); d["errors"].update(x.get("errors", {})); d["region"] = x.get("region") or d["region"]
                 d.setdefault("via", {})[url.split("/")[2]] = d.get("via", {}).get(url.split("/")[2], 0) + 1; last = None; break
@@ -155,7 +155,7 @@ def update_live(log=print, prefer=None):
         part = retry[i:i + 6]
         for url in urls:
             try:
-                r = S.get(url, params={"coins": ",".join(part), "pages": npages, "kl": 72}, timeout=90, headers={"x-relay-key": os.environ.get("RM_RELAY_KEY", "")}); r.raise_for_status(); x = r.json()
+                r = S.get(url, params={"coins": ",".join(part), "pages": npages, "kl": 72, **({"_": int(time.time())} if bust else {})}, timeout=90, headers={"x-relay-key": os.environ.get("RM_RELAY_KEY", "")}); r.raise_for_status(); x = r.json()
                 got = x.get("coins", {})
                 if got:
                     d["coins"].update(got)
@@ -198,3 +198,17 @@ def update_live(log=print, prefer=None):
     except Exception: pass
     log(f"live: {info['coins']} coins from relay ({info['region']}), newest hour {dt.datetime.utcfromtimestamp(newest) if newest else '-'}, errors {len(info['errors'])}")
     return info
+
+
+def live_ready(now=None, coins=None, min_share=0.7):
+    """Dec 14: is the hour that just closed (open time = the top of the previous hour) in the live files? BTC must have it (the panel stops at BTC's
+    newest hour) and at least `min_share` of the coins. Cheap: reads only the newest row of each live file. Returns {ok, expected, btc, have, of}."""
+    now = int(now or time.time()); expected = now // 3600 * 3600 - 3600
+    coins = [c for c in (coins or C.COINS) if c not in C.DEAD]; have = 0; btc = None
+    for c in coins:
+        try: t = int(pd.read_parquet(f"{C.DATA_DIR}/live/{c}_k.parquet", columns=["t"]).t.max())
+        except Exception: t = None
+        if c == "BTC": btc = t
+        if t is not None and t >= expected: have += 1
+    ok = btc is not None and btc >= expected and have >= min_share * max(1, len(coins))
+    return {"ok": bool(ok), "expected": expected, "btc": btc, "have": have, "of": len(coins)}

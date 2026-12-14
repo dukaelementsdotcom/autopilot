@@ -108,6 +108,10 @@ def record(mem, h, res, src, gen, why=""):
     if res["status"] in ("validated",): F["ok"] += 1
     return k, rec
 
+def _utc(ts): return time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(ts))
+
+CHECKPOINTED = []      # set once the trading pass has been saved: a later crash no longer loses it (the crash note below says so)
+
 def run(budget=None, log=print):
     load_env(); t0 = time.time(); budget = budget or C.TESTS_PER_RUN
     if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and os.path.exists(f"{C.STATE_DIR}/memory.json"):    # two timers may fire: skip a duplicate
@@ -125,11 +129,19 @@ def run(budget=None, log=print):
         finally: timings[name] = timings.get(name, 0) + round(time.time() - ts, 1)
     # the more ideas ever tested, the more luck can hide: the validation bar rises slowly with the total (2.0 at 10k tests, 2.5 at 1M)
     C.VAL_T = round(max(2.0, 2.0 + 0.25 * np.log10(max(mem["total_tests"], 1) / 10000)), 2)
-    log("── 1/6 data"); safe("archive download", fetch.update, coins=list(C.COINS) + list(C.WIDE), log=log); safe("market extras", fetch_ext.update, log=log)
+    from . import climate, shocks, squeeze, regime_vote, realcopy
+    mem["runTiming"] = {"start": _utc(t0), "tradingDone": None, "end": None}
+    # Dec 14 (owner: "entries as soon as possible after the hour closes"): TRADING PASS FIRST, but only research moves behind it. The WHOLE data step below runs
+    # before the panel is built, exactly as in the old order (GitHub's fresh runner has no data/ext, no spot live files and no fresh collector output on disk, so
+    # building the panel earlier would change the calls: mood family, spot and Hyperliquid inputs would be NaN). Pure research (reviews, promotions, ideas,
+    # evolution, AI, lessons, risk search, model fits, flow-lab tests, Blitz lab, wide, demo, report) runs AFTER referee.step + realcopy
+    # (docs_audit/RUN_ORDER_2026-12-14.md). A model retrained in this run trades from the next hour.
+    log("── 1/6 data")
+    safe("archive download", fetch.update, coins=list(C.COINS) + list(C.WIDE), log=log); safe("market extras", fetch_ext.update, log=log)
     more = safe("spot + Hyperliquid data", fetch_more.update, log=log) or {}; mem["moreData"] = more
     # relays are tried in the fixed order (Render first, so Vercel's metered free tier is only the backup); a rate-limited
-    # Render answers instantly with "cooling down", so trying it first costs nothing when it is out
-    live = safe("live data (relay)", fetch.update_live, log=log) or {}
+    # Render answers instantly with "cooling down", so trying it first costs nothing when it is out. bust: the Vercel relay caches answers for 5 minutes
+    live = safe("live data (relay)", fetch.update_live, log=log, bust=True) or {}
     mem["collect"] = safe("collectors (recorder, macro, on-chain, whales, news)", collect.run, log=log) or {}
     from . import flowlab                                    # owner, Dec 10: short-horizon lab that starts testing by itself once its data is long enough
     safe("flow lab (collect 5-minute data)", flowlab.collect, mem.setdefault("referee", {}), log=log)
@@ -137,11 +149,43 @@ def run(budget=None, log=print):
     mem["collect"]["stables"] = safe("stablecoin supply + mints (DefiLlama, Etherscan, TronGrid)", stables.update, log=log) or {"error": "stablecoin collector failed"}     # owner, Dec 8: <= 25 s budget
     from . import events as _ev
     mem["collect"]["events"] = safe("scheduled events (Fed, US data, big-tech earnings, big IPOs)", _ev.collect, log=log) or {"error": "event collector failed"}     # owner, Dec 9
+    # the hour that closed at :00 may not be on the relay yet (a run at :03; the data step above takes minutes, so usually it is): wait 60 s, fetch again, at most twice, then trade on what exists
+    ready = safe("live data readiness", fetch.live_ready) or {}; waits = 0
+    while ready and not ready.get("ok") and waits < 2:
+        waits += 1
+        log(f"   the hour that just closed is not complete in the live data yet (BTC {ready.get('btc')}, want {ready.get('expected')}; {ready.get('have')}/{ready.get('of')} coins): waiting 60 s, then fetching again ({waits}/2)")
+        time.sleep(60); live = safe("live data (relay)", fetch.update_live, log=log, bust=True) or live; ready = safe("live data readiness", fetch.live_ready) or {}
+    if ready: log(f"   live data readiness: {'complete' if ready.get('ok') else 'STILL INCOMPLETE, trading on what exists'} (BTC {ready.get('btc')}, want {ready.get('expected')}; {ready.get('have')}/{ready.get('of')} coins; {waits} wait(s))")
+    mem["runTiming"]["liveWaits"] = waits
     mem["live"] = {"at": now_iso(), **{k: v for k, v in live.items() if k != "errors"}, "errors": len(live.get("errors", {}))}
     blocks = mem.setdefault("blocks", [])
     for b in blocks: DESC[b["id"]] = f"invented measurement '{b.get('name') or b['id']}' = {b['expr']}"
     ts = time.time(); P = features.build(log=log, blocks=blocks); J = Judge(P); cols = J.cols; timings["panel"] = round(time.time() - ts, 1)
     log(f"windows: discovery < {dt.datetime.utcfromtimestamp(J.val0).date()} ≤ validation < {dt.datetime.utcfromtimestamp(J.hold0).date()} ≤ holdout ≤ {dt.datetime.utcfromtimestamp(J.t_end).date()}")
+
+    # the columns the odds read when a data family (full-data Arbiter, witnesses) is stacked or promoted: cheap, computed from the files the data step above just wrote
+    safe("timing voice", fulldata.add_timing, J.P)
+    ev_cols = safe("scheduled events for the models", _ev.add_features, J.P) or []
+    if ev_cols: log(f"   events: {len(ev_cols)} calendar columns (hours to / since the Fed, CPI, jobs, big-tech earnings ...)")
+    sh_cols = safe("shock alarm (records and learns only; changes no exits)", shocks.run, J, mem, log=log) or []     # owner, Dec 9: step 2
+    if sh_cols: log(f"   shocks: {len(sh_cols)} alarm columns for the full-data Arbiter (shadow only)")
+    clim_cols = safe("climate voice for the full-data Arbiter", climate.inject, J, mem.get("referee")) or []     # only proven horizons, only unseen-day forecasts
+    if clim_cols: log(f"   climate: {len(clim_cols)} forecast columns join the full-data Arbiter")
+    rv = safe("dynamic regime voting", regime_vote.compute, P, log=log)
+    if rv: mem["regimeVotes"] = rv
+    safe("squeeze guard", squeeze.update, mem.setdefault("referee", {}), log=log)       # owner, Dec 9: squeeze guard + Fed window, read before any new entry
+    log("── TRADING PASS")
+    real_ran = []
+    def _real():                                            # owner, Dec 9: REAL money, Blitz copied on the owner's Binance account (Dec 10: right after Blitz decides; Dec 14: as soon as every account has decided, before the referee's bookkeeping)
+        real_ran.append(1)
+        if safe("REAL account (Blitz copy)", realcopy.run, mem.get("referee") or {}, log=log) is None and mem.get("referee"):
+            x_ = mem["referee"].setdefault("real", {}); x_["error"] = (problems[-1] if problems else "the real-account step failed")[:200]; x_["errorAt"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
+        mem["runTiming"]["tradingDone"] = _utc(time.time()); mem["runTiming"]["tradingSecs"] = round(time.time() - t0, 1)
+        log(f"TRADING PASS done at {time.strftime('%H:%M:%S', time.gmtime())} UTC ({round(time.time() - t0)} s after run start)")
+    safe("referee account", referee.step, mem, J, now_iso(), log=log, problems=problems, after_entries=_real)     # review (E f): inner problems are no longer dropped
+    if not real_ran: _real()                                # step failed before it reached the hook: the real account is still looked after (as always)
+    def _ckpt(): save_memory(mem); CHECKPOINTED.append(1)
+    safe("checkpoint memory after trading", _ckpt)       # a later crash or timeout must never lose what the trading pass just did (final save follows at the end)
 
     log("── 2/6 live review of champions")
     def review(k, t):
@@ -212,17 +256,9 @@ def run(budget=None, log=print):
         safe("arbiter tests (payoff shape, agreement rules)", arbiter_tests.maybe_run, J, mem, log=log, time_left=40 * 60 - (time.time() - t0))
     if time.time() - t0 < 30 * 60: safe("shape models", referee.maybe_fit_heads, J, mem, log=log, time_left=50 * 60 - (time.time() - t0))
     if time.time() - t0 < 30 * 60: safe("new witnesses", witnesses.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))
-    from . import climate                    # Dec 9: never `import events` here: it would replace this run's own `events` list and crash the run record
-    ev_cols = safe("scheduled events for the models", _ev.add_features, J.P) or []
-    if ev_cols: log(f"   events: {len(ev_cols)} calendar columns (hours to / since the Fed, CPI, jobs, big-tech earnings ...)")
-    safe("event weights (learned)", _ev.maybe_study, J, mem, log=log)
-    from . import shocks
-    sh_cols = safe("shock alarm (records and learns only; changes no exits)", shocks.run, J, mem, log=log) or []     # owner, Dec 9: step 2
-    if sh_cols: log(f"   shocks: {len(sh_cols)} alarm columns for the full-data Arbiter (shadow only)")
+    safe("event weights (learned)", _ev.maybe_study, J, mem, log=log)       # Dec 9: never `import events` inside run(): it would replace this run's own `events` list and crash the run record
     if time.time() - t0 < 32 * 60: safe("market climate model", climate.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))     # owner, Dec 9: next 1-7 days, up/sideways/down and calm/wild
-    clim_cols = safe("climate voice for the full-data Arbiter", climate.inject, J, mem.get("referee")) or []     # only proven horizons, only unseen-day forecasts
-    if clim_cols: log(f"   climate: {len(clim_cols)} forecast columns join the full-data Arbiter")
-    safe("timing voice", fulldata.add_timing, J.P)
+    clim_cols = safe("climate voice for the full-data Arbiter (after the refit)", climate.inject, J, mem.get("referee")) or clim_cols     # a refit above is picked up here for the full-data fit
     if time.time() - t0 < 32 * 60: safe("full-data Arbiter", fulldata.maybe_fit, J, mem, log=log, time_left=45 * 60 - (time.time() - t0))
     if time.time() - t0 < 34 * 60: safe("flow lab (tests when data is ready)", flowlab.maybe_test, mem.setdefault("referee", {}), log=log, time_left=45 * 60 - (time.time() - t0))     # owner, Dec 8: one shadow contestant on every collected source
     log("── 3/6 promotions"); safe("promotions", promote); safe("twin check", dedupe, mem, J, log)
@@ -326,15 +362,7 @@ def run(budget=None, log=print):
         for k in ("team", "allin", "account"):               # 'account' = the best-rule testing ground, retired Nov 13 (it fed no decision)
             if k in mem: archive.keep(f"retired_{k}", [mem.pop(k)])
     safe("retire old accounts", retire_accounts)
-    from . import regime_vote, blitz, wide, demo
-    rv = safe("dynamic regime voting", regime_vote.compute, P, log=log)
-    if rv: mem["regimeVotes"] = rv
-    from . import squeeze                                   # owner, Dec 9: squeeze guard + Fed window, read before any new entry
-    safe("squeeze guard", squeeze.update, mem.setdefault("referee", {}), log=log)
-    safe("referee account", referee.step, mem, J, now_iso(), log=log, problems=problems)     # review (E f): inner problems are no longer dropped
-    from . import realcopy                                  # owner, Dec 9: REAL money, Blitz copied on the owner's Binance account (owner, Dec 10: right after Blitz decides, so the real entry follows within seconds)
-    if safe("REAL account (Blitz copy)", realcopy.run, mem.get("referee") or {}, log=log) is None and mem.get("referee"):
-        x_ = mem["referee"].setdefault("real", {}); x_["error"] = (problems[-1] if problems else "the real-account step failed")[:200]; x_["errorAt"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
+    from . import blitz, wide, demo
     def _sq_retest():
         sq = mem["referee"].get("squeeze") or {}; rec = sq.get("record") or {}
         if not rec.get("at") or (dt.datetime.utcnow() - dt.datetime.strptime(rec["at"], "%Y-%m-%d %H:%M")).days >= 30:
@@ -354,6 +382,7 @@ def run(budget=None, log=print):
     mem["runs"] = [run_rec] + mem["runs"][:60]
     mem["events"] = (run_rec["events"] + mem["events"])[:60]
     log("── 6/6 report")
+    mem["runTiming"]["end"] = _utc(time.time()); mem["runTiming"]["totalSecs"] = round(time.time() - t0)
     ai = ideas.AI_LOG; mem["aiStatus"] = {"calls": len(ai), "ok": (all(x["ok"] for x in ai) if ai else True), "last": ai[-3:]} if ai else mem.get("aiStatus")
     from . import integrity
     safe("rule haircut", integrity.haircut, mem); safe("observability", integrity.observe, mem, J, log=log)
@@ -379,5 +408,5 @@ if __name__ == "__main__":
         except Exception: traceback.print_exc()
         try:                                # Dec 11: a run that crashed did NOT save its work (once: a real-money entry): red run + e-mail
             with open("alert.txt", "w") as f: f.write(f"VOLVOX: the hourly run crashed and its work was NOT saved ({type(e).__name__}: {str(e)[:200]}). "
-                                                      "Real-account entries made in that run are re-adopted from Binance by the next run.\n")
+                                                      "Real-account entries made in that run are re-adopted from Binance by the next run." + (" (The trading pass of this run WAS saved before the crash.)" if CHECKPOINTED else "") + "\n")
         except Exception: traceback.print_exc()

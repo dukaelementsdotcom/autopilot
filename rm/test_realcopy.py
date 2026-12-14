@@ -423,7 +423,7 @@ def test_paper_closed_first_is_rebooked_at_the_real_prices_once(env, monkeypatch
     RC.run(R, log=lambda *a: None, now=t + H + 400); fb.held.pop("HBARUSDT")        # paper booked the target; the real limit never filled
     RC.run(R, log=lambda *a: None, now=t + 3 * H)
     c = A["closed"][-1]; ex = R["real"]["closed"][-1]["exit"]; fill = R["real"]["closed"][-1]["fill"]
-    new = round(600 * -1 * (ex / fill - 1) - 600 * 0.0025, 2)
+    new = round(600 * -1 * (ex / fill - 1) - 600 * (0.0005 + 0.0005), 2)       # Dec 14: a mirrored trade pays Binance's commissions only (taker in, taker out)
     assert c["realSynced"] and c["paper"]["usd"] == 5.0 and c["usd"] == new and A["cash"] == round(1005.0 + new - 5.0, 2) and new < 0
     cash = A["cash"]; RC.sync_paper(R, {**R["real"]["closed"][-1], "pid": "HBAR|%d" % t}, ex, "x", t); assert A["cash"] == cash     # never twice
 

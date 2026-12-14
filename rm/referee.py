@@ -252,7 +252,7 @@ def new_acct(J, now_iso, start=START):
     return {"born": now_iso, "start": start, "cash": start, "lastT": int(J.t.max()) - H, "open": [], "closed": [], "curve": [[int(J.t.max()), start]],
             "decisions": [], "paused": None}
 
-def step(mem, J, now_iso, log=print, problems=None):
+def step(mem, J, now_iso, log=print, problems=None, after_entries=None):
     from . import challengers as CH
     R = mem.setdefault("referee", {}); B = load(); Hd = CH.load_heads(B) if B is not None else None
     from . import lanes as LN
@@ -370,6 +370,9 @@ def step(mem, J, now_iso, log=print, problems=None):
                 if cfg.get("spec"):
                     from . import specialists; specialists.trade(J, B, R, AA, cfg, rows, S, RG, V, now_iso, newest, ctx)
                 else: _trade(J, B, R, Hd, AA, cfg, rows, S, RG, V, now_iso, newest, ctx, log)
+    if after_entries is not None:                                      # Dec 14 (speed only): every account has decided; the caller (run.py) places the REAL order NOW, before the bookkeeping below
+        try: after_entries()                                           # (layers refit, challenger review, voters board ... change no entry that was just decided). Never raises into step.
+        except Exception as e: (problems.append(f"after-entries hook: {str(e)[:100]}") if problems is not None else None)
     for _, AA, _cfg in accts: AA["lastT"] = max(AA["lastT"], newest)
     R["scanT"] = max(scan_from, newest)
     newly = _ledger_resolve(J, R, newest, Hd)
@@ -981,9 +984,10 @@ def trust_tables(R):
 def _size(p): return sum(n for _, n in p["units"])
 def _avg(p): return sum(px * n for px, n in p["units"]) / max(1e-9, _size(p))
 
-def _close(A, p, px, how, t, part=1.0):
+def _close(A, p, px, how, t, part=1.0, fee=None):
+    """fee: the round-trip cost charged on this part (default config.FEE; a trade that mirrors a real one passes the real commissions, Dec 14)"""
     n = _size(p) * part; r = p["sd"] * (px / _avg(p) - 1)
-    pnl = n * r - n * C.FEE; A["cash"] = round(A["cash"] + pnl, 2); p["realized"] = round(p["realized"] + pnl, 2)
+    pnl = n * r - n * (C.FEE if fee is None else fee); A["cash"] = round(A["cash"] + pnl, 2); p["realized"] = round(p["realized"] + pnl, 2)
     if part < 1: p["units"] = [[a, b * (1 - part)] for a, b in p["units"]]; return
     A["open"] = [x for x in A["open"] if x is not p]
     ex = {"exit": px, "exitT": t, "how": how, "usd": p["realized"], "hitTarget": bool(p["half"]) or str(how).startswith("target"), "net": round(p["realized"] / max(1e-9, p["margin"]) * 100, 2),
