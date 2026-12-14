@@ -55,7 +55,7 @@ def expected(mem):
     except Exception: pass
     try:                                                               # handover: the B-bar decision card (rm/bbar.py)
         from . import bbar as BB
-        if BB.open_card(R): keys.add(BB.KEY)
+        if BB.open_card(R) or BB.on_card(R): keys.add(BB.KEY)
     except Exception: pass
     keys |= {f"release:{b.get('at')}" for b in ((R.get("releases") or {}).get("batches") or [])[-4:] if (b.get("countRule") or {}) and not b["countRule"].get("ok")}
     mc = [c for c in ((mem.get("healthSummary") or {}).get("checks") or []) if c[0] == "saved memory size" and c[1] != "OK"]

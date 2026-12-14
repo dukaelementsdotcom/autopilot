@@ -863,9 +863,10 @@ def needs(R, mem=None):
                 add(k_, f"Invented formula '{p_['name']}' ({p_.get('english') or p_['expr']}) carries almost no weight ({sh_} of the invented group). Approve = it is removed from the brain's inputs.{tail}",
                     [["Approve", "approve", k_], ["Decline", "decline", k_]])
     except Exception as e: add("voters:cards", f"The invented-formula proposals could not be built ({str(e)[:80]}). Tell Claude.")
-    try:                                                               # owner decision (handover): the B bar does not really rise; Approve only records it (rm/bbar.py)
+    try:                                                               # owner decision (handover): the B bar does not really rise; his Approve is standing, live until he Declines (rm/bbar.py)
         from . import bbar as BB
         if BB.open_card(R): add(BB.KEY, BB.card_text(R), [["Approve", "approve", BB.KEY], ["Decline", "decline", BB.KEY]])
+        elif BB.on_card(R): add(BB.KEY, BB.on_card_text(R), [["Decline", "decline", BB.KEY]])      # fix live or pending: only a way to switch it off
     except Exception as e: add("bbar:card", f"The B-bar proposal could not be built ({str(e)[:80]}). Tell Claude.")
     for b in ((R.get("releases") or {}).get("batches") or [])[-4:]:      # phase E (f): a batch that broke the trade-count rule
         cr = b.get("countRule") or {}

@@ -41,6 +41,7 @@ def test_batch_before_after_and_count_rule(monkeypatch):
     ledger += [{"t": int(t0 + k * 6 * 3600), "coin": "C", "side": "short", "grade": None, "prob": 0.6, "y": 0, "ret": -0.02, "cp": {"champion": {"g": "A" if k % 2 else None, "p": 0.7}}} for k in range(1, 25)]
     R = {"ledger": ledger, "chal": {"active": {"acct": {"closed": [{"t": int(t0 - day), "usd": 5.0}, {"t": int(t0 + day), "usd": -1.0}]}}}}
     from rm import integrity as IG; monkeypatch.setattr(IG, "_scored", lambda R_: [x for x in ledger])
+    monkeypatch.setattr(RL, "_now", lambda: t0 - day)                  # the state is first made the week before (the test broke once the real clock reached that Monday)
     RL.tick(R, t0); assert RL.window_open(R, t0 + 60); RL.note(R, "layer:x", "stacked x"); RL.finish(R, t0 + 600)
     b = R["releases"]["batches"][0]; assert b["before"]["aCallsPerDay"]["short"] > 0 and b["before"]["predicted"] == 0.7 and "after" not in b
     RL.finish(R, t0 + 8 * day); b = R["releases"]["batches"][0]

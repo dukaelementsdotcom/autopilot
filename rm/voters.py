@@ -389,7 +389,7 @@ def build(R, mem=None, trades=None, J=None, ledger=None):
     try: apply_approvals(R)                                             # the owner's 'voter:' decisions: receipt + R['voterChanges'] (nothing in the brain changes)
     except Exception as e: V["approvalsError"] = str(e)[:100]
     try:
-        from . import bbar as BB; BB.update(R)                          # handover: the B-bar decision card (records an Approve; changes no trading)
+        from . import bbar as BB; BB.update(R)                          # handover: the B-bar decision card (applies the owner's standing B-bar approval; the flag is read in referee._b_bar_add)
     except Exception as e: V["bbarError"] = str(e)[:100]
     blocks = (mem or {}).get("blocks") or V.get("blocks") or []
     hist = V.setdefault("weightHist", [])

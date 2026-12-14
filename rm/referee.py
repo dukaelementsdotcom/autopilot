@@ -608,7 +608,7 @@ def _cands(J, B, R, Hd, cfg, rows, S, REG):
 V2_NOTE = ("Active Arbiter v2 (owner, Dec 9): (1) fresher odds: the calibration map of the last 30 days, trusted sooner; (2) side first: a side "
            "switched off by its live record or the market state gives no calls, and a side with a proven live record needs only half the "
            "safety margin; (3) two-way live adjustment fed by every familiar candidate near break-even, judged against the odds it really "
-           "trades on (bounded +/-8 points, 10 market moves); when calls hit less often than predicted the relaxed B bar rises too (note, Dec 13 review: a B grade can still come from the ordinary ladder at break-even + half the margin, so this rise does not always bind - an open owner decision); "
+           "trades on (bounded +/-8 points, 10 market moves); when calls hit less often than predicted the relaxed B bar rises too (owner's standing Approve 'bbar:raise', Dec 13: on a side where the adjustment is bigger than half the margin, grade B also needs break-even + the adjustment, so the rise binds); "
            "(4) break-even at the measured trading cost, but never below the assumed 0.25% until exit slippage and funding are measured; "
            "plus the relaxed bar (grade B at break-even) the cautious Arbiter and Blitz already use. New shorts stop during a short-squeeze wave "
            "(short liquidations 4x normal, 75%+ shorts) and in the 8 hours before a Fed decision. A warning (not a block) shows when a side's "

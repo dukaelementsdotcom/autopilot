@@ -1,4 +1,5 @@
-"""Owner decision card 'bbar:raise': shows only while the B bar sits below break-even + adj; Approve only records (R['bbarChange'])"""
+"""Owner decision card 'bbar:raise': the card shows only while the B bar sits below break-even + adj; the owner's Approve is STANDING (R['bbarChange']):
+it goes live at the next hourly run, even when no side has the problem, with no expiry, until a Decline; the flag then changes trading only on a side with the problem"""
 import json, time, calendar
 from rm import bbar as BB, challengers as CH, decisions as DC, report as RP, truth as TR
 
@@ -12,7 +13,6 @@ def mk(adj_short=0.041, proven=True):
 
 def decide(monkeypatch, ok=None, no=None):
     monkeypatch.setattr(CH, "_owner_decisions", lambda: (ok or {}, no or {}))
-    monkeypatch.setattr(BB, "_age_days_", lambda at: 1.0)
 
 def keys(R): return [n["key"] for n in RP.needs(R, {})]
 
@@ -31,16 +31,15 @@ def test_card_text_plain_and_numbers_from_state():
 
 def test_approve_recorded_with_receipt_used_once_and_card_goes(monkeypatch):
     R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.apply_approvals(R, log=lambda *_: None); BB.apply_approvals(R, log=lambda *_: None)
-    assert R["bbarChange"] == {"approvedAt": AT, "state": "waiting for Monday's release"} and len(R["approvalLog"]) == 1
+    assert R["bbarChange"] == {"approvedAt": AT, "state": BB.PENDING} and len(R["approvalLog"]) == 1 and BB.PENDING == "approved, going live at this run"
     assert R["approvalLog"][0]["outcome"].startswith("waiting, going live")
-    assert "bbar:raise" not in keys(R) and "bbar:raise" not in TR.expected({"referee": R})["needs"]
+    assert not BB.open_card(R) and BB.on_card(R) and "bbar:raise" in keys(R) and "bbar:raise" in TR.expected({"referee": R})["needs"]    # decline-only card (pending)
     json.dumps(R)
 
-def test_not_proposed_expired_and_newest_wins(monkeypatch):
+def test_standing_even_without_problem_and_no_expiry(monkeypatch):
     R = mk(adj_short=0.0); decide(monkeypatch, {"bbar:raise": AT}); BB.apply_approvals(R)
-    assert "bbarChange" not in R and "no longer proposed" in R["approvalLog"][-1]["outcome"]
-    R = mk(); decide(monkeypatch, {"bbar:raise": AT}); monkeypatch.setattr(BB, "_age_days_", lambda at: 15.0); BB.apply_approvals(R)
-    assert "bbarChange" not in R and R["approvalLog"][-1]["outcome"].startswith("expired")
+    assert R["bbarChange"]["state"] == BB.PENDING and "no longer proposed" not in R["approvalLog"][-1]["outcome"]
+    R = mk(); decide(monkeypatch, {"bbar:raise": "2020-01-01 00:00"}); BB.apply_approvals(R); assert R["bbarChange"]["state"] == BB.PENDING     # far older than 14 days
 
 def test_decline_withdraws_and_hides_card_for_14_days(monkeypatch):
     R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.apply_approvals(R)
@@ -48,10 +47,10 @@ def test_decline_withdraws_and_hides_card_for_14_days(monkeypatch):
     assert R["bbarChange"]["state"] == BB.WITHDRAWN                                           # nothing downstream may act on it
     R2 = mk(); R2["bbar"] = {"declined": {"bbar:raise": time.strftime("%Y-%m-%d %H:%M", time.gmtime())}}; assert "bbar:raise" not in keys(R2)
     R3 = mk(); R3["bbar"] = {"declined": {"bbar:raise": "2020-01-01 00:00"}}; assert "bbar:raise" in keys(R3)    # old decline: back
-    R4 = mk(); decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": AT}); BB.apply_approvals(R4)
+    R4 = mk(); decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": AT}); BB.apply_approvals(R4); BB.apply_approvals(R4)
     assert "bbarChange" not in R4 and R4["approvalLog"][-1]["outcome"].startswith("withdrawn")
 
-def test_watchdog_treats_it_as_waiting(monkeypatch):
+def test_watchdog_treats_pending_as_waiting(monkeypatch):
     R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.apply_approvals(R)
     ents = [{"kind": "approve", "name": "bbar:raise", "at": AT, "issue": 1}]; f = lambda p: [] if p.startswith("issues") else {"workflow_runs": []}
     d = DC.update(R, now=NOW, log=lambda *_: None, fetch=f, ents=ents); assert d["list"][0]["state"] == "waiting" and not d["problems"]
@@ -96,7 +95,7 @@ ON = {"approvedAt": AT, "state": "live since 2026-12-14 06:20", "liveSince": "20
 
 def test_flag_off_is_identical_for_every_state_but_released(monkeypatch):
     base, _ = _grades(_R(), PROBS, monkeypatch)
-    for ch in (None, {}, "junk", {"state": BB.WAIT_MONDAY}, {"state": BB.WITHDRAWN}, {"approvedAt": AT}, {"state": "released"}, {"state": "Live since x"}):
+    for ch in (None, {}, "junk", {"state": BB.PENDING}, {"state": BB.OLD_PENDING}, {"state": BB.WITHDRAWN}, {"approvedAt": AT}, {"state": "released"}, {"state": "Live since x"}):
         g, _k = _grades(_R(change=ch), PROBS, monkeypatch); assert g == base
     assert not BB.raise_on({}) and not BB.raise_on({"bbarChange": 5}) and BB.raise_on({"bbarChange": ON})
 
@@ -147,14 +146,15 @@ def test_ledger_sample_off_identical_and_on_is_subset(monkeypatch):
 def test_approve_goes_live_with_receipt_and_watchdog_applied(monkeypatch):
     R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=lambda *_: None); BB.update(R, log=lambda *_: None)
     ch = R["bbarChange"]; assert ch["state"].startswith("live since ") and ch["liveSince"] and ch["before"]["sides"]["short"]["problem"] and BB.raise_on(R)
-    assert len(R["approvalLog"]) == 1 and R["approvalLog"][0]["outcome"].startswith("applied") and "bbar:raise" not in keys(R)
+    assert len(R["approvalLog"]) == 1 and R["approvalLog"][0]["outcome"].startswith("applied") and "bbar:raise" in keys(R)
+    assert "Blitz uses it from the next hourly run" in R["approvalLog"][0]["outcome"]
     ents = [{"kind": "approve", "name": "bbar:raise", "at": AT, "issue": 1}]; f = lambda p: [] if p.startswith("issues") else {"workflow_runs": []}
     d = DC.update(R, now=NOW, log=lambda *_: None, fetch=f, ents=ents); assert d["list"][0]["state"] == "applied" and not d["problems"]
     R["approvalLog"] = []; assert DC.update(R, now=NOW + 86400, log=lambda *_: None, fetch=f, ents=ents)["list"][0]["state"] == "applied"
     json.dumps(R)
 
 def test_old_waiting_state_goes_live_at_next_run(monkeypatch):
-    R = mk(); R["bbarChange"] = {"approvedAt": AT, "state": BB.WAIT_MONDAY}; decide(monkeypatch); BB.update(R, log=lambda *_: None)
+    R = mk(); R["bbarChange"] = {"approvedAt": AT, "state": BB.OLD_PENDING}; decide(monkeypatch); BB.update(R, log=lambda *_: None)
     assert BB.raise_on(R) and R["bbarChange"]["state"].startswith("live since")
 
 def test_decline_switches_it_off_and_never_goes_live(monkeypatch):
@@ -163,7 +163,139 @@ def test_decline_switches_it_off_and_never_goes_live(monkeypatch):
     assert R["bbarChange"]["state"] == BB.WITHDRAWN and not BB.raise_on(R)
     BB.update(R, log=lambda *_: None); assert not BB.raise_on(R)
     R2 = mk(); decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": AT}); BB.update(R2, log=lambda *_: None); assert "bbarChange" not in R2 and not BB.raise_on(R2)
-    R3 = mk(); decide(monkeypatch, {"bbar:raise": AT}); monkeypatch.setattr(BB, "_age_days_", lambda at: 15.0); BB.update(R3, log=lambda *_: None); assert not BB.raise_on(R3)   # expired
 
 def test_no_problem_side_means_no_flag_effect_after_going_live(monkeypatch):
-    R = mk(adj_short=0.0); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=lambda *_: None); assert not BB.raise_on(R)    # not proposed: not applied
+    R = mk(adj_short=0.0); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=lambda *_: None); assert BB.raise_on(R)    # standing: live, but changes nothing
+    assert R["approvalLog"][0]["outcome"].startswith("applied") and "no side today" in R["approvalLog"][0]["outcome"]
+
+# ── standing approval ────────────────────────────────────────────────────────────────────────────────────────────────
+def _at(t): return calendar.timegm(time.strptime(t, "%Y-%m-%d %H:%M"))
+def _f(p): return [] if p.startswith("issues") else {"workflow_runs": []}
+def _quiet(*_): pass
+
+def test_a_approve_with_no_problem_goes_live_and_binds_nothing(monkeypatch):
+    R = mk(adj_short=0.0); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=_quiet)
+    assert R["bbarChange"]["state"].startswith("live since") and BB.raise_on(R) and R["approvalLog"][0]["outcome"].startswith("applied")
+    mg = np.array([0.04, 0.1, 0.141])
+    assert np.array_equal(RF._b_bar_add(R, {"adj": 0.0}, mg), mg / 2) and np.array_equal(RF._b_bar_add(R, {"adj": -0.03}, mg), mg / 2)
+    json.dumps(R)
+
+def test_b_real_dec13_situation(monkeypatch):
+    A13 = "2026-12-13 12:27"; R = mk(adj_short=0.0)
+    R["approvalsUsed"] = [f"bbar:raise|{A13}"]
+    R["approvalLog"] = [{"name": "bbar:raise", "at": A13, "outcome": "not applied: that card is no longer proposed ...", "checked": "2026-12-13 13:34"}]
+    decide(monkeypatch, {"bbar:raise": A13}); BB.update(R, log=_quiet)
+    assert BB.raise_on(R) and R["bbarChange"]["approvedAt"] == A13 and len(R["approvalLog"]) == 1 and R["approvalLog"][0]["outcome"].startswith("applied")
+    ents = [{"kind": "approve", "name": "bbar:raise", "at": A13, "issue": 1}]
+    d = DC.update(R, now=_at("2026-12-14 08:00"), log=_quiet, fetch=_f, ents=ents); assert d["list"][0]["state"] == "applied" and not d["problems"]
+    json.dumps(R)
+
+def test_c_old_approval_still_goes_live(monkeypatch):
+    R = mk(); monkeypatch.setattr(CH, "_owner_decisions", lambda: ({"bbar:raise": "2020-01-01 00:00"}, {})); BB.update(R, log=_quiet)    # _age_days_ untouched
+    assert BB.raise_on(R)
+
+def test_d_idempotent(monkeypatch):
+    R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=_quiet)
+    first = json.dumps(R["bbarChange"], sort_keys=True); since = R["bbarChange"]["liveSince"]
+    monkeypatch.setattr(BB.time, "strftime", lambda f, t=None: "2027-01-01 00:00")
+    BB.update(R, log=_quiet); BB.update(R, log=_quiet)
+    assert R["bbarChange"]["liveSince"] == since and json.dumps(R["bbarChange"], sort_keys=True) == first and len(R["approvalLog"]) == 1
+
+def test_e_decline_after_live_withdraws_and_rewrites_receipt(monkeypatch):
+    R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=_quiet)
+    NO = "2026-12-14 09:00"; decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": NO}); BB.update(R, log=_quiet); BB.update(R, log=_quiet)
+    assert R["bbarChange"]["state"] == BB.WITHDRAWN and R["bbarChange"]["withdrawnAt"] == NO and not BB.raise_on(R)
+    assert len(R["approvalLog"]) == 1 and R["approvalLog"][0]["outcome"].startswith("withdrawn") and NO in R["approvalLog"][0]["outcome"] and "live since" in R["approvalLog"][0]["outcome"]
+    assert not any(x["outcome"].startswith("applied") for x in R["approvalLog"]) and R["bbar"]["declined"]["bbar:raise"] == NO and "bbar:raise" not in keys(R) and not BB.on_card(R)
+    R["bbar"]["declined"]["bbar:raise"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime()); assert "bbar:raise" not in keys(R)        # hidden 14 days
+    json.dumps(R)
+
+def test_f_approve_again_after_decline_goes_live_again(monkeypatch):
+    R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=_quiet)
+    decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": "2026-12-14 09:00"}); BB.update(R, log=_quiet); assert not BB.raise_on(R)
+    AT2 = "2026-12-14 10:00"; decide(monkeypatch, {"bbar:raise": AT2}, {"bbar:raise": "2026-12-14 09:00"}); BB.update(R, log=_quiet)
+    assert BB.raise_on(R) and R["bbarChange"]["approvedAt"] == AT2 and "withdrawnAt" not in R["bbarChange"]
+    assert [x["outcome"][:9] for x in R["approvalLog"] if x["at"] == AT2] == ["applied 2"]
+
+def test_g_old_saved_pending_state_goes_live(monkeypatch):
+    R = mk(adj_short=0.0); R["bbarChange"] = {"approvedAt": AT, "state": "waiting for Monday's release"}; decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=_quiet)
+    assert BB.raise_on(R) and R["bbarChange"]["approvedAt"] == AT and R["bbarChange"]["state"].startswith("live since")
+
+def test_h_problem_returns_while_live(monkeypatch):
+    R = mk(adj_short=0.0); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=_quiet); assert BB.raise_on(R)
+    R["adapt2"]["short"]["marginAdj"] = 0.041; BB.update(R, log=_quiet)
+    assert BB.on_card(R) and "bbar:raise" in keys(R) and "bbar:raise" in TR.expected({"referee": R})["needs"]
+    mg = np.array([0.0705, 0.04]); out = RF._b_bar_add(R, {"adj": 0.041}, mg[:1]); assert np.allclose(out, 0.041)             # problem side raised
+    assert np.allclose(RF._b_bar_add(R, {"adj": 0.0}, mg[1:]), 0.02)                                                              # other side: half the margin
+    json.dumps(R)
+
+
+# ── review follow-ups ─────────────────────────────────────────────────────────────────────────────────────────────────
+def test_i1_decline_in_file_switches_flag_off_before_update_runs(monkeypatch):
+    R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=_quiet); assert BB.raise_on(R)
+    decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": "2026-12-14 09:00"})
+    assert R["bbarChange"]["state"].startswith("live since") and not BB.raise_on(R)       # state still says live, update() has not run
+    g, _k = _grades({**_R(), "bbarChange": R["bbarChange"]}, PROBS, monkeypatch); off, _k = _grades(_R(), PROBS, monkeypatch); assert g == off
+    decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": AT}); assert not BB.raise_on(R)       # a Decline made in the same minute also wins
+
+def test_i1_recorded_decline_keeps_flag_off_and_blocks_re_go_live(monkeypatch):
+    R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=_quiet)
+    decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": "2026-12-14 09:00"}); BB.update(R, log=_quiet); assert R["bbar"]["declined"]["bbar:raise"] == "2026-12-14 09:00"
+    decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=_quiet); BB.update(R, log=_quiet)          # the Decline line disappears from approvals.json
+    assert not BB.raise_on(R) and R["bbarChange"]["state"] == BB.WITHDRAWN and not any(x["outcome"].startswith("applied") for x in R["approvalLog"])
+    R2 = mk(); R2["bbar"] = {"declined": {"bbar:raise": "2026-12-14 09:00"}}; R2["bbarChange"] = {"approvedAt": AT, "state": "live since 2026-12-14 06:20"}
+    decide(monkeypatch); assert not BB.raise_on(R2)                                                    # live state, no file Decline: the recorded one turns it off
+    R3 = mk(); R3["bbar"] = {"declined": {"bbar:raise": "2026-12-14 09:00"}}; decide(monkeypatch, {"bbar:raise": AT}); BB.update(R3, log=_quiet)
+    assert "bbarChange" not in R3 or not BB.raise_on(R3)
+
+def test_i1_unreadable_approvals_file_falls_back_on_recorded_decline(monkeypatch):
+    R = {**mk(), "bbarChange": {"approvedAt": AT, "state": "live since 2026-12-14 06:20"}}
+    decide(monkeypatch)                                                                                # what _owner_decisions returns on a read error: ({}, {})
+    assert BB.raise_on(R)                                                                              # nothing known against it: stays on, as before
+    R["bbar"] = {"declined": {"bbar:raise": "2026-12-14 09:00"}}; assert not BB.raise_on(R)
+    def boom(): raise RuntimeError("x")
+    monkeypatch.setattr(CH, "_owner_decisions", boom); assert BB.raise_on(R) is False and BB.raise_on({"bbarChange": ON}) is False       # any exception = OFF
+
+def test_i1_approvals_read_is_cached_by_mtime(monkeypatch):
+    calls = []; real = CH._owner_decisions
+    def counting(): calls.append(1); return real()
+    monkeypatch.setattr(CH, "_owner_decisions", counting); R = {"bbarChange": ON}
+    for _ in range(5): BB.raise_on(R)
+    assert len(calls) == 1
+
+def test_i3_replaced_and_withdrawn_receipts_leave_no_applied(monkeypatch):
+    R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=_quiet)
+    AT2 = "2026-12-14 10:00"; decide(monkeypatch, {"bbar:raise": AT2}); BB.update(R, log=_quiet)
+    o = {x["at"]: x["outcome"] for x in R["approvalLog"]}
+    assert o[AT] == f"replaced by your newer Approve at {AT2}" and o[AT2].startswith("applied")
+    NO = "2026-12-14 11:00"; decide(monkeypatch, {"bbar:raise": AT2}, {"bbar:raise": NO}); BB.update(R, log=_quiet)
+    assert not any(x["outcome"].startswith(("applied", "waiting")) for x in R["approvalLog"] if x["name"] == "bbar:raise")
+    assert all(x["outcome"].startswith(("withdrawn", "replaced")) for x in R["approvalLog"])
+    R2 = mk(); R2["approvalLog"] = [{"name": "bbar:raise", "at": "2026-12-12 08:00", "outcome": "waiting, going live at this run", "checked": "x"}]       # an old one left behind
+    decide(monkeypatch, {"bbar:raise": AT}); BB.update(R2, log=_quiet); BB.update(R2, log=_quiet)
+    assert R2["approvalLog"][0]["outcome"].startswith("replaced by your newer Approve at " + AT)
+    decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": NO}); BB.update(R2, log=_quiet)
+    assert not any(x["outcome"].startswith(("applied", "waiting")) for x in R2["approvalLog"])
+
+def test_i2_live_or_pending_shows_decline_only_card_and_truth_agrees(monkeypatch):
+    for adj in (0.041, 0.0):
+        R = mk(adj_short=adj); decide(monkeypatch, {"bbar:raise": AT}); BB.apply_approvals(R, log=_quiet)                    # pending
+        n = [n for n in RP.needs(R, {}) if n["key"] == "bbar:raise"]; assert len(n) == 1 and n[0]["btn"] == [["Decline", "decline", "bbar:raise"]]
+        BB.update(R, log=_quiet)                                                                                             # live
+        n = [n for n in RP.needs(R, {}) if n["key"] == "bbar:raise"]; assert len(n) == 1 and n[0]["btn"] == [["Decline", "decline", "bbar:raise"]]
+        t = n[0]["text"]; assert t.startswith("B-bar fix is ON (live since ") and "Press Decline to switch it off." in t
+        assert ("today: shorts." in t) if adj else ("today: no side, so it changes nothing." in t)
+        assert sorted(x["key"] for x in RP.needs(R, {})) == TR.expected({"referee": R})["needs"]
+    decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": "2026-12-14 09:00"})                                              # Decline in the file: card gone at once
+    assert "bbar:raise" not in keys(R) and "bbar:raise" not in TR.expected({"referee": R})["needs"]
+    BB.update(R, log=_quiet); assert "bbar:raise" not in keys(R)
+
+def test_m6_receipt_failure_leaves_flag_off(monkeypatch):
+    R = mk(); R["bbarChange"] = {"approvedAt": AT, "state": BB.PENDING}
+    def boom(*a, **k): raise RuntimeError("no receipt")
+    monkeypatch.setattr(CH, "_receipt", boom); decide(monkeypatch)
+    BB.update(R, log=_quiet); assert R["bbarChange"]["state"] == BB.PENDING and not BB.raise_on(R)
+
+def test_b_bar_add_nan_adj_is_half_margin():
+    mg = np.array([0.04, 0.1, 0.141])
+    assert np.array_equal(RF._b_bar_add({"bbarChange": ON}, {"adj": float("nan")}, mg), mg / 2)
