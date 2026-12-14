@@ -26,7 +26,7 @@ What it does, every hourly run and every fast-lane run (idempotent):
        gapped stop can cost more than that margin). Multi-Assets mode is refused (other assets would back the trade). Hedge mode is refused. A position this module did not open is
        never closed. The secret never reaches the server; the key has no withdrawal permission and accepts only the server's address.
 Keys: BINANCE_REAL_KEY / BINANCE_REAL_SECRET (GitHub secrets). Without them this module does nothing."""
-import os, re, time, hmac, hashlib, math, urllib.parse, requests
+import os, re, time, calendar, hmac, hashlib, math, urllib.parse, requests
 
 H = 3600
 S = requests.Session()
@@ -176,6 +176,83 @@ def size(wallet, budget, lev, px, I):
     if qty < I["minQty"] or qty * px < I["minNotional"]:
         return 0.0, f"too small for Binance: ${margin * lev:.2f} order vs its ${I['minNotional']:.0f} minimum for this coin"
     return qty, None
+
+# ---- owner rule (Dec 14): Blitz must not pick a coin the real account cannot open (read-only helpers; no order logic) ----
+REAL_TOO_SMALL_CHECK = {"BTC"}   # only these coins are screened; every other coin keeps realcopy's own "too small" skip
+SYM_TTL = 7 * 86400              # a cached symbol record younger than this is used without any network call
+
+def real_active(R):
+    """the real account exists and has started (funded, mode set); otherwise the BTC rule is off"""
+    X = (R or {}).get("real") or {}
+    return X.get("mode") == MODE and X.get("start") is not None
+
+FAIL_WAIT = 3600                 # after a failed symbol-info fetch, no new attempt for an hour (R['real']['symInfoFailAt'])
+STATUS_MAX_AGE = 2 * 3600        # the real account's last status (R['real']['at']) must be this fresh, or its wallet is "unknown"
+HEAD_PX, HEAD_WALLET = 1.03, 0.75   # headroom: the order must still pass at a 3% higher price and with one stop-out (30% of the wallet) lost
+
+def cache_sym(R, coin, now=None):
+    """refresh R['real']['symInfo'][coin] through info() (the same exchangeInfo path the orders use); never raises; returns the record or None.
+    A failure is remembered (symInfoFailAt) and no new attempt is made for FAIL_WAIT seconds."""
+    now = int(now or time.time()); X = R.setdefault("real", {})
+    if now - int(X.get("symInfoFailAt") or 0) < FAIL_WAIT: return None
+    try:
+        I = info(coin + "USDT")
+        if I:
+            rec = {k: I[k] for k in ("step", "minQty", "tick", "minNotional", "status")}; rec["t"] = now
+            X.setdefault("symInfo", {})[coin] = rec; X.pop("symInfoFailAt", None); return rec
+    except Exception: pass
+    X["symInfoFailAt"] = now
+    return None
+
+def _sym_record(R, coin, now):
+    c = ((R.get("real") or {}).get("symInfo") or {}).get(coin)
+    if c and now - int(c.get("t") or 0) < SYM_TTL: return c
+    return cache_sym(R, coin, now) or c                      # no fresh fetch possible: the older cached value still counts
+
+def _status_age(X, now):
+    try: return now - calendar.timegm(time.strptime(str(X.get("at")), "%Y-%m-%d %H:%M"))
+    except Exception: return None
+
+def _safe_size(wallet, I, px):
+    """size() with headroom: price x 1.03 and the wallet x 0.75"""
+    return size(wallet * HEAD_WALLET, MAX_BUDGET, MAX_LEV, px * HEAD_PX, I)
+
+def min_wallet(I, px, budget=MAX_BUDGET, lev=MAX_LEV):
+    """the smallest wallet (to the cent) whose order passes size() WITH the headroom above; None if none is found (unknown)"""
+    p2 = px * HEAD_PX
+    if not all(math.isfinite(x) for x in (I["minQty"], I["minNotional"], I["step"], p2)) or I["step"] <= 0 or p2 <= 0: return None
+    steps = max(math.ceil(I["minQty"] / I["step"] - 1e-9), math.ceil(I["minNotional"] / (p2 * I["step"]) - 1e-9), 1)
+    w = steps * I["step"] * p2 / (budget * lev) / HEAD_WALLET
+    for _ in range(200):
+        w = math.ceil(w * 100 - 1e-9) / 100
+        if size(w * HEAD_WALLET, budget, lev, p2, I)[1] is None: return w
+        w *= 1.0005
+    return None
+
+def real_check(R, coin, px, now=None):
+    """-> (ok, reason, need, wallet). ok False = the real account cannot open this coin now (only for coins in REAL_TOO_SMALL_CHECK, only when
+    the real account is active). Same size() as the real order, checked with headroom (price x 1.03, wallet x 0.75) so any error blocks.
+    Unknown wallet (missing or status older than 2 h) / symbol info -> False (safe side)."""
+    try:
+        if coin not in REAL_TOO_SMALL_CHECK or not real_active(R): return True, "rule off", None, None
+    except Exception: return True, "rule off", None, None
+    wallet = None
+    try:
+        now = int(now or time.time()); X = R.get("real") or {}; wallet = X.get("wallet")
+        age = _status_age(X, now)
+        if wallet is None or age is None or age > STATUS_MAX_AGE or age < -600: return False, "unknown wallet", None, wallet
+        I = _sym_record(R, coin, now)
+        if not I or not px or px <= 0: return False, "unknown minimum", None, wallet
+        wallet = float(wallet)
+        if I.get("status") not in (None, "TRADING"): return False, "not tradable on Binance futures", None, wallet
+        qty, why = _safe_size(wallet, I, float(px))
+        if not why: return True, "ok", None, wallet
+        return False, "too small for Binance (with safety margin): " + why.split(": ", 1)[-1], min_wallet(I, float(px)), wallet
+    except Exception: return False, "unknown minimum", None, wallet
+
+def real_can_open(R, coin, px, now=None):
+    """(bool, reason): can the real account open this coin at this price right now (see real_check)"""
+    ok, why, _, _ = real_check(R, coin, px, now); return ok, why
 
 def _cond(sym, side, typ, trigger, tick, qty, step):
     """a stop / take-profit waiting on Binance (last price, like the paper account). Close-all first; Binance keeps only ONE close-all
@@ -554,6 +631,8 @@ def run(R, log=print, now=None):
             cancel_all(sym); done.append(_book(X, sym, p, stamp, "closed at once (its stop could not be placed)", R, now))
         break
 
+    for c in REAL_TOO_SMALL_CHECK:                              # keep the symbol minimums cached (read-only; Blitz's BTC rule reads them)
+        if now - int((((X.get("symInfo") or {}).get(c)) or {}).get("t") or 0) > 86400: cache_sym(R, c, now)     # (no attempt within an hour of a failure)
     # 4) status for the dashboard
     try: acc, wallet, avail, held = _account()
     except IOError: pass

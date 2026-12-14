@@ -1,5 +1,5 @@
 """Writes the dashboard (docs/index.html — one static page, data embedded) and sends Telegram notes."""
-import os, json, html, datetime as dt, requests
+import os, time, json, html, datetime as dt, requests
 from . import config as C
 
 ORDER = {"champion": 0, "validated": 1, "near": 2}
@@ -304,7 +304,7 @@ sec("chain",()=>{const S=NW.sides||{},B2=NW.bar||{},CA=NW.call||{},step=(t,body)
  const bo=(BL&&BL.open)||[],bl=BL?(BL.closed||[]).slice().sort((a,b)=>(b.exitT||0)-(a.exitT||0))[0]:null;
  const blitz=bo.length?bo.map(p=>posCard(p,20,"blitz-now")).join(""):`<div>No trade open.${NW.blitzNow&&NW.blitzNow.at?` <span class="mute">Last look ${esc(NW.blitzNow.at)} UTC.</span>`:""}</div>${bl?`<div class="mute" style="font-size:13px;margin-top:4px">Last trade: ${esc(bl.side)} ${esc(bl.coin)} closed ${when(bl.exitT)}, ${money(bl.usd)} (${esc(bl.how)})${bl.restored?' · <span class="bdg">restored from Binance</span>':""}</div>`:""}`;
  const ro=realOpen();
- const real=!X||!X.mode?`<div class="mute">The real copy is not connected.</div>`:`<div>Account <b>${usd(X.equity)}</b> (started ${usd(X.start)}) · ${floorTxt()}</div>${X.paused?`<div style="color:var(--bad)"><b>Paused:</b> ${esc(X.paused)}</div>`:""}${ro.length?ro.map(realPos).join(""):`<div class="mute" style="margin-top:4px">No open position.</div>`}<div class="mute" style="font-size:12px;margin-top:4px">Checked with Binance ${esc(X.at||"")} UTC.</div>`;
+ const real=!X||!X.mode?`<div class="mute">The real copy is not connected.</div>`:`<div>Account <b>${usd(X.equity)}</b> (started ${usd(X.start)}) · ${floorTxt()}</div>${X.paused?`<div style="color:var(--bad)"><b>Paused:</b> ${esc(X.paused)}</div>`:""}${ro.length?ro.map(realPos).join(""):`<div class="mute" style="margin-top:4px">No open position.</div>`}<div class="mute" style="font-size:12px;margin-top:4px">Checked with Binance ${esc(X.at||"")} UTC.</div>${RF.btcRule?`<div class="mute" style="font-size:12.5px;margin-top:4px">BTC calls are skipped while the real account is too small for a BTC order (${RF.btcRule.need!=null?`needs a wallet of about ${usd(RF.btcRule.need)}; now ${usd(RF.btcRule.wallet)}`:"minimum not known yet"}). It comes back by itself. Skipped in the last 7 days: ${RF.btcRule.n7}.</div>`:""}`;
  return step("1 · Market state",`<div>Bitcoin's trend and temperature: <b>${esc(NW.regimePlain||"–")}</b>. Each side's live record is judged separately in each of the four market states.</div>`)
   +step("2 · Side switch",`<p class="help" style="margin:0">Only one rule switches a side on or off. Its most specific evidence wins: the live record in this market state, then the overall live record, then the exam.</p>${side("short")}${side("long")}`)
   +step("3 · The bar <span class=\"tag\">one tracker: live adjustment (adapt2)</span>",`<p class="help" style="margin:0">Break-even = (stop + costs) ÷ (+⟦TARGET⟧% + stop), costs ${B2.fee??"–"}% a round trip. The live adjustment compares the honest odds with what really happened over the last separate market moves and moves the margin by at most 8 points either way.</p>${bar("short")}${bar("long")}`)
@@ -903,6 +903,13 @@ def claims(R, mem=None):
             "sides": {s: {"on": v["on"], "newPaused": v["newPaused"]} for s, v in S.items()}, "bar": {s: B2[s]["adj"] for s in ("short", "long")},
             "regime": R.get("regimeNow")}
 
+def btc_rule(R):
+    """owner rule Dec 14: the one dashboard line about BTC calls skipped while the real account is too small (None when the rule is not active)"""
+    r = (R.get("btcRule") or {}).get("BTC") or {}
+    if not r.get("on"): return None
+    cut = time.time() - 7 * 86400
+    return {"need": r.get("need"), "wallet": r.get("wallet"), "reason": r.get("reason"), "n7": sum(1 for x in R.get("blitzSkipReal") or [] if x.get("coin") == "BTC" and (x.get("t") or 0) >= cut)}
+
 def acct_views(R, mem=None):
     """everything account-related on the page: Blitz paper, the real Binance copy, the two side by side, and the claims built from them.
     Shared by the hourly rebuild and the 5-minute fast lane, so a trade closed by the fast lane leaves the page within minutes."""
@@ -910,7 +917,7 @@ def acct_views(R, mem=None):
     return {"blitz": ({**{k: B.get(k) for k in ("born", "start", "cash", "equity", "paused", "curve")}, "open": [_slim(p) for p in B.get("open") or []],
                        "closed": [_slim(c) for c in (B.get("closed") or [])[-300:]]} if B else None),
             "real": ({**{k: v for k, v in X.items() if k not in ("log", "copied")}, "log": (X.get("log") or [])[-15:]} if X else None),
-            "realFloor": real_floor(X), "pairs": P, "gap": target_gap(P), "blitzBySide": blitz_by_side(R),
+            "btcRule": btc_rule(R), "realFloor": real_floor(X), "pairs": P, "gap": target_gap(P), "blitzBySide": blitz_by_side(R),
             "needs": needs(R, mem), "receipts": receipts(R), "claims": claims(R, mem)}
 
 def now_chain(R):

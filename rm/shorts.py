@@ -48,17 +48,47 @@ def _stream(J, B, R, rows, S, pos_new, newest, REG):
         if side not in K: continue
         for pos in pos_new:
             if not K[side]["grade"][pos]: continue
-            i = int(rows[pos]); calls.append({"coin": str(J.coin[i]), "side": side, "grade": str(K[side]["grade"][pos]), "ev": round(float(K[side]["ev"][pos]), 4), "pt": round(float(K[side]["pt"][pos]), 4), "stop": round(float(RF.stop_pct(J.dvol[i])), 5)})
+            i = int(rows[pos])
+            if _real_block(R, J, i, newest): continue                       # owner rule Dec 14: the stream records Blitz's actual choices (Lab arms follow Blitz)
+            calls.append({"coin": str(J.coin[i]), "side": side, "grade": str(K[side]["grade"][pos]), "ev": round(float(K[side]["ev"][pos]), 4), "pt": round(float(K[side]["pt"][pos]), 4), "stop": round(float(RF.stop_pct(J.dvol[i])), 5)})
     calls.sort(key=lambda c: -c["ev"]); seen = set(); out = []
     for c in calls:                                                        # one call per coin (its better side)
         if c["coin"] in seen: continue
         seen.add(c["coin"]); out.append(c)
     R["blitzStream"] = {"t": int(newest), "regime": REG.get(newest), "calls": out[:15]}
 
+def _real_block(R, J, i, newest=None):
+    """owner rule (Dec 14): None = Blitz may pick this call; else a dict (why, wallet, need) when the coin is in realcopy.REAL_TOO_SMALL_CHECK and the
+    real account cannot open it. Reads R['real'] only (cached wallet and symbol info); never changes an order."""
+    from . import realcopy as RC
+    coin = str(J.coin[i])
+    if coin not in RC.REAL_TOO_SMALL_CHECK: return None
+    ok, why, need, wallet = RC.real_check(R, coin, float(J.O[i]), time.time())
+    return None if ok else {"reason": why, "wallet": wallet, "need": need}
+
+def _real_status(R, J, newest):
+    """once an hour: is the BTC rule on, for the dashboard line (R['btcRule'])"""
+    try:
+        from . import realcopy as RC
+        for coin in sorted(RC.REAL_TOO_SMALL_CHECK):
+            ix = np.flatnonzero((np.asarray(J.coin) == coin) & (np.asarray(J.t) == newest)); old = (R.get("btcRule") or {}).get(coin) or {}
+            px = float(J.O[int(ix[0])]) if len(ix) else old.get("px")          # no row this hour: the last known price (the rule is still evaluated every hour)
+            ok, why, need, wallet = RC.real_check(R, coin, px, time.time())
+            R.setdefault("btcRule", {})[coin] = {"t": int(newest), "on": not ok, "reason": why, "wallet": wallet, "need": need, "px": px}
+    except Exception as e: R["btcRule"] = {"error": f"{type(e).__name__}: {str(e)[:80]}"}
+
+def _note_skip(R, J, i, side, prob, blk, log=print):
+    L = R.setdefault("blitzSkipReal", []); t = int(J.t[i]); coin = str(J.coin[i])
+    if any(x.get("t") == t and x.get("coin") == coin and x.get("side") == side for x in L[-20:]): return
+    L.append({"t": t, "coin": coin, "side": side, "prob": round(float(prob), 4), "reason": blk["reason"], "wallet": blk["wallet"], "need": blk["need"]})
+    del L[:-100]
+    log(f"blitz: skipped {coin} {side}: the real account cannot open it ({blk['reason']}); takes the next qualifying call")
+
 def trade(kind, J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx):
     if kind in ("blitz", "blitz-rotate", "blitz-smart"):
         try: _stream(J, B, R, rows, S, pos_new, newest, REG)
         except Exception as e: R["blitzStream"] = {"t": int(newest), "calls": [], "error": f"{type(e).__name__}: {str(e)[:100]}"}
+    if kind in ("blitz", "blitz-rotate", "blitz-smart"): _real_status(R, J, int(newest))           # every hourly run, whether or not BTC has a row
     if kind in ("blitz", "blitz-rotate", "blitz-smart"): return _blitz(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx, kind)
     if kind == "sniper": return _sniper(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx)
     return _exhaust(kind, J, B, R, A, rows, S, pos_new, now_iso, newest, ctx)
@@ -201,6 +231,11 @@ def _blitz(J, B, R, A, rows, S, pos_new, now_iso, newest, REG, ctx, kind="blitz"
             if held and str(J.coin[int(rows[pos])]) == held["coin"]: continue
             if not K[side]["grade"][pos]: continue
             ev = float(K[side]["ev"][pos]); pr = float(K[side]["pt"][pos])
+            if kind == "blitz":                                              # owner rule Dec 14: never pick a coin the real account cannot open (BTC at a small wallet)
+                blk = _real_block(R, J, int(rows[pos]))
+                if blk:
+                    if not held: _note_skip(R, J, int(rows[pos]), side, pr, blk)
+                    continue
             if best is None or ev > best[0]: best = (ev, side, pos, pr)
     note = {"at": now_iso, "candidate": best[1] if best else None}
     if held:
