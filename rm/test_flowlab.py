@@ -350,3 +350,18 @@ def test_memory_saves_even_with_a_stray_numpy_number(tmp_path, monkeypatch):
     mem = {"seen": [], "families": {}, "x": {"a": [np.float32(1.5), np.int64(3)], "b": np.array([1, 2]), "c": {1, 2}}}
     RUN.save_memory(mem)
     d = json.load(open(tmp_path / "memory.json")); assert d["x"] == {"a": [1.5, 3], "b": [1, 2], "c": [1, 2]}
+
+def test_liq_coin_day_counts_when_kline_day_is_complete_even_with_sparse_rows():
+    kl = market(days=31)
+    liq = pd.DataFrame({"coin": list(kl.coin.unique()), "t": T0 + 5 * STEP, "liqL": 1.0, "liqS": 0.0})   # one row per coin, whole month
+    r = FL.readiness(frames={"kl": kl, "liq": liq})
+    assert r["liq"]["ready"] and r["liq"]["coins"] == 8 and r["liq"]["days"] == 31
+    r = FL.readiness(frames={"kl": kl[kl.t < T0 + 10 * DAY], "liq": liq}); assert not r["liq"]["ready"] and r["liq"]["days"] == 10
+    late = liq.assign(t=T0 + 20 * DAY)                                                                 # first liquidation on day 20: earlier days do not count
+    assert FL.readiness(frames={"kl": kl, "liq": late})["liq"]["days"] == 11
+
+def test_liq_not_complete_without_klines_and_other_kinds_unchanged():
+    kl = market(days=31)
+    liq = pd.DataFrame({"coin": list(kl.coin.unique()), "t": T0 + 5 * STEP, "liqL": 1.0, "liqS": 0.0})
+    r = FL.readiness(frames={"kl": kl.iloc[0:0], "liq": liq}); assert not r["liq"]["ready"] and r["liq"]["coins"] == 0
+    r = FL.readiness(frames={"kl": kl, "book": kl.assign(imb=0.1)}); assert r["book"]["ready"] and r["book"]["days"] == 31

@@ -275,6 +275,14 @@ def readiness(now=None, frames=None):
         if df is None or not len(df): out[kind] = {"ready": False, "coins": 0, "days": 0, "need": f"{MIN_DAYS} complete days for {MIN_COINS} coins"}; continue
         if kind == "read": df = df[np.isfinite(df.z3.astype(float))]                 # an hour with no usable reading does not count
         d = df.assign(day=df.t // DAY).groupby(["coin", "day"]).size()
+        if kind == "liq":                                                            # rows exist only when something was liquidated: a coin-day counts
+            klf = (frames or {}).get("kl") if frames else _load("kl")                # when its 5-minute kline day is complete (frame() zero-fills the rest)
+            if klf is None or not len(klf): d = d.iloc[0:0]
+            else:                                                                    # and the coin has liquidation rows on or before that day
+                kd = klf.assign(day=klf.t // DAY).groupby(["coin", "day"]).size(); kd = kd[kd >= 0.8 * BARS_DAY]
+                first = df.groupby("coin").t.min() // DAY
+                keep = [(c, dy) for c, dy in kd.index if c in first.index and dy >= first[c]]
+                d = pd.Series(BARS_DAY, index=pd.MultiIndex.from_tuples(keep, names=["coin", "day"]), dtype="int64") if keep else d.iloc[0:0]
         full = d[d >= 0.8 * (24 if kind == "read" else BARS_DAY)].groupby(level=0).size()      # readings: one per hour
         ok = int((full >= MIN_DAYS).sum()); best = int(full.sort_values(ascending=False).iloc[min(MIN_COINS, len(full)) - 1]) if len(full) else 0
         out[kind] = {"ready": ok >= MIN_COINS, "coins": ok, "days": best, "need": f"{MIN_DAYS} complete days for {MIN_COINS} coins"}
