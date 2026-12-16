@@ -147,7 +147,7 @@ def test_tron_429_first_request_never_raises_and_says_so(monkeypatch):
         _setup(tmp); calls = []; ST._http_json = _tron_fake(calls, fail_from=1)
         r = ST.update_mints(log=lambda *a: None, now=NOW)
         assert "error" not in r["tron"] and r["tron"]["rateLimited"] is True
-        assert r["tron"]["note"] == "Tron rate-limited, resumes next run; a free TronGrid key (TRONGRID_KEY secret) removes the limit"
+        assert r["tron"]["note"] == "Tron rate-limited, resumes next run; a Tronscan key (TRONSCAN_KEY secret) or a free TronGrid key (TRONGRID_KEY secret) removes the limit"
         m = ST._meta(); assert m["streams"]["usdt_tron"]["covered"] <= (NOW - ST.BACKFILL) // H * H          # no progress, no false coverage
 
 def test_tron_429_midway_keeps_events_and_resumes_from_saved_cursor(monkeypatch):
@@ -203,3 +203,156 @@ def test_tron_error_stop_and_requests_timeout_get_their_own_notes(monkeypatch):
     with tempfile.TemporaryDirectory() as tmp:
         _setup(tmp); ST._http_json = _tron_then([], requests.exceptions.ReadTimeout("slow"))    # a requests timeout is a time stop, not an error
         r = ST.update_mints(log=lambda *a: None, now=NOW); assert "time was used up" in r["tron"]["note"]
+
+
+# ── Dec 16: Etherscan pacing / retry, Tronscan path, key never shown ─────────────────────────────────────────────────
+class _Clock:
+    def __init__(self): self.t = 1000.0; self.sleeps = []
+    def mono(self): return self.t
+    def sleep(self, x): self.sleeps.append(x); self.t += x
+
+def _clock(monkeypatch):
+    c = _Clock(); monkeypatch.setattr(ST.time, "monotonic", c.mono); monkeypatch.setattr(ST.time, "sleep", c.sleep); ST._eth_last[0] = 0.0; return c
+
+def test_etherscan_calls_are_paced_to_two_per_second(monkeypatch):
+    c = _clock(monkeypatch); at = []; ST._deadline[0] = 1e18
+    def fake(url, params=None, headers=None, timeout=15, tries=3): at.append(c.t); return {"status": "0", "message": "No transactions found", "result": "No transactions found"}
+    ST._http_json = fake
+    for _ in range(8): assert ST._eth({"module": "account"}, "K") == []
+    assert len(at) == 8 and all(b - a >= 0.5 - 1e-9 for a, b in zip(at, at[1:]))
+    assert all(sum(1 for x in at if s <= x < s + 1.0) <= 2 for s in at)           # never more than 2 calls inside any one second
+
+def test_etherscan_rate_limit_waits_1_2s_and_retries_once(monkeypatch):
+    c = _clock(monkeypatch); ST._deadline[0] = 1e18; n = []
+    def fake(url, params=None, headers=None, timeout=15, tries=3):
+        n.append(c.t)
+        if len(n) == 1: return {"status": "0", "message": "NOTOK", "result": "Max calls per sec rate limit reached (3/sec)"}
+        return {"status": "1", "message": "OK", "result": [{"a": 1}]}
+    ST._http_json = fake
+    assert ST._eth({"module": "account"}, "K") == [{"a": 1}] and len(n) == 2 and 1.2 in c.sleeps and n[1] - n[0] >= 1.2
+    n.clear(); ST._http_json = lambda *a, **k: (n.append(1), {"status": "0", "message": "NOTOK", "result": "Max calls per sec rate limit reached"})[1]
+    try: ST._eth({"module": "account"}, "K"); assert False
+    except RuntimeError as e: assert "rate limit" in str(e)
+    assert len(n) == 2                                                           # two tries at most, then it gives up for this run
+
+def test_etherscan_block_lookup_also_retries(monkeypatch):
+    _clock(monkeypatch); ST._deadline[0] = 1e18; n = []
+    def fake(url, params=None, headers=None, timeout=15, tries=3):
+        n.append(params["action"])
+        if len(n) == 1: return {"status": "0", "message": "NOTOK", "result": "Max calls per sec rate limit reached (3/sec)"}
+        return {"status": "1", "message": "OK", "result": "12345"}
+    ST._http_json = fake; assert ST._etherscan({"module": "block", "action": "getblocknobytime"}, "K")["result"] == "12345" and len(n) == 2
+
+# Tronscan: the same two real mints / burns as TronGrid would give (amounts in 6 decimals)
+def _scan_row(ts, f, t, usd, **kw): return {"block_ts": ts * 1000, "from_address": f, "to_address": t, "quant": str(int(usd * 10**6)), "contract_address": ST.USDT_TRON, "confirmed": True, "contractRet": "SUCCESS", "event_type": "Transfer", **kw}
+
+def _fake_both(calls, scan_answer):
+    def f(url, params=None, headers=None, timeout=15, tries=3):
+        calls.append((url, params, headers))
+        if "tronscanapi.com" in url: return scan_answer(params)
+        if params["event_name"] == "Issue": return {"success": True, "data": [{"block_timestamp": (NOW - 5 * H) * 1000, "result": {"amount": str(1_000_000 * 10**6)}}], "meta": {}}
+        return {"success": True, "data": [{"block_timestamp": (NOW - 2 * H) * 1000, "result": {"amount": str(250_000 * 10**6)}}], "meta": {}}
+    return f
+
+def _run_mints(tmp, calls, scan_answer, logs, env):
+    _setup(tmp)
+    for k, v in env.items(): os.environ[k] = v
+    ST._http_json = _fake_both(calls, scan_answer)
+    try: ST.update_mints(log=lambda *a: logs.append(" ".join(map(str, a))), now=NOW)
+    finally:
+        for k in env: os.environ.pop(k, None)
+    return pd.read_parquet(f"{tmp}/collect/stables_mints.parquet")
+
+def test_tronscan_rows_identical_to_trongrid_rows(monkeypatch):
+    monkeypatch.setattr(ST.time, "sleep", lambda *a: None); Z, M = ST.TRON_ZERO, ST.TRON_TREASURY
+    ok = lambda p: {"total": 2, "token_transfers": [_scan_row(NOW - 5 * H, Z, M, 1_000_000), _scan_row(NOW - 2 * H, M, Z, 250_000)]}
+    with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+        sc = []; scan = _run_mints(a, sc, ok, [], {"TRONSCAN_KEY": "SCANKEY-999"})
+        gc = []; grid = _run_mints(b, gc, ok, [], {})
+        assert any("tronscanapi.com" in u for u, _, _ in sc) and all(h == {"TRON-PRO-API-KEY": "SCANKEY-999"} for u, _, h in sc if "tronscanapi" in u)
+        assert not any("trongrid" in u for u, _, _ in sc)                         # no TronGrid call when the Tronscan path worked
+        assert list(scan.columns) == list(grid.columns) and scan.dtypes.equals(grid.dtypes)
+        pd.testing.assert_frame_equal(scan[scan.chain == "tron"].reset_index(drop=True), grid[grid.chain == "tron"].reset_index(drop=True))
+
+def test_trongrid_key_wins_over_tronscan_key(monkeypatch):
+    monkeypatch.setattr(ST.time, "sleep", lambda *a: None); calls = []
+    with tempfile.TemporaryDirectory() as a:
+        _run_mints(a, calls, lambda p: {"token_transfers": []}, [], {"TRONGRID_KEY": "GRIDKEY-1", "TRONSCAN_KEY": "SCANKEY-2"})
+    assert calls and all("trongrid.io" in u for u, _, _ in calls)
+
+def test_tronscan_unexpected_shape_falls_back_to_trongrid_without_key_in_log(monkeypatch):
+    monkeypatch.setattr(ST.time, "sleep", lambda *a: None)
+    for bad in ({"message": "SERVER_ERROR SCANKEY-999"}, {"token_transfers": [{"foo": 1}]}, {"token_transfers": "x"},
+                {"token_transfers": [_scan_row(NOW - H, ST.TRON_ZERO, ST.TRON_TREASURY, 5, contract_address="TOther")]},
+                {"token_transfers": [_scan_row(NOW - 40 * DAY, ST.TRON_ZERO, ST.TRON_TREASURY, 5)]}):      # last: the time filter was ignored
+        with tempfile.TemporaryDirectory() as a:
+            calls = []; logs = []; t = _run_mints(a, calls, lambda p, bad=bad: bad, logs, {"TRONSCAN_KEY": "SCANKEY-999"})
+            grid = [(u, h) for u, _, h in calls if "trongrid.io" in u]
+            assert grid and all(h is None for _, h in grid)                            # fell back to TronGrid keyless (the key is not sent there)
+            assert any("falling back" in l for l in logs) and not any("SCANKEY-999" in l for l in logs)
+            assert t[t.chain == "tron"].minted_usd.sum() == 1_000_000                  # the data still arrived, from the fallback
+
+def test_tronscan_ignores_other_zero_address_transfers_unconfirmed_and_failed(monkeypatch):
+    monkeypatch.setattr(ST.time, "sleep", lambda *a: None); Z, M = ST.TRON_ZERO, ST.TRON_TREASURY; logs = []
+    rows = [_scan_row(NOW - 6 * H, Z, M, 100), _scan_row(NOW - 5 * H, "TSomeUser", Z, 7), _scan_row(NOW - 4 * H, Z, M, 50, contractRet="REVERT"),
+            _scan_row(NOW - H // 2, Z, M, 9, confirmed=False)]
+    with tempfile.TemporaryDirectory() as a:
+        t = _run_mints(a, [], lambda p: {"token_transfers": rows}, logs, {"TRONSCAN_KEY": "SCANKEY-999"})
+        tr = t[t.chain == "tron"]; assert tr.minted_usd.sum() == 100 and tr.burned_usd.sum() == 0
+        assert ST._meta()["streams"]["usdt_tron"]["covered"] <= (NOW - H // 2) // H * H      # an unconfirmed transfer is not declared covered
+    assert any("ignored" in l for l in logs)
+
+def test_tronscan_429_keeps_events_and_reports_keyed_limit(monkeypatch):
+    monkeypatch.setattr(ST.time, "sleep", lambda *a: None); Z, M = ST.TRON_ZERO, ST.TRON_TREASURY; n = []
+    def ans(p):
+        n.append(1)
+        if len(n) == 1: return {"token_transfers": [_scan_row(NOW - 5 * H, Z, M, 10)] * ST.SCAN_LIMIT}
+        raise _err429()
+    with tempfile.TemporaryDirectory() as a:
+        _setup(a); os.environ["TRONSCAN_KEY"] = "SCANKEY-999"; ST._http_json = _fake_both([], ans)
+        try: r = ST.update_mints(log=lambda *x: None, now=NOW)
+        finally: os.environ.pop("TRONSCAN_KEY")
+        assert r["tron"]["rateLimited"] is True and "error" not in r["tron"] and r["tron"]["note"] == ST.TRON_NOTE_KEYED
+
+def test_keys_never_in_logs_or_exception_text(monkeypatch):
+    monkeypatch.setattr(ST.time, "sleep", lambda *a: None); logs = []
+    def boom(url, params=None, headers=None, timeout=15, tries=3):
+        raise requests.HTTPError(f"500 Server Error for url: {url}?chainid=1&apikey={(params or {}).get('apikey')}&x=1")
+    with tempfile.TemporaryDirectory() as tmp:
+        _setup(tmp); os.environ["ETHERSCAN_KEY"] = "ETHKEY-ABCDEF"; os.environ["TRONSCAN_KEY"] = "SCANKEY-999"; ST._http_json = boom; ST._deadline[0] = 1e18
+        try: r = ST.update_mints(log=lambda *a: logs.append(" ".join(map(str, a))), now=NOW)
+        finally: os.environ.pop("ETHERSCAN_KEY"); os.environ.pop("TRONSCAN_KEY")
+    blob = json.dumps(r) + " ".join(logs); assert "ETHKEY-ABCDEF" not in blob and "SCANKEY-999" not in blob
+    # the real _http_json scrubs the URL that requests puts into its own error text
+    class Resp:
+        status_code = 500
+        def raise_for_status(self): raise requests.HTTPError("500 for url: https://api.etherscan.io/v2/api?apikey=ETHKEY-ABCDEF&a=1")
+    monkeypatch.setattr(ST.S, "get", lambda *a, **k: Resp()); ST._deadline[0] = 1e18
+    try: _REAL_HTTP("https://api.etherscan.io/v2/api", {"apikey": "ETHKEY-ABCDEF"}, tries=1); assert False
+    except requests.HTTPError as e: assert "ETHKEY-ABCDEF" not in str(e)
+
+def test_tronscan_newest_first_order_is_handled(monkeypatch):
+    monkeypatch.setattr(ST.time, "sleep", lambda *a: None); Z, M = ST.TRON_ZERO, ST.TRON_TREASURY
+    rows = [_scan_row(NOW - 2 * H, M, Z, 250_000), _scan_row(NOW - 5 * H, Z, M, 1_000_000)]          # newest first, like the real API
+    with tempfile.TemporaryDirectory() as a:
+        t = _run_mints(a, [], lambda p: {"token_transfers": rows}, [], {"TRONSCAN_KEY": "SCANKEY-999"}); tr = t[t.chain == "tron"]
+        assert tr.minted_usd.sum() == 1_000_000 and tr.burned_usd.sum() == 250_000
+        assert ST._meta()["streams"]["usdt_tron"]["covered"] == NOW // H * H
+    n = []
+    def cut(p):
+        n.append(1)
+        if len(n) == 1: return {"token_transfers": [_scan_row(NOW - H, Z, M, 5)] * ST.SCAN_LIMIT}
+        raise _err429()
+    # newest-first and cut short: events kept but coverage does not advance
+    def desc_cut(p):
+        n.append(1)
+        if len(n) == 1: return {"token_transfers": [_scan_row(NOW - H, Z, M, 5), _scan_row(NOW - 2 * H, Z, M, 5)] + [_scan_row(NOW - 3 * H, Z, M, 5)] * (ST.SCAN_LIMIT - 2)}
+        raise _err429()
+    with tempfile.TemporaryDirectory() as a:
+        n.clear(); _run_mints(a, [], desc_cut, [], {"TRONSCAN_KEY": "SCANKEY-999"})
+        assert ST._meta()["streams"]["usdt_tron"]["covered"] <= (NOW - ST.BACKFILL) // H * H
+    # newest-first and more transfers than pages -> surprise -> TronGrid fallback
+    big = lambda p: {"token_transfers": [_scan_row(NOW - H, Z, M, 5), _scan_row(NOW - 2 * H, Z, M, 5)] + [_scan_row(NOW - 3 * H, Z, M, 5)] * (ST.SCAN_LIMIT - 2)}
+    with tempfile.TemporaryDirectory() as a:
+        calls = []; logs = []; _run_mints(a, calls, big, logs, {"TRONSCAN_KEY": "SCANKEY-999"})
+        assert any("trongrid.io" in u for u, _, _ in calls) and any("falling back" in l for l in logs)

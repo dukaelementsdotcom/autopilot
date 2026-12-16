@@ -111,7 +111,7 @@ def write(mem, J, timings, problems, live, t0, log=print):
         dn = pd.read_parquet(dpath, columns=["t"]).t.max() if os.path.exists(dpath) else None; dage = (now - dn) / 86400 if dn else None
         chk("stablecoin supply table fresh (DefiLlama)", dage is not None and dage < 3, warn=False,
             detail=f"newest day {dage:.1f} days old; last run {json.dumps(sx.get('daily'))[:150]}" if dage is not None else f"stables_daily.parquet missing; {json.dumps(sx.get('daily'))[:150]}")
-        tron_note = (((sx.get("mints") or {}).get("tron") or {}).get("note") or "")          # Dec 13: "Tron rate-limited, resumes next run; a free TronGrid key (TRONGRID_KEY secret) removes the limit"
+        tron_note = (((sx.get("mints") or {}).get("tron") or {}).get("note") or "")          # Dec 13: "Tron rate-limited, resumes next run; a Tronscan key (TRONSCAN_KEY secret) or a free TronGrid key (TRONGRID_KEY secret) removes the limit"
         if not os.environ.get("ETHERSCAN_KEY"): chk("stablecoin mints / burns (Etherscan, TronGrid)", False, warn=True, detail=(tron_note + ". " if tron_note else "") + "ETHERSCAN_KEY not set: Ethereum mints/burns not collected (optional; see docs_audit/STABLECOINS.md)")
         else:
             mt = pd.read_parquet(mpath, columns=["t"]).t.max() if os.path.exists(mpath) else None
