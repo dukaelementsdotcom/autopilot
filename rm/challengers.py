@@ -199,8 +199,10 @@ def sync(R, B, log=print, Hd=None):
     gr = R.get("guardRule") or {}
     if not any((gr.get(n) or {}).get("x") for n in ("long", "short")): rej["shock"] = "shock memory found no exit rule that beats holding" if gr else "waiting for the shock memory"
     now_ = time.time()
+    from . import layers as _LY
     for n, f in list((R.get("chalFutile") or {}).items()):          # the sequential test gave up on it: out for 30 days, then it may start again from zero
-        if now_ < f.get("until", 0): rej[n] = f["why"]
+        if _LY.is_family(n): R["chalFutile"].pop(n, None)               # Dec 16: data families are judged only as layers (layers.py): an old futility mark never keeps one out
+        elif now_ < f.get("until", 0): rej[n] = f["why"]
         else: R["chalFutile"].pop(n, None)
     R["chalRejected"] = rej
     for n in rej:                                                    # not admitted (unless it already IS the champion's setting)
@@ -483,7 +485,8 @@ def evaluate(R, log=print):
         out[n] = {"zNeeded": IG.z_needed(racing), "bets": nb, "me": s, "champion": c, "ready": nb >= IG.PROMO["minBets"] and days >= IG.PROMO["minDays"], "better": bool(better), "lead": round(tstat, 2),
                   "state": state, "decision": decision if (decision != "promote" or better) else None, "days": round(days, 1)}
         IG.audit(R, "promotion_test", f"{n}, n_eff {nb}, statistic {tstat:.2f}, decision {out[n]['decision'] or 'continue'}, boundary_crossed {state}")
-        if decision == "futility" and n != "previous":
+        from . import layers as _LY
+        if decision == "futility" and n != "previous" and not _LY.is_family(n):      # Dec 16: a data family has ONE exit rule, the layered add-on test (layers.py); the old sequential test must not evict it (it did for cvd/xoi, and kept renewing the 30 days from stale rows)
             R.setdefault("chalFutile", {})[n] = {"until": time.time() + 30 * 86400, "at": time.strftime("%Y-%m-%d %H:%M", time.gmtime()),
                                                  "why": f"the sequential test gave up on it after {nb} separate market moves (lead {tstat:+.2f} standard errors); it may start again from zero in 30 days"}
     # policy challengers that only differ in HOW they trade (pace, guard, sizing, shock exits): judged by their shadow accounts
