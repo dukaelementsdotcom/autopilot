@@ -173,6 +173,14 @@ def write(mem, J, timings, problems, live, t0, log=print):
     chs = (mem.get("referee") or {}).get("chal") or {}; rj = (mem.get("referee") or {}).get("chalRejected") or {}; cst = (mem.get("referee") or {}).get("chalStats") or {}
     chk("challengers (upgrades under test)", len(chs) > 0, warn=True, detail=f"{len(chs)} being scored ({sum(1 for c in chs.values() if c.get('acct'))} with shadow accounts), "
         f"{cst.get('rows', 0)} scored candidates, not admitted: {', '.join(f'{k} ({v[:60]})' for k, v in rj.items()) or 'none'}; guard: {json.dumps((mem.get('referee') or {}).get('guardSync'))[:80]}")
+    try:                                                   # owner, Dec 17: every Blitz / real entry is recorded with its context, price path and exit (rm/tradesnap.py)
+        from . import tradesnap as TS
+        au = TS.audit(R); n_ = {k: len(v) for k, v in au.items()}; ts_ = R.get("tradesnap") or {}
+        chk("trade snapshots complete", not any(n_.values()), warn=True,
+            detail=(f"missing: {n_['missingEntry']} entry snapshots, {n_['missingPath']} first-hour paths, {n_['missingExit']} exit records (last 48 h): " + ", ".join((au['missingEntry'] + au['missingPath'] + au['missingExit'])[:6])
+                    if any(n_.values()) else "every Blitz / real entry of the last 48 h has its snapshot; every trade closed > 2 h ago has its path and exit record")
+            + f"; last run: {ts_.get('new', 0)} new, {ts_.get('path', 0)} path, {ts_.get('exit', 0)} exit, {ts_.get('secs')} s, {len(R.get('tradesnapPend') or {})} waiting" + (f"; problems: {ts_['errors'][:2]}" if ts_.get('errors') else ""))
+    except Exception as e: chk("trade snapshots complete", False, warn=True, detail=str(e)[:150])
     chk("no broken parts", not problems, warn=len(problems) <= 2, detail="; ".join(problems[:6]) or "none")
     age = None
     try: age = (now - time.mktime(time.strptime(RM.get("trainedAt"), "%Y-%m-%d %H:%M"))) / 86400 if RM.get("trainedAt") else None

@@ -186,6 +186,8 @@ def run(budget=None, log=print):
     if not real_ran: _real()                                # step failed before it reached the hook: the real account is still looked after (as always)
     def _ckpt(): save_memory(mem); CHECKPOINTED.append(1)
     safe("checkpoint memory after trading", _ckpt)       # a later crash or timeout must never lose what the trading pass just did (final save follows at the end)
+    from . import tradesnap                                # owner, Dec 17: RECORD ONLY (entry snapshot, first-hour price path, exit); after the trading pass and its checkpoint, <= 20 s, never touches a decision
+    safe("trade snapshots (record only)", tradesnap.run, mem, J, log=log)
 
     log("── 2/6 live review of champions")
     def review(k, t):
