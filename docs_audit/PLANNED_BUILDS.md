@@ -1,5 +1,7 @@
 # Planned builds: master checklist (owner, Dec 17: "make no mistake that we don't miss any of the planned builds, nothing skipped")
 
+MODEL RULE (owner Dec 17): reviews of live-trading changes use the most intelligent model (Agent model 'fable'), even where a prompt says Opus; the Dec 21 tick job runs on Fable itself.
+
 RULE FOR EVERY SESSION: before you stop, tick your items below: `[x] done <date> (result, file/commit)`, or
 `[ ] NOT DONE <date>: <why, what is left>`. Never delete an item. A study that FAILS its test still counts as done (record the verdict).
 Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if still open, rescheduled with the owner told.
@@ -52,4 +54,4 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 - [ ] Owner-only: real-money pass rules (he sets them when ready); Jan 2 reminder: December exam result + parked builds
 
 ## Thu Dec 24 10:33 Nairobi: CATCH-UP
-- [ ] Every item above ticked or explicitly NOT DONE with a reason; do the NOT DONE ones that fit, schedule the rest, tell the owner the full list
+- [ ] (scheduled: trigger created Dec 17) Every item above ticked or explicitly NOT DONE with a reason; do the NOT DONE ones that fit, schedule the rest, tell the owner the full list
