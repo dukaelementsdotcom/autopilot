@@ -48,7 +48,7 @@ def robust_z(x, n=NORMAL_H, min_n=MIN_H):
     """how unusual each hour is vs the previous n hours (median and median absolute deviation, PAST hours only)"""
     x = pd.Series(x, dtype=float); past = x.shift(1)
     med = past.rolling(n, min_periods=min_n).median()
-    mad = (past - past.rolling(n, min_periods=min_n).median()).abs().rolling(n, min_periods=min_n).median()
+    mad = (past - past.rolling(n, min_periods=min_n).median()).abs().rolling(n, min_periods=24).median()   # Dec 17: the deviations only exist from hour min_n, so asking min_n of THEM again doubled the warm-up (thin needed ~360 h, not 168)
     return (x - med) / (1.4826 * mad).clip(lower=1e-9)
 
 def _grid(series_list):

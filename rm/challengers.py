@@ -184,6 +184,16 @@ def exam_gate(Hd, B):
             out["shape"] = f"failed its final exam on {n}s: {me}%/month vs the champion's {ch}%/month (retried after the next weekly retrain)"
     return out
 
+def _born_for(n, R):
+    """Dec 17: a contestant that leaves the list for a while (the weekly retrain makes every witness untrained until it is refitted) keeps its ORIGINAL
+    birth date when it comes back, so its running days and score are not reset to 0 every week. Known from R['chalBorn'], else from its first ledger odds."""
+    now = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
+    b = (R.get("chalBorn") or {}).get(n)
+    if not b:
+        ts = [x["t"] for x in (R.get("ledger") or []) if n in (x.get("cp") or {})]
+        if ts: b = time.strftime("%Y-%m-%d %H:%M", time.gmtime(min(ts)))
+    return b or now
+
 def sync(R, B, log=print, Hd=None):
     """keep the list of active challengers in step with the registry and the champion (at most MAX_ACTIVE at a time;
     a challenger identical to the champion has nothing left to prove and retires)"""
@@ -221,7 +231,14 @@ def sync(R, B, log=print, Hd=None):
         if n in chal: chal[n].update(what=what, kind=("policy" if kind == "full" or any(k != "odds" for k in change if change.get(k) != champ.get(k)) else "odds"))
         elif sum(1 for c in chal.values() if c.get("kind") == "policy") < 52 or kind == "odds":       # room for every idea (owner, Nov 17: all ideas race)
             chal[n] = {"change": change if kind != "full" else {k: v for k, v in change.items() if champ.get(k) != v}, "what": what,
-                       "kind": "policy" if kind in ("policy", "full") and any(k != "odds" for k in change) else "odds", "born": time.strftime("%Y-%m-%d %H:%M", time.gmtime())}
+                       "kind": "policy" if kind in ("policy", "full") and any(k != "odds" for k in change) else "odds", "born": _born_for(n, R)}
+    cb = R.setdefault("chalBorn", {})
+    for n, c_ in chal.items():                                        # remember every birth; repair a witness whose date was reset by a retrain (before Dec 17) from its first ledger odds
+        if n in LN.RECORDS: continue
+        if n not in cb:
+            b0 = _born_for(n, R) if _LY.is_family(n) else None
+            cb[n] = min(c_.get("born") or "9", b0) if b0 else c_.get("born")
+        if _LY.is_family(n) and cb[n] and cb[n] < (c_.get("born") or ""): c_["born"] = cb[n]
     for n in [n for n in chal if n not in reg and n not in LN.RECORDS]:   # owner, Nov 30: a parked duplicate keeps its record before it leaves the live list (Dec 12: never the two records)
         c_ = chal.get(n) or {}
         if c_.get("acct"):                                            # Dec 12: EVERY account that leaves keeps its record (was: only PARKED names)
@@ -444,8 +461,9 @@ def evaluate(R, log=print):
     names = sorted({k for x in L for k in x["cp"]})
     racing = len([n for n in (R.get("chal") or {}) if n not in (R.get("chalRejected") or {})])     # family-wise line (integrity.z_needed)
     out = {}
+    from .layers import LAYER_RESET as _LY_RESET
     for n in names:
-        born = (R.get("chal") or {}).get(n, {}).get("born"); t_born = __import__("calendar").timegm(time.strptime(born, "%Y-%m-%d %H:%M")) - 6 * H if born else 0
+        born = (R.get("chal") or {}).get(n, {}).get("born"); t_born = max(__import__("calendar").timegm(time.strptime(born, "%Y-%m-%d %H:%M")) - 6 * H, _LY_RESET.get(n, 0)) if born else 0
         rows = [x for x in L if n in x["cp"] and "champion" in x["cp"] and x["cp"][n].get("y", x["y"]) is not None and x["t"] >= t_born]
         if not rows: continue
         w = np.array([wt[id(x)] for x in rows])

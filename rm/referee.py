@@ -110,7 +110,7 @@ def train(J, log=print, drop=None, only=None, diag=False, importance=False):
     D, V, X_ = _rows(J, tmin, J.val0), _rows(J, J.val0, J.hold0), _rows(J, J.hold0, J.t_end - HORIZON * H)
     if only is not None: D, V, X_ = (r[only(J, r)] for r in (D, V, X_))
     bundle = {"fams": fams, "sides": {}, "trainedAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "split": [int(J.val0), int(J.hold0), int(J.t_end)]}
-    kcols = [c for c in KNN_FEATS if c in P.columns]; imp_stop = time.time() + 90
+    kcols = [c for c in KNN_FEATS if c in P.columns]
     for side, name in ((1, "long"), (-1, "short")):
         sd = {}
         lab = {}
@@ -135,7 +135,7 @@ def train(J, log=print, drop=None, only=None, diag=False, importance=False):
         comb = LogisticRegression(C=0.5, max_iter=500).fit(np.column_stack([lg(Vp[f]) for f in order]), Vy)
         sd.update({"comb": comb, "order": order, "weights": {f: round(float(w), 3) for f, w in zip(order, comb.coef_[0])}})
         try:
-            if importance: sd["importance"] = _sub_importance(P, models, fams, kcols, nn, Dy, Vr, Vy, deadline=imp_stop)         # diagnostic, saved with the weights (shown on the voters board)
+            if importance: sd["importance"] = _sub_importance(P, models, fams, kcols, nn, Dy, Vr, Vy, deadline=time.time() + 45)         # Dec 17 fix: the 45 s clock starts HERE (it started when train() began, so it had always run out and every group came back empty); diagnostic, saved with the weights (shown on the voters board)
         except Exception as e: log(f"   sub-voter importance skipped: {e}")
         # choose the safety margin above break-even on the VALIDATION year (learned, not hand-set)
         Vprob = comb.predict_proba(np.column_stack([lg(Vp[f]) for f in order]))[:, 1]; Vbe = breakeven(lab["V"][3])

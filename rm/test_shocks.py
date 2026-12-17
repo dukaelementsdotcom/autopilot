@@ -111,3 +111,11 @@ def test_record_writes_the_log_and_changes_nothing_else(tmp_path):
     assert os.path.exists(path) and out["episodes"] >= 1 and out["status"].startswith("learning") and mem["referee"] == {"x": 1}
     out2, _ = SH.record(R, mem, now=int(P.t.max()) + H, log=lambda *a: None, path=path)
     assert out2["episodes"] == out["episodes"]                                # a second run does not duplicate the record
+
+
+def test_robust_z_warms_up_after_one_min_n_not_two():
+    """Dec 17: a score needs min_n past hours, not min_n for the median and then min_n again for the spread (thin took ~360 h instead of 168)."""
+    import numpy as np
+    from rm import shocks as SH
+    z = SH.robust_z(np.random.default_rng(1).normal(size=SH.MIN_H + 60))
+    assert z.notna().sum() >= 10

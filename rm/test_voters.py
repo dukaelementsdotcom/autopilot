@@ -217,3 +217,10 @@ def test_sub_importance_is_bounded_and_never_changes_the_models():
     late = RF._sub_importance(P, {"g": m}, {"g": ["a", "b"]}, ["k"], nn, Dy, rows, y, deadline=time.time() - 1)  # out of time: keeps what it has (nothing here), no error
     assert late == {"g": {}}
     import inspect; assert inspect.signature(RF.train).parameters["importance"].default is False
+
+
+def test_importance_clock_starts_when_importance_starts():
+    """Dec 17: the 90 s clock started at the top of train() (which takes 400+ s), so every group's importance came back empty. It must start at the call."""
+    import inspect
+    src = inspect.getsource(RF.train)
+    assert "imp_stop" not in src and "deadline=time.time()" in src

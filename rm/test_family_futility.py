@@ -28,3 +28,20 @@ def test_evaluate_never_marks_a_family_futile():
     finally: AR.read = old
     assert "witness-cvd" not in (R.get("chalFutile") or {})
     assert "without-leverage" in (R.get("chalFutile") or {}), R.get("chalScores", {}).get("without-leverage")
+
+
+def test_born_survives_a_retrain_and_is_repaired_from_the_ledger():
+    """Dec 17: the weekly retrain makes witnesses untrained, they leave the list and came back 'born today' (0 running days). Now the original date is kept."""
+    import calendar
+    t0 = calendar.timegm((2026, 12, 5, 0, 0, 0)); R = {"champ": {"cfg": dict(CH.CHAMP)}, "chal": {}, "ledger": [{"t": t0, "cp": {"witness-book": {"p": .5}}}]}
+    reg = {"witness-book": ({"odds": "witness:book"}, "x", "odds")}
+    orig = CH.registry; CH.registry = lambda B: dict(reg)
+    try:
+        CH.sync(R, None, log=lambda *a: None)
+        assert R["chal"]["witness-book"]["born"] == "2026-12-05 00:00"
+        reg.clear(); CH.sync(R, None, log=lambda *a: None); assert "witness-book" not in R["chal"]      # retrain: gone for a few runs
+        reg["witness-book"] = ({"odds": "witness:book"}, "x", "odds"); CH.sync(R, None, log=lambda *a: None)
+        assert R["chal"]["witness-book"]["born"] == "2026-12-05 00:00"
+        R["chal"]["witness-book"]["born"] = "2026-12-17 04:11"; CH.sync(R, None, log=lambda *a: None)    # already-reset state is repaired
+        assert R["chal"]["witness-book"]["born"] == "2026-12-05 00:00"
+    finally: CH.registry = orig
