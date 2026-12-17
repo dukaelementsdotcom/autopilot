@@ -1,0 +1,55 @@
+# Planned builds: master checklist (owner, Dec 17: "make no mistake that we don't miss any of the planned builds, nothing skipped")
+
+RULE FOR EVERY SESSION: before you stop, tick your items below: `[x] done <date> (result, file/commit)`, or
+`[ ] NOT DONE <date>: <why, what is left>`. Never delete an item. A study that FAILS its test still counts as done (record the verdict).
+Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if still open, rescheduled with the owner told.
+
+## Fri Dec 18 10:12 Nairobi: week watch 2 (data collection only)
+- [ ] All collectors and racing families healthy; fix collection failures only
+- [ ] Trade snapshot recorder (rm/tradesnap.py, Dec 17): entry/path/exit records being written; backfill progressing
+
+## Sat Dec 19 23:21 Nairobi: real-account money tracking
+- [ ] Deposits/withdrawals from Binance TRANSFER income not counted as wins/losses; card "started / added / trading result"
+- [ ] Dynamic kill-switch floor = half of money put in (start + net deposits); Resume flow unchanged; Opus review
+
+## Sun Dec 20 10:12 Nairobi: Blitz real-fill target + witness back-fill
+- [ ] Blitz target set from the actual fill price (test on real fills; Needs-you contestant if it wins; Opus review)
+- [ ] Witness history back-fill into archive ledger_wit, fed to the layered add-on test (day-aware bar + Holm)
+
+## Sun Dec 20 11:42 Nairobi: events + bounce-day test
+- [ ] Events: stand clear before high-impact events / aftermath read (archive test, ~2 years)
+- [ ] Bounce-day: shorts after a >= 4% down day with >= 6% range; 'trend leads while volatility does not'
+
+## Mon Dec 21 10:12 Nairobi: TICK DATA FIRST, then decisions UI
+- [ ] 1a TICK: order flow & aggression family from Binance aggTrades archive -> add-on test, door into the Arbiter (TOP PRIORITY)
+- [ ] 1b TICK: true execution price (decision price vs real fill, before/after the :11 change, spread + first-minutes drift); entry-tweak proposal if it recovers the gap
+- [ ] 1c TICK: live summarising service plan + Needs-you card ONLY if 1a passes
+- [ ] 2 Decisions UI: approved standing decisions leave the Needs-you count; "Your decisions in force" with a working Reverse button; Opus review
+- [ ] 3 Read the trade snapshots (rm.tradesnap.load()) for the losing streak since Dec 16: which indicators differed for losers (analysis; any build follows the normal test path)
+
+## Tue Dec 22 10:12 Nairobi: gatekeeper step 2
+- [ ] Move a judgement gate into the odds only if its record proves it is evidence; one gate at a time; Opus review
+
+## Tue weekly from Dec 22 10:47 Nairobi: evidence check (counts first)
+- [ ] Volatility-short dissent (>= 40 decision-set cases over >= 10 days)
+- [ ] Squeeze fix 1 (5-min wave at entry) and fix 2 (exit when a wave starts), incl. the 'building' 2.5x/60% variant (>= 10 episodes, >= 4 per half)
+
+## Wed Dec 23 10:12 Nairobi: accuracy ideas for the existing voters
+- [ ] (3) coin vs market features
+- [ ] (6) recency weighting + de-duplicating overlapping samples at retrain
+- [ ] (7) several models per group / 12h-24h-48h horizons
+- [ ] (2) better volatility and trend inputs
+- [ ] Voters board: sub-voter importance check; 'invented' formulas re-home/remove cards (END STATE: no 'invented' group)
+
+## Older planned items with no session yet (the catch-up session schedules or does them)
+- [ ] Give climate / events / shock-voice their own family doors, then delete full-data (handover, Dec 13)
+- [ ] Remove the one-trade-a-day Arbiter trading (champion daily1 paper trading), keeping all its data; verify whether already done (owner decision Dec 11)
+- [ ] One "Market climate" dashboard panel: Weather / Calendar / Alarms
+- [ ] Wait-and-see contestant (Dec 14): first verdict once it has 20+ trades; compare 5/10/15/30-min windows
+- [ ] Flash checker re-run with the new days (Dec 14 study, NOT PROVEN)
+- [ ] Liquidation tests liq-fade / liq-follow (unblocked Dec 16): confirm they started and record results
+- [ ] Order-book thinning shock witness (needed a week of data, Dec 16): confirm it switched on
+- [ ] Owner-only: real-money pass rules (he sets them when ready); Jan 2 reminder: December exam result + parked builds
+
+## Thu Dec 24 10:33 Nairobi: CATCH-UP
+- [ ] Every item above ticked or explicitly NOT DONE with a reason; do the NOT DONE ones that fit, schedule the rest, tell the owner the full list
