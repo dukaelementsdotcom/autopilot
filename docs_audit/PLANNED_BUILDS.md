@@ -26,8 +26,10 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 - [ ] 1a TICK: order flow & aggression family from Binance aggTrades archive -> add-on test, door into the Arbiter (TOP PRIORITY)
 - [ ] 1b TICK: true execution price (decision price vs real fill, before/after the :11 change, spread + first-minutes drift); entry-tweak proposal if it recovers the gap
 - [ ] 1c TICK: live summarising service plan + Needs-you card ONLY if 1a passes
+- [ ] 2a RIGHT-NOW market reading (owner Dec 18): last 15-60 min market-wide (BTC, breadth, liquidation and taker bursts, event within 1 h) as a data family on BOTH sides (lower short odds in up-bursts, can raise long odds)
+- [ ] 2b LONG-SIDE review (owner Dec 18: 2 longs in 126 trades): why long odds never clear the bar (calibration by odds bucket, break-even/margin, regime/recal), plus common long evidence as families (oversold bounce, crowd short + negative funding, level reclaim/breakout, BTC relative strength, short-liquidation bursts, stablecoin inflows)
 - [ ] 2 Decisions UI: approved standing decisions leave the Needs-you count; "Your decisions in force" with a working Reverse button; Opus review
-- [ ] 3 Read the trade snapshots (rm.tradesnap.load()) for the losing streak since Dec 16: which indicators differed for losers (analysis; any build follows the normal test path)
+- [ ] 4 Read the trade snapshots (rm.tradesnap.load()) for the losing streak since Dec 16: which indicators differed for losers (analysis; any build follows the normal test path)
 
 ## Tue Dec 22 10:12 Nairobi: gatekeeper step 2
 - [ ] Move a judgement gate into the odds only if its record proves it is evidence; one gate at a time; Opus review
