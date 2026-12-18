@@ -23,6 +23,7 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 - [ ] Bounce-day: shorts after a >= 4% down day with >= 6% range; 'trend leads while volatility does not'
 
 ## Mon Dec 21 10:12 Nairobi: TICK DATA FIRST, then decisions UI
+- STORAGE RULE for 1a-1c (owner Dec 18): never store raw ticks in the repo, state branch or caches. Download one day at a time on the runner, aggregate to compact 1-minute / 1-hour features (trade-level CVD, burst/tick velocity, absorption, large-print counts, spread and book imbalance where the archive has bookTicker, intra-hour volume profile/POC), keep only those features (MBs, not GBs), delete the raw files. A live service (1c) summarises in memory the same way.
 - [ ] 1a TICK: order flow & aggression family from Binance aggTrades archive -> add-on test, door into the Arbiter (TOP PRIORITY)
 - [ ] 1b TICK: true execution price (decision price vs real fill, before/after the :11 change, spread + first-minutes drift); entry-tweak proposal if it recovers the gap
 - [ ] 1c TICK: live summarising service plan + Needs-you card ONLY if 1a passes
