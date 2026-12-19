@@ -20,8 +20,10 @@ What it does, every hourly run and every fast-lane run (idempotent):
        order is lost, the next run finds the order by its ID and adopts the position.
      - Every run checks that each own position has its stop and target; if not, they are placed again, and if that fails the position
        is closed at market; a failed close is retried every run.
-     - Kill switch: below half the starting balance (never below KILL_FLOOR = $1.50, fixed in code, so a lost memory cannot remove it) no new trades
-       open until the owner approves "real:resume" (newer than the pause). After a resume the floor is half the account at that moment.
+     - Kill switch: below half the money put in (start + deposits - withdrawals, from Binance's TRANSFER income; never below KILL_FLOOR = $1.50,
+       fixed in code, so a lost memory cannot remove it) no new trades open until the owner approves "real:resume" (newer than the pause).
+       After a resume the floor is half the account at that moment, plus half of later deposits. A withdrawal lowers the floor by half of it
+       and never trips the switch by itself; a real trading loss still does.
      - Hard caps in code: leverage <= 20, margin <= 30% of the account (with cross margin the trade is ~6x the account, so a failed or
        gapped stop can cost more than that margin). Multi-Assets mode is refused (other assets would back the trade). Hedge mode is refused. A position this module did not open is
        never closed. The secret never reaches the server; the key has no withdrawal permission and accepts only the server's address.
@@ -169,6 +171,71 @@ def _fl(x, step): return math.floor(x / step + 1e-9) * step
 def _fmt(x, step): d = max(0, -int(math.floor(math.log10(step)))) if step < 1 else 0; return f"{x:.{d}f}"
 def _px(x, tick): return _fmt(round(x / tick) * tick, tick)
 def _cid(pid): c, t = pid.split("|"); return f"vx-{c}-{t}"[:36]                # Binance client order ID (letters, digits, -)
+
+def _utc(ms): return time.strftime("%Y-%m-%d %H:%M", time.gmtime(int(ms) / 1000))
+def _stamp_ms(st):
+    """'YYYY-MM-DD HH:MM' (UTC) -> ms, +60 s (the stamp is the start of its minute); None if unreadable"""
+    try: return (calendar.timegm(time.strptime(str(st)[:16], "%Y-%m-%d %H:%M")) + 60) * 1000
+    except Exception: return None
+
+TRANSFER_KEEP, TRANSFER_IDS = 300, 500
+
+def track_transfers(X, now):
+    """pure bookkeeping: money moved into / out of the futures wallet (Binance income type TRANSFER only), so a deposit is not profit and a
+    withdrawal is not a loss. Never raises; on failure the old values stay and X['transfersError'] says why."""
+    try:
+        sm = X.get("startMs")
+        if not isinstance(sm, int) or isinstance(sm, bool):
+            sm = _stamp_ms(X.get("startedAt"))
+            if sm is None: return
+            X["startMs"] = sm
+        arch = dict(X.get("transferArch") or {}); ids = set(arch.get("ids") or []); lst = [dict(t) for t in (X.get("transfers") or [])]
+        seen = {t.get("id") for t in lst} | ids; top = tmx = int(X.get("transferCursor") or sm); cursor = max(sm, top - 86400000); new = []      # re-read the last day: a late record is never missed (ids dedupe)
+        for _ in range(10):
+            rows = req("GET", "/fapi/v1/income", incomeType="TRANSFER", startTime=cursor, limit=1000)
+            if not isinstance(rows, list): raise ValueError("unexpected answer")
+            mx = cursor
+            for r in rows:
+                if not isinstance(r, dict): continue
+                t = int(r.get("time") or 0); mx = max(mx, t)
+                if r.get("incomeType") != "TRANSFER" or str(r.get("asset") or "USDT") != "USDT" or t < sm or t <= int(arch.get("t") or 0): continue     # archived = counted
+                tmx = max(tmx, t)
+                k = str(r.get("tranId")) if r.get("tranId") not in (None, "") else f"{t}|{r.get('income')}"
+                if k in seen: continue
+                seen.add(k); new.append({"id": k, "t": t, "usd": round(float(r.get("income")), 4), "at": _utc(t), "info": str(r.get("info") or "")[:40]})
+            top = max(top, tmx)
+            if len(rows) >= 1000 and mx > cursor: cursor = mx
+            else: break
+        lst = sorted(lst + new, key=lambda t: t["t"])
+        if len(lst) > TRANSFER_KEEP:
+            old, lst = lst[:-TRANSFER_KEEP], lst[-TRANSFER_KEEP:]; rms = X.get("resumedAtMs") or (_stamp_ms(X.get("resumedAt")) if X.get("resumedAt") else 0) or 0
+            arch["n"] = int(arch.get("n") or 0) + len(old); arch["net"] = round(float(arch.get("net") or 0) + sum(t["usd"] for t in old), 4)
+            arch["out"] = round(float(arch.get("out") or 0) + sum(-t["usd"] for t in old if t["usd"] < 0), 4)
+            after = [t for t in old if t["t"] > rms]
+            arch["netR"] = round(float(arch.get("netR") or 0) + sum(t["usd"] for t in after), 4)
+            arch["outR"] = round(float(arch.get("outR") or 0) + sum(-t["usd"] for t in after if t["usd"] < 0), 4)
+            arch["ids"] = (list(arch.get("ids") or []) + [t["id"] for t in old])[-TRANSFER_IDS:]
+            arch["t"] = max(int(arch.get("t") or 0), max(t["t"] for t in old))
+        X["transfers"] = lst; X["transferArch"] = arch; X["transferCursor"] = top
+        X["netDeposits"] = round(float(arch.get("net") or 0) + sum(t["usd"] for t in lst), 4); X["transfersAt"] = _utc(now * 1000)
+        X.pop("transfersError", None); X.pop("transfersErrorAt", None); X.pop("transfersFailN", None)
+    except Exception as e:
+        try: X["transfersError"] = (str(e) or type(e).__name__)[:120]; X["transfersErrorAt"] = _utc(int(now) * 1000); X["transfersFailN"] = int(X.get("transfersFailN") or 0) + 1
+        except Exception: pass
+
+def money_in(X):
+    """the money put in: the start plus deposits less withdrawals"""
+    return round(float(X.get("start") or 0) + float(X.get("netDeposits") or 0), 4)
+
+def kill_floor(X):
+    """(floor, withdrawn): the kill floor and the withdrawals counted in its window (all, or since the last Resume)"""
+    X = X or {}; resumed = bool(X.get("resumedAt")); arch = X.get("transferArch") or {}; lst = X.get("transfers") or []
+    rms = X.get("resumedAtMs") if X.get("resumedAtMs") is not None else (_stamp_ms(X.get("resumedAt")) if resumed else None)
+    win = [t for t in lst if t.get("t", 0) > rms] if resumed and rms is not None else list(lst)
+    net = sum(t.get("usd", 0) for t in win) + float(arch.get("netR" if resumed else "net") or 0)
+    wout = sum(-t.get("usd", 0) for t in win if t.get("usd", 0) < 0) + float(arch.get("outR" if resumed else "out") or 0)
+    f = max(KILL_FLOOR, float(X.get("floor") or 0) + net / 2) if resumed else max(KILL_FLOOR, (float(X.get("start") or 0) + net) / 2)
+    return round(f, 4), round(wout, 4)
 
 def size(wallet, budget, lev, px, I):
     """the order quantity for Blitz's share of this account, or (0, why) when Binance would refuse it"""
@@ -497,12 +564,13 @@ def run(R, log=print, now=None):
     done = []
     acc, wallet, avail, held = _account()
     if not X["pos"] and not held and wallet < MIN_FUNDED and not X.get("resumedAt") and (X.get("start") or 0) < MIN_FUNDED:
-        for k in ("start", "startedAt", "paused", "pausedAt"): X.pop(k, None)     # an empty account is waiting for its money, not a loss
+        for k in ("start", "startedAt", "paused", "pausedAt", "startMs", "transfers", "netDeposits", "transferArch", "transferCursor"): X.pop(k, None)     # an empty account is waiting for its money, not a loss
         X.update({"wallet": round(wallet, 4), "equity": round(wallet, 4), "at": stamp, "waiting": f"connected; waiting for money in the USD-M Futures wallet (now ${wallet:.2f})"})
         X.pop("error", None)
         return {"actions": [], "changed": before != (X.get("error"), X.get("paused"))}
     if X.pop("waiting", None) is not None: done.append({"funded": round(wallet, 4)})       # first sight of the money: saved and shown
-    if X.get("start") is None: X["start"] = round(wallet, 4); X["startedAt"] = stamp
+    if X.get("start") is None:
+        X["start"] = round(wallet, 4); X["startedAt"] = stamp; X["startMs"] = now * 1000; X["transfers"] = []; X["netDeposits"] = 0; X["transferArch"] = {}; X.pop("transferCursor", None)
     if req("GET", "/fapi/v1/positionSide/dual").get("dualSidePosition"):
         X["error"] = "the account is in Hedge mode: switch Binance Futures to One-way mode (Settings > Position mode)"; X["at"] = stamp
         return {"actions": [], "changed": before != (X.get("error"), X.get("paused"))}
@@ -579,19 +647,25 @@ def run(R, log=print, now=None):
                else "closed with Blitz")
         cancel_all(sym); done.append(_book(X, sym, p, stamp, how, R, now, px=px))
     if done: acc, wallet, avail, held = _account()            # balances after the exits (the kill switch and the size use these)
+    try: track_transfers(X, now)                              # deposits / withdrawals: bookkeeping only, can never stop the run
+    except Exception: pass
 
     # 2) kill switch (floor fixed in code; a resume needs the owner's approval newer than the pause)
-    floor = X.get("floor") if X.get("resumedAt") else max(KILL_FLOOR, (X.get("start") or 0) / 2)     # half the start; never below $1.50 (in code, survives a lost memory)
-    if not X.get("paused") and wallet < (floor or KILL_FLOOR) and not X["pos"]:
-        X["paused"] = f"the account fell to ${wallet:.2f} (below ${floor or KILL_FLOOR:.2f}, half of its start): no new trades until you press Resume"
+    floor, wout = kill_floor(X); X["killFloor"] = floor
+    late = bool(X.get("transfersError")) and int(X.get("transfersFailN") or 0) <= 2 and wallet >= KILL_FLOOR     # a failed deposit check delays a NEW pause by at most 2 runs
+    hold = not X.get("paused") and wallet < floor and not X["pos"] and late     # no new trade this run either way
+    if hold: done.append({"pauseDeferred": "deposit check failed; no new trade, looked at again next run"})
+    elif not X.get("paused") and wallet < floor and not X["pos"]:      # floor = half the money put in (a withdrawal lowers it by half; never below $1.50)
+        X["paused"] = f"the account fell to ${wallet:.2f} (below ${floor:.2f}, half of the money you put in): no new trades until you press Resume"
         X["pausedAt"] = stamp; done.append({"paused": X["paused"]})
     if X.get("paused") and _resume_at() > (X.get("pausedAt") or "9"):
-        X.pop("paused"); X["resumedAt"] = stamp; X["floor"] = round(wallet / 2, 4); done.append({"resumed": stamp})
+        X.pop("paused"); X["resumedAt"] = stamp; X["resumedAtMs"] = now * 1000; X["floor"] = round(wallet / 2, 4); done.append({"resumed": stamp})
+        if X.get("transferArch"): X["transferArch"]["netR"] = X["transferArch"]["outR"] = 0
 
     # 3) entry: one at a time, and only on an account with NO open position at all
     for b in B:
         pid = _pid(b)
-        if X.get("paused") or X["pos"] or held or (pid in X["skipped"] and pid not in OWNER_FORCE) or pid in (X.get("copied") or []): continue
+        if X.get("paused") or hold or X["pos"] or held or (pid in X["skipped"] and pid not in OWNER_FORCE) or pid in (X.get("copied") or []): continue
         sym = b["coin"] + "USDT"; sd = 1 if b["side"] == "LONG" else -1; why = None; I = info(sym); cid = _cid(pid)
         if not I or I.get("status") != "TRADING": why = "not tradable on Binance futures"
         elif now - (int(b["t"]) + H) > MAX_AGE and pid not in OWNER_FORCE: why = "Blitz opened it more than 2 hours ago: not chased"

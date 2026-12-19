@@ -35,7 +35,7 @@ def _live(R, now):
     if X.get("start"):
         closed = X.get("closed") or []
         out.append({"name": "Real Binance account", "real": True, "note": "real money; copies Blitz trade by trade (stop, limit target, time limit)",
-                    "start": X.get("start"), "equity": X.get("equity"), "pct": round((X["equity"] / X["start"] - 1) * 100, 1) if X.get("equity") is not None else None,
+                    "start": X.get("start"), "equity": X.get("equity"), "pct": round((X["equity"] / (X["start"] + (X.get("netDeposits") or 0)) - 1) * 100, 1) if X.get("equity") is not None and X["start"] + (X.get("netDeposits") or 0) > 0 else None,
                     "open": [f'{p.get("coin")} {p.get("side")}' for p in (X.get("pos") or {}).values()], "closed": len(closed),
                     "wins": sum(1 for c in closed if (c.get("usd") or 0) > 0), "born": X.get("startedAt"), "days": _days(X.get("startedAt"), now), "at": X.get("at")})
     for k, nm in MAIN.items():

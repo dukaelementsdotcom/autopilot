@@ -11,8 +11,8 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 - [ ] Trade snapshot recorder (rm/tradesnap.py, Dec 17): entry/path/exit records being written; backfill progressing
 
 ## Sat Dec 19 23:21 Nairobi: real-account money tracking
-- [ ] Deposits/withdrawals from Binance TRANSFER income not counted as wins/losses; card "started / added / trading result"
-- [ ] Dynamic kill-switch floor = half of money put in (start + net deposits); Resume flow unchanged; Opus review
+- [x] done Dec 19 (rm/realcopy.py track_transfers; card shows started / added / withdrawn / trading result) Deposits/withdrawals from Binance TRANSFER income not counted as wins/losses; card "started / added / trading result"
+- [x] done Dec 19 (kill_floor; Opus review in ESCALATIONS, critical fixed; Fable refused: no credits) Dynamic kill-switch floor = half of money put in (start + net deposits); Resume flow unchanged; Opus review
 
 ## Sun Dec 20 10:12 Nairobi: Blitz real-fill target + witness back-fill
 - [ ] Blitz target set from the actual fill price (test on real fills; Needs-you contestant if it wins; Opus review)

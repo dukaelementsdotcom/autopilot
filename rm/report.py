@@ -280,7 +280,8 @@ document.addEventListener("click",e=>{const b=e.target.closest(".xtabs button");
 const realOpen=()=>Object.values((X||{}).pos||{});
 const realPos=p=>`<div style="margin-top:4px"><b>${esc(p.coin)} ${esc(p.side)}</b> ${p.qty} at ${fx(p.fill)} (${p.lev}x, margin ${usd(p.margin)}) · stop ${fx(p.stop)} · target ${fx(p.target)} <span class="mute">(${p.limOff?"take-profit trigger at the target; limit order off: "+esc(p.limOff):"resting limit order at the target, backup trigger just past it"})</span>${p.tEnd?` · time limit <b>${new Date(p.tEnd*1000).toISOString().slice(11,16)} UTC</b> <span class="mute">(${(p.timer||{}).armed?"your server closes it at that exact second":"GitHub closes it within minutes after"})</span>`:""}${p.error?` · <b style="color:var(--bad)">${esc(p.error)}</b>`:""}</div>`;
 const FLOOR=RF.realFloor||{};
-const floorTxt=()=>`kill floor <b>${usd(FLOOR.floor)}</b> <span class="mute">(new trades stop below it until you press Resume; half the start, never below ${usd(FLOOR.codeMin)}, fixed in code${FLOOR.resumed?`; reset by your Resume ${esc(FLOOR.resumed)}`:""})</span>`;
+const moveTxt=()=>`started ${usd(X.start)}, ${FLOOR.deposits||FLOOR.withdrawals?`added ${usd(FLOOR.deposits)}, withdrawn ${usd(FLOOR.withdrawals)}`:"nothing added or withdrawn"}, trading result ${FLOOR.trading==null?"–":money(FLOOR.trading)}`;
+const floorTxt=()=>`kill floor <b>${usd(FLOOR.floor)}</b> <span class="mute">(new trades stop below it until you press Resume; half of the money you put in (start + deposits - withdrawals), never below ${usd(FLOOR.codeMin)}, fixed in code${FLOOR.resumed?`; after your Resume ${esc(FLOOR.resumed)}: half the account then, plus half of later deposits`:""})</span>`;
 // ── needs you (Now and Needs tabs read the same list) ───────────────
 const needsList=full=>NEEDS.length?NEEDS.map(n=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:14px">${esc(n.text)}<div>${(n.btn||[]).map(b=>btn(b[0],b[1],b[2])).join("")}</div></div>`).join(""):`<div class="mute">Nothing is waiting for you.</div>`;
 const RCP=RF.receipts||{};
@@ -289,9 +290,9 @@ const receiptsHTML=()=>`${(RCP.held||[]).length?`<div style="margin-bottom:8px">
  ${(RCP.log||[]).length?`<div class="scroll"><table><tr><th>Contestant</th><th>You decided</th><th>What became of it</th><th>Checked</th></tr>${RCP.log.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.at)} UTC</td><td>${esc(r.outcome)}</td><td class="mute">${esc(r.checked)} UTC</td></tr>`).join("")}</table></div>`:'<div class="mute">No Approve / Decline recorded yet.</div>'}`;
 // ── NOW ─────────────────────────────────────────────────────────────
 sec("tiles",()=>{const t=(lab,val,sub,col,go)=>`<div class="card"${go?` data-go="${go}" style="cursor:pointer"`:""}><div class="mute">${lab}</div><div class="big"${col?` style="color:var(--${col})"`:""}>${val}</div><div class="mute" style="font-size:13px">${sub}</div></div>`;
- const bp=CL.blitzStart?(CL.blitzEquity/CL.blitzStart-1)*100:null,rp=CL.realStart&&CL.realEquity!=null?CL.realEquity-CL.realStart:null,H_=D.healthSummary||{};
+ const bp=CL.blitzStart?(CL.blitzEquity/CL.blitzStart-1)*100:null,rp=CL.realMoneyIn&&CL.realEquity!=null?CL.realEquity-CL.realMoneyIn:null,H_=D.healthSummary||{};
  return t("Blitz (paper)",usd(CL.blitzEquity),`${sgn(bp)} since ${usd(CL.blitzStart)} · ${CL.blitzClosed??0} closed · ${(CL.blitzOpen||[]).length?"open: "+esc(CL.blitzOpen.join(", ")):"nothing open"}`,null,"accounts")
-  +t("Real Binance (your money)",usd(CL.realEquity),`${rp==null?"–":money(rp)} since ${usd(CL.realStart)} · ${(CL.realOpen||[]).length?"open: "+esc(CL.realOpen.join(", ")):"nothing open"} · floor ${usd(CL.realFloor)}`,null,"accounts")
+  +t("Real Binance (your money)",usd(CL.realEquity),`${rp==null?"–":money(rp)} since ${usd(CL.realMoneyIn)} put in · ${(CL.realOpen||[]).length?"open: "+esc(CL.realOpen.join(", ")):"nothing open"} · floor ${usd(CL.realFloor)}`,null,"accounts")
   +t("Needs you",NEEDS.length?NEEDS.length+" thing"+(NEEDS.length>1?"s":""):"Nothing",NEEDS.length?"see below":"no decision waiting",NEEDS.length?"bad":"good","needs")
   +t("Health",esc(H_.overall||"–"),`${(H_.checks||[]).filter(c=>c[1]=="OK").length}/${(H_.checks||[]).length} checks OK · ${esc(H_.at||"")} UTC`,{OK:"good",WARN:"warn",FAIL:"bad"}[H_.overall],"healthtab")});
 sec("nowNeeds",()=>NEEDS.length?card(`Needs you (${NEEDS.length})`,needsList(),"bad"):"");
@@ -304,7 +305,7 @@ sec("chain",()=>{const S=NW.sides||{},B2=NW.bar||{},CA=NW.call||{},step=(t,body)
  const bo=(BL&&BL.open)||[],bl=BL?(BL.closed||[]).slice().sort((a,b)=>(b.exitT||0)-(a.exitT||0))[0]:null;
  const blitz=bo.length?bo.map(p=>posCard(p,20,"blitz-now")).join(""):`<div>No trade open.${NW.blitzNow&&NW.blitzNow.at?` <span class="mute">Last look ${esc(NW.blitzNow.at)} UTC.</span>`:""}</div>${bl?`<div class="mute" style="font-size:13px;margin-top:4px">Last trade: ${esc(bl.side)} ${esc(bl.coin)} closed ${when(bl.exitT)}, ${money(bl.usd)} (${esc(bl.how)})${bl.restored?' · <span class="bdg">restored from Binance</span>':""}</div>`:""}`;
  const ro=realOpen();
- const real=!X||!X.mode?`<div class="mute">The real copy is not connected.</div>`:`<div>Account <b>${usd(X.equity)}</b> (started ${usd(X.start)}) · ${floorTxt()}</div>${X.paused?`<div style="color:var(--bad)"><b>Paused:</b> ${esc(X.paused)}</div>`:""}${ro.length?ro.map(realPos).join(""):`<div class="mute" style="margin-top:4px">No open position.</div>`}<div class="mute" style="font-size:12px;margin-top:4px">Checked with Binance ${esc(X.at||"")} UTC.</div>${RF.btcRule?`<div class="mute" style="font-size:12.5px;margin-top:4px">BTC calls are skipped while the real account is too small for a BTC order (${RF.btcRule.need!=null?`needs a wallet of about ${usd(RF.btcRule.need)}; now ${usd(RF.btcRule.wallet)}`:"minimum not known yet"}). It comes back by itself. Skipped in the last 7 days: ${RF.btcRule.n7}.</div>`:""}`;
+ const real=!X||!X.mode?`<div class="mute">The real copy is not connected.</div>`:`<div>Account <b>${usd(X.equity)}</b> (${moveTxt()}) · ${floorTxt()}</div>${X.paused?`<div style="color:var(--bad)"><b>Paused:</b> ${esc(X.paused)}</div>`:""}${ro.length?ro.map(realPos).join(""):`<div class="mute" style="margin-top:4px">No open position.</div>`}<div class="mute" style="font-size:12px;margin-top:4px">Checked with Binance ${esc(X.at||"")} UTC.</div>${RF.btcRule?`<div class="mute" style="font-size:12.5px;margin-top:4px">BTC calls are skipped while the real account is too small for a BTC order (${RF.btcRule.need!=null?`needs a wallet of about ${usd(RF.btcRule.need)}; now ${usd(RF.btcRule.wallet)}`:"minimum not known yet"}). It comes back by itself. Skipped in the last 7 days: ${RF.btcRule.n7}.</div>`:""}`;
  return step("1 · Market state",`<div>Bitcoin's trend and temperature: <b>${esc(NW.regimePlain||"–")}</b>. Each side's live record is judged separately in each of the four market states.</div>`)
   +step("2 · Side switch",`<p class="help" style="margin:0">Only one rule switches a side on or off. Its most specific evidence wins: the live record in this market state, then the overall live record, then the exam.</p>${side("short")}${side("long")}`)
   +step("3 · The bar <span class=\"tag\">one tracker: live adjustment (adapt2)</span>",`<p class="help" style="margin:0">Break-even = (stop + costs) ÷ (+⟦TARGET⟧% + stop), costs ${B2.fee??"–"}% a round trip. The live adjustment compares the honest odds with what really happened over the last separate market moves and moves the margin by at most 8 points either way.</p>${bar("short")}${bar("long")}`)
@@ -320,7 +321,7 @@ sec("context",()=>{const CLm=D.climate||{},f=(((CLm.now||{}).market)||{})["3d"],
 sec("pairCards",()=>{const bc=(BL&&BL.closed)||[],bw=bc.filter(r=>r.usd>0).length,rc=(X&&X.closed)||[],rw=rc.filter(r=>(r.usd||0)>0).length;
  const kv=rows=>`<div class="kv2">${rows.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join("")}</div>`;
  return card("Blitz (paper)",BL?kv([["Account now",usd(BL.equity)],["Started",`${usd(BL.start)} on ${esc((BL.born||"").slice(0,10))}`],["Since start",colPct((BL.equity/BL.start-1)*100)],["Closed trades",`${bc.length} · ${bc.length?Math.round(100*bw/bc.length):0}% won`],["Open",(BL.open||[]).map(p=>esc(p.side+" "+p.coin)).join(", ")||"nothing"],["Size","30% of the account as margin, 20x (fixed)"]]):'<div class="mute">Not started.</div>')
-  +card("Real Binance (your money)",X&&X.mode?kv([["Account now",usd(X.equity)],["Started",`${usd(X.start)} on ${esc((X.startedAt||"").slice(0,10))}`],["Result",X.start?`${money(X.equity-X.start)} (${sgn((X.equity/X.start-1)*100)})`:"–"],["Closed trades",`${rc.length} · ${rc.length?Math.round(100*rw/rc.length):0}% won`],["Open",realOpen().map(p=>esc(p.side+" "+p.coin)).join(", ")||"nothing"],["Kill floor",`${usd(FLOOR.floor)} (never below ${usd(FLOOR.codeMin)})`]]):`<div class="mute">${X&&X.error?"Problem: "+esc(X.error):"Not connected."}</div>`,X&&(X.paused||X.alarm)?"bad":"warn")});
+  +card("Real Binance (your money)",X&&X.mode?kv([["Account now",usd(X.equity)],["Started",`${usd(X.start)} on ${esc((X.startedAt||"").slice(0,10))}`],["Added / withdrawn",FLOOR.deposits||FLOOR.withdrawals?`added ${usd(FLOOR.deposits)} · withdrawn ${usd(FLOOR.withdrawals)}`:"none"],["Trading result",FLOOR.trading!=null?`${money(FLOOR.trading)}${FLOOR.moneyIn>0?` (${sgn(FLOOR.trading/FLOOR.moneyIn*100)})`:""}`:"–"],["Closed trades",`${rc.length} · ${rc.length?Math.round(100*rw/rc.length):0}% won`],["Open",realOpen().map(p=>esc(p.side+" "+p.coin)).join(", ")||"nothing"],["Kill floor",`${usd(FLOOR.floor)} (never below ${usd(FLOOR.codeMin)})`]]):`<div class="mute">${X&&X.error?"Problem: "+esc(X.error):"Not connected."}</div>`,X&&(X.paused||X.alarm)?"bad":"warn")});
 sec("pairTable",()=>{const P=RF.pairs||[];if(!P.length)return'<p class="mute">No Blitz trade since the real account started.</p>';
  const res=(o,usdOk)=>o?`${o.usd==null?"–":money(o.usd)}${o.roe!=null?` <span class="mute">(${o.roe>=0?"+":""}${o.roe}%)</span>`:""}`:"–";
  const sm=t=>`<div class="mute" style="font-size:12px;white-space:normal">${esc(String(t).replace(/ at None\b/g,""))}</div>`;
@@ -332,7 +333,7 @@ sec("blitzBox",()=>BL?exPanel(BL,20,"blitz"):'<p class="mute">Blitz starts on th
 sec("realBox",()=>{if(!X||!X.mode)return`<div class="card mute">${X&&X.error?"<b>Problem:</b> "+esc(X.error):"Not connected yet."}</div>`;
  const cl=(X.closed||[]).slice().reverse().map(c=>`<tr><td>${esc(c.closedAt)} UTC</td><td>${esc(c.coin)} ${esc(c.side)}</td><td>${fx(c.fill)}</td><td>${fx(c.exit)}</td><td style="font-size:12.5px">${esc(String(c.how||"").replace(/ at None$/,""))}</td><td>${money(c.usd)}${c.margin&&c.usd!=null?` <span class="mute">(${(c.usd/c.margin*100).toFixed(1)}%)</span>`:""}</td></tr>`).join("");
  const sk=Object.values(X.skipped||{}).slice(-6).reverse().map(k=>`<div class="mute" style="font-size:12.5px">${esc(k.at)} UTC ${esc(k.coin)} ${esc(k.side)}: not copied (${esc(k.why)})</div>`).join("");
- return `<div class="card" style="border-left:4px solid var(--${X.paused||X.error||X.alarm?"bad":"good"})"><div>Account <b>${usd(X.equity)}</b> · started ${usd(X.start)} on ${esc(X.startedAt||"")} UTC · ${floorTxt()}</div>
+ return `<div class="card" style="border-left:4px solid var(--${X.paused||X.error||X.alarm?"bad":"good"})"><div>Account <b>${usd(X.equity)}</b> · ${moveTxt()} (start on ${esc(X.startedAt||"")} UTC)${FLOOR.transfersError?` <span class="mute">(deposit check failed: ${esc(FLOOR.transfersError)})</span>`:""} · ${floorTxt()}</div>
   ${X.paused?`<div style="margin-top:6px"><b style="color:var(--bad)">Paused:</b> ${esc(X.paused)}</div>`:""}${X.error?`<div style="margin-top:6px"><b style="color:var(--bad)">Problem (${esc(X.errorAt||"")}):</b> ${esc(X.error)}</div>`:""}${X.alarm?`<div style="margin-top:6px"><b style="color:var(--bad)">Alarm:</b> ${esc(X.alarm)}</div>`:""}
   ${(X.unknown||[]).length?`<div style="margin-top:6px;color:var(--bad)">Open on Binance but not opened by Volvox (left alone): ${esc(X.unknown.join(", "))}</div>`:""}
   <h3>Open</h3>${realOpen().length?realOpen().map(realPos).join(""):'<div class="mute">No open trade.</div>'}
@@ -637,12 +638,16 @@ def blitz_acct(R):
     return (((R or {}).get("chal") or {}).get("blitz") or {}).get("acct") or None
 
 def real_floor(X):
-    """the real account's kill floor exactly as rm/realcopy.py applies it: half the start, never below KILL_FLOOR ($1.50, in code);
-    after a Resume it is half the account at that moment"""
-    from .realcopy import KILL_FLOOR
-    X = X or {}
-    f = X.get("floor") if X.get("resumedAt") else max(KILL_FLOOR, float(X.get("start") or 0) / 2)
-    return {"floor": round(float(f or KILL_FLOOR), 2), "codeMin": KILL_FLOOR, "resumed": X.get("resumedAt")}
+    """the real account's kill floor exactly as rm/realcopy.py applies it (it calls realcopy.kill_floor): half the money put in (start +
+    deposits - withdrawals), never below KILL_FLOOR ($1.50, in code); after a Resume half the account at that moment plus half of later deposits.
+    Also the money-in view: deposits and withdrawals are not trading profit or loss."""
+    from . import realcopy as RC
+    X = X or {}; floor, _ = RC.kill_floor(X); arch = X.get("transferArch") or {}; lst = X.get("transfers") or []
+    dep = round(sum(t.get("usd", 0) for t in lst if t.get("usd", 0) > 0) + float(arch.get("net") or 0) + float(arch.get("out") or 0), 4)
+    wd = round(sum(-t.get("usd", 0) for t in lst if t.get("usd", 0) < 0) + float(arch.get("out") or 0), 4)
+    mi = RC.money_in(X); eq = X.get("equity")
+    return {"floor": round(floor, 2), "codeMin": RC.KILL_FLOOR, "resumed": X.get("resumedAt"), "moneyIn": mi, "netDeposits": round(float(X.get("netDeposits") or 0), 4),
+            "deposits": dep, "withdrawals": wd, "trading": round(float(eq) - mi, 4) if eq is not None else None, "transfersError": X.get("transfersError")}
 
 def arbiter_lane(R):
     """contestants racing INTO the Arbiter (rm/lanes.py): retired ones (in R['parked'] or outside a lane) are never counted"""
@@ -898,7 +903,7 @@ def claims(R, mem=None):
     B = blitz_acct(R) or {}; X = R.get("real") or {}; S = side_switch(R); B2 = bar(R)
     return {"blitzEquity": round(float(B["equity"]), 2) if B.get("equity") is not None else None, "blitzStart": B.get("start"),
             "blitzOpen": sorted(f'{p.get("coin")} {p.get("side")}' for p in B.get("open") or []), "blitzClosed": len(B.get("closed") or []),
-            "realEquity": X.get("equity"), "realStart": X.get("start"), "realOpen": sorted(f'{p.get("coin")} {p.get("side")}' for p in (X.get("pos") or {}).values()),
+            "realEquity": X.get("equity"), "realStart": X.get("start"), "realMoneyIn": real_floor(X)["moneyIn"], "realTrading": real_floor(X)["trading"], "realOpen": sorted(f'{p.get("coin")} {p.get("side")}' for p in (X.get("pos") or {}).values()),
             "realFloor": real_floor(X)["floor"], "contestants": len(arbiter_lane(R)), "needs": sorted(n["key"] for n in needs(R, mem)),
             "sides": {s: {"on": v["on"], "newPaused": v["newPaused"]} for s, v in S.items()}, "bar": {s: B2[s]["adj"] for s in ("short", "long")},
             "regime": R.get("regimeNow")}
