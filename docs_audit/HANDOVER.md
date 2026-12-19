@@ -1,3 +1,4 @@
+Dec 19 check: netDeposits present ($0.82 deposit Dec 16), card OK, floor $1.50 (wallet $2.86; health FAIL is only the Dec 17 hit-rate kill switch, not the real account).
 > **MODELS (owner, Dec 19): Fable refuses without usage credits, so the Mon Dec 21 session now runs on Opus and reviews use Opus (try Fable once; on refusal use Opus, do not retry). Be frugal with tokens without lowering quality: no waiting in-session, small subagent briefs, read only the files needed.**
 
 > **WAITING RULE (owner, Dec 19): never sleep/wait inside a session for the next run to verify something (it burns his tokens). Finish, then schedule a small one-off checkup session (create_trigger run_once_at) for after that run.**
