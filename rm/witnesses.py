@@ -42,6 +42,7 @@ WITNESSES = {
                 "what": "Cross-exchange leverage witness: total open interest and funding summed over Binance, Bybit and OKX (not just Binance), how fast leverage is building and where, what longs pay across the market, and how much the exchanges disagree (Coinalyze, daily since 2020)"},
     "shock":   {"cols": ["w_shock1", "w_shock4", "w_shockN"], "what": "Shock witness: how unusual the market's last moves were (what usually follows a shock like this)"},
 }
+WAITING_INPUTS = {}     # witness -> why it gave no opinion this run (its columns are missing from the panel); a plain status, not an error
 WAITING = {}            # (was: recorder / whales / news as a status line only; they are now real witnesses, see livew.py)
 from . import livew as LW
 WITNESSES.update({k: {"cols": v["cols"], "what": v["what"], "live": True} for k, v in LW.LIVE.items()})
@@ -275,6 +276,10 @@ def prob_rows(name, side, J, rows, fams, B, base=None):
     if not m or side not in m.get("sides", {}): return None
     if m.get("live"): return None if base is None else LW.prob_rows(m, side, J, rows, base)
     s = m["sides"][side]; from . import referee as RF
+    miss = [c for c in m["cols"] if c not in J.P.columns]
+    if miss:                                    # Dec 19: its trained inputs are not in this run's panel (e.g. an evolved voter's source column was not built): no opinion, waiting - never an error in the door
+        WAITING_INPUTS[name] = f"waiting for its inputs ({len(miss)} missing, e.g. {miss[0]})"; return None
+    WAITING_INPUTS.pop(name, None)
     wv = s["model"].predict_proba(RF._X(J.P, rows, m["cols"]))[:, 1]
     Xc = np.column_stack([CH._lg(np.asarray(fams[f])) for f in s["order"][:-1]] + [CH._lg(wv)])
     p = s["comb"].predict_proba(Xc)[:, 1]

@@ -361,6 +361,7 @@ def fit(name, J, B, R, log=print):
 def prob_rows(m, side, J, rows, base):
     s = m["sides"].get(side)
     if not s: return None
+    if any(c not in J.P.columns for c in m["cols"]): return None        # Dec 19: inputs not in this run's panel: no opinion (waiting), never a KeyError in the door
     X = np.column_stack([J.P[c].values[rows] for c in m["cols"]]).astype(float)
     Z = np.clip(np.nan_to_num((X - np.array(s["mu"])) / np.array(s["sd"])), -4, 4)
     return _capped(s["comb"], base, np.column_stack([_lg(base), Z]))
