@@ -56,6 +56,7 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 - [ ] Order-book thinning shock witness (needed a week of data, Dec 16): confirm it switched on
 - [ ] liqh (hourly liquidations witness, Coinalyze, ~90 days history) can never train under witnesses.fit's discovery-years rule: turn it into a live-style witness (rm/livew.py LIVE: warm-up then train on the recorded window, like poly/recorder) so it races (found Dec 17)
 - [ ] Weekly retrain (Thu ~01:20 UTC) invalidates every witness model: they leave the race and their paper accounts restart while 3 per hour are refitted (~8 h of cp gaps). Make witness refits keep continuity (born dates fixed Dec 17; accounts and cp gaps still open)
+- [ ] Find why evolved voter evo69be3c12 lost an input column on Dec 19 11:11 (likely the chips series in compass_mkt.parquet or vix in macro.parquet missing/short); the door no longer errors (Dec 19 fix) but the input itself should be restored
 - [ ] Owner-only: real-money pass rules (he sets them when ready); Jan 2 reminder: December exam result + parked builds
 
 ## Thu Dec 24 10:33 Nairobi: CATCH-UP
