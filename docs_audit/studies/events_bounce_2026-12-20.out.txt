@@ -1,0 +1,132 @@
+calendar 2024-12-03 .. 2026-11-29: tier-1 releases 72 ({'jobs': 32, 'cpi': 23, 'fomc': 17}), earnings 28
+
+== A(a) stream proxy (trend side, every 6 h, all coins): 69216 trades, -0.240% each, win 45%, -23.02% per day (sum of trade returns)
+  tier1 X=1h keep : older 33 ev gain/day +0.390%  | newer 38 ev gain/day +0.996% (excess over skipping ordinary trades +0.588%/day)  (trades touched 624, good calls lost 276 = 0.76/day)
+  tier1 X=1h close: older 33 ev gain/day +0.424%  | newer 38 ev gain/day +1.412% (excess over skipping ordinary trades +1.004%/day)  (trades touched 912, good calls lost 408 = 1.12/day)
+  tier1 X=2h keep : older 33 ev gain/day +0.693%  | newer 38 ev gain/day +1.762% (excess over skipping ordinary trades +1.173%/day)  (trades touched 912, good calls lost 432 = 1.19/day)
+  tier1 X=2h close: older 33 ev gain/day +0.693%  | newer 38 ev gain/day +1.762% (excess over skipping ordinary trades +1.173%/day)  (trades touched 912, good calls lost 432 = 1.19/day)
+  tier1 X=4h keep : older 33 ev gain/day +0.693%  | newer 38 ev gain/day +1.762% (excess over skipping ordinary trades +1.173%/day)  (trades touched 912, good calls lost 432 = 1.19/day)
+  tier1 X=4h close: older 33 ev gain/day +0.693%  | newer 38 ev gain/day +1.762% (excess over skipping ordinary trades +1.173%/day)  (trades touched 912, good calls lost 432 = 1.19/day)
+  tier1 PICK (older) X=2h keep: newer gain/day +1.762%, per event +16.891% (5% low +8.963%) -> PASS (pre-registered rule); excess per event vs same-hour ordinary entries +11.242% (5% low +3.617%)
+    same pick on OLDER events: excess per event +1.830% (5% low -5.841%)
+    cpi   older: 11 events, excess per event +2.823%, trades skipped 264
+    cpi   newer: 12 events, excess per event +24.058%, trades skipped 288
+    fomc  older: 8 events, excess per event +3.150%, trades skipped 192
+    fomc  newer: 9 events, excess per event +6.729%, trades skipped 216
+    jobs  older: 14 events, excess per event +0.297%, trades skipped 336
+    jobs  newer: 17 events, excess per event +4.584%, trades skipped 408
+  earnings X=1h keep : older 14 ev gain/day +0.000%  | newer 14 ev gain/day +0.000% (excess over skipping ordinary trades +0.000%/day)  (trades touched 0, good calls lost 0 = 0.00/day)
+  earnings X=1h close: older 14 ev gain/day -0.097%  | newer 14 ev gain/day +0.009% (excess over skipping ordinary trades +0.009%/day)  (trades touched 336, good calls lost 60 = 0.16/day)
+  earnings X=2h keep : older 14 ev gain/day +0.036%  | newer 14 ev gain/day -0.007% (excess over skipping ordinary trades -0.158%/day)  (trades touched 216, good calls lost 92 = 0.25/day)
+  earnings X=2h close: older 14 ev gain/day -0.012%  | newer 14 ev gain/day +0.082% (excess over skipping ordinary trades -0.070%/day)  (trades touched 336, good calls lost 99 = 0.27/day)
+  earnings X=4h keep : older 14 ev gain/day -0.075%  | newer 14 ev gain/day +0.077% (excess over skipping ordinary trades -0.159%/day)  (trades touched 336, good calls lost 165 = 0.45/day)
+  earnings X=4h close: older 14 ev gain/day -0.075%  | newer 14 ev gain/day +0.077% (excess over skipping ordinary trades -0.159%/day)  (trades touched 336, good calls lost 165 = 0.45/day)
+  earnings PICK (older) X=2h keep: newer gain/day -0.007%, per event -0.189% (5% low -3.979%) -> FAIL (pre-registered rule); excess per event vs same-hour ordinary entries -4.122% (5% low -8.220%)
+    same pick on OLDER events: excess per event -2.587% (5% low -6.615%)
+
+== A(a) stream proxy, OPTIMISTIC bar order (target first when a 5-min bar touches both): 69216 trades, -0.240% each, win 45%, -23.01% per day (sum of trade returns)
+  tier1 X=1h keep : older 33 ev gain/day +0.376%  | newer 38 ev gain/day +0.996% (excess over skipping ordinary trades +0.588%/day)  (trades touched 624, good calls lost 276 = 0.76/day)
+  tier1 X=1h close: older 33 ev gain/day +0.410%  | newer 38 ev gain/day +1.412% (excess over skipping ordinary trades +1.004%/day)  (trades touched 912, good calls lost 408 = 1.12/day)
+  tier1 X=2h keep : older 33 ev gain/day +0.678%  | newer 38 ev gain/day +1.762% (excess over skipping ordinary trades +1.173%/day)  (trades touched 912, good calls lost 432 = 1.19/day)
+  tier1 X=2h close: older 33 ev gain/day +0.678%  | newer 38 ev gain/day +1.762% (excess over skipping ordinary trades +1.173%/day)  (trades touched 912, good calls lost 432 = 1.19/day)
+  tier1 X=4h keep : older 33 ev gain/day +0.678%  | newer 38 ev gain/day +1.762% (excess over skipping ordinary trades +1.173%/day)  (trades touched 912, good calls lost 432 = 1.19/day)
+  tier1 X=4h close: older 33 ev gain/day +0.678%  | newer 38 ev gain/day +1.762% (excess over skipping ordinary trades +1.173%/day)  (trades touched 912, good calls lost 432 = 1.19/day)
+  tier1 PICK (older) X=2h keep: newer gain/day +1.762%, per event +16.891% (5% low +8.968%) -> PASS (pre-registered rule); excess per event vs same-hour ordinary entries +11.242% (5% low +3.360%)
+    same pick on OLDER events: excess per event +1.675% (5% low -5.731%)
+    cpi   older: 11 events, excess per event +2.357%, trades skipped 264
+    cpi   newer: 12 events, excess per event +24.058%, trades skipped 288
+    fomc  older: 8 events, excess per event +3.150%, trades skipped 192
+    fomc  newer: 9 events, excess per event +6.729%, trades skipped 216
+    jobs  older: 14 events, excess per event +0.297%, trades skipped 336
+    jobs  newer: 17 events, excess per event +4.584%, trades skipped 408
+  earnings X=1h keep : older 14 ev gain/day +0.000%  | newer 14 ev gain/day +0.000% (excess over skipping ordinary trades +0.000%/day)  (trades touched 0, good calls lost 0 = 0.00/day)
+  earnings X=1h close: older 14 ev gain/day -0.097%  | newer 14 ev gain/day +0.009% (excess over skipping ordinary trades +0.009%/day)  (trades touched 336, good calls lost 60 = 0.16/day)
+  earnings X=2h keep : older 14 ev gain/day +0.036%  | newer 14 ev gain/day -0.007% (excess over skipping ordinary trades -0.158%/day)  (trades touched 216, good calls lost 92 = 0.25/day)
+  earnings X=2h close: older 14 ev gain/day -0.012%  | newer 14 ev gain/day +0.082% (excess over skipping ordinary trades -0.070%/day)  (trades touched 336, good calls lost 99 = 0.27/day)
+  earnings X=4h keep : older 14 ev gain/day -0.075%  | newer 14 ev gain/day +0.077% (excess over skipping ordinary trades -0.159%/day)  (trades touched 336, good calls lost 165 = 0.45/day)
+  earnings X=4h close: older 14 ev gain/day -0.075%  | newer 14 ev gain/day +0.077% (excess over skipping ordinary trades -0.159%/day)  (trades touched 336, good calls lost 165 = 0.45/day)
+  earnings PICK (older) X=2h keep: newer gain/day -0.007%, per event -0.189% (5% low -3.995%) -> FAIL (pre-registered rule); excess per event vs same-hour ordinary entries -4.122% (5% low -8.036%)
+    same pick on OLDER events: excess per event -2.587% (5% low -6.717%)
+
+== A(a) stream Arbiter ledger calls above the bar: 87 trades, +0.301% each, win 54%, +0.26% per day (sum of trade returns)
+  tier1 X=1h keep : older 0 ev gain/day +nan%  | newer 9 ev gain/day +0.000% (excess over skipping ordinary trades +0.001%/day)  (trades touched 1, good calls lost 0 = 0.00/day)
+  tier1 X=1h close: older 0 ev gain/day +nan%  | newer 9 ev gain/day +0.000% (excess over skipping ordinary trades +0.001%/day)  (trades touched 1, good calls lost 0 = 0.00/day)
+  tier1 X=2h keep : older 0 ev gain/day +nan%  | newer 9 ev gain/day +0.000% (excess over skipping ordinary trades +0.001%/day)  (trades touched 1, good calls lost 0 = 0.00/day)
+  tier1 X=2h close: older 0 ev gain/day +nan%  | newer 9 ev gain/day +0.000% (excess over skipping ordinary trades +0.001%/day)  (trades touched 1, good calls lost 0 = 0.00/day)
+  tier1 X=4h keep : older 0 ev gain/day +nan%  | newer 9 ev gain/day +0.000% (excess over skipping ordinary trades +0.001%/day)  (trades touched 1, good calls lost 0 = 0.00/day)
+  tier1 X=4h close: older 0 ev gain/day +nan%  | newer 9 ev gain/day +0.000% (excess over skipping ordinary trades +0.001%/day)  (trades touched 1, good calls lost 0 = 0.00/day)
+  tier1: no older-half events in this stream: descriptive only
+  earnings X=1h keep : older 0 ev gain/day +nan%  | newer 4 ev gain/day +0.000% (excess over skipping ordinary trades +0.000%/day)  (trades touched 0, good calls lost 0 = 0.00/day)
+  earnings X=1h close: older 0 ev gain/day +nan%  | newer 4 ev gain/day +0.000% (excess over skipping ordinary trades +0.000%/day)  (trades touched 0, good calls lost 0 = 0.00/day)
+  earnings X=2h keep : older 0 ev gain/day +nan%  | newer 4 ev gain/day +0.000% (excess over skipping ordinary trades +0.000%/day)  (trades touched 0, good calls lost 0 = 0.00/day)
+  earnings X=2h close: older 0 ev gain/day +nan%  | newer 4 ev gain/day +0.000% (excess over skipping ordinary trades +0.000%/day)  (trades touched 0, good calls lost 0 = 0.00/day)
+  earnings X=4h keep : older 0 ev gain/day +nan%  | newer 4 ev gain/day +0.000% (excess over skipping ordinary trades +0.000%/day)  (trades touched 0, good calls lost 0 = 0.00/day)
+  earnings X=4h close: older 0 ev gain/day +nan%  | newer 4 ev gain/day +0.000% (excess over skipping ordinary trades +0.000%/day)  (trades touched 0, good calls lost 0 = 0.00/day)
+  earnings: no older-half events in this stream: descriptive only
+
+== A(b) aftermath tier1: 72 events; settle minute median 22 (cap 120 hit 6); held 58, z>=2 29
+  R1 follow                older  34 ev +0.081%  | newer  38 ev -0.222%
+  R2 fade                  older  34 ev -0.725%  | newer  38 ev -0.196%
+  R3 follow if held        older  30 ev +0.022%  | newer  28 ev -0.228%
+  R4 fade if not held      older   4 ev -0.296%  | newer  10 ev -0.475%
+  R5 follow held z>=2      older  12 ev +0.447%  | newer  14 ev -0.081%
+  R6 follow held+flow      older  22 ev -0.262%  | newer  24 ev -0.200%
+  R7 follow held+breadth   older  29 ev +0.044%  | newer  22 ev -0.277%
+  R8 fade z>=3             older   4 ev +0.285%  | newer  11 ev -0.356%
+  PICK (older) R5 follow held z>=2: newer 14 events, -0.081% per event (5% low -0.563%) vs no trade 0 -> FAIL
+
+== A(b) aftermath earnings: 28 events; settle minute median 15 (cap 120 hit 0); held 25, z>=2 4
+  R1 follow                older  14 ev +0.086%  | newer  14 ev -0.265%
+  R2 fade                  older  14 ev -0.960%  | newer  14 ev -0.266%
+  R3 follow if held        older  12 ev -0.046%  | newer  13 ev -0.259%
+  R4 fade if not held      older   2 ev -2.549%  | newer   1 ev -0.195%
+  R5 follow held z>=2      older   3 ev +0.239%  | newer   1 ev -0.406%
+  R6 follow held+flow      older   9 ev +0.152%  | newer   7 ev -0.416%
+  R7 follow held+breadth   older  10 ev -0.180%  | newer  10 ev -0.280%
+  R8 fade z>=3             older   2 ev -0.637%  | newer   1 ev +0.811%
+  PICK (older) R6 follow held+flow: newer 7 events, -0.416% per event (5% low -1.063%) vs no trade 0 -> FAIL
+
+== B bounce days: coin-own down days 2014 coin-days on 305 dates; BTC-market down days 18 (2025-01-07, 2025-02-26, 2025-03-03, 2025-03-09, 2025-04-06, 2025-08-14, 2025-10-10, 2025-11-04, 2025-11-20, 2025-12-01, 2026-01-29, 2026-01-31, 2026-02-05, 2026-06-02, 2026-06-05, 2026-11-05, 2026-11-14, 2026-11-20)
+  shorts next 24h, other days        :  58692 calls, hit 51.6%, -0.151% per call
+  shorts next 24h, coin-own bounce   :  48333 calls, hit 61.0%, -0.097% per call
+  shorts next 24h, BTC-market bounce :  10368 calls, hit 64.5%, +0.048% per call
+  trend-led & calm-vol proxy, older bounce: flagged 2238 hit 71.0% (+0.288%) vs unflagged 25770 hit 62.6% (-0.060%)
+  trend-led & calm-vol proxy, older other : flagged 1187 hit 52.4% (-0.250%) vs unflagged 26029 hit 53.5% (-0.218%)
+  trend-led & calm-vol proxy, newer bounce: flagged 1722 hit 61.7% (+0.022%) vs unflagged 18603 hit 57.4% (-0.204%)
+  trend-led & calm-vol proxy, newer other : flagged 1749 hit 49.4% (-0.045%) vs unflagged 29727 hit 50.0% (-0.095%)
+  LEDGER shorts other days        : graded 8651 hit 65.5% | above the bar 68 hit 94.1% | trend-led/vol-quiet 1439 hit 68.7% vs rest 7212 hit 64.9% (dates 106)
+  LEDGER shorts coin-own bounce   : graded 1266 hit 65.8% | above the bar 3 hit 100.0% | trend-led/vol-quiet 218 hit 54.6% vs rest 1048 hit 68.1% (dates 49)
+  LEDGER shorts BTC-market bounce : graded 284 hit 51.8% | above the bar 0 hit nan% | trend-led/vol-quiet 67 hit 46.3% vs rest 217 hit 53.5% (dates 3)
+  ledger older half, coin-own bounce shorts: trend-led/vol-quiet 95 hit 57.9% vs rest 541 hit 65.1% (dates 25)
+  ledger newer half, coin-own bounce shorts: trend-led/vol-quiet 123 hit 52.0% vs rest 507 hit 71.4% (dates 24)
+
+  LONGS after coin-own down days: 48333 calls, hit 55.5%, -0.432% per call; other days 47.2% / -0.353%
+  BTC-market down days, longs: 10368 calls, hit 52.0%, -0.710% per call
+    state down-calm : 12597 calls on 105 dates, hit 54.6%, -0.511% per call
+    state down-wild : 22152 calls on  88 dates, hit 59.1%, -0.218% per call
+    state up-calm   :  9336 calls on  88 dates, hit 49.6%, -0.691% per call
+    state up-wild   :  4248 calls on  24 dates, hit 52.6%, -0.741% per call
+    older all   : 1167 coin-days, hit  58.8%, -0.386% per trade, -3.151% per bounce date (143 dates), good calls/date 4.80
+    older L1    :  202 coin-days, hit  52.5%, -0.776% per trade, -1.097% per bounce date (143 dates), good calls/date 0.74
+    older L2    :  245 coin-days, hit  55.1%, -0.581% per trade, -0.996% per bounce date (143 dates), good calls/date 0.94
+    older L3    :  851 coin-days, hit  56.6%, -0.535% per trade, -3.184% per bounce date (143 dates), good calls/date 3.37
+    older L4    :  378 coin-days, hit  50.3%, -0.855% per trade, -2.261% per bounce date (143 dates), good calls/date 1.33
+    older L5    : 1167 coin-days, hit  57.8%, -0.425% per trade, -3.465% per bounce date (143 dates), good calls/date 4.71
+    older L6    : 1119 coin-days, hit  57.4%, -0.463% per trade, -3.621% per bounce date (143 dates), good calls/date 4.49
+    older L1&L4 :   48 coin-days, hit  50.0%, -0.916% per trade, -0.308% per bounce date (143 dates), good calls/date 0.17
+    older L3&L4 :  179 coin-days, hit  54.2%, -0.694% per trade, -0.869% per bounce date (143 dates), good calls/date 0.68
+    older L4&L5 :  373 coin-days, hit  49.6%, -0.878% per trade, -2.291% per bounce date (143 dates), good calls/date 1.29
+    older L1&L5 :  202 coin-days, hit  68.8%, +0.190% per trade, +0.268% per bounce date (143 dates), good calls/date 0.97
+    newer all   :  847 coin-days, hit  50.2%, -0.762% per trade, -3.983% per bounce date (162 dates), good calls/date 2.62
+    newer L1    :  180 coin-days, hit  41.1%, -1.553% per trade, -1.725% per bounce date (162 dates), good calls/date 0.46
+    newer L2    :  220 coin-days, hit  38.6%, -1.533% per trade, -2.082% per bounce date (162 dates), good calls/date 0.52
+    newer L3    :  700 coin-days, hit  52.4%, -0.630% per trade, -2.721% per bounce date (162 dates), good calls/date 2.27
+    newer L4    :  245 coin-days, hit  61.2%, -0.206% per trade, -0.311% per bounce date (162 dates), good calls/date 0.93
+    newer L5    :  846 coin-days, hit  49.6%, -0.725% per trade, -3.785% per bounce date (162 dates), good calls/date 2.59
+    newer L6    :  831 coin-days, hit  51.6%, -0.546% per trade, -2.799% per bounce date (162 dates), good calls/date 2.65
+    newer L1&L4 :   28 coin-days, hit  75.0%, +0.536% per trade, +0.093% per bounce date (162 dates), good calls/date 0.13
+    newer L3&L4 :  148 coin-days, hit  61.5%, -0.197% per trade, -0.180% per bounce date (162 dates), good calls/date 0.56
+    newer L4&L5 :  240 coin-days, hit  59.6%, -0.285% per trade, -0.422% per bounce date (162 dates), good calls/date 0.88
+    newer L1&L5 :  180 coin-days, hit  48.3%, -0.996% per trade, -1.107% per bounce date (162 dates), good calls/date 0.54
+  LONG PICK (older) L1&L5: newer 180 coin-days, hit 48.3%, -0.996% per trade (day 5% low -1.042%), -1.107%/date vs all bounce longs -3.983%/date -> FAIL
+  all bounce longs newer: day 5% low -0.949%

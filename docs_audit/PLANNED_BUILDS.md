@@ -19,8 +19,8 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 - [ ] BUILT + Opus-reviewed + pushed Dec 20 (rm/witback.py, hook in referee.step after signals.backfill); NOT VERIFIED on live data: check the next hourly runs' log lines 'witness back-fill', R.layers.witBack, archive ledger_wit/ledger_hist; then tick. Witness history back-fill into archive ledger_wit
 
 ## Sun Dec 20 11:42 Nairobi: events + bounce-day test
-- [ ] Events: stand clear before high-impact events / aftermath read (archive test, ~2 years)
-- [ ] Bounce-day: shorts after a >= 4% down day with >= 6% range; 'trend leads while volatility does not'
+- [x] Events: stand clear before high-impact events / aftermath read (archive test, ~2 years) - DONE Dec 20: stand-clear 2 h = candidate (newer half proven, older not; costs good calls), aftermath FAIL; not built (studies/events_bounce_2026-12-20.md)
+- [x] Bounce-day: shorts after a >= 4% down day with >= 6% range; 'trend leads while volatility does not' - DONE Dec 20: pattern real in ledger graded shorts (both halves) but ~0 trades above the bar to save; bounce longs no edge (results for 2b in the study); not built
 
 ## Mon Dec 21 10:12 Nairobi: TICK DATA FIRST, then decisions UI
 - STORAGE RULE for 1a-1c (owner Dec 18): never store raw ticks in the repo, state branch or caches. Download one day at a time on the runner, aggregate to compact 1-minute / 1-hour features (trade-level CVD, burst/tick velocity, absorption, large-print counts, spread and book imbalance where the archive has bookTicker, intra-hour volume profile/POC), keep only those features (MBs, not GBs), delete the raw files. A live service (1c) summarises in memory the same way.
