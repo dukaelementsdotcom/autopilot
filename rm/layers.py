@@ -293,6 +293,19 @@ def candidates(R):
     fam = [n for n in sorted(chal) if is_family(n) and chal[n].get("kind") == "odds" and n not in S["stack"] and n not in S["done"]]
     return ([STATE_OPT] if not S.get("perState") and STATE_OPT not in S["done"] else []) + fam      # the per-state weights race first
 
+def _hist(R, st):
+    """Dec 20 back-fill, for the family ADD-ON TESTS ONLY: the historic holdout candidates (only once completely built), keeping rows that carry an opinion from every stacked family"""
+    try:
+        from . import witback as WB
+        return [x for x in WB.hist_rows(R) if all(g in (x.get("cp") or {}) for g in st)]
+    except Exception: return []
+
+def _with_back_fill(R, rows, st):
+    try:
+        from . import witback as WB
+        return WB.merge_cp(rows) + _hist(R, st)
+    except Exception: return rows
+
 def members(R):
     """what is layered now: the stacked families, plus the per-state weights when approved"""
     S = state(R); return list(S["stack"]) + ([STATE_OPT] if S.get("perState") else [])
@@ -300,7 +313,7 @@ def members(R):
 def _fam_rows(rows, n):
     """the rows a family is judged on: those where its door was open, and (if the family was reset) recorded after the reset"""
     r = LAYER_RESET.get(n, 0)
-    return [x for x in rows if n in (x.get("cp") or {}) and x["t"] >= r]
+    return [x for x in rows if n in (x.get("cp") or {}) and (x["t"] >= r or (x["cp"][n] or {}).get("bf"))]     # Dec 20: a reset family's back-filled opinions (walk-forward, built from the fixed features) count
 
 def update(R, log=print, rows=None):
     """one hourly pass: owner approvals first, refit the stack, keep 3-4 families racing (their add-on tests), then the decay checks"""
@@ -322,9 +335,10 @@ def update(R, log=print, rows=None):
                 res = {**res, "control": "same families re-weighted without states", "vsWhole": {k: whole.get(k) for k in ("moves", "gain", "t", "callsPerDay", "earnPerDay")}}
                 if verdict(res) == "passed" and verdict(whole) != "passed": res["blocked"] = "the per-state part helps, but the option does not beat the current Arbiter as a whole"
             else:
-                mine = _fam_rows(rows, n)   # judged only on calls where the family's door was open
+                mine = _fam_rows(_with_back_fill(R, rows, st), n)   # judged only on calls where the family's door was open; + the historic holdout candidates (Dec 20 back-fill, add-on tests only)
                 res = walk_forward(mine, st, st + [n], states_a=ps, states_b=ps)
             v = verdict(res) if not res.get("blocked") else ("out" if res["moves"] >= MAX_DAYS_RACING else "racing")
+            if v == "out" and n != STATE_OPT and _hist(R, st): v = "racing"; res["note"] = "back-filled history counts as evidence to pass, never to evict: eviction waits for live days"
             S["tests"][n] = {**res, "verdict": v, "at": now, "against": list(st)}
             if v == "passed": S["pending"][n] = {"since": (S["pending"].get(n) or {}).get("since") or now, "evidence": S["tests"][n]}
             else: S["pending"].pop(n, None)

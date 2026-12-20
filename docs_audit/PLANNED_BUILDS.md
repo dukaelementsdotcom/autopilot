@@ -15,8 +15,8 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 - [x] done Dec 19 (kill_floor; Opus review in ESCALATIONS, critical fixed; Fable refused: no credits) Dynamic kill-switch floor = half of money put in (start + net deposits); Resume flow unchanged; Opus review
 
 ## Sun Dec 20 10:12 Nairobi: Blitz real-fill target + witness back-fill
-- [ ] Blitz target set from the actual fill price (test on real fills; Needs-you contestant if it wins; Opus review)
-- [ ] Witness history back-fill into archive ledger_wit, fed to the layered add-on test (day-aware bar + Holm)
+- [x] done Dec 20 (docs_audit/studies/blitz_fill_target_2026-12-20.md: NOT a win, +0.2% on margin per trade on 52 real fills, CI touches 0; nothing built, re-check at ~100 real fills) Blitz target from the actual fill
+- [ ] BUILT + Opus-reviewed + pushed Dec 20 (rm/witback.py, hook in referee.step after signals.backfill); NOT VERIFIED on live data: check the next hourly runs' log lines 'witness back-fill', R.layers.witBack, archive ledger_wit/ledger_hist; then tick. Witness history back-fill into archive ledger_wit
 
 ## Sun Dec 20 11:42 Nairobi: events + bounce-day test
 - [ ] Events: stand clear before high-impact events / aftermath read (archive test, ~2 years)

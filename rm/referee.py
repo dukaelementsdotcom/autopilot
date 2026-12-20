@@ -392,6 +392,9 @@ def step(mem, J, now_iso, log=print, problems=None, after_entries=None):
         try:
             from . import signals; signals.backfill(R, J, log)          # phase E d: once per new signal family
         except Exception as e: (problems.append(f"signal back-fill: {str(e)[:100]}") if problems is not None else None)
+        try:
+            from . import witback; witback.backfill(R, J, B, log)         # Dec 20: honest history for the data witnesses (add-on tests only; resumable, time-boxed)
+        except Exception as e: (problems.append(f"witness back-fill: {str(e)[:100]}") if problems is not None else None)
         st0 = (LY.members(R), (R.get("layers") or {}).get("fit"))
         try: LY.update(R, log)                                    # phase E: refit the stack, race 3-4 families, decay checks, layer approvals
         except Exception as e: (problems.append(f"layers: {str(e)[:100]}") if problems is not None else None)
