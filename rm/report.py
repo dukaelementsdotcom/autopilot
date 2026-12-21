@@ -827,6 +827,8 @@ def _needs(R, mem=None):
         else: add(key, text, btn)
     if X.get("paused"): add("real:resume", f"REAL account paused: {X['paused']}", [["Resume", "approve", "real:resume"]])
     for pr_ in ((R.get("decisions") or {}).get("problems") or []): add(pr_["key"], "A decision of yours did not go through: " + pr_["text"])
+    from .truth import unreversed
+    for n_ in unreversed(R): add(f"noreverse:{n_}", f"Your Decline of {n_} could not reverse it automatically: another change came after that promotion. Tell Claude to reverse it in a reviewed change.")
     if X.get("error"): add("real:error", f"REAL account problem ({X.get('errorAt') or ''}): {X['error']}")
     if X.get("alarm"): add("real:alarm", f"REAL account alarm: {X['alarm']}")
     if X.get("unknown"): add("real:unknown", f"Open on Binance but not managed by Volvox (left alone): {', '.join(X['unknown'])}")
@@ -889,7 +891,7 @@ def _needs(R, mem=None):
     for b in ((R.get("releases") or {}).get("batches") or [])[-4:]:      # phase E (f): a batch that broke the trade-count rule
         cr = b.get("countRule") or {}
         if cr and not cr.get("ok"):
-            add(f"release:{b.get('at')}", f"The change that went live at {b.get('at')} UTC ({', '.join(c.get('what', '') for c in b.get('changes') or [])}{'; judged together with the change(s) of ' + ', '.join(b['together']) if b.get('together') else ''}) broke the trade-count rule over its first 7 days: Grade-A calls a day {cr.get('callsBefore')} -> {cr.get('callsAfter')}, the Arbiter record's trades a day {cr.get('tradesBefore')} -> {cr.get('tradesAfter')}, while the Arbiter record's result a day went {cr.get('usdPerDayBefore')} -> {cr.get('usdPerDayAfter')} USD. A notice: undoing it is your call (press Reverse under 'Your decisions in force').")
+            add(f"release:{b.get('at')}", f"The change that went live at {b.get('at')} UTC ({', '.join(c.get('what', '') for c in b.get('changes') or [])}{'; judged together with the change(s) of ' + ', '.join(b['together']) if b.get('together') else ''}) broke the trade-count rule over its first 7 days: Grade-A calls a day {cr.get('callsBefore')} -> {cr.get('callsAfter')}, the Arbiter record's trades a day {cr.get('tradesBefore')} -> {cr.get('tradesAfter')}, while the Arbiter record's result a day went {cr.get('usdPerDayBefore')} -> {cr.get('usdPerDayAfter')} USD. A notice: undoing it is your call" + (" (ask Claude)." if any(str(c.get("key") or "").startswith(("reverse:", "unlayer:")) for c in b.get("changes") or []) else " (press Reverse under 'Your decisions in force')."))
     mc = next((c for c in ((mem or {}).get("healthSummary") or {}).get("checks") or [] if c[0] == "saved memory size"), None)
     if mc and mc[1] != "OK": add("memory", f"Saved memory is getting big ({str(mc[2])[:90]}); GitHub refuses files over 100 MB: ask Claude to slim it down.")
     return N, Q

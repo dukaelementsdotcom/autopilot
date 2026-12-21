@@ -605,7 +605,7 @@ def _reverse_promotion(R, n, at, no_at, log=print):
     champ = R.get("champ") or {}; hist = champ.get("history") or []
     last = next((h for h in reversed(hist) if h.get("promoted") or h.get("undone")), None)
     if not (last and last.get("promoted") == n and champ.get("prev")):
-        _receipt(R, n, at, f"applied earlier; your later Decline ({no_at}) could not reverse it by itself (another change came after it): ask Claude"); return False
+        _receipt(R, n, at, f"not reversed: your later Decline ({no_at}) could not reverse it by itself (another change came after it): ask Claude"); return False
     from . import releases as RL
     champ["cfg"] = dict(champ["prev"]); champ.pop("prev", None); champ["since"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
     hist.append({"at": champ["since"], "undone": n, "owner": True, "evidence": f"owner's Decline of {no_at} reversed the promotion approved at {at}"})
@@ -626,7 +626,9 @@ def _apply_sticky_approvals(R, log=print):
         if ":" in n: continue
         key = f"{n}|{at}"
         if key in used:
-            if n in no_ and no_[n] > at and any(x["name"] == n and x["at"] == at and str(x["outcome"]).startswith("applied") and not x.get("superseded") for x in R.get("approvalLog") or []):
+            hist_ = (R.get("champ") or {}).get("history") or []          # decided from the champion's history, not the receipts (only the last 40 are kept)
+            i_ = next((i for i, h in enumerate(hist_) if h.get("promoted") == n and h.get("owner") and isinstance(h.get("evidence"), dict) and h["evidence"].get("approvedAt") == at), None)
+            if n in no_ and no_[n] > at and i_ is not None and not any(h.get("undone") == n for h in hist_[i_ + 1:]):
                 if _reverse_promotion(R, n, at, no_[n], log): return n    # owner, Dec 20: a Decline pressed after the approval was applied reverses it at the next hourly run
             continue
         def final(outcome): _receipt(R, n, at, outcome); used.append(key); del used[:-200]

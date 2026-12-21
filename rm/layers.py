@@ -431,7 +431,7 @@ def apply_approvals(R, rows=None, log=print):
     for key, at in no.items():                                         # owner, Dec 20: a Decline after a stacked layer's approval takes it out again at this run
         if not key.startswith("layer:") or key[6:] not in S["stack"] + ([STATE_OPT] if S.get("perState") else []): continue
         n = key[6:]; add = next((h for h in reversed(S["history"]) if h.get("added") == n), None)
-        if add and at > (add.get("approvedAt") or "") and at > (add.get("at") or ""):
+        if add and at > (add.get("approvedAt") or ""):
             RL.note(R, f"reverse:{key}", f"reversed {n}")
             if n == STATE_OPT: S["perState"] = False
             else: S["stack"].remove(n)

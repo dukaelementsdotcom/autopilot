@@ -39,6 +39,7 @@ def _classify(outcome):
     if o.startswith("applied") or o.startswith("nothing to change") or o.startswith("redirected"): return "applied"
     if o.startswith("approved: queued"): return "queued"
     if o.startswith("reversed"): return "reversed"
+    if o.startswith("not reversed"): return "not reversed"
     if o.startswith("withdrawn"): return "withdrawn"
     if o.startswith("expired"): return "expired"
     if o.startswith(("waiting", "approved, waiting")): return "waiting"
@@ -51,7 +52,7 @@ def _state(R, e, now, later_decline, newer=None):
         return "declined", "recorded; the card is hidden (14 days) and the test keeps running", None
     if later_decline:
         rc = _receipt(R, name, at)
-        if rc and _classify(rc.get("outcome")) == "reversed": return "reversed", str(rc.get("outcome") or ""), None
+        if rc and _classify(rc.get("outcome")) in ("reversed", "not reversed"): return _classify(rc.get("outcome")), str(rc.get("outcome") or ""), None
         return "withdrawn", f"you declined it later ({later_decline})", None
     if newer: return "replaced", f"you pressed it again at {newer}; the code reads only the newest press", None   # review: the readers see one decision per name
     rc = _receipt(R, name, at)

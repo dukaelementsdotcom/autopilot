@@ -34,6 +34,10 @@ def approved_waiting(R, key, since=""):
     ok, no = CH._owner_decisions(); at = ok.get(key)
     return bool(at and at >= since and at > no.get(key, "") and f"{key}|{at}" not in (R.get("approvalsUsed") or []))
 
+def unreversed(R):
+    """names of promotions the owner declined but the code could not reverse by itself (receipt 'not reversed: ...'): a Needs-you notice each"""
+    return sorted({x["name"] for x in R.get("approvalLog") or [] if isinstance(x, dict) and str(x.get("outcome") or "").startswith("not reversed")})
+
 def expected(mem):
     """the claims as the executed state says they are"""
     from . import lanes as LN
@@ -46,6 +50,7 @@ def expected(mem):
     keys = set()
     if X.get("paused"): keys.add("real:resume")
     keys |= {p_["key"] for p_ in ((R.get("decisions") or {}).get("problems") or []) if isinstance(p_, dict) and p_.get("key")}
+    keys |= {f"noreverse:{n}" for n in unreversed(R)}
     if X.get("error"): keys.add("real:error")
     if X.get("alarm"): keys.add("real:alarm")
     if X.get("unknown"): keys.add("real:unknown")

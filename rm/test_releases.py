@@ -85,3 +85,19 @@ def test_parked_trim(tmp_path, monkeypatch):
     R = {"parked": {f"p{k}": {"parkedAt": f"2026-12-{k % 28 + 1:02d} 00:00"} for k in range(70)}}
     assert LN.trim_parked(R) == 10 and len(R["parked"]) == 60
     from rm import archive; assert len(archive.read("parked")) == 10
+
+def test_reverse_survives_receipt_rotation_and_refusal_is_shown(monkeypatch):
+    monkeypatch.setattr(CH, "APPROVAL_DAYS", 10 ** 6); monkeypatch.setattr(CH, "OWNER_PROMOTIONS", []); monkeypatch.setattr(RL, "metrics", lambda R, a, b: {})
+    R = _R(); before = dict(R["champ"]["cfg"]); _decide(monkeypatch, {"events-aware": AT}); RL.tick(R); assert CH.promote(R, quiet) == "events-aware"
+    for k in range(45): CH._receipt(R, f"other{k}", AT, "applied x")                                  # the promotion's receipt rotates out
+    assert not any(x["name"] == "events-aware" for x in R["approvalLog"])
+    _decide(monkeypatch, {"events-aware": AT}, {"events-aware": "2026-12-17 08:00"}); RL.tick(R); CH.promote(R, quiet)
+    assert R["champ"]["cfg"] == before and R["champ"]["history"][-1]["undone"] == "events-aware"
+    # a later promotion came after it: refused, shown as such, and a Needs-you notice
+    R = _R(); _decide(monkeypatch, {"events-aware": AT}); RL.tick(R); CH.promote(R, quiet)
+    R["champ"]["history"].append({"promoted": "other", "owner": True, "at": "2026-12-15 00:00"}); cfg = dict(R["champ"]["cfg"])
+    _decide(monkeypatch, {"events-aware": AT}, {"events-aware": "2026-12-17 08:00"}); RL.tick(R); CH.promote(R, quiet)
+    assert R["champ"]["cfg"] == cfg and R["approvalLog"][-1]["outcome"].startswith("not reversed")
+    st = DC._state(R, {"kind": "approve", "name": "events-aware", "at": AT}, time.time(), "2026-12-17 08:00")
+    assert st[0] == "not reversed" and "ask Claude" in st[1]
+    assert "noreverse:events-aware" in [n["key"] for n in RP.needs(R)] and "noreverse:events-aware" in TR.expected({"referee": R})["needs"]
