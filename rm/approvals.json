@@ -139,6 +139,51 @@
    "name": "voter:remove:u_forced_buy_corr_oi_0989",
    "at": "2026-12-21 21:49",
    "issue": 65
+  },
+  {
+   "name": "voter:rehome:u_trapped_trader_signal_aeae:flow",
+   "at": "2026-12-21 21:49",
+   "issue": 66
+  },
+  {
+   "name": "voter:remove:u_crowd_top_divergence_269a",
+   "at": "2026-12-21 21:49",
+   "issue": 67
+  },
+  {
+   "name": "voter:rehome:u_trapped_exhaust_8ef9:positioning",
+   "at": "2026-12-21 21:49",
+   "issue": 68
+  },
+  {
+   "name": "voter:remove:u_crowd_top_div_exhaust_7160",
+   "at": "2026-12-21 21:49",
+   "issue": 69
+  },
+  {
+   "name": "voter:remove:u_trapped_trader_exhaust_79f6",
+   "at": "2026-12-21 21:49",
+   "issue": 70
+  },
+  {
+   "name": "voter:remove:u_crowd_top_divergence_fab9",
+   "at": "2026-12-21 21:49",
+   "issue": 71
+  },
+  {
+   "name": "voter:rehome:u_forced_buy_corr_e71f:positioning",
+   "at": "2026-12-21 21:49",
+   "issue": 72
+  },
+  {
+   "name": "voter:remove:u_crowd_smart_divergence_c205",
+   "at": "2026-12-21 21:49",
+   "issue": 73
+  },
+  {
+   "name": "voter:rehome:u_forced_buy_signal_5d7d:flow",
+   "at": "2026-12-21 21:49",
+   "issue": 74
   }
  ],
  "decline": []
