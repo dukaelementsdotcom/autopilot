@@ -1,3 +1,4 @@
+> **Dec 22 (latest, owner live, Opus 5.6): THE ARBITER'S BOOK v3 (rm/fluid.py, paper $500) = longs (Dial) + 2x pairs + calm-trend shorts, all 24 coins held at once, 10-13 orders a day (Blitz made 4.4 before the switch). Pairs arm PASSED a frozen test (p x 8 = 0.034). Sharpe 1.88 / 1.81 / 1.60 (three eras). Caution: how the arms are joined was chosen after seeing them. Safety look at day 30 (about Jan 21) -> Needs you. It is separate from Blitz: a lean does NOT improve the Arbiter's 2% calls (tested). APPROVALS NOW ACT BY THEMSELVES (rm/approved.py): payoff shape is live as soon as approved; approved formula changes are tried at the weekly retrain (Mon Dec 28) and kept only if the odds are no worse. rm/hygiene.py cleans dead state. 21 unused modules moved to docs_audit/archive/old_labtests. Idea board: all answered (only pairs passed). studies/fluid_2026-12-22.md.**
 > **Dec 22 (later): FLUID is the strongest edge found so far (rm/fluid.py, paper $500, Arbiter tab): daily long weights that fill in rising markets and empty in falling ones (Sharpe 1.43 on 2017-22, independently reproduced; longs-only was chosen after the frozen full Dial failed its 'every market' line) + calm-trend shorts (few trades, less certain). Trend SHORTS lose in every era. Next: day-30 look about Jan 21. studies/fluid_2026-12-22.md.**
 > **Dec 22 (Opus 5.6, owner live): Arbiter tab reviewed A-Z. BOTH SIDES ARE OFF (side switch); the long side could never return (1 of 2,000 candidates over break-even). NEW paper contestant CALM TREND (rm/calmtrend.py, long + short, own trigger / exit / record; not proven, never at Blitz's size) and VOTER MAP (rm/votermap.py) on the Arbiter tab. Read docs_audit/studies/calm_trend_2026-12-22.md. The 2020-26 archive is now used up for breakout ideas: new ideas need new data or a new kind of signal.**
 > **Dec 22 session (Sonnet): LONG-EDGE TOURNAMENT DONE: NO WINNER (docs_audit/studies/long_tournament_2026-12-22.md). 12 ideas, 24 coins, judged once on Oct 2024-Nov 2026, Holm: nothing passed; short squeeze is the near-miss (Holm p 0.158) and is on forward watch (PLANNED_BUILDS). Nothing built, nothing live changed. sig-rule232/439 verified racing + back-filled. Gatekeeper step 2: no gate moved (squeeze stays; sideSwitch waits for per-state weights / more scored vetoes).**
@@ -65,7 +66,7 @@ Dec 19 check: netDeposits present ($0.82 deposit Dec 16), card OK, floor $1.50 (
 
 # Volvox handover (read this first in a new chat)
 
-Last updated: 2026-12-13 07:30 Nairobi (Dec 13 04:30 UTC). Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
+Last updated: 2026-12-22 02:30 Nairobi. Owner: dukaelementsdotcom. Repo: dukaelementsdotcom/autopilot.
 Say to Claude in a new chat: **"Continue Volvox from docs_audit/HANDOVER.md"**.
 
 **SESSION STATUS (Dec 13, 07:30 Nairobi):** phase D and phase E (a-f) are ALL pushed and reviewed; FINAL CHECK-UP done (independent Opus audit of
@@ -517,24 +518,14 @@ drift, coin's recent results (repeat-short memory), event proximity, hour/sessio
 family / filter -> add-on test -> owner Approve -> Monday release; touches Blitz/real entries -> Opus review.
 
 ## Open items (in priority order)
-1. **After-shock study**: built (step 3 above); it re-grades every hour. Nothing to do until a situation is proven and earns a
-   live record. Then: Approve -> build the contestant in `referee.py` with a tier-3 (Opus substitute) review. Same path for exits
-   if a step-2 witness verdict ever says "helps exits". Thinning and Bybit/OKX liquidations need ~1 week of covered history (from Dec 8).
-   Open question for the owner: the liquidation witness never reaches its 4.5 alarm floor on its own; lower it (more alarms, more
-   false ones) or keep it as a supporting witness only.
-2. One "Market climate" dashboard panel with three parts: Weather (climate model), Calendar (events), Alarms (shocks; the card now sits
-   under the climate panel on the Regime tab).
-3. Owner action: add the free API keys as GitHub secrets: FRED_API_KEY, ETHERSCAN_KEY, TRONSCAN_KEY (optional). A reminder is scheduled.
-4. Look-ahead: done Dec 10 (see above). Watch the first runs: re-grade log lines, Blitz equity drop, entry-hour notes.
-4b. REAL test (running since Dec 9, $6.12 start; HBAR -$0.27 at Blitz's time limit, NEAR -$0.64; SOL short open at 15:31 UTC): owner adds the API key (IP 13.48.108.50, Futures on, withdrawals off) + secrets, 3 USDT in the Futures wallet, One-way mode.
-   Server must run the new server.js (`/real/fwd`): run "server check" workflow (step 8: 404 = old code -> owner runs
-   `sudo /usr/local/bin/relay-update` via EC2 Instance Connect in the AWS console). Follow-ups: HTTPS on the server; is 13.48.108.50 an Elastic IP
-   (a stop/start changes it and breaks the key)? First live order: confirm -4130 handling and algo-order path on the real API.
-5. Real-money pass rules (for more than the $3 test): the owner sets them later (e.g. months of profit on the Binance demo copy, deepest drop accepted). Nothing touches real money before.
-6. Smaller: Binance demo copy shows "Order would immediately trigger" (-2021) warnings (the Dec 9 fix closes at market; watch it); Tron mints now
-   get 429 (rate limit) instead of 400 since the address fix: a TRONSCAN_KEY would help; delete the leftover `graduate` branch on GitHub (the proxy here can't);
-   run the clean `relay-render/aws-setup.sh` v2 on the server some day; plan before 9 May 2027 (Oracle Always Free or upgrade AWS);
-   deferred by the owner: Blitz leverage decision, look-ahead fixes.
+(Rewritten Dec 22; the older list is in git history. The Build board reads these numbered lines. The full tick list is PLANNED_BUILDS.md.)
+1. **Mon Dec 28 weekly retrain**: the 16 approved formula changes are tried; check the page says "tried" with the result for each (`rm/approved.py`).
+2. **About Jan 21**: the Arbiter's book reaches 30 days and its safety check; if it passes, a card comes. Before any real build: its own size and Binance's minimum order sizes (roughly $1,000), reviewed.
+3. **Calm trend**: each side is judged at 40 closed trades. Do not re-tune.
+4. **Sides switch**: shorts and longs come back only when their own graded calls earn; check weekly why a side is off and that the page says so.
+5. **Accuracy ideas for the voters**: coin against market, recency weighting, several horizons, better volatility and trend inputs (each a contestant with the add-on test).
+6. **One Market climate panel**: weather, calendar and alarms on one card.
+7. **Server**: a fixed address and HTTPS for the real account's server; move off the free year before 9 May 2027.
 
 ## Where to look
 - Every review and why: `docs_audit/ESCALATIONS.md`. Contestant verdicts: `docs_audit/CONTESTANTS_2026-12-08.md` + `challengers.PARKED` reasons.

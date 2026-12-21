@@ -34,6 +34,6 @@ def shorts(ok, lo, hi):
 old = np.array([s in X.OLD24 for s in S]); tot = []
 for z in KEEP:
     if z[0][0] == "P": continue
-    lo, hi = z[6], z[7]; L_ = LONG[z[0]]; reg = REG[z[0]]; S_, k = shorts(np.ones(n, bool) if z[0][0] == "F" else old, lo, hi); print("\n" + z[0], k, "shorts")
+    lo, hi = z[6], z[7]; L_ = LONG[z[0]]; reg = REG[z[0]]; S_, k = shorts(np.ones(n, bool) if z[0][0] == "F" else old, lo, hi); print("\n" + z[0], k, "shorts"); np.save(sys.argv[4] + f"/short_{z[0][0]}.npy", S_)
     for t, r in (("long arm (Dial)", L_), ("short arm (calm trend)", S_), ("FLUID = both", L_ + S_)): print(f"  {t:24s} {D.fmt(D.stats(r))} | a year: rising {r[reg==0].mean()*36500:+.0f}% flat {r[reg==1].mean()*36500:+.0f}% falling {r[reg==2].mean()*36500:+.0f}%")
     y = pd.to_datetime((X.T0 // 86400 + np.arange(lo, hi)) * 86400, unit="s").year; r = L_ + S_; print("   FLUID by year:", " ".join(f"{q}: {((1+r[y==q]).prod()-1)*100:+.0f}% (longs {((1+L_[y==q]).prod()-1)*100:+.0f}, shorts {((1+S_[y==q]).prod()-1)*100:+.0f})" for q in np.unique(y)), "| both arms move together:", round(float(np.corrcoef(L_, S_)[0, 1]), 2))

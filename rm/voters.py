@@ -164,7 +164,7 @@ def proposal(group_w, share, natural):
     share = this formula's share of the group's importance (None until the first retrain that saves it)"""
     if group_w is None: return "none", None, "waiting for the brain's weights"
     if group_w < ZERO_W: return "remove", None, "remove (weight about zero: the whole invented group counts for almost nothing)"
-    if share is None: return "none", None, "no proposal yet: its importance appears after the next weekly retrain (Thursday ~01:20 UTC)"
+    if share is None: return "none", None, "no proposal yet: its importance appears after the next weekly retrain"
     if share >= SIGNIF and natural: return "rehome", natural, f"re-home to {natural} (it carries {share:.0%} of the invented group)"
     return "remove", None, f"remove (weight about zero: {share:.0%} of the invented group)"
 
@@ -202,7 +202,7 @@ def card_key(p):
     full = f"voter:rehome:{p['id']}:{p['to']}" if p["action"] == "rehome" else f"voter:remove:{p['id']}"
     if len(full) <= 60: return full
     h = __import__("hashlib").sha1(full.encode()).hexdigest()[:6]; pre = "voter:rehome:" if p["action"] == "rehome" else "voter:remove:"; tail = f":{p['to']}" if p["action"] == "rehome" else ""
-    return f"{pre}{str(p['id'])[:max(1, 60 - len(pre) - len(tail) - 7)]}~{h}{tail}"[:60]
+    return f"{pre}{str(p['id'])[:max(1, 60 - len(pre) - len(tail) - 7)]}-{h}{tail}"[:60]
 
 def open_cards(R):
     """the proposals waiting for the owner: not decided yet and not declined in the last 14 days"""
@@ -236,10 +236,13 @@ def apply_approvals(R, log=print):
         grp = parts[3] if kind == "rehome" and len(parts) > 3 else None
         chg[fid] = {"action": kind, "group": grp, "approvedAt": at, "state": WAIT_MONDAY}
         if props[key]["id"] != fid: chg[fid]["id"] = props[key]["id"]     # the key carried a shortened id: map back to the full one
-        final(f"{WAIT_MONDAY}: {'re-home to ' + grp if grp else 'remove'} {props[key]['id']}; built in a separately reviewed change, nothing in the brain changes before that")
+        final(f"{WAIT_MONDAY}: {'re-home to ' + grp if grp else 'remove'} {props[key]['id']}; tried at the next weekly retrain (the brain with and without it); used only if the odds are as good, the number of calls holds and a call earns no less")
         log(f"voters: {key} approved at {at}: {WAIT_MONDAY}")
+    for x_ in R.get("approvalLog") or []:                              # receipts written before Dec 22 promised a hand-built change; the trial at the retrain replaced it
+        if isinstance(x_, dict) and "built in a separately reviewed change" in str(x_.get("outcome")): x_["outcome"] = str(x_["outcome"]).split("; built in")[0] + "; tried at the next weekly retrain, used only if nothing gets worse"
     for f_, c_ in chg.items():                                         # a Decline after a used Approve withdraws it: nothing downstream may act on it
         if isinstance(c_, dict) and c_.get("state") in (WAIT_MONDAY, OLD_WAIT) and last_no.get(f_, "") >= c_.get("approvedAt", ""): c_["state"] = WITHDRAWN
+        elif isinstance(c_, dict) and str(c_.get("state") or "").startswith("live since") and last_no.get(f_, "") >= c_.get("approvedAt", ""): c_["state"] = f"reversed {now}: the brain goes back to the old groups for it at the next weekly retrain"
     for key, at in no.items():
         if key.startswith("voter:") and at > (V.setdefault("declined", {}).get(key) or ""): V["declined"][key] = at
 
@@ -389,7 +392,7 @@ def _subs(R, V, groups, blocks, calls, J, now):
             v = lv.get(c)
             subs.append({"col": c, "name": plain_name(c, blocks), "imp": {s: (imp[s] or {}).get(c) for s in ("short", "long")} if (imp["short"] or imp["long"]) else None,
                          "live": live_text(c, v) if v is not None else None, "hist": (H.get(c) or [])[-HIST_CAP:]})
-        g["subs"] = subs; g["impNote"] = None if (imp["short"] or imp["long"]) else "importance appears after the next weekly retrain (Thursday ~01:20 UTC)"
+        g["subs"] = subs; g["impNote"] = None if (imp["short"] or imp["long"]) else "importance appears after the next weekly retrain"
     V["subsAbout"] = "live values are for " + (f"{V.get('liveCoin')}" if V.get("liveCoin") else "no coin yet") + (f" (as of {V.get('liveAt')} UTC)" if V.get("liveAt") else "")
 
 def build(R, mem=None, trades=None, J=None, ledger=None):

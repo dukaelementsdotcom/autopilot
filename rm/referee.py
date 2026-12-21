@@ -31,10 +31,14 @@ FAMILIES = {
 }
 KNN_FEATS = ["p_r4", "p_r24", "p_r72", "p_vol24", "p_oi24", "p_glob", "p_topPos", "p_timb4", "p_pos24", "p_btc_r24", "p_basis"]
 
-def fam_cols(P):
+def fam_cols(P, changes=None):
+    """the brain's groups of measurements; changes = the owner's approved re-homes / removals of invented formulas (rm/approved.py)"""
     out = {f: [c for c in cols if c in P.columns] for f, cols in FAMILIES.items()}
     inv = sorted(c for c in P.columns if c.startswith("p_u_"))
     if inv: out["invented"] = inv
+    if changes:
+        from .approved import fams_with
+        return fams_with(out, changes)
     return {f: c for f, c in out.items() if len(c) >= 2}
 
 def stop_pct(dvol): return np.clip(STOP_K * dvol, STOP_LO, STOP_HI)
@@ -97,7 +101,7 @@ def _sub_importance(P, models, fams, kcols, nn, Dy, Vr, Vy, n=1000, ref_max=5000
         out["similar"] = imp
     return out
 
-def train(J, log=print, drop=None, only=None, diag=False, importance=False):
+def train(J, log=print, drop=None, only=None, diag=False, importance=False, changes=None):
     """fit families (discovery) -> combiner (validation) -> final exam (newest months). Returns a model bundle.
     Study options (defaults change nothing live): drop = one family or "similar" left out; only = a function(J, rows) -> mask
     that keeps only some rows (e.g. one regime); diag = add the final exam split by regime. importance = also compute the voters-board
@@ -105,7 +109,7 @@ def train(J, log=print, drop=None, only=None, diag=False, importance=False):
     from sklearn.ensemble import HistGradientBoostingClassifier as HGB
     from sklearn.linear_model import LogisticRegression
     from sklearn.neighbors import NearestNeighbors
-    t0 = time.time(); P = J.P; fams = fam_cols(P); tmin = int(J.t.min())
+    t0 = time.time(); P = J.P; fams = fam_cols(P, changes); tmin = int(J.t.min())
     if drop in fams: fams = {f: c for f, c in fams.items() if f != drop}
     D, V, X_ = _rows(J, tmin, J.val0), _rows(J, J.val0, J.hold0), _rows(J, J.hold0, J.t_end - HORIZON * H)
     if only is not None: D, V, X_ = (r[only(J, r)] for r in (D, V, X_))
@@ -279,11 +283,7 @@ def step(mem, J, now_iso, log=print, problems=None, after_entries=None):
             a["equity"] = eq; a["cash"] = eq; a["closed"] = list(rec.get("closed") or []); a["open"] = list(rec.get("open") or []); a["restoredFrom"] = rec_key
             c["acct"] = a; log(f"review: {n} restored (its duplicate park came from the old rule); record kept in {rec_key}")
         except Exception as e: log(f"review: could not restore {n}: {str(e)[:120]}")
-    R["contestantReview"] = CH.review(R, chal, newest, now_iso, log)     # owner, Nov 30: automatic duplicate / stalled / losing review (own key; R["review"] is the report stat)
-    try:
-        from . import archive, tradepatterns as TP
-        R["tradePatterns"] = TP.summary(archive.read("tradefeatures"))  # every closed trade, by regime / grade / side / witnesses / exit / rule
-    except Exception as e: log(f"tradePatterns: {e}")
+    CH.review(R, chal, newest, now_iso, log)                            # owner, Nov 30: automatic duplicate / stalled / losing review
     try: LN.flat_restart_once(R, log)
     except Exception as e: (problems.append(f"flat restart: {str(e)[:80]}") if problems is not None else None)
     for n, c in chal.items():
@@ -361,7 +361,7 @@ def step(mem, J, now_iso, log=print, problems=None, after_entries=None):
                 REG2 = compass.regimes2(J, np.unique(J.t[rows])); R["trend2Now"] = REG2.get(int(J.t[rows].max()))
             except Exception as e: R["trend2Now"] = f"unavailable: {e}"
             try:                                                           # market-type readers race on what the market actually does next (records only)
-                from . import tide as TD; TD.contest(J, R, REG, REG2, int(J.t[rows].max())); R["tideNow"] = TD.at(J, int(J.t[rows].max()))
+                from . import tide as TD; TD.contest(J, R, REG, REG2, int(J.t[rows].max()))
             except Exception as e:
                 if problems is not None: problems.append(f"tide reader: {str(e)[:100]}")
             for n, AA, cfg in accts:
@@ -426,7 +426,7 @@ def step(mem, J, now_iso, log=print, problems=None, after_entries=None):
     from . import killswitch as KS; KS.apply_resume(R, A, now_iso, log)                  # owner, Dec 21: ONE kill switch, one Resume button for all stops
     done = [x for x in A["closed"] if x.get("grade") and float(x.get("t") or 0) >= float(A.get("killFrom") or 0)]   # Dec 21: after a retrain cleared a pause, only trades entered since then count (the old brain's 20 trades would re-pause the new one at once)
     if len(done) >= 20 and not A.get("paused"):
-        exp = np.mean([x["prob"] for x in done[-20:]]); act = np.mean([1.0 if x["hitTarget"] else 0.0 for x in done[-20:]])
+        exp = np.mean([x["prob"] for x in done[-20:]]); act = np.mean([1.0 if x.get("hit2", x["hitTarget"]) else 0.0 for x in done[-20:]])      # the odds promise "+2% before the stop", whatever target the trade itself used (Dec 22)
         if act < exp - 0.20: A["paused"] = f"{now_iso}: live hit rate {act:.0%} far below the predicted {exp:.0%} over 20 trades; paused until retrained or you press Resume"; A["pausedAt"] = now_iso
     try:
         from . import integrity as IG; IG.kill_check(R, A, newest, now_iso, _close, _moves, log)
@@ -776,9 +776,12 @@ def _trade(J, B, R, Hd, A, cfg, rows, S, REG, V, now_iso, newest, ctx, log=print
             if best is None or score_ > best[3]: best = (name, g, float(K[name]["pt"][pos]), float(score_))
         if not best: continue
         if guard and not _guard_ok(A, best[0], str(J.coin[i]), K[best[0]]["stop"][pos], ctx): continue
-        _open(J, B, A, i, best, float(K[best[0]]["stop"][pos]), float(K[best[0]]["be"][pos]), S, pos, V.get(i, []), now_iso, R, ({**cfg, "_budget": min(ACTIVE_TRADE, room)} if active else cfg),
-              T=(float(np.clip(cfg["volTarget"] * J.dvol[i], 0.004, 0.08)) if cfg.get("volTarget") and np.isfinite(J.dvol[i]) else float(K[best[0]]["T"][pos])),
+        from . import approved as AP
+        shp = AP.shape_of(R, cfg, A); n_open = len(A["open"])                                                # owner's Approve 'arbiter:shape': target, stop width and time limit of this record's trades
+        _open(J, B, A, i, best, float(K[best[0]]["stop"][pos]) * float(shp.get("stopx", 1.0)), float(K[best[0]]["be"][pos]), S, pos, V.get(i, []), now_iso, R, ({**cfg, "_budget": min(ACTIVE_TRADE, room)} if active else cfg),
+              T=(shp["target"] if shp else float(np.clip(cfg["volTarget"] * J.dvol[i], 0.004, 0.08)) if cfg.get("volTarget") and np.isfinite(J.dvol[i]) else float(K[best[0]]["T"][pos])),
               Hz=int(K[best[0]]["Hz"][pos]), ctx=ctx)
+        if shp and len(A["open"]) > n_open: A["open"][-1].update(fullExit=True, maxHold=int(shp["hold"]), noadd=True, shape=f"+{shp['target'] * 100:g}% / x{shp['stopx']:g} / {shp['hold']} h")      # exactly what the test measured
         if A["open"] and A["open"][-1]["t"] == int(J.t[i]) and A["open"][-1]["coin"] == str(J.coin[i]): A["open"][-1]["regime"] = REG.get(int(J.t[i]))
 
 def _guard_ok(A, side, coin, stp, ctx):
@@ -977,11 +980,6 @@ def trust_tables(R):
         d = [x for x in L if SECTOR_OF.get(x["coin"], "other") == g]
         if len(d) >= 30: ct[g] = round(float(np.clip(np.mean([x["prob"] for x in d]) - np.mean([x["y"] for x in d]), 0, 0.10)), 3)
     R["coinTrust"] = ct
-    mis = {}
-    for x in L:
-        for f, p in (x.get("fams") or {}).items():
-            mis.setdefault(f, []).append((p - x.get("base", 0.5)) * (1 if x["y"] == 0 else -1))
-    R["attrib"] = {f: round(float(np.mean(v)) * 100, 2) for f, v in mis.items() if len(v) >= 30}
     unf_tables(R, L)     # > 0: this witness pushed the odds the wrong way on average
 
 
@@ -1001,7 +999,7 @@ def _close(A, p, px, how, t, part=1.0, fee=None):
         from . import archive; archive.keep("tradefeatures", [{**(p.get("entryFeat") or {}), **ex}])
     except Exception as e: print("tradefeatures write failed:", e)
     A["closed"].append({k: v for k, v in p.items() if k not in ("units", "sd", "row", "fams", "entryFeat")} | {"exit": px, "exitT": t, "how": how, "usd": p["realized"], "after": A["cash"],
-                        "hitTarget": bool(p["half"]), "exitPx": px, "roe": round(p["realized"] / max(1e-9, p["margin"]) * 100, 1), "pct": round(p["sd"] * (px / p["entry"] - 1) * 100, 2)})
+                        "hitTarget": bool(p["half"]) or str(how).startswith("target"), "hit2": bool(p["half"]) or p.get("mfe", 0) >= TARGET or (str(how).startswith("target") and p.get("tgtPct", TARGET) >= TARGET), "exitPx": px, "roe": round(p["realized"] / max(1e-9, p["margin"]) * 100, 1), "pct": round(p["sd"] * (px / p["entry"] - 1) * 100, 2)})
     A["curve"].append([t, A["cash"]])
 
 FILL_LAG = 20 * 60        # trades opened before Dec 10 have no fill time: the hourly run fills about 20 minutes into the entry hour
@@ -1140,7 +1138,22 @@ def maybe_train(J, mem, log=print, time_left=1e9):
     fresh_fams = set(fam_cols(J.P)) - {"invented"}
     if B is not None and age < 7 and fresh_fams <= set(B["fams"]): return False      # also retrain when new kinds of evidence appear
     if time_left < 20 * 60: log(f"referee: training postponed ({time_left/60:.0f} min left in this run)"); R["trainNote"] = "postponed: not enough time this run"; return False
-    t0 = time.time(); B = train(J, log, importance=True); save(B)
+    from . import approved as AP
+    live_ = {k: v for k, v in AP.voter_changes({"voterChanges": {f: c for f, c in (R.get("voterChanges") or {}).items() if isinstance(c, dict) and str(c.get("state") or "").startswith("live since")}}).items()}
+    t0 = time.time(); B = train(J, log, importance=True, changes=live_)                               # the groups as they are live today
+    save(B)                                                                                         # saved first: a trial that is cut off never costs the week's training
+    if AP.voter_waiting(R):                                                                          # owner, Dec 22: approved formula changes get their with / without trial here
+        if time_left - (time.time() - t0) > 2.2 * (time.time() - t0) + 8 * 60:
+            try:
+                at_ = time.strftime("%Y-%m-%d %H:%M", time.gmtime()); B2 = AP.trial(R, J, B, lambda ch: train(J, log, importance=True, changes=ch), at_, log)
+                if B2 is not B:
+                    try: save(B2); B = B2
+                    except Exception:
+                        for c_ in (R.get("voterChanges") or {}).values():                            # not saved = not live: the approvals wait again
+                            if isinstance(c_, dict) and c_.get("answeredAt") == at_: c_["state"] = "approved, waiting for its reviewed change"; c_.pop("answeredAt")
+                        raise
+            except Exception as e: log(f"invented formulas: the trial failed, the brain stays as it was ({str(e)[:120]}); tried again at the next retrain")
+        else: log("invented formulas: not enough time left in this run for the trial; tried again at the next retrain")
     R["trainNote"] = f"trained {B['trainedAt']} UTC in {time.time()-t0:.0f}s on {B['coins']} coins"
     R["trainings"] = (R.get("trainings") or [])[-20:] + [{"at": B["trainedAt"], **{n: {"exam": sd["exam"], "margin": sd["margin"], "off": sd["off"], "live": sd["live"]} for n, sd in B["sides"].items()}}]
     from . import lanes as _LN; _A = _LN.arbiter_acct(R) or {}
@@ -1194,17 +1207,13 @@ def maybe_fit_heads(J, mem, log=print, time_left=1e9):
         if "valSigns" not in Hd_ and time_left > 6 * 60:
             try: Hd_["valSigns"] = val_signs(J, B); CH.save_heads(Hd_)
             except Exception as e: log(f"validation signs failed: {e}")
-        if R_.get("trendAccFor") != B["trainedAt"]:
-            try:
-                from . import compass; R_["trendAcc"] = compass.trend_accuracy(J); R_["trendAccFor"] = B["trainedAt"]
-            except Exception as e: log(f"trend accuracy failed: {e}")
         return False
     if B is None: return False
     if time_left < 10 * 60: log("shape models: postponed (not enough time this run)"); return False
     Hd = CH.fit_heads(J, B, log)
     try: Hd["statebar"] = CH.fit_statebar(J, B, log); mem.setdefault("referee", {})["stateBar"] = {k: Hd["statebar"].get(k) for k in ("plan", "exam", "val", "todayExam", "fitAt")}
     except Exception as e: log(f"state bars failed: {e}")
-    CH.save_heads(Hd); mem.setdefault("referee", {})["headsNote"] = f"fitted {Hd['fitAt']} UTC in {Hd['secs']}s"
+    CH.save_heads(Hd)
     try:
         from . import guard; mem["referee"]["guardRule"] = guard.learn(J, log)
     except Exception as e: log(f"shock memory failed: {e}")

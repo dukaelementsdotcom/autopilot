@@ -53,15 +53,18 @@ def _state(R, e, now, later_decline, newer=None):
     if later_decline:
         rc = _receipt(R, name, at)
         if rc and _classify(rc.get("outcome")) in ("reversed", "not reversed"): return _classify(rc.get("outcome")), str(rc.get("outcome") or ""), None
+        ch = (R.get("voterChanges") or {}).get(name.split(":")[2]) if name.startswith("voter:") and name.count(":") >= 2 else None
+        if isinstance(ch, dict) and str(ch.get("state") or "").startswith("reversed"): return "reversed", ch["state"], None
         return "withdrawn", f"you declined it later ({later_decline})", None
     if newer: return "replaced", f"you pressed it again at {newer}; the code reads only the newest press", None   # review: the readers see one decision per name
+    if name.startswith("voter:"):                                    # owner, Dec 13: voter re-home / remove approvals wait for their reviewed change (R['voterChanges'])
+        fid = name.split(":")[2] if name.count(":") >= 2 else ""; ch = (R.get("voterChanges") or {}).get(fid) or {}; st_ = str(ch.get("state") or "")
+        if ch.get("approvedAt", "") >= at and st_.startswith("live since"): return "applied", st_, None                     # Dec 22: answered by the trial at the weekly retrain (rm/approved.py)
+        if ch.get("approvedAt", "") >= at and st_.startswith("tested"): return "tested, not used", st_, None
+        if ch.get("approvedAt") == at or ch.get("approvedAt", "") > at: return "waiting", "approved: tried at the next weekly retrain (the brain with and without it); it stays only if the odds are as good, the number of calls holds and a call earns no less", None
     rc = _receipt(R, name, at)
     if rc:
         st = _classify(rc.get("outcome")); return st, str(rc.get("outcome") or ""), None
-    if name.startswith("voter:"):                                    # owner, Dec 13: voter re-home / remove approvals wait for their reviewed change (R['voterChanges'])
-        fid = name.split(":")[2] if name.count(":") >= 2 else ""; ch = (R.get("voterChanges") or {}).get(fid) or {}
-        if ch.get("approvedAt") == at or ch.get("approvedAt", "") > at: return "waiting", "approved, waiting for its reviewed change: your approval is recorded; the change is built in a separately reviewed change", None
-        if age_h < ACK_HOURS: return "waiting", "recorded; the next hourly run picks it up", None
     if name == "bbar:raise":                                         # owner, Dec 13: live from his Approve (R['bbarChange'] 'live since ...')
         ch = R.get("bbarChange") or {}
         if ch.get("approvedAt") == at or ch.get("approvedAt", "") > at:

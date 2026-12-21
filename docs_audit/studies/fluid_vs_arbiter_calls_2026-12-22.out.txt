@@ -1,0 +1,29 @@
+37946 calls
+LONG
+  against the lean                             n=  7722 days=120 avg -0.52% p=0.996
+  no clear lean                                n=  1697 days=112 avg -0.34% p=0.979
+  with the lean                                n=  9554 days=120 avg -0.51% p=1.000
+  strongly with the lean (> 0.3)               n=  6169 days=120 avg -0.48% p=1.000
+SHORT
+  against the lean                             n=  9554 days=120 avg +0.04% p=0.360
+  no clear lean                                n=  1697 days=112 avg +0.05% p=0.373
+  with the lean                                n=  7722 days=120 avg +0.04% p=0.394
+  strongly with the lean (> 0.3)               n=  3963 days=116 avg +0.11% p=0.273
+UP-CALM
+  with the lean (either side)                  n=  6331 days= 58 avg -0.44% p=1.000
+  against                                      n=  6331 days= 58 avg -0.14% p=0.995
+UP-WILD
+  with the lean (either side)                  n=  2699 days= 32 avg -0.19% p=0.937
+  against                                      n=  2699 days= 32 avg -0.10% p=0.778
+DOWN-CALM
+  with the lean (either side)                  n=  2990 days= 33 avg -0.14% p=0.912
+  against                                      n=  2990 days= 33 avg -0.28% p=0.950
+DOWN-WILD
+  with the lean (either side)                  n=  5256 days= 44 avg -0.16% p=0.967
+  against                                      n=  5256 days= 44 avg -0.32% p=0.999
+THE ARBITER'S GRADED CALLS
+  all graded                                   n=   706 days= 30 avg +0.16% p=0.289
+  graded, with the lean                        n=   352 days= 29 avg -0.01% p=0.504
+  graded, against                              n=   274 days= 27 avg +0.45% p=0.069
+add-on test, all rows {'moves': 96, 'gain': -0.00209, 't': -1.98, 'p': 0.971, 'folds': [0.00302, -0.00611, -0.005, -0.00025], 'callsPerDay': {'before': 1.34, 'after': 1.6}, 'earnPerDay': {'before': 0.189, 'after': 0.394}}
+add-on test, live ledger only {'moves': 32, 'gain': -0.0024, 't': -2.25, 'p': 0.954, 'folds': [0.00208, -0.00468, 0.00055, -0.00755], 'callsPerDay': {'before': 3.82, 'after': 3.82}, 'earnPerDay': {'before': 0.281, 'after': 0.898}}

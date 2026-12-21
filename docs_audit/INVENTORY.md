@@ -61,10 +61,8 @@ Status key: **FEEDS** = changes trades · **TRADES** = a trading account · **ST
 | Record | Written by | Read by | Status |
 |---|---|---|---|
 | Ledger (scored calls) | referee | study_*, exit and loss studies, ruleTrust | FEEDS research |
-| Per-trade learning record (tradefeatures archive) | referee _close | tradepatterns only | WRITTEN, NOT READ by the Arbiter |
-| Pattern summary (R.tradePatterns) | referee step | report Trades & data tab | DISPLAY only |
+| Per-trade learning record (tradefeatures archive) | referee _close | nothing in the live system | ARCHIVE for studies |
 | Rule state-change log (R.ruleLog) | referee trust_tables | report Rules tab | DISPLAY only |
-| Contestant review (R.contestantReview) | challengers.review | report | DISPLAY only |
 | Parked records (R.parked) | challengers.park | report, restore | keeps closed accounts |
 
 ## 6. Dashboard tabs (report.py)
@@ -83,7 +81,7 @@ Status key: **FEEDS** = changes trades · **TRADES** = a trading account · **ST
 ## 7. Studies and lab modules
 
 - **Manual studies** (workflow, change nothing live, results in rm/studies/): study_exits, session_study, short_sweep, smart_study, exit_policy_study, loss_cap_study, profit_stop_study, level_study, planner, vault, walkforward, sweep, regime_backtest. Keep; they are the test bench.
-- **Unreferenced lab modules** (no importer, no workflow): agent_rule, test_gate, and the labtest_* files with zero references (labtest_ai, labtest_deepseek, labtest_demo, labtest_demoread, labtest_exits2, labtest_gates, labtest_gold, labtest_liq, labtest_long, labtest_newwit, labtest_pace, labtest_reading, labtest_scalp, labtest_tide, labtest_universe, labtest_xs2, labtest_xs3). **Candidates to archive**, not delete, pending the owner's review.
+- **Unreferenced lab modules**: archived Dec 22 to docs_audit/archive/old_labtests (21 files); nothing in rm/ imported them.
 
 ## Gaps this inventory shows (feed into the plan)
 Checked 3 Dec against the live state (snapshot 2 Dec 23:41 UTC):

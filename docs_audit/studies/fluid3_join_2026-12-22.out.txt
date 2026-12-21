@@ -1,0 +1,14 @@
+
+E 2023-26
+  costs 0.25% a round trip | book               Sharpe +1.53 year +72% vol 47% worst fall 30% x10.60 p=0.0020 (1419 d) | rising +136 flat +42 falling +12 | worst 30 days -21% median 30 days +1.2% | 2023: +138% 2024: +255% 2025: +27% 2026: -1%
+  30-day results: worst twentieth -11.0 % | share positive 58 % | orders a day 12.8 | order size, share of the account: smallest tenth 0.57 % median 1.01 %
+  costs 0.25% a round trip | book + calm shorts Sharpe +1.81 year +95% vol 52% worst fall 28% x23.65 p=0.0004 (1419 d) | rising +135 flat +95 falling +31 | worst 30 days -23% median 30 days +1.4% | 2023: +315% 2024: +282% 2025: +23% 2026: +21%
+  costs 0.12% (fees + 0.02% slippage) | book               Sharpe +1.65 year +77% vol 47% worst fall 27% x13.08 p=0.0012 (1419 d) | rising +143 flat +47 falling +16 | worst 30 days -21% median 30 days +1.5% | 2023: +153% 2024: +274% 2025: +33% 2026: +4%
+  costs 0.12% (fees + 0.02% slippage) | book + calm shorts Sharpe +1.92 year +100% vol 52% worst fall 26% x29.19 p=0.0004 (1419 d) | rising +142 flat +100 falling +34 | worst 30 days -22% median 30 days +1.8% | 2023: +342% 2024: +303% 2025: +29% 2026: +27%
+
+F 2020-22
+  costs 0.25% a round trip | book               Sharpe +1.73 year +62% vol 36% worst fall 39% x4.66 p=0.0012 (1005 d) | rising +92 flat +63 falling +28 | worst 30 days -15% median 30 days +2.0% | 2020: +153% 2021: +175% 2022: -33%
+  30-day results: worst twentieth -8.5 % | share positive 60 % | orders a day 9.8 | order size, share of the account: smallest tenth 0.54 % median 0.79 %
+  costs 0.25% a round trip | book + calm shorts Sharpe +1.88 year +74% vol 39% worst fall 31% x6.20 p=0.0004 (1005 d) | rising +92 flat +112 falling +30 | worst 30 days -15% median 30 days +3.6% | 2020: +117% 2021: +181% 2022: +2%
+  costs 0.12% (fees + 0.02% slippage) | book               Sharpe +1.81 year +65% vol 36% worst fall 37% x5.01 p=0.0010 (1005 d) | rising +96 flat +66 falling +29 | worst 30 days -15% median 30 days +2.1% | 2020: +161% 2021: +180% 2022: -31%
+  costs 0.12% (fees + 0.02% slippage) | book + calm shorts Sharpe +1.95 year +77% vol 39% worst fall 29% x6.67 p=0.0004 (1005 d) | rising +96 flat +115 falling +32 | worst 30 days -15% median 30 days +3.8% | 2020: +124% 2021: +187% 2022: +4%

@@ -74,6 +74,9 @@ def expected(mem):
     force, queued = set(), set()                                       # Dec 20: decisions in force / approved and queued for the next hourly run
     try:
         from . import bbar as BB, layers as LY
+        if (R.get("arbiterShape") or {}).get("target"): force.add(R["arbiterShape"].get("key") or "arbiter:shape")
+        from .report import live_formulas
+        force |= {k for k, _ in live_formulas(R)}
         if BB.raise_on(R): force.add(BB.KEY)
         elif BB.on_card(R): queued.add(BB.KEY)
         S_ = R.get("layers") or {}

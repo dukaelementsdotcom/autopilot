@@ -1,0 +1,11 @@
+F 2020-22 MIX      Sharpe +1.18 year +10% vol 8% worst fall 11% x1.29 p=0.0250 (1005 d) | rising +9% flat +17% falling +6% | gross 0.28 traded/day 0.02
+F 2020-22 trend    Sharpe +1.16 year +17% vol 15% worst fall 17% x1.56 p=0.0296 (1005 d) | rising +21% flat +28% falling +6% | gross 0.50 traded/day 0.04
+F 2020-22 crowd    Sharpe +0.85 year +8% vol 10% worst fall 19% x1.24 p=0.1230 (1005 d) | rising +11% flat +8% falling +5% | gross 0.32 traded/day 0.03
+F 2020-22 buyers   Sharpe +1.48 year +17% vol 11% worst fall 14% x1.56 p=0.0012 (1005 d) | rising +14% flat +36% falling +8% | gross 0.46 traded/day 0.04
+F 2020-22 volume   Sharpe +0.27 year +4% vol 13% worst fall 17% x1.08 p=0.3253 (1005 d) | rising +3% flat -4% falling +9% | gross 0.42 traded/day 0.04
+   double costs Sharpe +1.07 year +9% vol 8% worst fall 12% x1.26 p=0.0382 (1005 d)
+P 2017-20 MIX      Sharpe +0.99 year +12% vol 12% worst fall 9% x1.30 p=0.0414 (868 d) | rising +15% flat -9% falling +20% | gross 0.26 traded/day 0.02
+P 2017-20 trend    Sharpe +1.16 year +15% vol 13% worst fall 10% x1.40 p=0.0198 (868 d) | rising +18% flat -4% falling +22% | gross 0.33 traded/day 0.03
+P 2017-20 volume   Sharpe +0.71 year +8% vol 12% worst fall 12% x1.19 p=0.1240 (868 d) | rising +15% flat -15% falling +14% | gross 0.28 traded/day 0.03
+   double costs Sharpe +0.90 year +10% vol 12% worst fall 10% x1.26 p=0.0626 (868 d)
+JOINED Sharpe +1.09 year +42% vol 38% worst fall 45% x5.86 p=0.0042 (1873 d) p x 8 = 0.0336 => PROVEN

@@ -1,12 +1,13 @@
 {
- "note": "Strategy ideas the owner proposed (Nov 28). Not tested yet. Each one gets a written rule, the same costs, and the same day-based scoring before it is trusted. Status: to test -> testing -> not an edge / graduated.",
+ "note": "Your strategy ideas from Nov 28. Each got a written rule, the same costs and the same scoring. All have an answer now except token unlocks, which has no free history.",
  "ideas": [
   {
    "id": "pdhl-sweep",
    "name": "Previous-day high/low sweep and reclaim",
    "needs": "price (already collected)",
    "status": "to test",
-   "rule": "price takes yesterday's high (or low), then closes back inside the range: trade the reclaim"
+   "rule": "price takes yesterday's high (or low), then closes back inside the range: trade the reclaim",
+   "result": "tested Dec 22, 24 coins, Jan 2023 to Nov 2026, both sides, after costs: not an edge (best side -0.1% a trade)"
   },
   {
    "id": "orb-session",
@@ -27,7 +28,8 @@
    "name": "Volatility squeeze breakout",
    "needs": "price",
    "status": "to test",
-   "rule": "Bollinger bands inside Keltner channels for a while, then trade the direction of the break"
+   "rule": "Bollinger bands inside Keltner channels for a while, then trade the direction of the break",
+   "result": "tested Dec 22, 24 coins, Jan 2023 to Nov 2026, both sides, after costs: not an edge (best side about 0% a trade)"
   },
   {
    "id": "liq-cascade",
@@ -41,56 +43,64 @@
    "name": "Open-interest divergence",
    "needs": "open interest (already collected)",
    "status": "to test",
-   "rule": "price up with open interest falling (short covering) vs price up with open interest rising (new longs)"
+   "rule": "price up with open interest falling (short covering) vs price up with open interest rising (new longs)",
+   "result": "tested Dec 22, 24 coins, Jan 2023 to Nov 2026, both sides, after costs: not an edge (best side +0.07% a trade, which is chance)"
   },
   {
    "id": "avwap",
    "name": "Anchored VWAP reclaim",
    "needs": "volume (computed)",
    "status": "to test",
-   "rule": "VWAP anchored to the weekly or monthly open: trade a reclaim from below or a rejection from above"
+   "rule": "VWAP anchored to the weekly or monthly open: trade a reclaim from below or a rejection from above",
+   "result": "tested Dec 22, 24 coins, Jan 2023 to Nov 2026, both sides, after costs: not an edge (best side -0.1% a trade)"
   },
   {
    "id": "rel-strength",
    "name": "Relative strength pairs (market neutral)",
    "needs": "price",
    "status": "to test",
-   "rule": "each day long the strongest recent coins, short the weakest"
+   "rule": "each day long the strongest recent coins, short the weakest",
+   "result": "PASSED Dec 22 on years it had never seen: it is now the pairs arm of the Arbiter's book (paper)"
   },
   {
    "id": "btc-lead-lag",
    "name": "BTC lead-lag",
    "needs": "price",
    "status": "to test",
-   "rule": "altcoins often follow BTC a few hours later: trade the coins that have not yet moved"
+   "rule": "altcoins often follow BTC a few hours later: trade the coins that have not yet moved",
+   "result": "tested Dec 22, 24 coins, Jan 2023 to Nov 2026, both sides, after costs: not an edge (best side +0.13% a trade, which is chance)"
   },
   {
    "id": "funding-stretch",
    "name": "Funding extreme with price stretch, per coin",
    "needs": "funding (already collected)",
    "status": "partly tested",
-   "rule": "the fade arm, tested per coin on its own history"
+   "rule": "the fade arm, tested per coin on its own history",
+   "result": "tested Dec 22 on coins never used before (shorts with cheap funding on a break): not an edge"
   },
   {
    "id": "vp-reject",
    "name": "Volume-profile rejection",
    "needs": "volume profile (computed)",
    "status": "to test",
-   "rule": "price rejects the prior day's point of control or value-area edge"
+   "rule": "price rejects the prior day's point of control or value-area edge",
+   "result": "tested Dec 22, 24 coins, Jan 2023 to Nov 2026, both sides, after costs: not an edge (best side +0.07% a trade, which is chance)"
   },
   {
    "id": "weekend",
    "name": "Weekend low-liquidity breakouts",
    "needs": "price",
    "status": "to test",
-   "rule": "test weekend moves separately from weekday moves"
+   "rule": "test weekend moves separately from weekday moves",
+   "result": "tested Dec 22, 24 coins, Jan 2023 to Nov 2026, both sides, after costs: not an edge (best side -0.3% a trade)"
   },
   {
    "id": "unlocks",
    "name": "Token unlock events",
    "needs": "unlock schedule (new collector)",
    "status": "to test",
-   "rule": "coins weaken before large scheduled unlocks"
+   "rule": "coins weaken before large scheduled unlocks",
+   "result": "open: no free history of unlock dates exists to test it on"
   }
  ]
 }

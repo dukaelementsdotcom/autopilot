@@ -1,0 +1,13 @@
+THE IDEA BOARD'S UNTESTED IDEAS (on the board since Nov 28), each with its written rule, both sides, 24 coins, Jan 2023 - Nov 2026, 0.25% costs + funding, one trade per coin a day.
+previous-day high/low sweep and reclaim                        long  | B: n= 11395 -0.32% p=1.000 | T: n= 11395 -0.39% p=0.954
+previous-day high/low sweep and reclaim                        short | B: n= 11381 -0.21% p=1.000 | T: n= 11381 -0.14% p=0.746
+open-interest divergence (price up, open interest falling = sh long  | B: n=  3616 -0.20% p=0.999 | T: n=  3616 -0.54% p=0.989
+open-interest divergence (price up, open interest falling = sh short | B: n=  2223 -0.16% p=0.964 | T: n=  2223 -0.68% p=0.988
+open interest confirms (new money with the move)               long  | B: n=  3370 -0.31% p=1.000 | T: n=  3370 -0.40% p=0.937
+open interest confirms (new money with the move)               short | B: n=  2117 -0.18% p=0.990 | T: n=  2117 +0.07% p=0.463
+weekly anchored VWAP reclaim                                   long  | B: n= 13203 -0.33% p=1.000 | T: n= 13203 -0.27% p=0.860
+weekly anchored VWAP reclaim                                   short | B: n= 13221 -0.18% p=0.999 | T: n= 13221 -0.08% p=0.639
+volume-profile rejection (touch of the busiest price, close ba long  | B: n=  9642 -0.35% p=1.000 | T: n=  9642 -0.33% p=0.915
+volume-profile rejection (touch of the busiest price, close ba short | B: n=  9595 -0.16% p=0.999 | T: n=  9595 +0.07% p=0.412
+weekend breakouts                                              long  | B: n=  3897 -0.34% p=1.000 | T: n=  3897 -0.64% p=0.999
+weekend breakouts                                              short | B: n=  3425 -0.31% p=0.997 | T: n=  3425 -0.32% p=0.822

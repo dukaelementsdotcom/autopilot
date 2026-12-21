@@ -51,7 +51,7 @@ def test_whole_old_data_step_runs_in_the_old_order_before_the_panel_is_built():
 def test_panel_then_columns_then_referee_step():
     calls = _run_calls(); build = _first(calls, "features.build"); step = _first(calls, "safe", "'referee account")
     assert build < step
-    for before in ("fulldata.add_timing", "_ev.add_features", "shocks.run", "climate.inject", "regime_vote.compute", "squeeze.update"):
+    for before in ("fulldata.add_timing", "_ev.add_features", "shocks.run", "climate.inject", "approved.hourly", "squeeze.update"):
         assert SRC.index(before) > SRC.index("features.build(") and SRC.index(before) < SRC.index('safe("referee account", referee.step'), before
     tail = SRC.index("── 2/6")
     assert SRC.index('safe("referee account", referee.step') < SRC.index("if not real_ran: _real()") < tail

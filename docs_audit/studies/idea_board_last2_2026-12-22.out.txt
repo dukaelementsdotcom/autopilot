@@ -1,0 +1,5 @@
+THE LAST TWO BOARD IDEAS, both sides (the tournament had tried them as longs only): same harness, costs and rule as idea_board_2026-12-22.py; tests now 32 (8 ideas x 2 sides x 2 exits), so the bar is p x 32 <= 0.05.
+volatility squeeze breakout                                    long  | B: n=  6958 -0.34% p=1.000 | T: n=  6958 -0.36% p=0.927
+volatility squeeze breakout                                    short | B: n=  7221 -0.06% p=0.856 | T: n=  7221 +0.01% p=0.511
+BTC lead-lag (follow Bitcoin)                                  long  | B: n=  2017 -0.26% p=0.985 | T: n=  2017 -0.31% p=0.814
+BTC lead-lag (follow Bitcoin)                                  short | B: n=  1668 -0.24% p=0.956 | T: n=  1668 +0.13% p=0.441

@@ -203,7 +203,7 @@ def sync(R, B, log=print, Hd=None):
     sb = (Hd or {}).get("statebar") if B is not None else None
     if not sb: rej["statebar"] = "waiting for its plan and exam"
     elif not sb.get("plan") or not sb.get("exam") or (sb["exam"]["monthly"] <= ((sb.get("todayExam") or {}).get("monthly") or 0)):
-        rej["statebar"] = f"failed its final exam: {(sb.get('exam') or {}).get('monthly')}%/month vs today's {(sb.get('todayExam') or {}).get('monthly')}%/month"
+        rej["statebar"] = f"failed its final exam: {(sb.get('exam') or {}).get('monthly')}%/month vs today's " + (f"{(sb.get('todayExam') or {}).get('monthly')}%/month" if (sb.get('todayExam') or {}).get('monthly') is not None else "Arbiter (no exam trades)")
     fc = (R.get("flowlab") or {}).get("confirm") or {}             # the flow lab's bridge: races only while its exam on the Arbiter's past calls is passed
     if not (R.get("flowlab") or {}).get("confirmAdmitted"): rej["flow-confirm"] = "waiting for the flow lab's exam: " + (fc.get("verdict") or "not run yet")
     gr = R.get("guardRule") or {}

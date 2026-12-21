@@ -72,6 +72,10 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 
 - [x] DONE Dec 22 (owner: creative long edge, sharper shorts, voters by market): studies/calm_trend_2026-12-22.md. Calm trend races on paper both sides (NOT proven: long 0.26, short 0.08 after correction); voter map live; trapped shorts FAILED
 - [x] DONE Dec 22 (owner: "a fluid edge that morphs in all markets"): FLUID (rm/fluid.py, paper): long arm = the Dial's long half (unseen Sharpe 1.43, independently reproduced), short arm = calm-trend shorts. studies/fluid_2026-12-22.md
+- [x] DONE Dec 22 (owner: "the number of trades must not fall ... fit in with the Arbiter ... better than what we have"): THE ARBITER'S BOOK v3 = longs + pairs (PASSED its frozen test) + calm-trend shorts; 10-13 small orders a day. studies/fluid_2026-12-22.md
+- [x] DONE Dec 22 (owner: review every tab, islands, residual data, Needs you): approvals act by themselves (rm/approved.py), dead state cleaned every run (rm/hygiene.py), 21 unused modules archived, unused writes removed, page and Build board made current, two new health checks
+- [x] DONE Dec 22: the owner's Nov 28 idea board: 8 ideas tested both sides, none is an edge; pairs passed and is in the book; token unlocks open (no free history)
+- [ ] Mon Dec 28 retrain: the 16 approved formula changes are tried; read the result, tell the owner
 - [ ] Fluid: day-30 safety look (about Jan 21) -> Needs you. BEFORE any real build: own size and small-position plan (Binance minimum order sizes vs the wallet), reviewed. Never re-tune it on 2017-2026 data
 - [ ] Calm trend: the exam decides at 40 closed trades of a side (expected 4-8 months; do not re-tune). If a side passes: own size, reviewed build
 - [ ] The frozen squeeze forward watch above: its idea failed on untouched data in a close variant (trapped shorts); keep the watch, expect little

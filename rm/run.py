@@ -129,7 +129,7 @@ def run(budget=None, log=print):
         finally: timings[name] = timings.get(name, 0) + round(time.time() - ts, 1)
     # the more ideas ever tested, the more luck can hide: the validation bar rises slowly with the total (2.0 at 10k tests, 2.5 at 1M)
     C.VAL_T = round(max(2.0, 2.0 + 0.25 * np.log10(max(mem["total_tests"], 1) / 10000)), 2)
-    from . import climate, shocks, squeeze, regime_vote, realcopy
+    from . import climate, shocks, squeeze, realcopy
     mem["runTiming"] = {"start": _utc(t0), "tradingDone": None, "end": None}
     # Dec 14 (owner: "entries as soon as possible after the hour closes"): TRADING PASS FIRST, but only research moves behind it. The WHOLE data step below runs
     # before the panel is built, exactly as in the old order (GitHub's fresh runner has no data/ext, no spot live files and no fresh collector output on disk, so
@@ -171,8 +171,8 @@ def run(budget=None, log=print):
     if sh_cols: log(f"   shocks: {len(sh_cols)} alarm columns for the full-data Arbiter (shadow only)")
     clim_cols = safe("climate voice for the full-data Arbiter", climate.inject, J, mem.get("referee")) or []     # only proven horizons, only unseen-day forecasts
     if clim_cols: log(f"   climate: {len(clim_cols)} forecast columns join the full-data Arbiter")
-    rv = safe("dynamic regime voting", regime_vote.compute, P, log=log)
-    if rv: mem["regimeVotes"] = rv
+    from . import approved
+    safe("approvals with a builder", approved.hourly, mem.setdefault("referee", {}), now_iso(), log=log)       # owner, Dec 22: a pressed Approve is live before this run's trades
     safe("squeeze guard", squeeze.update, mem.setdefault("referee", {}), log=log)       # owner, Dec 9: squeeze guard + Fed window, read before any new entry
     log("── TRADING PASS")
     real_ran = []
@@ -184,6 +184,8 @@ def run(budget=None, log=print):
         log(f"TRADING PASS done at {time.strftime('%H:%M:%S', time.gmtime())} UTC ({round(time.time() - t0)} s after run start)")
     safe("referee account", referee.step, mem, J, now_iso(), log=log, problems=problems, after_entries=_real)     # review (E f): inner problems are no longer dropped
     if not real_ran: _real()                                # step failed before it reached the hook: the real account is still looked after (as always)
+    def _hyg(): from . import hygiene; hygiene.clean(mem, now_iso(), log=log)
+    safe("hygiene (unused saved data)", _hyg)
     def _ckpt(): save_memory(mem); CHECKPOINTED.append(1)
     safe("checkpoint memory after trading", _ckpt)       # a later crash or timeout must never lose what the trading pass just did (final save follows at the end)
     if mem.get("referee"):                                 # owner, Dec 22: two records that never touch a decision, after the trading pass and its checkpoint
@@ -355,12 +357,7 @@ def run(budget=None, log=print):
             p = ideas.ai_plain(t["text"])
             if p: t["plain"] = p
     if os.environ.get("GROQ_API_KEY"): safe("plain-English explanations", plain)
-    log("── 5/6 machine portfolio + lessons")
-    champs = {k: t for k, t in mem["tests"].items() if t["status"] == "champion"}
-    port = []
-    for k, t in champs.items():
-        for at, r in (t.get("live") or {}).get("last", []): port.append((at, r))
-    mem["portfolio"] = {"champions": len(champs), "recent": sorted(port)[-30:]}
+    log("── 5/6 lessons, accounts, records")
     def lessons():
         L = ideas.ai_lessons(mem)
         if L: mem["lessons"] = L; mem["lessonsAt"] = now_iso()

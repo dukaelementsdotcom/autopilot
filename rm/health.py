@@ -10,6 +10,10 @@ H = 3600
 CRITICAL = ("REAL account in control", "referee kill switch", "no live-data outages", "live data fresh", "live relay answers", "server guard",
             "fast lane runs", "run finishes in time")      # owner, Dec 10: only these can send an e-mail (money and trading); everything else is shown on the dashboard
 
+def _born_ts(at):
+    from .calmtrend import _epoch
+    return _epoch(at)
+
 def _utc(t): return dt.datetime.utcfromtimestamp(int(t)).strftime("%Y-%m-%d %H:%M") if t else None
 
 def _freshness(J):
@@ -181,6 +185,15 @@ def write(mem, J, timings, problems, live, t0, log=print):
                     if any(n_.values()) else "every Blitz / real entry of the last 48 h has its snapshot; every trade closed > 2 h ago has its path and exit record")
             + f"; last run: {ts_.get('new', 0)} new, {ts_.get('path', 0)} path, {ts_.get('exit', 0)} exit, {ts_.get('secs')} s, {len(R.get('tradesnapPend') or {})} waiting" + (f"; problems: {ts_['errors'][:2]}" if ts_.get('errors') else ""))
     except Exception as e: chk("trade snapshots complete", False, warn=True, detail=str(e)[:150])
+    try:                                                                   # Dec 22: an approved change must not be forgotten
+        from . import approved as AP
+        w_ = [x for x in AP.waiting(mem.get("referee") or {}) if (x["days"] or 0) > 14]
+        chk("approved changes are not forgotten", not w_, warn=True, detail="; ".join(f"{x['key']} approved {x['days']:.0f} days ago" for x in w_) or f"{len(AP.waiting(mem.get('referee') or {}))} waiting, none older than 14 days")
+    except Exception as e: chk("approved changes are not forgotten", False, warn=True, detail=str(e)[:120])
+    F_ = (mem.get("referee") or {}).get("fluid") or {}                      # the Arbiter's book must set its weights every day
+    if F_.get("born"):
+        late_ = (time.time() - (F_["day"] * 86400 if F_.get("day") else _born_ts(F_["born"]))) / 3600
+        chk("the Arbiter's book is up to date", late_ < 36, warn=late_ < 60, detail=f"last weights {'day ' + time.strftime('%Y-%m-%d', time.gmtime(F_['day'] * 86400)) if F_.get('day') else 'not set yet, starts at the next 00:00 UTC'}")
     chk("no broken parts", not problems, warn=len(problems) <= 2, detail="; ".join(problems[:6]) or "none")
     age = None
     try: age = (now - time.mktime(time.strptime(RM.get("trainedAt"), "%Y-%m-%d %H:%M"))) / 86400 if RM.get("trainedAt") else None

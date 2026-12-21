@@ -57,12 +57,24 @@ def _racing(R, now):
     return out
 
 
+def _books(R, now):
+    """Dec 22: contestants with their own trades and exits (they never touch Blitz or the real account)"""
+    out = []; S = R.get("fluid") or {}; C_ = R.get("calmTrend") or {}
+    if S.get("born"):
+        e = S.get("exam") or {}; out.append({"name": "The Arbiter's book", "what": "slow judge: longs with the trend, pairs, and calm-trend shorts held together, long and short at once", "days": _days(S["born"], now), "equity": S.get("equity"), "start": S.get("start"),
+                    "test": f"day {e.get('days') or 0} of 30 before its safety check"})
+    if C_.get("born"):
+        e = C_.get("exam") or {}; out.append({"name": "Calm trend", "what": "breakouts in calm coins, 4% stop trailed 8%, both sides; its shorts are the book's crash arm", "days": _days(C_["born"], now), "equity": C_.get("equity"), "start": C_.get("start"),
+                    "test": f"closed trades: {(e.get('long') or {}).get('n', 0)} long, {(e.get('short') or {}).get('n', 0)} short; a side is judged every 40"})
+    return out
+
+
 def _retired(R):
     out = []
     for k, v in (R.get("parked") or {}).items():
         v = v if isinstance(v, dict) else {}
         out.append({"name": k, "at": v.get("parkedAt"), "why": v.get("why") or "", "start": v.get("start"), "equity": v.get("equity"),
-                    "trades": len(v.get("closed") or [])})
+                    "trades": v.get("closedN") if v.get("closedN") is not None else len(v.get("closed") or [])})
     for k, why in (R.get("chalRejected") or {}).items():
         out.append({"name": k, "at": None, "why": why if isinstance(why, str) else json.dumps(why)[:200], "rejected": True})
     return sorted(out, key=lambda x: str(x["at"] or ""), reverse=True)
@@ -97,12 +109,13 @@ def _ideas(R, path):
     for i in ib.get("ideas") or []:
         root = re.split(r"[-_]", str(i.get("id") or ""))[0].lower()
         root = {"orb": "orb", "donchian": "donchian"}.get(root, root)
-        hit = [n for n in names if root and len(root) >= 3 and re.split(r"[-_ ]", n[0].lower())[0] == root]
+        hit = [n for n in names if root and len(root) >= 3 and re.split(r"[-_ ]", re.sub(r"^sig-", "", n[0].lower()))[0] == root]
         hit += [n for n in names if root == "liq" and n[0] == "witness-liq"]
         if hit:
             n = sorted(hit, key=lambda x: (x[1] != "racing", str(x[3] or "")))[0] if any(h[1] == "racing" for h in hit) else sorted(hit, key=lambda x: str(x[3] or ""))[-1]
             st = f"racing as {n[0]} since {str(n[3])[:10]}" if n[1] == "racing" else f"tried as {n[0]}; parked {str(n[3])[:10]}" + (f": {n[2]}" if n[2] else "")
-        else: st = f"{i.get('status') or 'to test'} (on the board since Nov 28, no contestant yet)"
+        else: st = i.get("status") or "to test"
+        if i.get("result"): st = i["result"]                               # tested: its own result, not the contestant that once carried a similar name
         out.append({**i, "status": st})
     return {"note": ib.get("note"), "ideas": out}
 
@@ -126,6 +139,6 @@ def build(mem, root=".", now=None):
     rg = R.get("regradeDec10") or {}
     regrade = {"finished": rg.get("finished"), "pending": rg.get("pending"),
                "accounts": {k: v for k, v in (rg.get("accounts") or {}).items() if v.get("checked") or v.get("twoPart")}} if rg else None
-    return {"at": now.strftime("%Y-%m-%d %H:%M UTC"), "handoverUpdated": h["updated"], "live": _live(R, now), "regrade": regrade, "lab": _lab(R), "racing": _racing(R, now),
+    return {"at": now.strftime("%Y-%m-%d %H:%M UTC"), "handoverUpdated": h["updated"], "live": _live(R, now), "regrade": regrade, "lab": _lab(R), "racing": _racing(R, now), "books": _books(R, now),
             "waiting": h["waiting"], "next": h["next"], "retired": _retired(R),
             "ideas": _ideas(R, os.path.join(os.path.dirname(__file__), "idea_board.json"))}

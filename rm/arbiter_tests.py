@@ -1,6 +1,6 @@
 """ARBITER TESTS (owner, Dec 9: items 5 and 6 of the Active Arbiter audit). Two questions, tested the same honest way as everything else.
-They change nothing by themselves: a proven answer goes under "Needs you" (Approve / Decline); Approve = it is built into the Active
-Arbiter in a reviewed change.
+They change nothing by themselves: a proven answer goes under "Needs you" (Approve / Decline). Approve of a payoff shape = live on the Arbiter's own
+record at the next hourly run (rm/approved.py); Approve of the agreement rules = built in a reviewed change.
 
   5. PAYOFF SHAPE: the Arbiter aims for +2% with a stop ~4% away, so it must win ~70% of the time just to break even. Would another
      target / stop width / hold do better on the same calls? 24 shapes (targets 1% .. 3%, stop x0.75 or x1, hold 24 or 48 h).
@@ -55,7 +55,8 @@ def _boot_lo(v, days, n=2000, seed=5):
     ms = [np.concatenate([by[k] for k in rng.integers(0, len(ud), len(ud))]).mean() for _ in range(n)]
     return float(np.percentile(ms, 5))
 
-def shape_test(E, fee):
+def shape_test(E, fee, live=NOW_SHAPE):
+    """live = the shape the Arbiter's record uses now (an approved shape, else +2% / stop x1 / 48 h, a plain stand-in for its half-and-trail exits)"""
     from .risklab import first_exit
     g = E["gated"]; t = E["t"][g]
     if g.sum() < 2 * MIN_CALLS: return {"verdict": f"waiting: {int(g.sum())} graded calls on the exam months, needs {2 * MIN_CALLS}"}
@@ -63,14 +64,14 @@ def shape_test(E, fee):
     def rets(T, sx, hold):
         raw, _ = first_exit(E["H"][g], E["L"][g], E["C"][g], E["entry"][g], E["sd"][g], np.full(int(g.sum()), T), np.clip(E["stop"][g] * sx, 0.004, 0.12), hold)
         return raw - fee
-    now = rets(*NOW_SHAPE); rows = []
+    now = rets(*live); rows = []
     for T in TARGETS:
         for sx in STOPX:
             for hold in HOLDS:
                 r = rets(T, sx, hold); rows.append({"target": T, "stopx": sx, "hold": hold, "older": round(float(r[old].mean()) * 100, 3), "newer": round(float(r[new].mean()) * 100, 3), "_r": r})
     best = max(rows, key=lambda x: x["older"])
     gain = best["_r"][new] - now[new]; lo = _boot_lo(gain, t[new] // DAY)
-    proven = bool(lo > 0 and gain.mean() >= MIN_GAIN and (best["target"], best["stopx"], best["hold"]) != NOW_SHAPE)
+    proven = bool(lo > 0 and gain.mean() >= MIN_GAIN and (best["target"], best["stopx"], best["hold"]) != tuple(live))
     for x in rows: x.pop("_r")
     return {"calls": int(g.sum()), "split": mid, "now": {"older": round(float(now[old].mean()) * 100, 3), "newer": round(float(now[new].mean()) * 100, 3)},
             "pick": {k: best[k] for k in ("target", "stopx", "hold", "older", "newer")}, "gainNewer": round(float(gain.mean()) * 100, 3), "lo5": round(lo * 100, 3),
@@ -90,6 +91,24 @@ def gates_test(E, fee):
             "verdict": ("PROVEN: the calls the agreement rules remove made money after costs in both halves; dropping the rules would add them"
                         if proven else "not proven: the calls the agreement rules remove did not make money reliably; the rules stay")}
 
+def live_shape(R):
+    s = R.get("arbiterShape") or {}
+    return (s["target"], s["stopx"], s["hold"]) if s.get("target") else NOW_SHAPE
+
+def cards(R, out, yes, no, now):
+    """the Needs-you cards of this week's answers. A shape's card carries its own name, a Decline hides that card for 14 days, an Approve counts only for the card it was pressed on"""
+    from .layers import _age_days
+    pend = R.setdefault("arbiterPending", {}); p_ = (out.get("shape") or {}).get("pick") or {}
+    want = {"shape-" + "-".join(f"{v:g}" for v in (p_["target"] * 100, p_["stopx"], p_["hold"])): "shape"} if (out.get("shape") or {}).get("proven") else {}
+    if (out.get("gates") or {}).get("proven"): want["gates"] = "gates"
+    for k in list(pend):
+        if k not in want and not (pend.get(k) or {}).get("approved"): pend.pop(k)
+    for k, q in want.items():
+        nay = max(no.get(f"arbiter:{k}", ""), no.get("arbiter:shape", "") if k == "shape-3-1-48" else "")      # the Dec 21 card for +3% had the plain name
+        if nay and nay > yes.get(f"arbiter:{k}", "") and _age_days(nay) < 14: pend.pop(k, None); continue
+        pend.setdefault(k, {"since": now}).update(verdict=out[q]["verdict"], **({"pick": {v: p_[v] for v in ("target", "stopx", "hold")}} if q == "shape" else {}))
+        if yes.get(f"arbiter:{k}", "") >= pend[k]["since"][:16] and yes.get(f"arbiter:{k}", "") > nay: pend[k]["approved"] = yes[f"arbiter:{k}"]
+
 def maybe_run(J, mem, log=print, time_left=1e9):
     """once per brain (weekly), after the risk search; proven answers go to Needs you"""
     R = mem.setdefault("referee", {}); old = R.get("arbiterTests") or {}
@@ -104,18 +123,11 @@ def maybe_run(J, mem, log=print, time_left=1e9):
     except Exception as e:
         R["arbiterTests"] = {"at": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "brain": stamp, "why": f"failed: {str(e)[:120]}"}; return
     if E is None: R["arbiterTests"] = {"at": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "brain": stamp, "why": "no graded calls on the exam months"}; return
-    out = {"at": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "brain": stamp, "fee": fee, "shape": shape_test(E, fee), "gates": gates_test(E, fee), "secs": round(time.time() - t0, 1)}
+    out = {"at": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "brain": stamp, "fee": fee, "shape": shape_test(E, fee, live_shape(R)), "gates": gates_test(E, fee), "secs": round(time.time() - t0, 1)}
     R["arbiterTests"] = out
-    pend = R.setdefault("arbiterPending", {})
     try:
         from .challengers import _owner_decisions
         yes, no = _owner_decisions()
     except Exception: yes, no = {}, {}
-    for k in ("shape", "gates"):
-        tag = f"arbiter:{k}"
-        if tag in no and (old.get("declinedBrain", {}).get(k) in (None, stamp)):      # declined: not asked again for this brain
-            out.setdefault("declinedBrain", {})[k] = stamp; pend.pop(k, None); continue
-        if out[k].get("proven"): pend.setdefault(k, {"since": out["at"]}).update(verdict=out[k]["verdict"])
-        elif not (pend.get(k) or {}).get("approved"): pend.pop(k, None)
-        if k in pend and tag in yes: pend[k]["approved"] = yes[tag]          # approved: built into the Active Arbiter in the next reviewed work session
+    cards(R, out, yes, no, out["at"])
     log(f"   arbiter tests: shape - {out['shape']['verdict'][:110]}; agreement rules - {out['gates']['verdict'][:90]}")

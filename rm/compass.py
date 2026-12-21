@@ -253,18 +253,3 @@ def state_of(score, wild):
 def regimes2(J, ts):
     sc = trend_scores(J); b = J.P[(J.P.coin == "BTC") & J.P.t.isin(ts)][["t", "p_vol24"]]
     return {int(t): state_of(float(sc.get(t, 0.0)), bool(np.isfinite(pv) and pv >= 0.7)) for t, pv in b.itertuples(index=False)}
-
-def trend_accuracy(J):
-    """honest score: for each state, what BTC and the average coin did over the next 1, 3 and 7 days"""
-    sc = trend_scores(J); T, O, Hh, Ll, Cc = J._bars("BTC"); s = pd.Series(Cc, index=T)
-    st = sc.apply(lambda x: state_of(x, False)); out = {}
-    for name in STATES:
-        m = (st == name).values[::24]                                   # one reading per day (independent-ish)
-        idx = st.index.values[::24][m]
-        if len(idx) < 10: continue
-        row = {"days": int(len(idx))}
-        for d in (1, 3, 7):
-            fut = s.reindex(idx + d * DAY).values / s.reindex(idx).values - 1; fut = fut[np.isfinite(fut)]
-            row[f"{d}d"] = {"avg": round(float(fut.mean()) * 100, 2), "upShare": round(float((fut > 0).mean()), 2)}
-        out[name] = row
-    return out

@@ -31,7 +31,7 @@ main{max-width:1000px;margin:0 auto;padding:18px 16px 60px}h1{font-size:24px;mar
 .tipw{border-bottom:1px dotted var(--mute);cursor:help;position:relative}.tipw:hover::after,.tipw:focus::after{content:attr(data-t);position:absolute;left:0;top:100%;margin-top:4px;z-index:30;width:min(290px,78vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:400;line-height:1.4;box-shadow:0 4px 14px rgba(0,0,0,.2);white-space:normal}.tipw:focus{outline:none}
 .mute{color:var(--mute)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.big{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
-.rule{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}.rule b{font-weight:600}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;overflow-wrap:anywhere}.rule b{font-weight:600}
 .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin-right:6px}
 .champion{color:var(--good);border-color:var(--good)}.validated{color:var(--acc);border-color:var(--acc)}.near{color:var(--warn);border-color:var(--warn)}.dead{color:var(--bad);border-color:var(--bad)}
 .nums{font-size:13px;color:var(--mute);margin-top:4px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -137,8 +137,8 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <div id="arbTracker"></div>
 <h2>Honest odds: what it said vs what happened</h2><div id="arbOdds"></div>
 <h2>Side switch in detail</h2><div id="arbSides"></div>
-<h2>Fluid: long when the market pays longs, short when it pays shorts <span class="tag">paper only</span></h2><div id="arbFluid"></div>
-<h2>Calm trend: the new long and short contestant <span class="tag">paper only</span></h2><div id="arbCalm"></div>
+<h2>The Arbiter&rsquo;s book: the slow judge, long and short at once <span class="tag">paper only</span></h2><div id="arbFluid"></div>
+<h2>Calm trend: the crash arm, racing on its own record too <span class="tag">paper only</span></h2><div id="arbCalm"></div>
 <h2>Which voter helps where</h2><div id="arbMap"></div>
 <h2>Gates on new trades</h2><div id="arbGates"></div>
 <h2>Changes and their before / after records <span class="tag">live at the next hourly run</span></h2>
@@ -194,9 +194,10 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <section data-tab="help">
 <h2>How to read this page</h2>
 <div class="card">
-<p><b>What trades:</b> only two accounts. <b>Blitz</b> is paper money: it takes the Arbiter's best graded call, one trade at a time, at 30% margin and 20x. <b>Real Binance</b> copies Blitz with your real money, trade by trade. Everything else (contestants, exit tests, studies, research rules) is paper-only and never trades money.</p>
+<p><b>What trades:</b> only two accounts. <b>Blitz</b> is paper money: it takes the Arbiter's best graded call, one trade at a time, at 30% margin and 20x. <b>Real Binance</b> copies Blitz with your real money, trade by trade. Everything else is paper-only and never trades money.</p>
+<p><b>The Arbiter&rsquo;s book</b> (paper, Arbiter tab) is its slow judge: once a day it holds many small positions, long and short at once. After 30 days it comes to you under Needs you.</p>
 <p><b>The Arbiter</b> decides what to trade. It gives every liquid coin, long and short, its odds of reaching +⟦TARGET⟧% before its stop, corrected by what really happened to past calls ("honest odds"). A side is switched on or off by its live record; a call must clear the bar (break-even after costs, plus a margin that one tracker moves with the live record).</p>
-<p><b>Now tab:</b> the decision path in the order the code runs it, then what Blitz and Binance hold. <b>Accounts:</b> the two accounts side by side, trade by trade. <b>Testing:</b> what is racing, the exit tests and the studies (learning only). <b>Needs you:</b> decisions waiting for you and the receipts of the ones you made.</p>
+<p><b>Now tab:</b> the decision path in the order the code runs it, then what Blitz and Binance hold. <b>Accounts:</b> the two accounts side by side, trade by trade. <b>Arbiter:</b> what is on or off and why, the book, the crash arm, which voter helps in which market, and every rule in detail. <b>Testing:</b> what is racing, the exit tests and the studies (learning only). <b>Needs you:</b> decisions waiting for you, what you approved that is being built, and what became of each. <b>Health:</b> every check of the machine. <b>Build board:</b> what is racing, what comes next and the idea board.</p>
 <p><b>"Separate market moves":</b> calls made in the same 6-hour window count as one, because they are not independent. Records are judged on market moves, not on calls.</p>
 <p><b>Dashboard truth check:</b> once a day the machine re-computes the page's main claims from what really executed and shows any difference on the Health tab.</p>
 <p><b>When to worry:</b> the status at the top turns red if the machine has not run for more than 4 hours or a money check fails.</p>
@@ -297,6 +298,7 @@ sec("tiles",()=>{const t=(lab,val,sub,col,go)=>`<div class="card"${go?` data-go=
  const bp=CL.blitzStart?(CL.blitzEquity/CL.blitzStart-1)*100:null,rp=CL.realMoneyIn&&CL.realEquity!=null?CL.realEquity-CL.realMoneyIn:null,H_=D.healthSummary||{};
  return t("Blitz (paper)",usd(CL.blitzEquity),`${sgn(bp)} since ${usd(CL.blitzStart)} · ${CL.blitzClosed??0} closed · ${(CL.blitzOpen||[]).length?"open: "+esc(CL.blitzOpen.join(", ")):"nothing open"}`,null,"accounts")
   +t("Real Binance (your money)",usd(CL.realEquity),`${rp==null?"–":money(rp)} since ${usd(CL.realMoneyIn)} put in · ${(CL.realOpen||[]).length?"open: "+esc(CL.realOpen.join(", ")):"nothing open"} · floor ${usd(CL.realFloor)}`,null,"accounts")
+  +((RF.fluid||{}).born?t("The Arbiter's book (paper)",usd(RF.fluid.equity),`started ${usd(RF.fluid.start)} on ${esc(RF.fluid.born.slice(0,10))} · ${Object.keys(RF.fluid.hold||{}).length?Object.keys(RF.fluid.hold).length+" positions, long and short":"first positions at 00:00 UTC"}`,null,"arbiter"):"")
   +t("Needs you",NEEDS.length?NEEDS.length+" thing"+(NEEDS.length>1?"s":""):"Nothing",NEEDS.length?"see below":"no decision waiting",NEEDS.length?"bad":"good","needs")
   +t("Health",esc(H_.overall||"–"),`${(H_.checks||[]).filter(c=>c[1]=="OK").length}/${(H_.checks||[]).length} checks OK · ${esc(H_.at||"")} UTC`,{OK:"good",WARN:"warn",FAIL:"bad"}[H_.overall],"healthtab")});
 sec("nowNeeds",()=>NEEDS.length?card(`Needs you (${NEEDS.length})`,needsList(),"bad"):"");
@@ -352,7 +354,7 @@ sec("monthly",()=>{const acc={},add=(name,m,u,start)=>{const k=m+"|"+name,o=acc[
 const B2=NW.bar||{},AUC=RF.recal||{},MD=RF.model||{},SS0=RF.shadowStats||{};
 sec("arbNow",()=>{const S=NW.sides||{},cr=RF.callRateBySide||{},gr=s=>((cr[s]||{}).A??0)+((cr[s]||{}).B??0),on=["short","long"].filter(s=>(S[s]||{}).on),off=["short","long"].filter(s=>S[s]&&!S[s].on);if(!on.length&&!off.length)return"";
  return card(on.length?`Open for new trades: ${on.map(s=>s+"s").join(" and ")}`:`<span style="color:var(--bad)">Nothing can be traded right now: shorts and longs are both switched off</span>`,
-  `<div style="font-size:14px;margin-top:4px">${off.length?`${off.map(s=>`<b>${s}s off</b>: their latest scored calls won ${pc((SS0[s]||{}).hit)} against a break-even of ${pc((SS0[s]||{}).be)} (${(SS0[s]||{}).moves??"–"} separate market moves).`).join(" ")} ${off.filter(s=>gr(s)>0).map(s=>`The ${s} side keeps being graded and scored while it is off (${gr(s).toFixed(1)} calls a day), so it comes back by itself when that record clears break-even.`).join(" ")} ${off.filter(s=>!(gr(s)>0)).map(s=>`The ${s} side cannot come back that way: no ${s} call has cleared the bar in 7 days, so its record does not grow. It gets its own way back through Fluid and Calm trend, below.`).join(" ")}`:"No side is switched off."}</div>`)});
+  `<div style="font-size:14px;margin-top:4px">${off.length?`${off.map(s=>`<b>${s}s off</b>: their latest scored calls won ${pc((SS0[s]||{}).hit)} against a break-even of ${pc((SS0[s]||{}).be)} (${(SS0[s]||{}).moves??"–"} separate market moves).`).join(" ")} ${off.filter(s=>gr(s)>0).map(s=>`The ${s} side keeps being graded and scored while it is off (${gr(s).toFixed(1)} calls a day), so it comes back by itself when that record clears break-even.`).join(" ")} ${off.filter(s=>!(gr(s)>0)).map(s=>`The ${s} side cannot come back that way: no ${s} call has cleared the bar in 7 days, so its record does not grow. The Arbiter&rsquo;s book, below, takes longs without that switch.`).join(" ")}`:"No side is switched off."}</div>`)});
 sec("arbTiles",()=>{const t=(lab,val,sub)=>`<div class="card"><div class="mute">${lab}</div><div class="big" style="font-size:20px">${val}</div><div class="mute" style="font-size:12.5px">${sub}</div></div>`,cr=RF.callRateBySide||{},bs=RF.blitzBySide||{};
  const wk=((BL&&BL.closed)||[]).concat((BL&&BL.open)||[]).filter(r=>r.t&&r.t>Date.now()/1000-7*86400);
  return t("Blitz trades a day (last 7 days)",(wk.length/7).toFixed(1),`${wk.filter(r=>String(r.side).toUpperCase()=="SHORT").length} short, ${wk.filter(r=>String(r.side).toUpperCase()=="LONG").length} long: what really traded`)
@@ -370,12 +372,13 @@ sec("arbSides",()=>{const S=NW.sides||{},RO=RF.regimeOverride||{},OV=RF.override
    <h3>1. Live record in each market state (decides first)</h3>${Object.keys(ro).length?`<div class="scroll"><table><tr><th>Market state</th><th>Separate moves</th><th>Hit</th><th>Break-even</th><th>Average a call</th><th>Verdict</th></tr>${Object.entries(ro).map(([g,x])=>`<tr><td>${esc(RGN[g]||g)}${g==RF.regimeNow?" <b>(now)</b>":""}</td><td>${x.n}</td><td>${pc(x.hit)}</td><td>${pc(x.be)}</td><td>${x.avg>=0?"+":""}${x.avg}%</td><td><b style="color:var(--${x.live?"good":"bad"})">${x.live?"on":"off"}</b></td></tr>`).join("")}</table></div>`:""}<div class="mute" style="font-size:12.5px">A state gets a verdict at 15 separate market moves (30 to switch a side off). Now: ${esc(v.state||"–")}.</div>
    <h3>2. Overall live record (only when the state has no verdict)</h3><div style="font-size:13.5px">${OV[s]?`<b>${OV[s].live?"on":"off"}</b>: ${esc(OV[s].why)}`:"no verdict (needs 10 separate market moves)"}${ss?`<div class="mute" style="font-size:12.5px">Latest record: ${ss.recentN} calls in ${ss.moves} separate market moves, hit ${pc(ss.hit)} vs break-even ${pc(ss.be)}, average ${ss.avg>=0?"+":""}${ss.avg}%.${OV[s]&&ss.moves>=10&&!((ss.avg>0.15&&ss.hit>=ss.be+0.03&&ss.hitMoves>=ss.be+0.03)||(ss.avg<0&&ss.hit<ss.be))?" Neither clearly good nor clearly bad, so the earlier verdict stands.":""}</div>`:""}</div>
    <h3>3. Exam (only when no live record has a verdict)</h3><div style="font-size:13.5px">${esc(v.exam||"–")}</div>`)}).join("")});
-sec("arbFluid",()=>{const S=RF.fluid||{},H=S.history||{},E=S.exam||{},hold=Object.entries(S.hold||{}).sort((a,b)=>b[1]-a[1]),L=Object.values(S.lean||{}),pos=L.filter(x=>x>0).length,sg=v=>`${v>=0?"+":""}${v}%`;
- return `<p class="help">One account, two arms, no on/off switch. The long arm gives each of the 24 most traded coins a long weight every day at 00:00 UTC that grows with its trend and shrinks to nothing when the trend is gone. The short arm takes only the calm-trend shorts below. They earn at different times: the long arm earns in rising markets and mostly steps aside otherwise; the gains in flat and falling markets come mainly from the few shorts, so they are the less certain part.</p>`
- +card(S.born?`Paper account ${usd(S.equity)} <span class="tag">started ${usd(S.start)} on ${esc((S.born||"").slice(0,10))}</span>`:"Starts at the next hourly run",`${S.born?`<div style="font-size:14px;margin-top:4px">Holding now: <b>${(+S.longX||0).toFixed(2)}x</b> of the account long, <b>${(+S.shortX||0).toFixed(2)}x</b> short. ${L.length?`${pos} of ${L.length} coins lean long.`:""} Longs ${money(S.longUsd)}, shorts ${money((S.shortUsd||0)+(S.shortOpenUsd||0))} so far.</div>
- ${hold.length?`<div style="font-size:13.5px;margin-top:4px">Longs: ${hold.map(([c,w])=>`${esc(c)} ${(w*100).toFixed(1)}%`).join(", ")}</div>`:`<div style="font-size:13.5px;margin-top:4px">No longs: no coin's trend is strong enough today. That is how it protects itself in a falling market.</div>`}${(S.shorts||[]).length?`<div style="font-size:13.5px">Shorts: ${S.shorts.map(esc).join(", ")}</div>`:""}`:""}
- <h3>What it did in history, a year, after costs</h3><div class="scroll"><table><tr><th>Years</th><th>Rising market</th><th>Flat</th><th>Falling</th></tr>${(H.eras||[]).map(e=>`<tr><td>${esc(e[0])}<div class="mute" style="font-size:12px">${e[1]=="later"?"rule set before these years were looked at; keeping only its longs was decided after":"the rule was built while looking at these years"}</div></td>${[2,3,4].map(i=>`<td style="color:var(--${e[i]>=0?"good":"bad"})">${sg(e[i])}</td>`).join("")}</tr>`).join("")}</table></div>
- <div class="mute" style="font-size:12.5px;margin-top:6px">Expect a typical month near zero and most of the profit in a few strong months; bad months were -2% to -10% and its worst falls 19% to 33%. ${S.day30!=null?`Day-${S.needDays} check: ${sg(S.day30)}, ${E.pass?"passed, see Needs you":"below its normal range, stays on paper"}.`:`Live check at day ${S.needDays}: it must not be below ${H.floor30}% (now day ${E.days??0}${E.ret!=null?`, ${sg(E.ret)}`:""}). That is a safety check, not proof. Then it comes to you under Needs you.`} It cannot open a Blitz or real trade.</div>`)});
+sec("arbFluid",()=>{const S=RF.fluid||{},H=S.history||{},E=S.exam||{},hold=Object.entries(S.hold||{}).sort((a,b)=>b[1]-a[1]),L=hold.filter(x=>x[1]>0),N=hold.filter(x=>x[1]<0).reverse(),sum=x=>x.reduce((a,b)=>a+Math.abs(b[1]),0),sg=v=>`${v>=0?"+":""}${v}%`,day=d=>new Date(d*864e5).toISOString().slice(0,10),names=x=>x.map(([c,w])=>`${esc(c)} ${(Math.abs(w)*100).toFixed(1)}%`).join(", ");
+ return `<p class="help">The Arbiter judges in two ways. The fast judge above gives odds of +⟦TARGET⟧% and feeds Blitz one trade at a time. This is its slow judge: every day at 00:00 UTC it gives each of the 24 most traded coins a verdict between short and long and holds them all as one book, so it is in the market on both sides at once and needs no on/off switch. Three arms: longs that fill up with a rising trend and empty without one, pairs (the best-looking coins long against the worst-looking short, about equal money), and the calm-trend shorts for falls.</p>`
+ +card(S.born?`Paper account ${usd(S.equity)} <span class="tag">started ${usd(S.start)} on ${esc((S.born||"").slice(0,10))}</span>`:"Starts at the next hourly run",`${S.born?`<div style="font-size:14px;margin-top:4px">${hold.length?`Holding <b>${L.length} longs</b> (${sum(L).toFixed(2)}x of the account) and <b>${N.length+(S.shorts||[]).length} shorts</b> (${(sum(N)+.5*(S.shorts||[]).length).toFixed(2)}x). ${S.ordersADay!=null?`<b>${S.ordersADay} orders a day</b> lately (each a small change, about 1% of the account; Blitz made about 4.4 full trades).`:""} Book ${money(S.bookUsd)}, calm-trend shorts ${money((S.shortUsd||0)+(S.shortOpenUsd||0))} so far.`:"The first positions are set at the next 00:00 UTC."}</div>
+ ${L.length?`<div style="font-size:13.5px;margin-top:4px"><b style="color:var(--good)">Long</b> ${names(L)}</div>`:""}${N.length?`<div style="font-size:13.5px;margin-top:2px"><b style="color:var(--bad)">Short</b> ${names(N)}</div>`:""}${(S.shorts||[]).length?`<div style="font-size:13.5px"><b style="color:var(--bad)">Calm-trend shorts</b> ${S.shorts.map(esc).join(", ")}</div>`:""}
+ ${(S.orders||[]).length?`<details style="margin-top:6px"><summary class="mute">Last orders</summary><div class="scroll"><table><tr><th>Day</th><th>Coin</th><th>From</th><th>To</th></tr>${[...S.orders].reverse().map(o=>`<tr><td>${day(o[0])}</td><td>${esc(o[1])}</td><td>${(o[2]*100).toFixed(1)}%</td><td>${(o[3]*100).toFixed(1)}%</td></tr>`).join("")}</table></div></details>`:""}`:""}
+ <h3>What it did in history, after costs</h3><div class="scroll"><table><tr><th>Years</th><th>Year by year</th><th>Rising market, a year</th><th>Flat</th><th>Falling</th><th>Worst fall</th></tr>${(H.stats||[]).map(e=>`<tr><td><b>${esc(e[0])}</b><div class="mute" style="font-size:12px">${esc(e[1])}</div></td><td>${e[4].map(sg).join(", ")}<div class="mute" style="font-size:12px">${esc(e[5])}</div></td>${[6,7,8].map(i=>`<td style="color:var(--${e[i]>=0?"good":"bad"})">${sg(e[i])}</td>`).join("")}<td>${e[3]}%</td></tr>`).join("")}</table></div>
+ <div class="mute" style="font-size:12.5px;margin-top:6px">The pairs arm passed a test fixed in advance on 2017-22. How the arms are joined was chosen after seeing them, so expect less than history shows. About 4 in 10 months lose: a bad one (1 in 20) was -9% to -11%, the worst ever -23%. The calm-trend shorts are not proven yet, and without them 2022 would have been -33%. ${S.day30!=null?`Day-${S.needDays} check: ${sg(S.day30)}, ${E.pass?"passed, see Needs you":"below its normal range, stays on paper"}.`:`Safety check at day ${S.needDays}: not below ${H.floor30}% (now day ${E.days??0}${E.ret!=null?`, ${sg(E.ret)}`:""}). Then it comes to you under Needs you.`} It opens no Blitz or real trade. On Binance it needs its own small-position size and about $1,000, because the smallest order there is $5 to $50 a coin.</div>`)});
 sec("arbCalm",()=>{const S=RF.calm||{},E=S.exam||{},H=S.history||{},N=S.need||[],D=t=>new Date(t*1000).toISOString().slice(0,16).replace("T"," ");
  return `<p class="help">Its own trigger, its own exit, its own record. It trades only coins calm enough (daily move up to 2.5%) for a 4% stop to sit outside the daily noise. Long: first close above the coin's 7-day high while Bitcoin is above its 50-day average. Short: first close below the 7-day low while Bitcoin is below it and longs still pay the funding. Stop 4%, trailed 8% behind the best price, 30 days at most. Flat paper size: 2% of its account at the stop.</p>`
  +card(S.born?`Paper account ${usd(S.equity)} <span class="tag">started ${usd(S.start)} on ${esc((S.born||"").slice(0,10))}</span>`:"Starts at the next hourly run",`<div style="font-size:14px;margin-top:4px">${S.btcUp==null?"":S.btcUp?"Bitcoin is above its 50-day average: <b>longs</b> may open.":"Bitcoin is below its 50-day average: <b>shorts</b> may open."} ${S.scanned?`Calm enough now: ${(S.calmNow||[]).length} of ${S.scanned} coins${(S.calmNow||[]).length?` (${S.calmNow.map(esc).join(", ")})`:""}.`:""}</div>
@@ -441,12 +444,12 @@ sec("votersBox",()=>{const V=RF.voters||{},G=V.groups||[];if(!G.length)return'<p
  const impc=(o,s)=>o&&o[s]!=null?pc(o[s]):"–";
  const inside=G.map(g=>{const S=g.subs||[],rank=c=>/^(p_|x_)/.test(c)||c==="don20";
   const rows=S.map(x=>`<tr><td style="font-size:13px">${esc(x.name)}<div class="mute" style="font-size:11px">${esc(x.col)}</div></td>
-   <td style="font-size:13px">${x.imp?`short ${impc(x.imp,"short")} · long ${impc(x.imp,"long")}`:'<span class="mute">appears after the next weekly retrain (Thursday ~01:20 UTC)</span>'}</td>
+   <td style="font-size:13px">${x.imp?`short ${impc(x.imp,"short")} · long ${impc(x.imp,"long")}`:'<span class="mute">appears after the next weekly retrain</span>'}</td>
    <td style="font-size:13px">${x.live?esc(x.live):'<span class="mute">–</span>'}</td><td style="font-size:12px">${spk(x.hist,rank(x.col))}</td></tr>`).join("");
-  return `<details class="card" style="margin-top:6px"><summary><b>${esc(g.name)}</b> <span class="mute">· ${S.length} measurements${g.impNote?" · importance appears after the next weekly retrain (Thursday ~01:20 UTC)":""}</span></summary>
+  return `<details class="card" style="margin-top:6px"><summary><b>${esc(g.name)}</b> <span class="mute">· ${S.length} measurements${g.impNote?" · importance appears after the next weekly retrain":""}</span></summary>
    <div class="scroll"><table><tr><th>Measurement</th><th>How much it matters inside the group</th><th>Right now (${esc(V.liveCoin||"no coin yet")})</th><th>Its last values (one per hourly run)</th></tr>${rows}</table></div></details>`}).join("");
  const IV=V.invented||[],ivRows=IV.map(f=>{const w=f.weight||{};return `<tr><td style="font-size:13px"><b>${esc(f.name)}</b><div class="mute" style="font-size:12px">${esc(f.english||"–")}</div><div class="mute" style="font-size:11.5px">${esc(f.why||"")}</div></td>
-   <td style="font-size:13px">${f.share==null?'<span class="mute">appears after the next weekly retrain (Thursday ~01:20 UTC)</span>':pc(f.share)+` of the invented group<div class="mute" style="font-size:12px">weight: short ${w.short==null?"–":sg(w.short)} · long ${w.long==null?"–":sg(w.long)}</div>`}</td>
+   <td style="font-size:13px">${f.share==null?'<span class="mute">appears after the next weekly retrain</span>':pc(f.share)+` of the invented group<div class="mute" style="font-size:12px">weight: short ${w.short==null?"–":sg(w.short)} · long ${w.long==null?"–":sg(w.long)}</div>`}</td>
    <td style="font-size:13px">${esc(f.natural||"–")}<div class="mute" style="font-size:11.5px">from: ${esc((f.inputs||[]).join(", "))}</div></td>
    <td style="font-size:13px">${f.decided?`<b>you approved: ${f.decided.action==="rehome"?"re-home to "+esc(f.decided.group):"remove"}</b><div class="mute" style="font-size:12px">${esc(f.decided.state)}</div>`:esc(f.proposal)}</td></tr>`}).join("");
  const TH=V.themes||[],thm=TH.length?TH.map(t=>`<details class="card" style="margin-top:6px"><summary><b>${esc(t.theme)}</b> <span class="mute">· ${t.items.length} add-on layer${t.items.length>1?"s":""}</span></summary>
@@ -543,7 +546,7 @@ sec("research",()=>{const S=D.signals||[],T=D.trades||[];
 // ── NEEDS YOU ───────────────────────────────────────────────────────
 const qList=()=>(RF.queued||[]).map(n=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:14px"><span class="tag near">approved</span> ${esc(n.text)}</div>`).join(""),
  forceList=()=>(RF.inForce||[]).length?RF.inForce.map(n=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:14px">${esc(n.text)}<div>${(n.btn||[]).map(b=>btn(b[0],b[1],b[2])).join("")}</div></div>`).join(""):`<div class="mute">No approved change is in force.</div>`;
-sec("needsFull",()=>`<div class="card">${needsList()}</div>${(RF.queued||[]).length?`<div class="card"><b>Approved - goes live at the next hourly run</b>${qList()}</div>`:""}<div class="card"><b>Your decisions in force</b>${forceList()}</div>`);
+sec("needsFull",()=>`<div class="card">${needsList()}</div>${(RF.queued||[]).length?`<div class="card"><b>Approved - goes live at the next hourly run</b>${qList()}</div>`:""}${(RF.building||[]).length?`<div class="card"><b>Approved, being built</b>${RF.building.map(b=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:14px">${esc(b.text)} <span class="mute">approved ${esc(b.at)} UTC</span></div>`).join("")}</div>`:""}<div class="card"><b>Your decisions in force</b>${forceList()}</div>`);
 sec("receipts",()=>`<div class="card">${receiptsHTML()}</div>`);
 sec("ownerItems",()=>{const w=((D.board||{}).waiting)||[];return `<div class="card">${w.length?`<ul style="padding-left:18px">${w.map(i=>`<li style="margin:6px 0;font-size:14px"><span class="mute">${esc(i.no)}.</span> ${esc(i.text)}</li>`).join("")}</ul>`:'<p class="mute">None.</p>'}<div class="mute" style="font-size:12.5px">From the handover's open items that need you (the same list as on the Build board).</div></div>`});
 // ── HEALTH ──────────────────────────────────────────────────────────
@@ -565,7 +568,7 @@ sec("bdHead",()=>{const B=D.board;return B?`Built ${esc(B.at)} from the live sta
  sec("bdLive",()=>`<h3 style="margin:4px 0 8px">Trading now</h3><div class="mini">${(B.live||[]).map(a=>`<div class="card" style="${a.real?"border-left:4px solid var(--warn)":""}"><b>${esc(a.name)}</b><div class="mute" style="font-size:12.5px">${esc(a.note||"")}</div><div style="font-size:20px;margin:6px 0">${usd(a.equity)} ${a.pct==null?"":colPct(a.pct)}</div><div class="mute" style="font-size:12.5px">from ${usd(a.start)} in ${ago2(a.days)} · ${a.closed} closed, ${a.wins} won · ${a.open.length?"open: "+esc(a.open.join(", ")):"nothing open"}</div></div>`).join("")}</div>`);
  sec("bdWait",()=>`<h3>Waiting for you (${(B.waiting||[]).length})</h3>${items(B.waiting,"Nothing is waiting for you.")}`);
  sec("bdNext",()=>`<h3>Next (approved, in priority order)</h3>${items(B.next,"Nothing queued.")}`);
- sec("bdRace",()=>`<h3>Racing into the Arbiter (${(B.racing||[]).length})</h3><div class="scroll"><table><tr><th>Contestant</th><th>Change</th><th>Running</th><th>Test so far</th></tr>${(B.racing||[]).map(r=>`<tr><td><b>${esc(r.name)}</b></td><td style="font-size:13px">${esc(r.what)}</td><td>${ago2(r.days)}</td><td style="font-size:13px">${r.state==null?"starting":esc(r.decision||r.state)}${r.bets!=null?`: ${r.bets} separate market moves`:""}</td></tr>`).join("")}</table></div>`);
+ sec("bdRace",()=>`${(B.books||[]).length?`<h3>Racing with their own trades, on paper (${B.books.length})</h3><div class="scroll"><table><tr><th>Contestant</th><th>What it does</th><th>Running</th><th>Account</th><th>Test so far</th></tr>${B.books.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td style="font-size:13px">${esc(r.what)}</td><td>${ago2(r.days)}</td><td>${usd(r.equity)}</td><td style="font-size:13px">${esc(r.test)}</td></tr>`).join("")}</table></div>`:""}<h3>Racing into the Arbiter's odds (${(B.racing||[]).length})</h3><div class="scroll"><table><tr><th>Contestant</th><th>Change</th><th>Running</th><th>Test so far</th></tr>${(B.racing||[]).map(r=>`<tr><td><b>${esc(r.name)}</b></td><td style="font-size:13px">${esc(r.what)}</td><td>${ago2(r.days)}</td><td style="font-size:13px">${r.state==null?"starting":esc(r.decision||r.state)}${r.bets!=null?`: ${r.bets} separate market moves`:""}</td></tr>`).join("")}</table></div>`);
  sec("ideaBoard",()=>{const ib=B.ideas;return ib?`<h3>Idea board</h3><p class="mute" style="font-size:13px">${esc(ib.note||"")}</p><div class="scroll"><table><tr><th>Idea</th><th>Needs</th><th>Status now</th></tr>${(ib.ideas||[]).map(i=>`<tr><td><b>${esc(i.name)}</b></td><td class="mute">${esc(i.needs)}</td><td style="font-size:13px">${esc(i.status)}</td></tr>`).join("")}</table></div>`:""});})();
 // live prices for open positions, straight from Binance in YOUR browser (display only; Binance and the hourly run book the trades)
 (()=>{const note=$("livenote");if(!note)return;const gc=()=>[...document.querySelectorAll(".pos")];if(!gc().length){note.textContent="";return}note.textContent="Live prices: connecting to Binance…";
@@ -862,7 +865,7 @@ def _needs(R, mem=None):
             [["Approve", "approve", f"lab:{n}"], ["Decline", "decline", f"lab:{n}"]])
     for k, p in pend("arbiterPending"):
         if p.get("approved"): continue
-        add(f"arbiter:{k}", f"Arbiter weekly test '{ {'shape': 'payoff shape', 'gates': 'agreement rules'}.get(k, k) }' passed: {p.get('verdict') or ''} (since {p.get('since') or ''}). Approve = built into the Arbiter in a reviewed change.",
+        add(f"arbiter:{k}", f"Arbiter weekly test '{'payoff shape' if str(k).startswith('shape') else {'gates': 'agreement rules'}.get(k, k)}' passed: {p.get('verdict') or ''} (since {p.get('since') or ''}). " + ("Approve = live at the next hourly run on the Arbiter's own record (its target, stop width and time limit); Blitz keeps its exits." if str(k).startswith("shape") else "Approve = built into the Arbiter in a reviewed change."),
             [["Approve", "approve", f"arbiter:{k}"], ["Decline", "decline", f"arbiter:{k}"]])
     for n, p in pend("aftershockPending"):
         if p.get("approved"): continue
@@ -870,7 +873,7 @@ def _needs(R, mem=None):
             [["Approve", "approve", f"aftershock:{n}"], ["Decline", "decline", f"aftershock:{n}"]])
     for n, p in pend("fluidPending"):                                 # owner, Dec 22: the fluid account's 30 live days match its history
         if p.get("approved"): continue
-        add(f"fluid:{n}", f"Fluid (longs that fill and empty with the trend, plus calm-trend shorts) finished its {p.get('days')} live paper days at {p.get('ret')}%, inside its history's normal range (a safety check, not proof that it earns). Approve = built for the real side in a reviewed change, with its own small-position size (it is not a Blitz trade).",
+        add(f"fluid:{n}", f"The Arbiter's book (the slow judge: longs, pairs and calm-trend shorts held together) finished its {p.get('days')} live paper days at {p.get('ret')}%, inside its history's normal range (a safety check, not proof that it earns). Approve = built for the real side in a reviewed change, with its own small-position size (it is not a Blitz trade).",
             [["Approve", "approve", f"fluid:{n}"], ["Decline", "decline", f"fluid:{n}"]])
     for n, p in pend("calmPending"):                                  # owner, Dec 22: the calm-trend contestant passed its live exam on one side
         if p.get("approved"): continue
@@ -906,7 +909,7 @@ def _needs(R, mem=None):
         from . import voters as VT
         for p_ in VT.open_cards(R):
             k_ = VT.card_key(p_); sh_ = f"{p_['share']:.0%}" if p_.get("share") is not None else "about 0%"
-            tail = " It is applied only after an independent review. Nothing changes before that, and nothing is removed silently."
+            tail = " At the next weekly retrain the brain is trained with and without the change; it stays only if the odds are no worse, and you see the answer under your decisions."
             if p_["action"] == "rehome":
                 add(k_, f"Invented formula '{p_['name']}' ({p_.get('english') or p_['expr']}) carries real weight ({sh_} of the invented group). Its inputs belong to {p_['to']}. Approve = it moves into the {p_['to']} group.{tail}",
                     [["Approve", "approve", k_], ["Decline", "decline", k_]])
@@ -927,6 +930,16 @@ def _needs(R, mem=None):
     if mc and mc[1] != "OK": add("memory", f"Saved memory is getting big ({str(mc[2])[:90]}); GitHub refuses files over 100 MB: ask Claude to slim it down.")
     return N, Q
 
+def building(R):
+    """approved cards that are not live yet, in words (rm/approved.py)"""
+    from . import approved as AP
+    return [{"text": (x["key"] if " " in x["key"] else plain_key(x["key"]) + ": waits for its reviewed change") + ".", "at": x["at"], "days": x["days"]} for x in AP.waiting(R)]
+
+def live_formulas(R):
+    """[(card name, change)] approved formula changes that passed their trial and are in the brain now"""
+    from .voters import card_key
+    return [(card_key({"id": c.get("id") or f, "action": c.get("action"), "to": c.get("group")}), c) for f, c in (R.get("voterChanges") or {}).items() if isinstance(c, dict) and str(c.get("state") or "").startswith("live since")]
+
 def in_force(R):
     """owner, Dec 20: the approved changes that are live now, one plain line each, with a Reverse button (the existing Decline path, same key)"""
     L = []; champ = R.get("champ") or {}; hist = champ.get("history") or []
@@ -940,6 +953,11 @@ def in_force(R):
             h = next((x for x in reversed(S.get("history") or []) if x.get("added") == n), None)
             if h and h.get("approvedAt"): L.append({"key": f"layer:{n}", "since": h.get("at"), "text": f"Data family {n} is stacked on the Arbiter's odds, since {h.get('at')} UTC. Reverse takes it out again at the next hourly run.", "btn": [["Reverse", "decline", f"layer:{n}"]]})
     except Exception: pass
+    sh = R.get("arbiterShape") or {}
+    if sh.get("target"):
+        from .approved import OLD_EXITS
+        k_ = sh.get("key") or "arbiter:shape"; L.append({"key": k_, "since": sh.get("since"), "text": f"Payoff shape: new trades of the Arbiter's own record aim at +{sh['target'] * 100:g}%, stop x{sh['stopx']:g}, at most {sh['hold']} h, since {sh.get('since')} UTC. Blitz keeps its own exits. Reverse goes back to the old exits ({OLD_EXITS}).", "btn": [["Reverse", "decline", k_]]})
+    for k_, c_ in live_formulas(R): L.append({"key": k_, "since": c_.get("answeredAt"), "text": f"{plain_key(k_)[:1].upper() + plain_key(k_)[1:]}: live in the brain. Reverse takes effect at the next weekly retrain.", "btn": [["Reverse", "decline", k_]]})
     try:
         from . import bbar as BB
         ch = R.get("bbarChange") or {}
@@ -947,11 +965,22 @@ def in_force(R):
     except Exception: pass
     return L
 
+def plain_key(k):
+    """a decision's name in words"""
+    p = str(k or "").split(":")
+    if p[0] == "voter" and len(p) > 2:
+        import re as _re
+        nm = _re.sub(r"_[0-9a-f]{4}$", "", p[2].removeprefix("u_")).replace("_", " "); return f"formula '{nm}' ({p[2][-4:]}): " + (f"move to {p[3]}" if p[1] == "rehome" and len(p) > 3 else "remove")
+    if p[0] == "arbiter" and len(p) > 1 and p[1].startswith("shape-"): t = p[1].split("-") + ["", "", ""]; return f"payoff shape of the Arbiter's record: +{t[1]}%, stop x{t[2]}, {t[3]} h"
+    return {"arbiter:shape": "payoff shape of the Arbiter's record", "arbiter:gates": "agreement rules", "kill:resume": "kill switch: Resume", "real:resume": "real account: Resume", "bbar:raise": "B-bar fix", "fluid:account": "the Arbiter's book", "calm:long": "calm trend, longs", "calm:short": "calm trend, shorts"}.get(str(k), str(k))
+
 def receipts(R):
     """what became of each Approve / Decline (challengers._receipt) and promotions held back (R['promotionHeld'])"""
     out = [{"name": x.get("name"), "at": x.get("at"), "outcome": x.get("outcome"), "checked": x.get("checked")} for x in (R.get("approvalLog") or []) if isinstance(x, dict)][::-1][:15]
     held = [{"name": n, "since": v.get("since"), "why": v.get("why")} for n, v in (R.get("promotionHeld") or {}).items() if isinstance(v, dict)]
-    dec = [{"name": x.get("name"), "kind": x.get("kind"), "at": x.get("at"), "state": x.get("state"), "detail": x.get("detail")} for x in ((R.get("decisions") or {}).get("list") or [])][::-1][:20]
+    rows = [x for x in ((R.get("decisions") or {}).get("list") or []) if x.get("state") != "replaced"]                                    # pressed twice = one line, the newest press
+    dec = [{"name": plain_key(x.get("name")), "kind": x.get("kind"), "at": x.get("at"), "state": x.get("state"), "detail": x.get("detail")} for x in rows][::-1][:30]
+    seen = {(x.get("name"), x.get("at")) for x in rows}; out = [{**x, "name": plain_key(x["name"])} for x in out if (x.get("name"), x.get("at")) not in seen and not str(x.get("outcome") or "").startswith("replaced")]
     return {"log": out, "held": held, "decisions": dec, "decisionsAt": (R.get("decisions") or {}).get("at"), "decisionsGithub": (R.get("decisions") or {}).get("github")}
 
 def blitz_by_side(R):
@@ -989,7 +1018,7 @@ def acct_views(R, mem=None):
                        "closed": [_slim(c) for c in (B.get("closed") or [])[-300:]]} if B else None),
             "real": ({**{k: v for k, v in X.items() if k not in ("log", "copied")}, "log": (X.get("log") or [])[-15:]} if X else None),
             "btcRule": btc_rule(R), "realFloor": real_floor(X), "pairs": P, "gap": target_gap(P), "blitzBySide": blitz_by_side(R),
-            "needs": needs(R, mem), "inForce": in_force(R), "queued": queued(R, mem), "receipts": receipts(R), "claims": claims(R, mem)}
+            "needs": needs(R, mem), "inForce": in_force(R), "queued": queued(R, mem), "receipts": receipts(R), "building": building(R), "claims": claims(R, mem)}
 
 def now_chain(R):
     """'What decides right now': the decision path in the order the code runs it"""
@@ -1025,7 +1054,8 @@ def referee_view(R, mem):
 def _fluid_view(R):
     from . import fluid as FL
     S = R.get("fluid") or {}
-    return {**{k: S.get(k) for k in ("born", "at", "start", "equity", "hold", "lean", "longX", "shortX", "shorts", "shortsClosed", "longUsd", "shortUsd", "shortOpenUsd", "exam", "day30")}, "curve": (S.get("curve") or [])[-120:], "history": FL.HISTORY, "needDays": FL.NEED_DAYS}
+    return {**{k: S.get(k) for k in ("born", "at", "start", "equity", "hold", "px", "mark", "arms", "shorts", "shortsClosed", "bookUsd", "shortUsd", "shortOpenUsd", "exam", "day30", "ordersADay", "traded")}, "days": (S.get("days") or [])[-8:], "orders": (S.get("orders") or [])[-14:],
+            "curve": (S.get("curve") or [])[-120:], "history": FL.HISTORY, "needDays": FL.NEED_DAYS}
 
 def _calm_view(R):
     from . import calmtrend as CT
