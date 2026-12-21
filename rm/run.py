@@ -189,7 +189,8 @@ def run(budget=None, log=print):
     if mem.get("referee"):                                 # owner, Dec 22: two records that never touch a decision, after the trading pass and its checkpoint
         def _calm(): from . import calmtrend; calmtrend.step(mem["referee"], J, now_iso(), log=log)
         def _vmap(): from . import votermap; votermap.update(mem["referee"], log=log)
-        safe("calm trend (paper contestant)", _calm); safe("voter map", _vmap)
+        def _fluid(): from . import fluid; fluid.step(mem["referee"], J, now_iso(), log=log)
+        safe("calm trend (paper contestant)", _calm); safe("fluid (paper contestant)", _fluid); safe("voter map", _vmap)
     from . import tradesnap                                # owner, Dec 17: RECORD ONLY (entry snapshot, first-hour price path, exit); after the trading pass and its checkpoint, <= 20 s, never touches a decision
     safe("trade snapshots (record only)", tradesnap.run, mem, J, log=log)
 

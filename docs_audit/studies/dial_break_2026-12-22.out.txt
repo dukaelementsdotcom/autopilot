@@ -1,0 +1,28 @@
+AS FROZEN                                      F +1.22 P +1.67 E +1.15 | unseen joined +1.43 p=0.0010
+filled 1 h late                                F +1.22 P +1.65 E +1.10 | unseen joined +1.42 p=0.0010
+filled 6 h late                                F +1.30 P +1.53 E +1.17 | unseen joined +1.41 p=0.0010
+double costs                                   F +1.16 P +1.63 E +1.01 | unseen joined +1.38 p=0.0013
+triple costs                                   F +1.10 P +1.59 E +0.87 | unseen joined +1.33 p=0.0017
+day starts at 08 UTC                           F +1.17 P +1.48 E +1.21 | unseen joined +1.31 p=0.0007
+day starts at 16 UTC                           F +1.27 P +1.71 E +1.28 | unseen joined +1.48 p=0.0007
+no crowd part                                  F +1.08 P +1.67 E +1.11 | unseen joined +1.36 p=0.0023
+crowd doubled                                  F +1.26 P +1.67 E +1.16 | unseen joined +1.45 p=0.0010
+no calm part                                   F +1.43 P +1.50 E +0.94 | unseen joined +1.46 p=0.0010
+calm 2.5%                                      F +1.13 P +1.68 E +1.22 | unseen joined +1.39 p=0.0010
+calm 5%                                        F +1.10 P +1.62 E +1.01 | unseen joined +1.35 p=0.0013
+no trading band                                F +1.18 P +1.57 E +1.05 | unseen joined +1.36 p=0.0013
+band 5%                                        F +1.10 P +1.59 E +1.19 | unseen joined +1.33 p=0.0040
+only 7-14-28 days                              F +1.11 P +1.50 E +1.21 | unseen joined +1.29 p=0.0013
+only 28-56-112 days                            F +1.07 P +1.51 E +1.00 | unseen joined +1.28 p=0.0027
+looks 10-20-40-80-160                          F +0.96 P +1.56 E +1.02 | unseen joined +1.24 p=0.0023
+without its best 1 month(s) of each era        F +0.98 P +1.43 E +0.90 | unseen joined +1.19 p=0.0043
+without its best 2 month(s) of each era        F +0.71 P +1.02 E +0.70 | unseen joined +0.85 p=0.0213
+without its best 3 month(s) of each era        F +0.51 P +0.65 E +0.46 | unseen joined +0.58 p=0.0930
+without its best 1 coin(s) of each era         F +1.12 P +1.23 E +0.97 | unseen joined +1.17 p=0.0037
+without its best 3 coin(s) of each era         F +1.00 P +0.85 E +0.88 | unseen joined +0.93 p=0.0117
+Bitcoin only                                   F +1.38 P +1.85 E +0.82 | unseen joined +1.60 p=0.0017
+
+YEAR BY YEAR
+F futures 2020-22 2020: +69% 2021: +53% 2022: -14% | invested on average 0.21x of the account, at most 1.76x, nothing held 24% of days, traded a day 0.037, months positive 53%
+P spot 2017-20 2017: +39% 2018: -1% 2019: +14% 2020: +43% | invested on average 0.12x of the account, at most 1.62x, nothing held 39% of days, traded a day 0.019, months positive 41%
+E explored 2023-26 2023: +100% 2024: +166% 2025: -9% 2026: +1% | invested on average 0.58x of the account, at most 3.50x, nothing held 6% of days, traded a day 0.134, months positive 39%

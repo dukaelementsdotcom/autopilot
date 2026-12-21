@@ -278,3 +278,6 @@ Cause: GitHub keeps ONE waiting run per concurrency group and cancels older wait
 
 ## Dec 22 2026 (owner: creative long edge, sharper shorts): rm/calmtrend.py, rm/votermap.py, recorder `next` column, Arbiter tab - independent Opus review x2
 Paper only: both reviews found no path to Blitz, demo or real trades and no look-ahead; 493 of 503 study trades reproduced by the live code. Review 1 (HIGH, fixed): 4-hour funding coins; long evidence overstated (July 2020, oil contracts, overlapping dates) -> restated on the page. MEDIUM (fixed): Approve after Decline, hourly peeking of the exam (14% false passes -> 5%), stale card, map wording. Review 2: safe to push; its 4 follow-ups fixed too. 540 tests pass.
+
+## Dec 22 2026 (owner: fluid edge for all markets): rm/fluid.py + page - independent Opus review with its own reimplementation
+Paper only; writes only R['fluid'], R['fluidPending']. The long edge SURVIVED (same Sharpe from independent code, 0 of 300 time-shifted signals matched, no look-ahead). Must-fix found and fixed: compounding when a run failed half way, a wrong 2017-20 row on the page, an empty account passing the day-30 look; also missing prices selling a holding, wording ("unseen", "every market"). 546 tests pass. One review pass; fixes verified by new tests, not re-reviewed.

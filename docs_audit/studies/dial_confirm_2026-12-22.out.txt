@@ -1,0 +1,21 @@
+
+F futures 2020-22: Sharpe +0.98 year +33% vol 33% worst fall 29% x2.11 p=0.0388 (1005 d) | coins 114, a day traded 0.07, gross 0.40, lean -0.91..+1.65
+   at 40% yearly risk, a year: rising +81% (421 d) | flat +1% (221 d) | falling +14% (363 d)
+   one hour late      Sharpe +1.00 year +34% vol 34% worst fall 30% x2.18 p=0.0340 (1005 d)
+   double costs       Sharpe +0.89 year +30% vol 33% worst fall 31% x1.94 p=0.0550 (1005 d)
+   trend part alone   Sharpe +0.78 year +25% vol 32% worst fall 29% x1.73 p=0.0836 (1005 d)
+   crowd part alone   Sharpe +0.14 year +1% vol 4% worst fall 9% x1.01 p=0.4181 (1005 d)
+   long half          Sharpe +1.22 year +32% vol 27% worst fall 24% x2.22 p=0.0164 (1005 d)
+   short half         Sharpe -0.07 year -2% vol 22% worst fall 30% x0.89 p=0.5807 (1005 d)
+
+P spot 2017-20: Sharpe +0.93 year +32% vol 35% worst fall 45% x1.88 p=0.0520 (882 d) | coins 54, a day traded 0.05, gross 0.31, lean -1.30..+1.63
+   at 40% yearly risk, a year: rising +120% (384 d) | flat +17% (184 d) | falling -52% (314 d)
+   one hour late      Sharpe +0.92 year +33% vol 35% worst fall 47% x1.89 p=0.0600 (882 d)
+   double costs       Sharpe +0.87 year +30% vol 35% worst fall 46% x1.78 p=0.0650 (882 d)
+   trend part alone   Sharpe +0.93 year +32% vol 35% worst fall 45% x1.88 p=0.0520 (882 d)
+   crowd part alone   Sharpe +nan year +0% vol 0% worst fall 0% x1.00 p=1.0000 (882 d)
+   long half          Sharpe +1.67 year +35% vol 21% worst fall 18% x2.23 p=0.0100 (882 d)
+   short half         Sharpe -0.11 year -3% vol 28% worst fall 45% x0.84 p=0.5707 (882 d)
+
+JOINED: Sharpe +0.96 year +38% vol 40% worst fall 51% x4.78 p=0.0104 (1887 d) | rising, flat, falling a year: ['+100%', '+8%', '-17%']
+p x 6 = 0.0624 => FAILED
