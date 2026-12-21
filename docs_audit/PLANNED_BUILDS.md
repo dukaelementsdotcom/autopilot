@@ -53,6 +53,21 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 - [x] BUILT Dec 21 (owner asked; Opus-reviewed, ESCALATIONS): sig-rule232 + sig-rule439 race from the next hourly run, back-filled once on the scored ledger; a pass comes to Needs you as a layer card. CHECK next session: contestants appear on the Testing tab, 'signals: back-filled N ledger rows for rule232, rule439' in the hourly log, no door error in health. Was: NEW (owner pages audit Dec 21, docs_audit/PAGES_AUDIT_2026-12-21.md): RACE THE RESEARCH CHAMPION RULES AS DATA FAMILIES (sig-rule232, sig-rule439 like sig-orb: +1 when the rule fires for a coin), through the add-on test in rm/layers.py -> Needs you -> Opus review. They are the strongest long evidence (#232: 43/46 live paper wins, +2.65%/trade), but all of it comes from one week (Dec 11-16). Also check Dec 24: voters importance filled after the retrain.
 - [ ] OWNER IDEA (Dec 18/21, do NOT build yet): a FAST shorts-off brake in the 5-minute fast lane / server guard on up-bursts; and a SEPARATE LONG MODEL trained on 2 years incl. the 2024-25 rising markets, with longs switched on more slowly than shorts switch off. Dec 21 long review supports it: today's brain has no long evidence above ~60%
 
+## Tue Dec 22 10:12 Nairobi: JOB 1 = LONG-EDGE TOURNAMENT (owner Dec 21, first job), then gatekeeper step 2
+- [ ] LONG-EDGE TOURNAMENT (owner Dec 21: "add all of them ... whichever passes becomes a contestant used as a long signal; more than one winner is good: different ones for different market conditions"). Archive test on 2 years of free Binance futures data (data.binance.vision; 24+ coins, 5m/1h, funding; the Dec 20/21 download scripts in docs_audit/studies/), settings picked on older months, judged ONCE on unseen months that include the 2024-25 rising markets. Every idea gets LONG-STYLE exits (its own small stop + a target that runs / trails; Blitz size stays 30%/20x, only long exits differ, shorts unchanged) next to Blitz's current exits. Ideas (all of them, even if tried before, because the earlier tries were never judged fairly in a rising market):
+  1 buy the dip in an uptrend (pullback to a rising average while BTC is above its 50-day average; was the 'pullback' contestant)
+  2 breakout with the trend (orb / donchian / 20-day high, only in rising markets, long-style exits; Dec 10 test used the short shape)
+  3 strongest coins first (relative strength vs BTC, weekly; was 'leader'; labtest_xs*)
+  4 short squeeze (negative funding / crowd short + price rising; short-liquidation bursts; liquidation lean from Dec 21; was 'squeeze' / 'flushlong')
+  5 shorts failing in a row = turn signal (the Arbiter's confident shorts losing, e.g. Dec 19-21) -> switch longs on fast  [NEW]
+  6 BTC leads, others follow (alts that have not moved yet after a BTC breakout)  [NEW]
+  7 new stablecoin money arriving while price is low (research rules #232 / #439; also racing live as sig-rule232 / sig-rule439)
+  8 US buyers paying more (Coinbase premium rising; research rule #551)
+  9 confluence-long (owner's checklist) and spot-led buying ('spotled'), the other parked long contestants
+  plus the bull lab test's asymmetric exit and bull gates (rm/labtest_bull.py, results never written down: re-run and record).
+  PASS RULE (write into the script before looking): profit per trade after 0.25% costs > 0 on the unseen months with a day-block bootstrap 5% low bound > 0, positive in most unseen periods, enough trades (>= 30 separate days); the bar is corrected for the number of ideas tested (Holm), so testing many does not let a lucky one through. Report each winner BY MARKET STATE (rising calm / rising wild / falling / sideways) so different winners can cover different conditions, and check two winners are not the same signal twice (overlap of their entries).
+  PATH for each winner: a data family / long contestant in the Arbiter lane (like sig-orb) + its own long exit as an Arbiter exit rule -> live race -> Needs you -> owner Approve -> Opus review -> live. The parked long contestants must NOT wait for the climate model (never proven): judge them on history instead.
+
 ## Tue Dec 22 10:12 Nairobi: gatekeeper step 2
 - [ ] Move a judgement gate into the odds only if its record proves it is evidence; one gate at a time; Opus review
 
