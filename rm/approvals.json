@@ -104,6 +104,21 @@
    "name": "voter:remove:u_forced_buy_signal_2d88",
    "at": "2026-12-21 21:47",
    "issue": 58
+  },
+  {
+   "name": "voter:rehome:u_forced_buy_pressure_345a:flow",
+   "at": "2026-12-21 21:47",
+   "issue": 59
+  },
+  {
+   "name": "voter:rehome:u_forced_buy_signal_5d7d:flow",
+   "at": "2026-12-21 21:47",
+   "issue": 60
+  },
+  {
+   "name": "voter:remove:u_crowd_smart_divergence_c205",
+   "at": "2026-12-21 21:47",
+   "issue": 61
   }
  ],
  "decline": []
