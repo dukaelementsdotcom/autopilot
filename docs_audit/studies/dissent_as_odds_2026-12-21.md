@@ -1,0 +1,8 @@
+# Dissent as evidence (owner Dec 21: "still not enough data? be creative")
+
+Script `dissent_as_odds_2026-12-21.py` (one feature, declared before looking: total disagreement beyond the -0.02 cut). Data: 12,505 graded calls, 40 days (falling market only).
+- **Full pile, standalone:** shorts that groups disagree with lose more than their stated odds say, and more than a same-day shuffle explains (log-loss gain +0.044 vs shuffled 95th pct +0.023; half of the gain is only a day effect). Longs: nothing beyond the day effect.
+- **Raw read (odds > 55%):** shorts with strong dissent won 67.9% vs 67.3% without: no visible harm in the simple view. The standalone model and the raw read disagree.
+- **The test that decides (add-on test against the whole current Arbiter, walk-forward, recal in-fold; same function the contestants race through):** a 'dissent' family built as a door (odds = raw odds lowered by the total disagreement) scores gain -0.005, t -1.64 over 32 days: it makes the Arbiter's odds slightly WORSE. The Arbiter's combiner already weighs the groups; dissent adds nothing on top. NOT built (code reverted, never pushed).
+- **Calls Blitz could take (graded A/B shorts: 694 over 29 days):** trend disagrees on 45 calls (15 days): lost 33% vs 29%; volatility 33 calls (11 days): 36% vs 29%; positioning 4; mood 98 calls: 19% vs 31% (mood dissent loses LESS). Differences are small and not significant. Volatility is 7 cases short of the 40-case rule in PLANNED_BUILDS (Tue weekly check).
+Conclusion: enough data for the whole pile (it says the pattern is real but already priced in); still thin for the calls Blitz actually takes, because the grade bar already stops 96-99% of the disagreeing calls.

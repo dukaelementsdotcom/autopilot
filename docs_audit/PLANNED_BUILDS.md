@@ -74,7 +74,7 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 - [x] DONE Dec 22 as a decision, no code change (so no Opus review needed): squeeze gate STAYS a gate (its record: the calls only it stopped would have lost 20%/day); sideSwitch looks like evidence (9 scored, 8 won, +2.1%/day) but its prerequisite, per-state weights, has not passed (27 days, t -0.05) and 9 cases in one falling week is thin -> it stays a gate; re-judge at the Dec 26 weekly conflict check (needs >= 30 scored vetoes) and when per-state weights pass. Original: Move a judgement gate into the odds only if its record proves it is evidence; one gate at a time; Opus review
 
 ## Tue weekly from Dec 22 10:47 Nairobi: evidence check (counts first)
-- [ ] Volatility-short dissent (>= 40 decision-set cases over >= 10 days)
+- [ ] Volatility-short dissent (>= 40 decision-set cases over >= 10 days) [Dec 21 count: volatility 33 cases / 11 days (7 short), trend 45 / 15 days (33% vs 29% loss, not significant); creative test + add-on preview in studies/dissent_as_odds_2026-12-21.md: dissent does not improve the Arbiter's odds (t -1.64), not built]
 - [ ] Squeeze fix 1 (5-min wave at entry) and fix 2 (exit when a wave starts), incl. the 'building' 2.5x/60% variant (>= 10 episodes, >= 4 per half)
 
 ## Wed Dec 23 10:12 Nairobi: accuracy ideas for the existing voters
