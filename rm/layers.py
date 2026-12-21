@@ -403,6 +403,7 @@ def apply_approvals(R, rows=None, log=print):
     """owner's Approve on 'layer:<name>' stacks a passed family; on 'unlayer:<name>' removes a decayed one. Each approval is used once,
     with a receipt. A Decline drops the card for 14 days (the test keeps running)."""
     from . import challengers as CH
+    from . import releases as RL
     S = state(R); ok, no = CH._owner_decisions(); used = R.setdefault("approvalsUsed", []); now = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
     for key, at in sorted(ok.items(), key=lambda kv: kv[1]):
         if not key.startswith(("layer:", "unlayer:")) or f"{key}|{at}" in used: continue
@@ -415,17 +416,27 @@ def apply_approvals(R, rows=None, log=print):
         if kind == "layer":
             if n in members(R): final("nothing to change: already stacked"); continue
             if n not in S["pending"]: CH._receipt(R, key, at, "waiting: its add-on test is not passing right now"); continue
-            if not RL.window_open(R): RL.queue(R, key, f"stack {n}"); CH._receipt(R, key, at, f"approved: queued for the weekly release ({RL.next_release()})"); continue
-            stack_now(R, n, at, log, rows); RL.note(R, key, f"stacked {n}"); final(f"applied {now} (weekly release): stacked as a layer; recal refit on top")
+            if not RL.window_open(R): RL.queue(R, key, f"stack {n}"); CH._receipt(R, key, at, "approved: queued, goes live at the next hourly run"); continue
+            stack_now(R, n, at, log, rows); RL.note(R, key, f"stacked {n}"); final(f"applied {now} stacked as a layer; recal refit on top")
         else:
             if n not in members(R): final("nothing to change: not stacked"); continue
             if n not in S["decayed"]: CH._receipt(R, key, at, "waiting: the 'without' check no longer says it adds nothing"); continue
-            if not RL.window_open(R): RL.queue(R, key, f"remove {n}"); CH._receipt(R, key, at, f"approved: queued for the weekly release ({RL.next_release()})"); continue
+            if not RL.window_open(R): RL.queue(R, key, f"remove {n}"); CH._receipt(R, key, at, "approved: queued, goes live at the next hourly run"); continue
             RL.note(R, key, f"removed {n}")
             if n == STATE_OPT: S["perState"] = False
             else: S["stack"].remove(n)
             S["decayed"].pop(n, None); S["done"][n] = {"at": now, "why": "removed with the owner's approval (decayed); may race again after 30 days"}
             S["history"].append({"at": now, "removed": n, "approvedAt": at}); refit(R, rows, log); final(f"applied {now}: removed from the stack")
             log(f"layers: {n} REMOVED from the stack with the owner's approval of {at}")
+    for key, at in no.items():                                         # owner, Dec 20: a Decline after a stacked layer's approval takes it out again at this run
+        if not key.startswith("layer:") or key[6:] not in S["stack"] + ([STATE_OPT] if S.get("perState") else []): continue
+        n = key[6:]; add = next((h for h in reversed(S["history"]) if h.get("added") == n), None)
+        if add and at > (add.get("approvedAt") or ""):
+            RL.note(R, f"reverse:{key}", f"reversed {n}")
+            if n == STATE_OPT: S["perState"] = False
+            else: S["stack"].remove(n)
+            S["history"].append({"at": now, "removed": n, "declinedAt": at}); refit(R, rows, log)
+            CH._receipt(R, key, add.get("approvedAt") or "", f"reversed {now}: your Decline of {at} took it out of the stack; recal refit")
+            log(f"layers: {n} REVERSED by the owner's Decline of {at}")
     for key, at in no.items():                                         # a Decline hides the card for 14 days (kept even if the verdict flickers)
         if key.startswith(("layer:", "unlayer:")) and at > (S.setdefault("declined", {}).get(key) or ""): S["declined"][key] = at

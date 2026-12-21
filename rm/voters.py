@@ -190,7 +190,8 @@ def invented_view(R, mem, blocks_in=None):
     return out
 
 # --- the owner's decisions on these proposals ('voter:rehome:<id>:<group>', 'voter:remove:<id>') -------------------------------------------
-WAIT_MONDAY = "waiting for Monday's release"
+WAIT_MONDAY = "approved, waiting for its reviewed change"
+OLD_WAIT = "waiting for Monday's release"      # an older saved state: still accepted
 WITHDRAWN = "withdrawn by your Decline"
 APPROVAL_DAYS_ = 14                                                    # same window as layers.APPROVAL_DAYS / challengers.APPROVAL_DAYS
 def _age_days_(at):
@@ -211,7 +212,7 @@ def open_cards(R):
             and not _recent(dcl.get(card_key(p)))]
 
 def apply_approvals(R, log=print):
-    """Approve on 'voter:...' = recorded with a receipt and kept in R['voterChanges'] as 'waiting for Monday's release'. Nothing here changes the brain:
+    """Approve on 'voter:...' = recorded with a receipt and kept in R['voterChanges'] as 'approved, waiting for its reviewed change'. Nothing here changes the brain:
     the re-home / removal itself is built in a separately reviewed change. Each approval is used once. A Decline hides the card for 14 days and
     withdraws an approval it comes after. Per formula the newest decision wins; an approval counts only for a card still proposed, and for 14 days."""
     from . import challengers as CH
@@ -238,7 +239,7 @@ def apply_approvals(R, log=print):
         final(f"{WAIT_MONDAY}: {'re-home to ' + grp if grp else 'remove'} {props[key]['id']}; built in a separately reviewed change, nothing in the brain changes before that")
         log(f"voters: {key} approved at {at}: {WAIT_MONDAY}")
     for f_, c_ in chg.items():                                         # a Decline after a used Approve withdraws it: nothing downstream may act on it
-        if isinstance(c_, dict) and c_.get("state") == WAIT_MONDAY and last_no.get(f_, "") >= c_.get("approvedAt", ""): c_["state"] = WITHDRAWN
+        if isinstance(c_, dict) and c_.get("state") in (WAIT_MONDAY, OLD_WAIT) and last_no.get(f_, "") >= c_.get("approvedAt", ""): c_["state"] = WITHDRAWN
     for key, at in no.items():
         if key.startswith("voter:") and at > (V.setdefault("declined", {}).get(key) or ""): V["declined"][key] = at
 

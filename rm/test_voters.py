@@ -114,9 +114,9 @@ def test_voter_approval_gets_receipt_waits_for_monday_and_does_not_trip_the_watc
     assert [VT.card_key(p) for p in VT.open_cards(R)] == ["voter:remove:u_zero_cccc", "voter:rehome:u_flowish_aaaa:flow"]
     _decide(monkeypatch, {"voter:remove:u_zero_cccc": AT, "voter:rehome:u_flowish_aaaa:flow": AT})
     VT.apply_approvals(R); VT.apply_approvals(R)                                             # twice: used once
-    assert R["voterChanges"]["u_zero_cccc"] == {"action": "remove", "group": None, "approvedAt": AT, "state": "waiting for Monday's release"}
+    assert R["voterChanges"]["u_zero_cccc"] == {"action": "remove", "group": None, "approvedAt": AT, "state": "approved, waiting for its reviewed change"}
     assert R["voterChanges"]["u_flowish_aaaa"]["group"] == "flow" and len(R["approvalLog"]) == 2
-    assert all(x["outcome"].startswith("waiting for Monday's release") for x in R["approvalLog"])
+    assert all(x["outcome"].startswith("approved, waiting for its reviewed change") for x in R["approvalLog"])
     R["voters"]["invented"] = [dict(p, decided=R["voterChanges"][p["id"]]) for p in (prop, prop2)]; assert VT.open_cards(R) == []     # decided: no second card
     now = calendar.timegm(time.strptime("2026-12-13 20:00", "%Y-%m-%d %H:%M"))
     ents = [{"kind": "approve", "name": k, "at": AT, "issue": 1} for k in ("voter:remove:u_zero_cccc", "voter:rehome:u_flowish_aaaa:flow")]
@@ -125,7 +125,7 @@ def test_voter_approval_gets_receipt_waits_for_monday_and_does_not_trip_the_watc
     R["approvalLog"] = []                                                                      # receipt rotated out of the last 40: still waiting, not a missing receipt
     d = DC.update(R, now=now + 86400, log=lambda *_: None, fetch=lambda p: [] if p.startswith("issues") else {"workflow_runs": []}, ents=ents)
     assert [x["state"] for x in d["list"]] == ["waiting", "waiting"] and not d["problems"]
-    assert DC._classify("waiting for Monday's release: remove x") == "waiting"
+    assert DC._classify("approved, waiting for its reviewed change: remove x") == "waiting"
 
 def test_voter_decline_and_withdrawn(monkeypatch):
     R = {"voters": {"invented": [{"id": "u_zero_cccc", "action": "remove", "to": None, "name": "z", "share": 0}]}}
@@ -140,11 +140,11 @@ def test_voter_decline_and_withdrawn(monkeypatch):
 def test_decline_after_used_approve_withdraws_the_change(monkeypatch):
     R = {"voters": {"invented": [{"id": "u_zero_cccc", "action": "remove", "to": None, "name": "z", "share": 0}]}}
     _decide(monkeypatch, {"voter:remove:u_zero_cccc": AT}); VT.apply_approvals(R)
-    assert R["voterChanges"]["u_zero_cccc"]["state"] == "waiting for Monday's release"
+    assert R["voterChanges"]["u_zero_cccc"]["state"] == "approved, waiting for its reviewed change"
     _decide(monkeypatch, {"voter:remove:u_zero_cccc": AT}, {"voter:remove:u_zero_cccc": "2026-12-13 15:00"}); VT.apply_approvals(R)
     assert R["voterChanges"]["u_zero_cccc"]["state"] == "withdrawn by your Decline"
     _decide(monkeypatch, {"voter:remove:u_zero_cccc": "2026-12-13 16:00"}, {"voter:remove:u_zero_cccc": "2026-12-13 15:00"}); VT.apply_approvals(R)   # approving again afterwards wins
-    assert R["voterChanges"]["u_zero_cccc"]["state"] == "waiting for Monday's release"
+    assert R["voterChanges"]["u_zero_cccc"]["state"] == "approved, waiting for its reviewed change"
 
 def test_approval_rules_not_proposed_old_newest_and_long_keys(monkeypatch):
     p = {"id": "u_zero_cccc", "action": "remove", "to": None, "name": "z", "share": 0}
@@ -159,7 +159,7 @@ def test_approval_rules_not_proposed_old_newest_and_long_keys(monkeypatch):
     big = {"id": "u_" + "x" * 70, "action": "rehome", "to": "flow", "name": "z", "share": 0.2}; k = VT.card_key(big)   # (e) long key: shortened, unique, mapped back
     assert len(k) <= 60 and k != VT.card_key(dict(big, id="u_" + "x" * 71)) and k.endswith(":flow") and VT.open_cards({"voters": {"invented": [big]}}) == [big]
     R = {"voters": {"invented": [big]}}; _decide(monkeypatch, {k: AT}); VT.apply_approvals(R)
-    assert R["voterChanges"][k.split(":")[2]]["id"] == big["id"] and R["approvalLog"][-1]["outcome"].startswith("waiting")
+    assert R["voterChanges"][k.split(":")[2]]["id"] == big["id"] and R["approvalLog"][-1]["outcome"].startswith("approved, waiting")
 
 def test_themes_cover_every_outside_family():
     T = VT.theme_of

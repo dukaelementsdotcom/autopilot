@@ -10,7 +10,7 @@ import numpy as np
 
 KEY = "bbar:raise"
 PENDING = "approved, going live at this run"
-OLD_PENDING = "waiting for Monday's release"          # an older saved state: still accepted
+OLD_PENDING = "waiting for Monday's release"          # an older saved state (weekly release, replaced Dec 20): still accepted
 PENDING_STATES = (PENDING, OLD_PENDING)
 WITHDRAWN = "withdrawn by your Decline"
 LIVE = "live since"
