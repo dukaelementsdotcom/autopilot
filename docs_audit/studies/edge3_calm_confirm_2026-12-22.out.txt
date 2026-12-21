@@ -1,0 +1,24 @@
+
+LONG: POOLED n=  99 days=  66 mean=+2.03% win=45% low5=-0.32% p=0.0856
+   T 2020-22   n=  59 days=  35 mean=+1.88% win=44% low5=-1.86% p=0.2695
+   N new coins n=  40 days=  31 mean=+2.25% win=48% low5=+0.20% p=0.0354
+   periods [2.54, 0.8, 1.02, 3.11] | late +1.82% | without best 1% +1.68% | median hold 79 h | coins 29
+   NOT calm, daily move 2.5%-3.5%: n= 378 days= 212 mean=+0.24% win=35% low5=-0.69% p=0.3561
+   NOT calm, daily move 3.5%-5.0%: n=1065 days= 458 mean=-0.17% win=32% low5=-0.66% p=0.7239
+   NOT calm, daily move 5.0%-900.0%: n=3875 days= 962 mean=-0.57% win=26% low5=-0.78% p=1.0000
+   up-calm: n=  78 days=  53 mean=+2.49% win=46% low5=-0.54% p=0.0958
+   up-wild: n=  21 days=  16 mean=+0.33% win=43% low5=-1.65% p=0.4131
+
+SHORT: POOLED n=  54 days=  33 mean=+3.14% win=59% low5=+0.45% p=0.0272
+   T 2020-22   n=  34 days=  22 mean=+3.38% win=56% low5=-0.44% p=0.0714
+   N new coins n=  20 days=  11 mean=+2.72% win=65% low5=-1.65% p=0.1478
+   periods [-0.07, 5.3, 4.68, -4.15] | late +3.92% | without best 1% +2.65% | median hold 79 h | coins 31
+   NOT calm, daily move 2.5%-3.5%: n= 159 days=  90 mean=+1.27% win=41% low5=-0.40% p=0.1024
+   NOT calm, daily move 3.5%-5.0%: n= 541 days= 234 mean=+0.91% win=36% low5=-0.07% p=0.0634
+   NOT calm, daily move 5.0%-900.0%: n=1828 days= 508 mean=+0.42% win=33% low5=-0.26% p=0.1642
+   down-calm: n=  49 days=  29 mean=+3.01% win=59% low5=+0.17% p=0.0392
+   down-wild: n=   5 days=   4 mean=+4.39% win=60% low5=-2.53% p=0.2615
+
+ LONG Holm p 0.2567 {'holm(4)<=0.05': False, 'T>0': True, 'N>0': True, '3 of 4 periods': True, '30 days': True, 'late>0': True, 'without best 1%>0': True} => no
+
+ SHORT Holm p 0.1088 {'holm(4)<=0.05': False, 'T>0': True, 'N>0': True, '3 of 4 periods': False, '30 days': True, 'late>0': True, 'without best 1%>0': True} => no
