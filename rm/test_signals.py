@@ -48,3 +48,24 @@ def test_missing_bars_are_reported_not_silent():
     RF.DOOR_ERRORS.clear(); J = _J_with_london_break(); J.coin = np.array(["NOPE"])
     assert SG.prob_rows("orb", "long", J, [0], np.array([0.6])) is None and "sig:orb" in RF.DOOR_ERRORS
     RF.DOOR_ERRORS.clear()
+
+def test_research_rule_families_fire_only_inside_all_ranges_and_report_missing():
+    J = FakeJ({"ETH": bars(5, 0.0)})
+    J.P = pd.DataFrame({"coin": ["ETH"] * 3, "t": [0, 1, 2], "p_stab7": [0.9, 0.9, 0.5], "p_r24": [0.1, 0.1, 0.1],
+                        "p_u_crowd_vs_smart_div_f3f0": [0.8, 0.5, 0.8], "p_oiz": [0.2, 0.2, 0.2]})
+    assert SG.value("rule232", J, 0) == 1.0 and SG.value("rule232", J, 1) == 0.0 and SG.value("rule232", J, 2) == 0.0
+    assert SG.value("rule439", J, 0) == 1.0 and SG.value("rule439", J, 2) == 0.0
+    raw = np.array([0.6, 0.6]); pl = SG.prob_rows("rule439", "long", J, [0, 2], raw); ps = SG.prob_rows("rule439", "short", J, [0, 2], raw)
+    assert pl[0] > 0.6 and abs(pl[1] - 0.6) < 1e-9 and ps[0] < 0.6                     # fires: long odds up, short odds down; silent: unchanged
+    from rm import referee as RF
+    RF.DOOR_ERRORS.clear(); J.P.loc[1, "p_oiz"] = np.nan
+    assert SG.value("rule439", J, 1) == 0.0 and SG.prob_rows("rule439", "long", J, [0, 1], raw) is not None and not RF.DOOR_ERRORS   # a gap in one row = no vote, no door error
+    assert "u_crowd_vs_smart_div_f3f0" in SG.PINNED_BLOCKS
+    J.P = J.P.drop(columns=["p_oiz"])
+    assert SG.prob_rows("rule439", "long", J, [0], np.array([0.6])) is None and "sig:rule439" in RF.DOOR_ERRORS
+    RF.DOOR_ERRORS.clear()
+
+def test_research_rule_families_race_in_the_arbiter_lane():
+    reg = CH.registry(None)
+    for n in ("rule232", "rule439"):
+        assert reg[f"sig-{n}"][0] == {"odds": f"sig:{n}"} and LY.is_family(f"sig-{n}") and LN.lane_of(f"sig-{n}", {"kind": "odds"}) == "arbiter"

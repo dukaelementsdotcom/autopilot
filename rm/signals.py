@@ -4,6 +4,9 @@
 Each signal gives a value s in [-1, +1] for a coin at a decision hour, using only completed bars before it (no look-ahead):
   orb        +1 = the first close above a session's opening range (Asia 00, London 07, New York 13 UTC), -1 = the first close below it
   donchian   +1 = the first close above the 20-hour high, -1 = the first close below the 20-hour low
+  rule232 / rule439   the research engine's two LONG champion rules (owner, Dec 21), FROZEN copies of their entry conditions (so the family
+             does not change if the rule engine later replaces them): +1 while all conditions hold at the decision row (percentile measurements
+             computed from completed data only), else 0. Their exits are not used: the family only says "the rule would buy here".
   plumbing   a PROXY for the owner's plumbing checklist: only 3 of its 7 checks exist for every coin every hour: exchange supply (market-wide
              BTC exchange netflow below its 30-day mean, daily, lagged a day), spot-led buying (spot vs futures, 24 h) and taker flow (last hour);
              the mean of their votes. Macro liquidity, gamma, skew, the volatility premium and the price map are NOT in it.
@@ -18,7 +21,24 @@ WHAT = {
     "orb": "Opening-range breakout as a data family (was the orb-long strategy): +1 when a coin first closes above a session's first-hour range, -1 below it; races as a layer on the Arbiter's odds",
     "donchian": "20-hour breakout as a data family (was the donchian-long strategy): +1 on the first close above the 20-hour high, -1 below the 20-hour low; races as a layer on the Arbiter's odds",
     "plumbing": "Plumbing proxy as a data family (was plumbing-long): 3 of the owner's 7 checks that exist for every coin every hour (exchange supply, spot-led buying, taker flow); races as a layer on the Arbiter's odds",
+    "rule232": "Research champion rule #232 as a data family (owner, Dec 21): +1 when new stablecoin money is arriving (7-day supply change in its top 20%), the coin fell (24 h move in its bottom 20%) and the crowd-vs-smart-money divergence is in its top 30% (the rule's long entry), else 0; races as a layer on the Arbiter's odds",
+    "rule439": "Research champion rule #439 as a data family (owner, Dec 21): +1 when the coin fell (24 h move in its bottom 20%), new stablecoin money is arriving (top 20%) and open interest is not stretched (bottom half vs its 30-day normal) (the rule's long entry), else 0; races as a layer on the Arbiter's odds",
 }
+RULES = {   # frozen from state memory.json tests (champions #232 b7881acc46996e85, #439 53746641fc85d425) on Dec 21 2026
+    "rule232": [("p_stab7", 0.8, 1.0), ("p_r24", 0.0, 0.2), ("p_u_crowd_vs_smart_div_f3f0", 0.7, 1.0)],
+    "rule439": [("p_r24", 0.0, 0.2), ("p_stab7", 0.8, 1.0), ("p_oiz", 0.0, 0.5)],
+}
+
+PINNED_BLOCKS = {c.removeprefix("p_") for r in RULES.values() for c, _, _ in r if c.startswith("p_u_")}   # rm/run.py never retires these
+
+def _rule(sig, J, i):
+    """an absent column raises (the door reports it); a missing value in one row (young coin, data gap) is 'no vote' = 0, like plumbing"""
+    P = J.P; ok = True
+    for col, lo, hi in RULES[sig]:
+        if col not in P.columns: raise KeyError(f"{sig}: measurement {col} not in the panel")
+        x = float(P[col].values[i])
+        ok = ok and np.isfinite(x) and lo <= x <= hi
+    return 1.0 if ok else 0.0
 
 def _lg(p):
     p = np.clip(np.asarray(p, float), 1e-3, 1 - 1e-3); return np.log(p / (1 - p))
@@ -48,6 +68,7 @@ def value(sig, J, i):
     """s for one row; raises when the data is missing (the door reports it, never a silent 'no signal')"""
     if sig in ("orb", "donchian"): return _breakouts(sig, J, str(J.coin[i]), int(J.t[i]))
     if sig == "plumbing": return _plumbing(J, i)
+    if sig in RULES: return _rule(sig, J, i)
     return 0.0
 
 def prob_rows(sig, side, J, rows, raw):
@@ -68,7 +89,8 @@ def backfill(R, J, log=print):
     call, so this is what it would have said then). Stored apart (archive 'ledger_sig') and merged by rm/layers.py when reading."""
     from . import archive, layers as LY
     S = LY.state(R); done = S.setdefault("sigBackfilled", {})
-    todo = [n for n in WHAT if f"sig-{n}" in (R.get("chal") or {}) and f"sig-{n}" not in done]
+    todo = [n for n in WHAT if f"sig-{n}" in (R.get("chal") or {}) and n not in done      # Dec 21: 'done' is keyed by the bare name (it used to check 'sig-<n>', so the loop re-ran every hour and reset the counts to 0)
+            and all(c in J.P.columns for c, _, _ in RULES.get(n, []))]        # review: a rule family whose columns are absent is retried next run, not marked done empty
     if not todo: return 0
     rows = [x for x in LY._scored(R) if x.get("prob") is not None and x.get("coin") and x.get("side") and x.get("t") is not None]
     t0 = min([x["t"] for x in rows] or [0]); m = J.t >= t0
@@ -85,6 +107,6 @@ def backfill(R, J, log=print):
             out.setdefault((x["coin"], x["side"], x["t"]), {})[f"sig-{n}"] = {"p": round(p, 4)}
     if bad: log(f"signals: {bad} back-fill rows skipped (no data)")
     archive.keep("ledger_sig", [{"coin": k[0], "side": k[1], "t": k[2], "cp": v} for k, v in out.items()])
-    for n in todo: done[n] = len(out)
+    for n in todo: done[n] = sum(1 for v in out.values() if f"sig-{n}" in v)
     LY.SIG_CACHE.clear(); log(f"signals: back-filled {len(out)} ledger rows for {', '.join(todo)}")
     return len(out)

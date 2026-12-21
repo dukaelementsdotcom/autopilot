@@ -332,7 +332,8 @@ def run(budget=None, log=print):
         keep = []
         for b in blocks:
             n_, best = used.get(b["id"], [0, -1]); b["tests"] = max(b.get("tests", 0), n_); b["best"] = {4: "champion", 3: "validated", 2: "near", 1: "failed validation", 0: "failed", -1: "-"}[best]
-            if b.get("scanned") and b["tests"] >= 60 and best < 2: mem.setdefault("blocks_retired", []).append({k: b[k] for k in ("id", "expr", "why", "tests", "best")}); log(f"   retired invented measurement {b['id']}")
+            from .signals import PINNED_BLOCKS                         # Dec 21 review: a data family (sig-rule232) reads this block; never retire it
+            if b.get("scanned") and b["tests"] >= 60 and best < 2 and b["id"] not in PINNED_BLOCKS: mem.setdefault("blocks_retired", []).append({k: b[k] for k in ("id", "expr", "why", "tests", "best")}); log(f"   retired invented measurement {b['id']}")
             else: keep.append(b)
         mem["blocks"] = keep; blocks[:] = keep; mem["blocks_retired"] = mem.get("blocks_retired", [])[-200:]
         if os.environ.get("GROQ_API_KEY") and len(keep) < 16 and due(mem, "blocks", 4):
