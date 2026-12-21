@@ -1,0 +1,41 @@
+[    1s] loaded ADA
+[    1s] loaded BCH
+[    2s] loaded ETC
+[    2s] loaded INJ
+[    2s] coins with futures bars: 24 | metrics hours (BTC): 34729 | coinbase hours: 36528
+[    3s] features base done
+[    7s] rule features ...
+/home/claude/autopilot/docs_audit/studies/long_tournament_2026-12-22.py:271: RuntimeWarning: divide by zero encountered in divide
+  oi1 = sh(np.log(pd.DataFrame(OI.T).ffill(limit=3).values.T / pd.DataFrame(OI.T).ffill(limit=3).shift(1).values.T))
+/home/claude/autopilot/docs_audit/studies/long_tournament_2026-12-22.py:271: RuntimeWarning: invalid value encountered in divide
+  oi1 = sh(np.log(pd.DataFrame(OI.T).ffill(limit=3).values.T / pd.DataFrame(OI.T).ffill(limit=3).shift(1).values.T))
+/home/claude/autopilot/docs_audit/studies/long_tournament_2026-12-22.py:271: RuntimeWarning: divide by zero encountered in log
+  oi1 = sh(np.log(pd.DataFrame(OI.T).ffill(limit=3).values.T / pd.DataFrame(OI.T).ffill(limit=3).shift(1).values.T))
+[   11s] signals built
+[   12s] 1 dip {'setting': '(72, 0.04)', 'filter': 'none', 'exit': 'X1 trail 2S'} older 0.285 unseen 501 -0.669
+[   14s] 2 breakout {'setting': 'compression breakout', 'filter': 'btc50', 'exit': 'X1 trail 2S'} older 0.073 unseen 176 -0.235
+[   14s] 3 strength {'setting': 'daily leader (new 20-day high, best vs BTC)', 'filter': 'none', 'exit': 'X3 target 3S'} older -0.025 unseen 139 -0.144
+[   15s] 4 squeeze {'setting': '(-0.0001, 0.02)', 'filter': 'btc50', 'exit': 'X2 trail 3S'} older 0.523 unseen 437 0.953
+[   16s] 5 turn {'setting': "55%+ of the last 24h's proxy shorts stopped out", 'filter': 'btc50', 'exit': 'X2 trail 3S'} older -0.027 unseen 3089 0.404
+[   16s] 6 btc-leads {'setting': 'BTC +1.5% in 6h, coin has moved under half as much', 'filter': 'none', 'exit': 'X3 target 3S'} older -0.104 unseen 1124 -0.467
+[   16s] 7a rule232 {'setting': 'frozen', 'filter': 'none', 'exit': 'X1 trail 2S'} older -0.048 unseen 634 0.191
+[   16s] 7b rule439 {'setting': 'frozen', 'filter': 'none', 'exit': 'X1 trail 2S'} older -0.229 unseen 867 0.42
+[   16s] 8 rule551 {'setting': 'frozen', 'filter': 'none', 'exit': 'X2 trail 3S'} older 0.568 unseen 846 0.241
+[   17s] 9a spot-led {'setting': 'bull-lab A: spot-led accumulation (flow rank >= 0.8)', 'filter': 'btc50', 'exit': 'X1 trail 2S'} older -0.21 unseen 1528 -0.114
+[   17s] 9b confluence {'setting': "owner's checklist (liquidation check missing = not green)", 'filter': 'btc50+coin50', 'exit': 'X2 trail 3S'} older 0.361 unseen 429 0.149
+[   17s] 10 flush {'setting': 'flush then spot absorbing (24h drop >= 1.0 x daily move)', 'filter': 'none', 'exit': 'X1 trail 2S'} older -0.469 unseen 1483 -0.35
+IDEA | picked on older months | older mean/trade | UNSEEN n / days / mean / plain 5% low / Holm p | periods | PASS | Blitz-exit ref | bull baseline
+1 dip | (72, 0.04) / none / X1 trail 2S | +0.285% (438) | 501 / 188 / -0.669% / -1.165% / 1.000 | -0.410% -0.865% -1.484% -0.379% | no | -0.181% (501) | -0.330% (18888)
+2 breakout | compression breakout / btc50 / X1 trail 2S | +0.073% (192) | 176 / 56 / -0.235% / -0.573% / 1.000 | +0.808% -0.382% -0.694% -0.469% | no | -0.260% (176) | -0.089% (10272)
+3 strength | daily leader (new 20-day high, best vs BTC) / none / X3 target 3S | -0.025% (136) | 139 / 139 / -0.144% / -0.820% / 1.000 | -0.097% +0.665% -2.048% +0.152% | no | -0.304% (139) | -0.479% (18816)
+4 squeeze | (-0.0001, 0.02) / btc50 / X2 trail 3S | +0.523% (357) | 437 / 219 / +0.953% / +0.231% / 0.158 | -0.140% +1.486% +0.232% +1.541% | no | -0.170% (437) | -0.087% (10272)
+5 turn | 55%+ of the last 24h's proxy shorts stopped out / btc50 / X2 trail 3S | -0.027% (2768) | 3089 / 173 / +0.404% / -0.216% / 1.000 | -0.160% +0.742% -0.240% +0.906% | no | -0.389% (3089) | -0.087% (10272)
+6 btc-leads | BTC +1.5% in 6h, coin has moved under half as much / none / X3 target 3S | -0.104% (1266) | 1124 / 202 / -0.467% / -0.890% / 1.000 | -0.114% -0.702% -1.044% +0.038% | no | -0.304% (1124) | -0.452% (18888)
+7a rule232 | frozen / none / X1 trail 2S | -0.048% (670) | 634 / 130 / +0.191% / -0.421% / 1.000 | +0.960% +0.622% -0.333% -0.679% | no | -0.185% (634) | -0.330% (18888)
+7b rule439 | frozen / none / X1 trail 2S | -0.229% (875) | 867 / 131 / +0.420% / -0.143% / 1.000 | +1.270% +0.626% -0.155% -0.363% | no | -0.067% (867) | -0.330% (18888)
+8 rule551 | frozen / none / X2 trail 3S | +0.568% (876) | 846 / 112 / +0.241% / -0.400% / 1.000 | +1.447% -0.203% -0.578% +0.712% | no | +0.075% (846) | -0.368% (18888)
+9a spot-led | bull-lab A: spot-led accumulation (flow rank >= 0.8) / btc50 / X1 trail 2S | -0.210% (1394) | 1528 / 412 / -0.114% / -0.435% / 1.000 | -0.210% +0.006% -0.542% +0.149% | no | -0.197% (1528) | -0.089% (10272)
+9b confluence | owner's checklist (liquidation check missing = not green) / btc50+coin50 / X2 trail 3S | +0.361% (358) | 429 / 190 / +0.149% / -0.633% / 1.000 | +1.550% -0.360% -0.655% +0.501% | no | -0.256% (429) | -0.237% (7033)
+10 flush | flush then spot absorbing (24h drop >= 1.0 x daily move) / none / X1 trail 2S | -0.469% (832) | 1483 / 517 / -0.350% / -0.636% / 1.000 | -0.348% +0.138% -0.290% -0.752% | no | -0.293% (1483) | -0.330% (18888)
+WINNERS: []
+OVERLAP: {}

@@ -1,0 +1,810 @@
+{
+ "results": [
+  {
+   "key": "1 dip",
+   "title": "Buy the dip in an uptrend (pullback to a rising average)",
+   "picked": {
+    "setting": "(72, 0.04)",
+    "filter": "none",
+    "exit": "X1 trail 2S"
+   },
+   "older": {
+    "n": 438,
+    "days": 207,
+    "mean": 0.0028487608480620807,
+    "win": 0.3287671232876712
+   },
+   "unseen": {
+    "n": 501,
+    "days": 188,
+    "mean": -0.006686724293663681,
+    "win": 0.24550898203592814,
+    "p": 0.976004799040192,
+    "low5": -0.011654535083274032,
+    "periods": [
+     -0.004096441083943133,
+     -0.008648314018933423,
+     -0.014839021541384173,
+     -0.0037906808576084047
+    ],
+    "by_state": {
+     "rising calm": {
+      "n": 141,
+      "mean": -0.0004060406964310369
+     },
+     "rising wild": {
+      "n": 127,
+      "mean": -0.00909522792772032
+     },
+     "falling": {
+      "n": 94,
+      "mean": -0.010081066793172347
+     },
+     "sideways": {
+      "n": 139,
+      "mean": -0.00856174753633127
+     }
+    },
+    "p_holm": 1.0
+   },
+   "blitz_exit_reference": {
+    "n": 501,
+    "days": 188,
+    "mean": -0.001813346818787049,
+    "win": 0.6846307385229541
+   },
+   "bull_baseline": {
+    "n": 18888,
+    "days": 787,
+    "mean": -0.0033045644408246236,
+    "win": 0.29484328674290555
+   },
+   "pass": false,
+   "checks": {
+    "mean>0": false,
+    "holm p<=0.05": false,
+    ">=3 of 4 periods positive": false,
+    ">=30 days": true
+   }
+  },
+  {
+   "key": "2 breakout",
+   "title": "Breakout with the trend (orb / donchian / 20-day high / compression)",
+   "picked": {
+    "setting": "compression breakout",
+    "filter": "btc50",
+    "exit": "X1 trail 2S"
+   },
+   "older": {
+    "n": 192,
+    "days": 72,
+    "mean": 0.0007317589710648,
+    "win": 0.3385416666666667
+   },
+   "unseen": {
+    "n": 176,
+    "days": 56,
+    "mean": -0.0023523721584014098,
+    "win": 0.29545454545454547,
+    "p": 0.853629274145171,
+    "low5": -0.005733547293801765,
+    "periods": [
+     0.008076597703297807,
+     -0.0038165641487735583,
+     -0.006943310845248831,
+     -0.00468630558239844
+    ],
+    "by_state": {
+     "rising calm": {
+      "n": 60,
+      "mean": -0.0033957124768339204
+     },
+     "rising wild": {
+      "n": 1,
+      "mean": 0.07671115602687953
+     },
+     "falling": {
+      "n": 21,
+      "mean": -0.005497415833514306
+     },
+     "sideways": {
+      "n": 94,
+      "mean": -0.0018248954765073607
+     }
+    },
+    "p_holm": 1.0
+   },
+   "blitz_exit_reference": {
+    "n": 176,
+    "days": 56,
+    "mean": -0.0025981976786934426,
+    "win": 0.3522727272727273
+   },
+   "bull_baseline": {
+    "n": 10272,
+    "days": 428,
+    "mean": -0.0008873272672687857,
+    "win": 0.3092873831775701
+   },
+   "pass": false,
+   "checks": {
+    "mean>0": false,
+    "holm p<=0.05": false,
+    ">=3 of 4 periods positive": false,
+    ">=30 days": true
+   }
+  },
+  {
+   "key": "3 strength",
+   "title": "Strongest coins first (weekly rank vs BTC; daily leader)",
+   "picked": {
+    "setting": "daily leader (new 20-day high, best vs BTC)",
+    "filter": "none",
+    "exit": "X3 target 3S"
+   },
+   "older": {
+    "n": 136,
+    "days": 136,
+    "mean": -0.0002486155771721281,
+    "win": 0.27941176470588236
+   },
+   "unseen": {
+    "n": 139,
+    "days": 139,
+    "mean": -0.0014403355878369096,
+    "win": 0.26618705035971224,
+    "p": 0.6500699860027994,
+    "low5": -0.008200561680431855,
+    "periods": [
+     -0.000970734704869903,
+     0.0066502938673243615,
+     -0.02048065638191386,
+     0.0015192156384768764
+    ],
+    "by_state": {
+     "rising calm": {
+      "n": 73,
+      "mean": -0.003484278972493483
+     },
+     "rising wild": {
+      "n": 22,
+      "mean": 0.010931018181818214
+     },
+     "falling": {
+      "n": 9,
+      "mean": -0.015309895431669465
+     },
+     "sideways": {
+      "n": 35,
+      "mean": -0.0013870749380651966
+     }
+    },
+    "p_holm": 1.0
+   },
+   "blitz_exit_reference": {
+    "n": 139,
+    "days": 139,
+    "mean": -0.0030418487207234434,
+    "win": 0.6258992805755396
+   },
+   "bull_baseline": {
+    "n": 18816,
+    "days": 784,
+    "mean": -0.004794368143660495,
+    "win": 0.2450573979591837
+   },
+   "pass": false,
+   "checks": {
+    "mean>0": false,
+    "holm p<=0.05": false,
+    ">=3 of 4 periods positive": false,
+    ">=30 days": true
+   }
+  },
+  {
+   "key": "4 squeeze",
+   "title": "Short squeeze (negative funding + price rising)",
+   "picked": {
+    "setting": "(-0.0001, 0.02)",
+    "filter": "btc50",
+    "exit": "X2 trail 3S"
+   },
+   "older": {
+    "n": 357,
+    "days": 190,
+    "mean": 0.005234234542069241,
+    "win": 0.3277310924369748
+   },
+   "unseen": {
+    "n": 437,
+    "days": 219,
+    "mean": 0.009534809756956924,
+    "win": 0.37299771167048057,
+    "p": 0.013197360527894421,
+    "low5": 0.0023119340877501967,
+    "periods": [
+     -0.0014036127687216044,
+     0.014859750937885233,
+     0.002318261074069263,
+     0.015405344847849804
+    ],
+    "by_state": {
+     "rising calm": {
+      "n": 139,
+      "mean": 0.01616021658584207
+     },
+     "rising wild": {
+      "n": 33,
+      "mean": 0.03165387377511706
+     },
+     "falling": {
+      "n": 113,
+      "mean": 0.0092493154413814
+     },
+     "sideways": {
+      "n": 152,
+      "mean": -0.0011138731651107452
+     }
+    },
+    "p_holm": 0.15836832633473305
+   },
+   "blitz_exit_reference": {
+    "n": 437,
+    "days": 219,
+    "mean": -0.001696696909759631,
+    "win": 0.6064073226544623
+   },
+   "bull_baseline": {
+    "n": 10272,
+    "days": 428,
+    "mean": -0.000867058131648562,
+    "win": 0.28835669781931467
+   },
+   "pass": false,
+   "checks": {
+    "mean>0": true,
+    "holm p<=0.05": false,
+    ">=3 of 4 periods positive": true,
+    ">=30 days": true
+   }
+  },
+  {
+   "key": "5 turn",
+   "title": "Shorts failing in a row = turn signal (archive proxy)",
+   "picked": {
+    "setting": "55%+ of the last 24h's proxy shorts stopped out",
+    "filter": "btc50",
+    "exit": "X2 trail 3S"
+   },
+   "older": {
+    "n": 2768,
+    "days": 162,
+    "mean": -0.0002707523204682926,
+    "win": 0.29696531791907516
+   },
+   "unseen": {
+    "n": 3089,
+    "days": 173,
+    "mean": 0.004044824531695672,
+    "win": 0.32470055033991585,
+    "p": 0.14777044591081784,
+    "low5": -0.0021609044278468824,
+    "periods": [
+     -0.0016012981383997514,
+     0.007418407215688918,
+     -0.002401453198212927,
+     0.009063784842213641
+    ],
+    "by_state": {
+     "rising calm": {
+      "n": 880,
+      "mean": 0.00860726205044273
+     },
+     "rising wild": {
+      "n": 331,
+      "mean": 0.00044255052361002166
+     },
+     "falling": {
+      "n": 605,
+      "mean": 0.00855204556279217
+     },
+     "sideways": {
+      "n": 1273,
+      "mean": -0.00031453214044450316
+     }
+    },
+    "p_holm": 1.0
+   },
+   "blitz_exit_reference": {
+    "n": 3089,
+    "days": 173,
+    "mean": -0.0038852338820832967,
+    "win": 0.48332793784396244
+   },
+   "bull_baseline": {
+    "n": 10272,
+    "days": 428,
+    "mean": -0.000867058131648562,
+    "win": 0.28835669781931467
+   },
+   "pass": false,
+   "checks": {
+    "mean>0": true,
+    "holm p<=0.05": false,
+    ">=3 of 4 periods positive": false,
+    ">=30 days": true
+   }
+  },
+  {
+   "key": "6 btc-leads",
+   "title": "BTC leads, others follow",
+   "picked": {
+    "setting": "BTC +1.5% in 6h, coin has moved under half as much",
+    "filter": "none",
+    "exit": "X3 target 3S"
+   },
+   "older": {
+    "n": 1266,
+    "days": 179,
+    "mean": -0.001038532991624573,
+    "win": 0.33886255924170616
+   },
+   "unseen": {
+    "n": 1124,
+    "days": 202,
+    "mean": -0.004666481137315974,
+    "win": 0.29092526690391457,
+    "p": 0.9594081183763248,
+    "low5": -0.00890303351496278,
+    "periods": [
+     -0.0011409016393204498,
+     -0.0070196419418119185,
+     -0.010442346958791773,
+     0.0003774289497606757
+    ],
+    "by_state": {
+     "rising calm": {
+      "n": 474,
+      "mean": -0.010230456058783368
+     },
+     "rising wild": {
+      "n": 198,
+      "mean": 0.009313954118196124
+     },
+     "falling": {
+      "n": 195,
+      "mean": -0.007732905478310975
+     },
+     "sideways": {
+      "n": 257,
+      "mean": -0.0028487742163892256
+     }
+    },
+    "p_holm": 1.0
+   },
+   "blitz_exit_reference": {
+    "n": 1124,
+    "days": 202,
+    "mean": -0.003038601985020638,
+    "win": 0.5266903914590747
+   },
+   "bull_baseline": {
+    "n": 18888,
+    "days": 787,
+    "mean": -0.004523418139193886,
+    "win": 0.28684879288437104
+   },
+   "pass": false,
+   "checks": {
+    "mean>0": false,
+    "holm p<=0.05": false,
+    ">=3 of 4 periods positive": false,
+    ">=30 days": true
+   }
+  },
+  {
+   "key": "7a rule232",
+   "title": "Research rule #232 (stablecoin money in + coin fell + crowd/smart divergence)",
+   "picked": {
+    "setting": "frozen",
+    "filter": "none",
+    "exit": "X1 trail 2S"
+   },
+   "older": {
+    "n": 670,
+    "days": 137,
+    "mean": -0.0004823332218257418,
+    "win": 0.3373134328358209
+   },
+   "unseen": {
+    "n": 634,
+    "days": 130,
+    "mean": 0.0019066008911092433,
+    "win": 0.3280757097791798,
+    "p": 0.3157368526294741,
+    "low5": -0.004213311010386232,
+    "periods": [
+     0.009598033313322162,
+     0.006219669332530368,
+     -0.00333444511886277,
+     -0.006793947616449432
+    ],
+    "by_state": {
+     "rising calm": {
+      "n": 171,
+      "mean": 0.004350998065608685
+     },
+     "rising wild": {
+      "n": 138,
+      "mean": 0.007239416941113186
+     },
+     "falling": {
+      "n": 99,
+      "mean": -0.001232239301294589
+     },
+     "sideways": {
+      "n": 226,
+      "mean": -0.001824263501333097
+     }
+    },
+    "p_holm": 1.0
+   },
+   "blitz_exit_reference": {
+    "n": 634,
+    "days": 130,
+    "mean": -0.001847054931728744,
+    "win": 0.5993690851735016
+   },
+   "bull_baseline": {
+    "n": 18888,
+    "days": 787,
+    "mean": -0.0033045644408246236,
+    "win": 0.29484328674290555
+   },
+   "pass": false,
+   "checks": {
+    "mean>0": true,
+    "holm p<=0.05": false,
+    ">=3 of 4 periods positive": false,
+    ">=30 days": true
+   }
+  },
+  {
+   "key": "7b rule439",
+   "title": "Research rule #439 (stablecoin money in + coin fell + open interest not stretched)",
+   "picked": {
+    "setting": "frozen",
+    "filter": "none",
+    "exit": "X1 trail 2S"
+   },
+   "older": {
+    "n": 875,
+    "days": 111,
+    "mean": -0.002286073233305153,
+    "win": 0.336
+   },
+   "unseen": {
+    "n": 867,
+    "days": 131,
+    "mean": 0.004196673463408187,
+    "win": 0.35870818915801617,
+    "p": 0.11497700459908018,
+    "low5": -0.0014274639856840109,
+    "periods": [
+     0.012702339216132308,
+     0.006264315109497661,
+     -0.00155001018674318,
+     -0.0036292478734577575
+    ],
+    "by_state": {
+     "rising calm": {
+      "n": 209,
+      "mean": 0.005712819530631768
+     },
+     "rising wild": {
+      "n": 179,
+      "mean": 0.01201238872460101
+     },
+     "falling": {
+      "n": 170,
+      "mean": 0.002670777921868533
+     },
+     "sideways": {
+      "n": 309,
+      "mean": -0.0005168712542018499
+     }
+    },
+    "p_holm": 1.0
+   },
+   "blitz_exit_reference": {
+    "n": 867,
+    "days": 131,
+    "mean": -0.0006674358695291371,
+    "win": 0.6343713956170703
+   },
+   "bull_baseline": {
+    "n": 18888,
+    "days": 787,
+    "mean": -0.0033045644408246236,
+    "win": 0.29484328674290555
+   },
+   "pass": false,
+   "checks": {
+    "mean>0": true,
+    "holm p<=0.05": false,
+    ">=3 of 4 periods positive": false,
+    ">=30 days": true
+   }
+  },
+  {
+   "key": "8 rule551",
+   "title": "Research rule #551 (Coinbase premium rising + EMA gap low)",
+   "picked": {
+    "setting": "frozen",
+    "filter": "none",
+    "exit": "X2 trail 3S"
+   },
+   "older": {
+    "n": 876,
+    "days": 133,
+    "mean": 0.005682758271041422,
+    "win": 0.3287671232876712
+   },
+   "unseen": {
+    "n": 846,
+    "days": 112,
+    "mean": 0.002412065897326677,
+    "win": 0.34278959810874704,
+    "p": 0.27994401119776047,
+    "low5": -0.004000862676310817,
+    "periods": [
+     0.014474819797383518,
+     -0.002031472448358323,
+     -0.00578211916611781,
+     0.007118413047578021
+    ],
+    "by_state": {
+     "rising calm": {
+      "n": 226,
+      "mean": 0.008549211580955085
+     },
+     "rising wild": {
+      "n": 124,
+      "mean": -0.00029865862330410276
+     },
+     "falling": {
+      "n": 190,
+      "mean": 0.006826890622811486
+     },
+     "sideways": {
+      "n": 306,
+      "mean": -0.0037633647620978904
+     }
+    },
+    "p_holm": 1.0
+   },
+   "blitz_exit_reference": {
+    "n": 846,
+    "days": 112,
+    "mean": 0.0007546767662779827,
+    "win": 0.6784869976359338
+   },
+   "bull_baseline": {
+    "n": 18888,
+    "days": 787,
+    "mean": -0.003678424193850369,
+    "win": 0.2762600592969081
+   },
+   "pass": false,
+   "checks": {
+    "mean>0": true,
+    "holm p<=0.05": false,
+    ">=3 of 4 periods positive": false,
+    ">=30 days": true
+   }
+  },
+  {
+   "key": "9a spot-led",
+   "title": "Spot-led buying / bull-lab A",
+   "picked": {
+    "setting": "bull-lab A: spot-led accumulation (flow rank >= 0.8)",
+    "filter": "btc50",
+    "exit": "X1 trail 2S"
+   },
+   "older": {
+    "n": 1394,
+    "days": 382,
+    "mean": -0.002099136462938546,
+    "win": 0.3321377331420373
+   },
+   "unseen": {
+    "n": 1528,
+    "days": 412,
+    "mean": -0.001138073715461939,
+    "win": 0.2879581151832461,
+    "p": 0.7300539892021596,
+    "low5": -0.004354099620398146,
+    "periods": [
+     -0.0021025248125765904,
+     5.655458235505686e-05,
+     -0.005415596082130273,
+     0.0014857700799737414
+    ],
+    "by_state": {
+     "rising calm": {
+      "n": 641,
+      "mean": -0.001621431033918811
+     },
+     "rising wild": {
+      "n": 242,
+      "mean": 0.007038343517027281
+     },
+     "falling": {
+      "n": 159,
+      "mean": 0.001211818172039032
+     },
+     "sideways": {
+      "n": 486,
+      "mean": -0.0053407357303676805
+     }
+    },
+    "p_holm": 1.0
+   },
+   "blitz_exit_reference": {
+    "n": 1528,
+    "days": 412,
+    "mean": -0.0019708493605638247,
+    "win": 0.5484293193717278
+   },
+   "bull_baseline": {
+    "n": 10272,
+    "days": 428,
+    "mean": -0.0008873272672687857,
+    "win": 0.3092873831775701
+   },
+   "pass": false,
+   "checks": {
+    "mean>0": false,
+    "holm p<=0.05": false,
+    ">=3 of 4 periods positive": false,
+    ">=30 days": true
+   }
+  },
+  {
+   "key": "9b confluence",
+   "title": "Owner's confluence checklist (reduced: no liquidation data)",
+   "picked": {
+    "setting": "owner's checklist (liquidation check missing = not green)",
+    "filter": "btc50+coin50",
+    "exit": "X2 trail 3S"
+   },
+   "older": {
+    "n": 358,
+    "days": 179,
+    "mean": 0.0036077540416292716,
+    "win": 0.3547486033519553
+   },
+   "unseen": {
+    "n": 429,
+    "days": 190,
+    "mean": 0.0014854378305689288,
+    "win": 0.3076923076923077,
+    "p": 0.4159168166366727,
+    "low5": -0.006326392452606376,
+    "periods": [
+     0.015495807592988986,
+     -0.003599813691923879,
+     -0.00654798889606636,
+     0.005014053555999134
+    ],
+    "by_state": {
+     "rising calm": {
+      "n": 127,
+      "mean": -0.001210328548500161
+     },
+     "rising wild": {
+      "n": 42,
+      "mean": 0.020174347540539695
+     },
+     "falling": {
+      "n": 72,
+      "mean": 0.01894719554098763
+     },
+     "sideways": {
+      "n": 188,
+      "mean": -0.0075561495780860945
+     }
+    },
+    "p_holm": 1.0
+   },
+   "blitz_exit_reference": {
+    "n": 429,
+    "days": 190,
+    "mean": -0.002563033475770445,
+    "win": 0.5384615384615384
+   },
+   "bull_baseline": {
+    "n": 7033,
+    "days": 428,
+    "mean": -0.002374636132851383,
+    "win": 0.27911275415896486
+   },
+   "pass": false,
+   "checks": {
+    "mean>0": true,
+    "holm p<=0.05": false,
+    ">=3 of 4 periods positive": false,
+    ">=30 days": true
+   }
+  },
+  {
+   "key": "10 flush",
+   "title": "Post-flush absorption (bull-lab C proxy)",
+   "picked": {
+    "setting": "flush then spot absorbing (24h drop >= 1.0 x daily move)",
+    "filter": "none",
+    "exit": "X1 trail 2S"
+   },
+   "older": {
+    "n": 832,
+    "days": 367,
+    "mean": -0.004691521195205061,
+    "win": 0.2860576923076923
+   },
+   "unseen": {
+    "n": 1483,
+    "days": 517,
+    "mean": -0.003502551507714381,
+    "win": 0.29197572488199597,
+    "p": 0.9692061587682463,
+    "low5": -0.006360954682340948,
+    "periods": [
+     -0.003483041185000989,
+     0.0013823873311994716,
+     -0.0028994117178686306,
+     -0.007519799963784827
+    ],
+    "by_state": {
+     "rising calm": {
+      "n": 281,
+      "mean": -0.0009800487580282767
+     },
+     "rising wild": {
+      "n": 54,
+      "mean": -0.002657490399448582
+     },
+     "falling": {
+      "n": 635,
+      "mean": -0.004108153408710619
+     },
+     "sideways": {
+      "n": 513,
+      "mean": -0.004223602902208609
+     }
+    },
+    "p_holm": 1.0
+   },
+   "blitz_exit_reference": {
+    "n": 1483,
+    "days": 517,
+    "mean": -0.0029263568372123808,
+    "win": 0.5488873904248146
+   },
+   "bull_baseline": {
+    "n": 18888,
+    "days": 787,
+    "mean": -0.0033045644408246236,
+    "win": 0.29484328674290555
+   },
+   "pass": false,
+   "checks": {
+    "mean>0": false,
+    "holm p<=0.05": false,
+    ">=3 of 4 periods positive": false,
+    ">=30 days": true
+   }
+  }
+ ],
+ "winners": [],
+ "overlap": {}
+}
