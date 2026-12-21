@@ -97,7 +97,7 @@ def test_receipts_and_needs(page):
     assert 'id="receipts"' in report.PAGE and "receiptsHTML()" in report.PAGE
     R = mem()["referee"]; R["real"]["paused"] = "fell below the floor"; R["labPending"] = {"wide": {"label": "wide", "perTrade": 3, "blitzPerTrade": 1}}
     keys = [n["key"] for n in report.needs(R)]
-    assert keys == ["real:resume", "lab:wide", "bbar:raise"] and report.needs(R)[0]["btn"] == [["Resume", "approve", "real:resume"]]
+    assert keys == ["kill:resume", "lab:wide", "bbar:raise"] and report.needs(R)[0]["btn"] == [["Resume", "approve", "kill:resume"]]
 
 def test_retired_contestants_not_counted(page):
     _, d, _, _ = page

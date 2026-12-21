@@ -28,7 +28,7 @@ GATES = {
     # safety brakes (hard) - they only stop
     "staleData":   {"kind": SAFETY, "home": "referee._trade / Blitz: newest hour older than 4 h", "what": "never enter at a stale price after a data outage"},
     "liquidity":   {"kind": SAFETY, "home": "referee.liquid_coins (top 40)", "what": "only the most liquid coins are scanned"},
-    "paperKill":   {"kind": SAFETY, "home": "kill switch on the Arbiter's record (A['paused'])", "what": "the Arbiter's paper record stops opening after a deep fall"},
+    "paperKill":   {"kind": SAFETY, "home": "kill switch on the Arbiter's record (A['paused'])", "what": "the Arbiter's paper record stops opening after a deep fall or a hit rate far below its odds; ONE kill switch with realGuards: one Needs-you card, one Resume button (rm/killswitch.py)"},
     "realGuards":  {"kind": SAFETY, "home": "realcopy.run (paused / kill floor, account mode error, not funded, a position already open, signal older than 2 h, not tradable)", "what": "the real account opens nothing unsafe"},
 }
 ORDER = ("unfamiliar", "ladder", "sideSwitch", "squeeze", "flowConfirm")

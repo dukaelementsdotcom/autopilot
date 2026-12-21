@@ -423,10 +423,11 @@ def step(mem, J, now_iso, log=print, problems=None, after_entries=None):
             except Exception as e: x["pm"] = f"(post-mortem unavailable: {e})"
     # 3) live marks + kill switch
     for _, AA, _cfg in accts: _mark(AA)
+    from . import killswitch as KS; KS.apply_resume(R, A, now_iso, log)                  # owner, Dec 21: ONE kill switch, one Resume button for all stops
     done = [x for x in A["closed"] if x.get("grade") and float(x.get("t") or 0) >= float(A.get("killFrom") or 0)]   # Dec 21: after a retrain cleared a pause, only trades entered since then count (the old brain's 20 trades would re-pause the new one at once)
     if len(done) >= 20 and not A.get("paused"):
         exp = np.mean([x["prob"] for x in done[-20:]]); act = np.mean([1.0 if x["hitTarget"] else 0.0 for x in done[-20:]])
-        if act < exp - 0.20: A["paused"] = f"{now_iso}: live hit rate {act:.0%} far below the predicted {exp:.0%} over 20 trades; paused until retrained"
+        if act < exp - 0.20: A["paused"] = f"{now_iso}: live hit rate {act:.0%} far below the predicted {exp:.0%} over 20 trades; paused until retrained or you press Resume"; A["pausedAt"] = now_iso
     try:
         from . import integrity as IG; IG.kill_check(R, A, newest, now_iso, _close, _moves, log)
     except Exception as e:
@@ -1143,7 +1144,7 @@ def maybe_train(J, mem, log=print, time_left=1e9):
     R["trainNote"] = f"trained {B['trainedAt']} UTC in {time.time()-t0:.0f}s on {B['coins']} coins"
     R["trainings"] = (R.get("trainings") or [])[-20:] + [{"at": B["trainedAt"], **{n: {"exam": sd["exam"], "margin": sd["margin"], "off": sd["off"], "live": sd["live"]} for n, sd in B["sides"].items()}}]
     from . import lanes as _LN; _A = _LN.arbiter_acct(R) or {}
-    if _A.get("paused") and not _A.get("killed"): (_A.__setitem__("paused", None), _A.__setitem__("killFrom", time.time()))          # a fresh model gets a fresh chance (and its own 20 trades for the hit-rate test)
+    if _A.get("paused") and not _A.get("killed"): (_A.__setitem__("paused", None), _A.__setitem__("pausedAt", None), _A.__setitem__("killFrom", time.time()))          # a fresh model gets a fresh chance (and its own 20 trades for the hit-rate test)
     return True
 
 

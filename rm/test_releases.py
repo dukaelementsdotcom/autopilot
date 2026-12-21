@@ -53,7 +53,7 @@ def test_approved_and_standing_decisions_are_not_needs_you_but_resume_is(monkeyp
     assert RP.needs(R) == [] and "Approved - goes live at the next hourly run" in RP.queued(R)[0]["text"]
     E = TR.expected({"referee": R}); assert E["needs"] == [] and E["queued"] == ["promo:x"]
     R["real"] = {"paused": "fell below the floor"}                                                    # real:resume stays a real Needs-you item while paused
-    _decide(monkeypatch, {"real:resume": "2026-12-16 09:00", "x": "2026-12-16 09:00"}); assert [n["key"] for n in RP.needs(R)] == ["real:resume"] and TR.expected({"referee": R})["needs"] == ["real:resume"]
+    _decide(monkeypatch, {"real:resume": "2026-12-16 09:00", "x": "2026-12-16 09:00"}); assert [n["key"] for n in RP.needs(R)] == ["kill:resume"] and TR.expected({"referee": R})["needs"] == ["kill:resume"]
     R["real"] = {}; assert RP.needs(R) == []
     R2 = _R(); R2["champ"]["prev"] = dict(CH.CHAMP); R2["champ"]["history"].append({"promoted": "events-aware", "owner": True, "at": AT, "what": "ev", "evidence": {"approvedAt": AT}})
     f = RP.in_force(R2); assert [x["key"] for x in f] == ["events-aware"] and f[0]["btn"] == [["Reverse", "decline", "events-aware"]] and TR.expected({"referee": R2})["inForce"] == ["events-aware"]

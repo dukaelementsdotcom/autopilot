@@ -21,7 +21,7 @@ What it does, every hourly run and every fast-lane run (idempotent):
      - Every run checks that each own position has its stop and target; if not, they are placed again, and if that fails the position
        is closed at market; a failed close is retried every run.
      - Kill switch: below half the money put in (start + deposits - withdrawals, from Binance's TRANSFER income; never below KILL_FLOOR = $1.50,
-       fixed in code, so a lost memory cannot remove it) no new trades open until the owner approves "real:resume" (newer than the pause).
+       fixed in code, so a lost memory cannot remove it) no new trades open until the owner presses Resume ("kill:resume"; "real:resume" still counts) (newer than the pause).
        After a resume the floor is half the account at that moment, plus half of later deposits. A withdrawal lowers the floor by half of it
        and never trips the switch by itself; a real trading loss still does.
      - Hard caps in code: leverage <= 20, margin <= 30% of the account (with cross margin the trade is ~6x the account, so a failed or
@@ -483,10 +483,7 @@ def adopt(X, acc, held, now, stamp, srv=None, paper_open=None):
     return out
 
 def _resume_at():
-    try:
-        from .challengers import _owner_decisions
-        yes, _ = _owner_decisions(); return (yes.get("real:resume") or "")[:16]
-    except Exception: return ""
+    from .killswitch import resume_at; return resume_at()          # Dec 21: the one Resume button ('kill:resume'; the old 'real:resume' still counts)
 
 def _account():
     acc = req("GET", "/fapi/v2/account")

@@ -825,7 +825,8 @@ def _needs(R, mem=None):
     def card(key, text, btn, name=None, since=""):                     # an approval that is waiting for the next run leaves the list
         if approved_waiting(R, name or key, since): Q.append({"key": key, "text": "Approved - goes live at the next hourly run. " + text[:150].rstrip() + ("..." if len(text) > 150 else "")})
         else: add(key, text, btn)
-    if X.get("paused"): add("real:resume", f"REAL account paused: {X['paused']}", [["Resume", "approve", "real:resume"]])
+    from . import killswitch as KS
+    if KS.stops(R): add(KS.KEY, KS.card_text(R), [["Resume", "approve", KS.KEY]])          # owner, Dec 21: ONE kill switch, one card
     for pr_ in ((R.get("decisions") or {}).get("problems") or []): add(pr_["key"], "A decision of yours did not go through: " + pr_["text"])
     from .truth import unreversed
     for n_ in unreversed(R): add(f"noreverse:{n_}", f"Your Decline of {n_} could not reverse it automatically: another change came after that promotion. Tell Claude to reverse it in a reviewed change.")

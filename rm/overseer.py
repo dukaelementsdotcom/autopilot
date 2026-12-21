@@ -304,7 +304,7 @@ def compose(mem, rep, now):
     red = [c for c in checks if c["status"] == "FAIL"]
     api = [c for c in checks if c["status"] != "OK" and c["check"].startswith(API_CHECKS)]
     needs = []
-    if A.get("killed") or A.get("paused"): needs.append(f"**The kill switch stopped trading**: {A.get('paused')}. Only you can restart it (KILL_RESET in rm/config.py).")
+    if A.get("killed") or A.get("paused"): needs.append(f"**The kill switch stopped trading**: {A.get('paused')}. Press Resume on the dashboard (Needs you) to restart it.")
     if red: needs.append("**Health is red**: " + "; ".join(f"{c['check']} ({c['detail'][:140]})" for c in red))
     if api: needs.append("**An outside service is failing**: " + "; ".join(f"{c['check']} ({c['detail'][:140]})" for c in api))
     ev = [e for e in (O.get("events") or []) if e["at"] >= _utc(now - DAY)]

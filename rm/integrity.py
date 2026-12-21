@@ -188,7 +188,7 @@ def kill_check(R, A, newest, now_iso, close_fn, moves_fn, log=print):
     if dd > C.KILL_DD: reason = f"account fell {dd:.0%} from its peak ${peak:.0f} (limit {C.KILL_DD:.0%})"
     drift = None
     try:
-        sh = [x for x in (R.get("shadow") or []) if x.get("y") is not None and x.get("grade")]
+        sh = [x for x in (R.get("shadow") or []) if x.get("y") is not None and x.get("grade") and float(x.get("t") or 0) >= float(A.get("killFrom") or 0)]   # Dec 21: after a Resume only calls since then count
         d = moves_fn(sh[-300:])
         if len(d) >= 30:
             hit = float(np.mean([x["y"] for x in d])); pred = float(np.mean([x["prob"] for x in d])); se = math.sqrt(max(1e-9, pred * (1 - pred) / len(d)))

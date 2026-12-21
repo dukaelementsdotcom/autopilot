@@ -104,3 +104,24 @@ def test_open_issue_already_recorded_is_not_flagged():
     assert not run({}, [{"kind": "approve", "name": "sig-orb", "at": ago(3), "issue": 7}], fetch)["problems"] or True
     d = run({"approvalLog": [{"name": "sig-orb", "at": ago(3), "outcome": "applied"}]}, [{"kind": "approve", "name": "sig-orb", "at": ago(3), "issue": 7}], fetch)
     assert not d["problems"]
+
+def test_one_kill_switch_one_resume(monkeypatch):
+    """owner, Dec 21: one switch, one card, one Resume that lifts every stop (paper hit-rate pause, paper hard kill, real floor)"""
+    from rm import killswitch as KS, lanes as LN
+    import rm.challengers as CH
+    R = {"real": {"paused": "fell", "pausedAt": "2026-12-20 10:00"}, "referee": None}
+    A = {"paused": "2026-12-17 17:13: live hit rate 50% far below the predicted 75% over 20 trades; paused until retrained or you press Resume", "open": [], "closed": [], "cash": 500.0, "equity": 500.0}
+    R2 = {"real": R["real"]}
+    monkeypatch.setattr(LN, "arbiter_acct", lambda R_: A)                              # the one Arbiter account
+    st = KS.stops(R2); assert [x["who"] for x in st] == ["paper", "real"] and st[0]["since"] == "2026-12-17 17:13"
+    monkeypatch.setattr(CH, "_owner_decisions", lambda: ({"kill:resume": "2026-12-21 15:00"}, {}))
+    assert KS.resume_at() == "2026-12-21 15:00"
+    assert KS.apply_resume(R2, A, "2026-12-21 16:00") and not A["paused"] and A["killFrom"] > 0 and not KS.paper(R2)
+    assert [x["who"] for x in KS.stops(R2)] == ["real"]                                # real reads the same press in its own run: 15:00 > 2026-12-20 10:00
+    assert KS.resume_at() > R2["real"]["pausedAt"]
+    A2 = {"paused": "x", "killed": {"at": "2026-12-22 01:00"}, "open": [], "cash": 1, "equity": 1}
+    monkeypatch.setattr(LN, "arbiter_acct", lambda R_: A2)
+    assert not KS.apply_resume(R2, A2, "n") and A2["killed"]                           # a press older than the stop does nothing
+    A3 = {"paused": "x", "killed": {"at": "2026-12-20 01:00"}, "open": [], "cash": 1, "equity": 1}
+    monkeypatch.setattr(LN, "arbiter_acct", lambda R_: A3)
+    assert KS.apply_resume(R2, A3, "n") and not A3.get("killed") and A3["peakResetT"] > 0 and A3["peakReset"] == 1    # a hard kill restarts from now, not from the old peak

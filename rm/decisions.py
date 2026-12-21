@@ -79,12 +79,13 @@ def _state(R, e, now, later_decline, newer=None):
             return "waiting", ("recorded; the weekly test re-run marks it" if pre == "arbiter" else "recorded; the next hourly run marks it"), None
         if age_h < ACK_HOURS: return "waiting", "recorded; the next hourly run picks it up", None
         return "not picked up", "the card was no longer open when your decision arrived, so the code ignored it", f"your Approve of {name} ({at} UTC) was recorded but the code ignored it: the card was no longer open (its test stopped passing, or you declined it just before). Press Approve again when the card is back, or ask Claude."
-    if name == "real:resume":
-        X = R.get("real") or {}
-        if not X.get("paused"): return "applied", "the real account is not paused", None
-        if (at[:16]) <= (X.get("pausedAt") or "9"): return "done", "it belonged to an earlier pause (the open 'Resume' card is for the current one)", None
-        if age_h < 1.5: return "waiting", "the real copy reads it on its next 5-minute run", None
-        return "not picked up", "the real copy has not picked it up", f"your Resume ({at} UTC) was recorded but the real copy has not resumed. Check the server copy; ask Claude."
+    if name in ("real:resume", "kill:resume"):
+        from . import killswitch as KS
+        S = KS.stops(R)
+        if not S: return "applied", "nothing is stopped now", None
+        if all((at[:16]) <= (x["since"] or "9") for x in S): return "done", "it belonged to an earlier stop (the open 'Resume' card is for the current one)", None
+        if age_h < 1.5: return "waiting", "the real copy reads it within 5 minutes, the paper record at the next hourly run", None
+        return "not picked up", "a stop is still in force after your Resume", f"your Resume ({at} UTC) was recorded but something is still stopped ({'; '.join(x['text'][:80] for x in S)}). Ask Claude."
     if age_h < ACK_HOURS: return "waiting", "recorded; the next hourly run picks it up", None
     return "not picked up", f"no receipt {age_h:.0f} hours after you pressed it", f"your Approve of {name} ({at} UTC) has no receipt {age_h:.0f} hours later: the code has not read it. Ask Claude."
 

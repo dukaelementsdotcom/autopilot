@@ -48,7 +48,8 @@ def expected(mem):
     parked = set(R.get("parked") or {})
     lane = [n for n, c in (R.get("chal") or {}).items() if LN.lane_of(n, c) == "arbiter" and n not in parked and not c.get("parked")]
     keys = set()
-    if X.get("paused"): keys.add("real:resume")
+    from . import killswitch as _KS
+    if _KS.stops(R): keys.add(_KS.KEY)
     keys |= {p_["key"] for p_ in ((R.get("decisions") or {}).get("problems") or []) if isinstance(p_, dict) and p_.get("key")}
     keys |= {f"noreverse:{n}" for n in unreversed(R)}
     if X.get("error"): keys.add("real:error")
