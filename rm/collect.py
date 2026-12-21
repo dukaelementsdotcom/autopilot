@@ -92,7 +92,8 @@ def rec(log=print):
         if kind == "depth": g = agg_depth(df, ["c"])                # hourly: average book near the price, spread, and how lopsided it is
         elif kind == "depth_x": g = agg_depth(df, ["c", "venue"])
         elif kind == "funding":
-            g = df.groupby(["c", "h"]).agg(fr=("fr", "last"), prem=("mark", "last"), idx=("index", "last")).reset_index()
+            if "next" not in df.columns: df["next"] = np.nan          # Dec 22: the hour of the next settlement (some coins settle every 4 h, not 8 h: rm/calmtrend.py)
+            g = df.groupby(["c", "h"]).agg(fr=("fr", "last"), prem=("mark", "last"), idx=("index", "last"), next=("next", "last")).reset_index()
             g["prem"] = (g.prem / g.idx - 1) * 1e4; g = g.drop(columns="idx")          # mark vs index, basis points
         elif kind == "liq": g = agg_liq(df, ["c"])
         else: g = agg_liq(df, ["c", "venue"])

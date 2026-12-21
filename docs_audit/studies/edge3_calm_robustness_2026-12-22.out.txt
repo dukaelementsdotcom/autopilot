@@ -1,0 +1,4 @@
+LONG all n=99 mean=+2.03% p=0.0856 | no oil n=87 mean=+2.03% p=0.1250 | T n=59 mean=+1.88% p=0.2695 | N n=28 mean=+2.33% p=0.0878 | oil 12
+  best 28-day block 2020-07-12 n 10 share of profit 0.83 | without it n=77 mean=+0.39% p=0.3311 | blocks 27 positive 12
+SHORT all n=54 mean=+3.14% p=0.0272 | no oil n=52 mean=+3.41% p=0.0192 | T n=34 mean=+3.38% p=0.0714 | N n=18 mean=+3.48% p=0.0730 | oil 2
+  best 28-day block 2022-10-02 n 10 share of profit 0.39 | without it n=42 mean=+2.56% p=0.0592 | blocks 17 positive 9

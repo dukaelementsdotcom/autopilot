@@ -55,7 +55,7 @@ def expected(mem):
     if X.get("error"): keys.add("real:error")
     if X.get("alarm"): keys.add("real:alarm")
     if X.get("unknown"): keys.add("real:unknown")
-    for pre, q in (("lab", "labPending"), ("arbiter", "arbiterPending"), ("aftershock", "aftershockPending")):
+    for pre, q in (("lab", "labPending"), ("arbiter", "arbiterPending"), ("aftershock", "aftershockPending"), ("calm", "calmPending")):
         keys |= {f"{pre}:{k}" for k, v in (R.get(q) or {}).items() if isinstance(v, dict) and not v.get("approved")}
     keys |= {f"promo:{k}" for k, v in (R.get("promotionPending") or {}).items() if not approved_waiting(R, k, (v if isinstance(v, dict) else {}).get("since") or "")}
     LYS = R.get("layers") or {}                                        # phase E: layered odds decisions

@@ -70,6 +70,10 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 
 - [ ] NEW (Dec 22): FORWARD WATCH of the squeeze long, frozen exactly as picked (funding <= -0.01% per 8 h, 6 h rise >= 2%, BTC above its 50-day average, trail 3S behind the high, 72 h max): judge ONCE on Dec 2026-Mar 2027 bars when >= 100 trades exist, same pass rule (1 idea). Path if it passes: family door -> add-on test -> Needs you -> Opus review. Also forward-only: do trending-state gates help (the ideas earned in rising/falling, lost in sideways)?
 
+- [x] DONE Dec 22 (owner: creative long edge, sharper shorts, voters by market): studies/calm_trend_2026-12-22.md. Calm trend races on paper both sides (NOT proven: long 0.26, short 0.08 after correction); voter map live; trapped shorts FAILED
+- [ ] Calm trend: the exam decides at 40 closed trades of a side (expected 4-8 months; do not re-tune). If a side passes: own size, reviewed build
+- [ ] The frozen squeeze forward watch above: its idea failed on untouched data in a close variant (trapped shorts); keep the watch, expect little
+
 ## Tue Dec 22 10:12 Nairobi: gatekeeper step 2
 - [x] DONE Dec 22 as a decision, no code change (so no Opus review needed): squeeze gate STAYS a gate (its record: the calls only it stopped would have lost 20%/day); sideSwitch looks like evidence (9 scored, 8 won, +2.1%/day) but its prerequisite, per-state weights, has not passed (27 days, t -0.05) and 9 cases in one falling week is thin -> it stays a gate; re-judge at the Dec 26 weekly conflict check (needs >= 30 scored vetoes) and when per-state weights pass. Original: Move a judgement gate into the odds only if its record proves it is evidence; one gate at a time; Opus review
 

@@ -1,0 +1,7 @@
+85 spot pairs 2017-08..2020-02
+SPOT calm (the frozen rule): n=24 days=19 mean=+1.75% win=50% low5=-1.28% p=0.1800
+SPOT not calm (reference): n=486 days=161 mean=+0.15% win=31% low5=-0.82% p=0.4015
+POOLED T + N + SPOT: n=123 days=85 mean=+1.98% win=46% low5=+0.18% p=0.0350
+p x 5 = 0.175 | SPOT > 0: True => no
+POOLED without oil: n=111 days=74 mean=+1.97% win=46% low5=-0.02% p=0.0516
+p x 5 = 0.2579

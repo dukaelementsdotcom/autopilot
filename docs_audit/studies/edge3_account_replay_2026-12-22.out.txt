@@ -1,0 +1,15 @@
+live coins with data 50
+ALL LIVE COINS 2020-03..2026-11 (includes explored data: not a test)
+2020 long  36 +2.05% win 47% | 2020 short 11 +1.10% win 45% | 
+2021 short 2 +2.77% win 50% | 
+2022 long  24 +0.33% win 46% | 2022 short 26 +3.60% win 62% | 
+2023 long  147 +1.64% win 44% | 2023 short 51 +6.74% win 65% | 
+2024 long  88 +1.39% win 35% | 2024 short 24 +1.79% win 58% | 
+2025 long  59 +1.05% win 32% | 2025 short 10 -1.09% win 30% | 
+2026 long  111 +4.13% win 49% | 2026 short 12 +1.24% win 33% | 
+Arbiter record size: 2% of the account at the 4% stop, up to 5 at once (1, -1) x15.34 max fall 37% trades 393
+Arbiter record size: 2% of the account at the 4% stop, up to 5 at once (1,) x7.70 max fall 30% trades 301
+Arbiter record size: 2% of the account at the 4% stop, up to 5 at once (-1,) x2.83 max fall 14% trades 100
+Blitz size 30% x 20, one at a time (1, -1) x371.00 max fall 99% trades 120
+Blitz size 30% x 20, one at a time (1,) x73.52 max fall 96% trades 84
+Blitz size 30% x 20, one at a time (-1,) x1.18 max fall 90% trades 45

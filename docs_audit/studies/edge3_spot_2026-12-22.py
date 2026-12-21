@@ -34,3 +34,6 @@ def show(t, di, nt): p, l = X.boot(nt, di // 24, 5000, 28); print(f"{t}: n={len(
 di, nt = run(sg & (dv <= .025)); show("SPOT calm (the frozen rule)", di, nt); d2, n2 = run(sg & (dv > .025)); show("SPOT not calm (reference)", d2, n2)
 z = np.load(sys.argv[2] + "/calm_LONG.npy"); off = (X.T0 - T0) // H; p = show("POOLED T + N + SPOT", np.concatenate([di, z[:, 1].astype(int) + off]), np.concatenate([nt, z[:, 3]]))
 print("p x 5 =", round(min(1, 5 * p), 4), "| SPOT > 0:", nt.mean() > 0, "=>", "PASS" if 5 * p <= .05 and nt.mean() > 0 else "no")
+# After the review: two oil contracts (BZ, CL) had slipped into the N coins; the same pool without them (futures symbols read from the engine), reported next to the above
+if len(sys.argv) > 3:
+    S_, *_ = X.load(sys.argv[3], 40); k = ~np.isin([S_[int(i)] for i in z[:, 0]], ["BZUSDT", "CLUSDT"]); p = show("POOLED without oil", np.concatenate([di, z[k, 1].astype(int) + off]), np.concatenate([nt, z[k, 3]])); print("p x 5 =", round(min(1, 5 * p), 4))
