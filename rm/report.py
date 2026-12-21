@@ -137,8 +137,8 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <h2>Honest odds: what it said vs what happened</h2><div id="arbOdds"></div>
 <h2>Side switch in detail</h2><div id="arbSides"></div>
 <h2>Gates on new trades</h2><div id="arbGates"></div>
-<h2>Weekly releases <span class="tag">Monday 06:00 UTC</span></h2>
-<p class="help">Every change you approve for the Arbiter waits for one batch a week, so each change can be judged: before/after records over 7 days on each side. A change may not lower the Grade-A calls a day unless the results a day go up; a batch that broke this rule comes to you under Needs you.</p>
+<h2>Changes and their before / after records <span class="tag">live at the next hourly run</span></h2>
+<p class="help">Every change you approve for the Arbiter goes live at the next hourly run and gets its own before/after record over 7 days on each side. Changes within 7 days of each other are judged together. After 7 days a change may not have lowered the trades a day unless the results a day went up; one that did comes to you as a notice under Needs you.</p>
 <div id="releaseBox"></div>
 <h2>Who is in charge: settings, promotions and your decisions</h2><div id="arbPromo"></div>
 <h2>The voters <span class="tag" id="votersAt"></span></h2>
@@ -286,7 +286,7 @@ const floorTxt=()=>`kill floor <b>${usd(FLOOR.floor)}</b> <span class="mute">(ne
 const needsList=full=>NEEDS.length?NEEDS.map(n=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:14px">${esc(n.text)}<div>${(n.btn||[]).map(b=>btn(b[0],b[1],b[2])).join("")}</div></div>`).join(""):`<div class="mute">Nothing is waiting for you.</div>`;
 const RCP=RF.receipts||{};
 const receiptsHTML=()=>`${(RCP.held||[]).length?`<div style="margin-bottom:8px">${RCP.held.map(h=>`<div style="font-size:13.5px;padding:4px 0"><span class="tag near">held</span><b>${esc(h.name)}</b> since ${esc(h.since)}: ${esc(h.why)}</div>`).join("")}</div>`:""}
- ${(RCP.decisions||[]).length?`<div style="margin-bottom:10px"><div class="mute" style="margin-bottom:4px">Every decision you pressed, checked every hour (applied / queued for Monday's release / waiting / withdrawn / expired / not picked up). GitHub check: ${esc(RCP.decisionsGithub||"-")}</div><div class="scroll"><table><tr><th>Decision</th><th>You pressed</th><th>State</th><th>Detail</th></tr>${RCP.decisions.map(r=>`<tr><td><b>${esc(r.kind)}: ${esc(r.name)}</b></td><td>${esc(r.at)} UTC</td><td><span class="tag ${r.state==="not picked up"?"far":r.state==="applied"?"near":""}">${esc(r.state)}</span></td><td class="mute">${esc(r.detail)}</td></tr>`).join("")}</table></div></div>`:""}
+ ${(RCP.decisions||[]).length?`<div style="margin-bottom:10px"><div class="mute" style="margin-bottom:4px">Every decision you pressed, checked every hour (applied / queued for the next hourly run / reversed / waiting / withdrawn / expired / not picked up). GitHub check: ${esc(RCP.decisionsGithub||"-")}</div><div class="scroll"><table><tr><th>Decision</th><th>You pressed</th><th>State</th><th>Detail</th></tr>${RCP.decisions.map(r=>`<tr><td><b>${esc(r.kind)}: ${esc(r.name)}</b></td><td>${esc(r.at)} UTC</td><td><span class="tag ${r.state==="not picked up"?"far":r.state==="applied"?"near":""}">${esc(r.state)}</span></td><td class="mute">${esc(r.detail)}</td></tr>`).join("")}</table></div></div>`:""}
  ${(RCP.log||[]).length?`<div class="scroll"><table><tr><th>Contestant</th><th>You decided</th><th>What became of it</th><th>Checked</th></tr>${RCP.log.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.at)} UTC</td><td>${esc(r.outcome)}</td><td class="mute">${esc(r.checked)} UTC</td></tr>`).join("")}</table></div>`:'<div class="mute">No Approve / Decline recorded yet.</div>'}`;
 // ── NOW ─────────────────────────────────────────────────────────────
 sec("tiles",()=>{const t=(lab,val,sub,col,go)=>`<div class="card"${go?` data-go="${go}" style="cursor:pointer"`:""}><div class="mute">${lab}</div><div class="big"${col?` style="color:var(--${col})"`:""}>${val}</div><div class="mute" style="font-size:13px">${sub}</div></div>`;
@@ -448,9 +448,9 @@ sec("votersBox",()=>{const V=RF.voters||{},G=V.groups||[];if(!G.length)return'<p
   <h3>When a group disagrees with the leader</h3><p class="help">Every graded call of the last ${D.days||90} days counts, not only trades taken (${D.n||0} calls). A group "disagrees" when it pushes clearly against a call that another group leads. It was "right" if the call then lost. Shown only after ${MIN} cases. A flag is only a note to look at how that group is read: nothing changes by itself. Calls from the same day tend to win or lose together, so a flag needs at least 5 separate days.</p>${dis||'<p class="mute">The record fills on the next hourly run.</p>'}`});
 sec("releaseBox",()=>{const Z=RF.releases||{},Q=Object.entries(Z.queued||{}),B=(Z.batches||[]).slice().reverse();
  const sl=o=>o?`${(+o.short||0).toFixed(1)} / ${(+o.long||0).toFixed(1)}`:"–",ac=a=>a?`${a.tradesPerDay}/day, ${a.perTrade==null?"–":(a.perTrade>=0?"+$":"-$")+Math.abs(a.perTrade).toFixed(2)} a trade`:"–";
- const row=b=>{const bf=b.before||{},af=b.after;return `<tr><td>${esc(b.at)}<div class="mute" style="font-size:12px">${(b.changes||[]).map(c=>esc(c.what)).join(", ")}</div></td><td>${sl(bf.aCallsPerDay)} → ${af?sl(af.aCallsPerDay):"(after 7 days)"}</td><td>${ac(bf.arbiter)} → ${af?ac(af.arbiter):"–"}</td><td>${ac(bf.blitz)} → ${af?ac(af.blitz):"–"}</td><td>${bf.hit==null?"–":Math.round(bf.hit*100)+"% vs "+Math.round(bf.predicted*100)+"%"} → ${af&&af.hit!=null?Math.round(af.hit*100)+"% vs "+Math.round(af.predicted*100)+"%":"–"}</td><td>${b.countRule?(b.countRule.ok?'<b style="color:var(--good)">kept</b>':'<b style="color:var(--bad)">broken</b>'):"–"}</td></tr>`};
- return card("Next release",`<div style="font-size:13.5px;margin-top:4px">${esc(Z.next||"–")} · queued: ${Q.length?Q.map(([k,v])=>`<b>${esc(v.what)}</b> (queued since ${esc(v.since)})`).join(", "):"nothing"}</div>`)
-  +(B.length?`<div class="scroll"><table><tr><th>Batch</th><th>Grade-A calls a day (short / long)</th><th>Arbiter record</th><th>Blitz</th><th>Hit vs predicted</th><th>Trade-count rule</th></tr>${B.map(row).join("")}</table></div>`:'<p class="mute">No batch released yet.</p>')});
+ const row=b=>{const bf=b.before||{},af=b.after;return `<tr><td>${esc(b.at)}<div class="mute" style="font-size:12px">${(b.changes||[]).map(c=>esc(c.what)).join(", ")}${b.together?" · within 7 days of "+esc(b.together.join(", "))+": judged together":""}${b.judgedWith?" · judged with "+esc(b.judgedWith):""}</div></td><td>${sl(bf.aCallsPerDay)} → ${af?sl(af.aCallsPerDay):"(after 7 days)"}</td><td>${ac(bf.arbiter)} → ${af?ac(af.arbiter):"–"}</td><td>${ac(bf.blitz)} → ${af?ac(af.blitz):"–"}</td><td>${bf.hit==null?"–":Math.round(bf.hit*100)+"% vs "+Math.round(bf.predicted*100)+"%"} → ${af&&af.hit!=null?Math.round(af.hit*100)+"% vs "+Math.round(af.predicted*100)+"%":"–"}</td><td>${b.countRule?(b.countRule.ok?'<b style="color:var(--good)">kept</b>':'<b style="color:var(--bad)">broken</b>'):"–"}</td></tr>`};
+ return card("Changes waiting",`<div style="font-size:13.5px;margin-top:4px">Goes live at the next hourly run: ${Q.length?Q.map(([k,v])=>`<b>${esc(v.what)}</b> (approved ${esc(v.since)})`).join(", "):"nothing"}</div>`)
+  +(B.length?`<div class="scroll"><table><tr><th>Change (live from)</th><th>Grade-A calls a day (short / long)</th><th>Arbiter record</th><th>Blitz</th><th>Hit vs predicted</th><th>Trade-count rule</th></tr>${B.map(row).join("")}</table></div>`:'<p class="mute">No change has gone live under this rule yet.</p>')});
 sec("gateBoard",()=>{const G=NW.gates||{},L=G.gates||[];if(!L.length)return'<p class="mute">The gatekeeper writes its first record on the next run.</p>';
  const row=g=>`<tr><td><b>${esc(g.name)}</b><div class="mute" style="font-size:12px">${esc(g.what)}</div></td><td><span class="tag${g.kind=="safety brake"?" near":""}">${esc(g.kind)}</span></td><td style="font-size:13px">${esc(g.state)}<div class="mute" style="font-size:12px">${esc(g.why||"")}</div></td><td class="mute" style="font-size:12px">${esc(g.home)}</td></tr>`;
  return `<div class="scroll"><table><tr><th>Rule</th><th>Class</th><th>Now</th><th>Where it acts (its one place)</th></tr>${L.map(row).join("")}</table></div><div class="mute" style="font-size:12.5px"><b>${esc(G.status||"")}</b></div><div class="mute" style="font-size:12.5px">Record of ${esc(G.at||"–")} UTC${G.error?` · <b style="color:var(--bad)">record failed: ${esc(G.error)}</b>`:""}. Weekly conflict check ${esc(G.conflictAt||"not run yet")}: ${esc(G.conflicts||"–")}</div>`});
@@ -519,7 +519,9 @@ sec("research",()=>{const S=D.signals||[],T=D.trades||[];
   <details class="card" style="margin-top:8px"><summary>Invented measurements (${(D.blocks||[]).length} in use)</summary>${(D.blocks||[]).length?`<div class="scroll"><table><tr><th>Name</th><th>Formula</th><th>Tests</th></tr>${D.blocks.map(b=>`<tr><td>${esc(b.name||b.id)}</td><td><code>${esc(b.expr)}</code></td><td>${b.tests||0}</td></tr>`).join("")}</table></div>`:'<p class="mute">None.</p>'}</details>
   ${(D.lessons||[]).length?`<details class="card" style="margin-top:8px"><summary>What the research has learned</summary><ul>${D.lessons.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></details>`:""}`});
 // ── NEEDS YOU ───────────────────────────────────────────────────────
-sec("needsFull",()=>`<div class="card">${needsList()}</div>`);
+const qList=()=>(RF.queued||[]).map(n=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:14px"><span class="tag near">approved</span> ${esc(n.text)}</div>`).join(""),
+ forceList=()=>(RF.inForce||[]).length?RF.inForce.map(n=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:14px">${esc(n.text)}<div>${(n.btn||[]).map(b=>btn(b[0],b[1],b[2])).join("")}</div></div>`).join(""):`<div class="mute">No approved change is in force.</div>`;
+sec("needsFull",()=>`<div class="card">${needsList()}</div>${(RF.queued||[]).length?`<div class="card"><b>Approved - goes live at the next hourly run</b>${qList()}</div>`:""}<div class="card"><b>Your decisions in force</b>${forceList()}</div>`);
 sec("receipts",()=>`<div class="card">${receiptsHTML()}</div>`);
 sec("ownerItems",()=>{const w=((D.board||{}).waiting)||[];return `<div class="card">${w.length?`<ul style="padding-left:18px">${w.map(i=>`<li style="margin:6px 0;font-size:14px"><span class="mute">${esc(i.no)}.</span> ${esc(i.text)}</li>`).join("")}</ul>`:'<p class="mute">None.</p>'}<div class="mute" style="font-size:12.5px">From the handover's open items that need you (the same list as on the Build board).</div></div>`});
 // ── HEALTH ──────────────────────────────────────────────────────────
@@ -809,10 +811,20 @@ def latest_call(R, B2):
 
 def pend_d(d): return [(k, v) for k, v in (d or {}).items() if isinstance(v, dict)]
 
-def needs(R, mem=None):
-    """decisions and problems waiting for the owner, each with its own key (rm/truth.py re-derives the keys independently)"""
-    N = []; X = R.get("real") or {}
+def needs(R, mem=None): return _needs(R, mem)[0]
+
+def queued(R, mem=None):
+    """owner, Dec 20: approved, not yet applied (goes live at the next hourly run): not a 'Needs you' item, no buttons"""
+    return _needs(R, mem)[1]
+
+def _needs(R, mem=None):
+    """(decisions and problems waiting for the owner, approvals queued for the next hourly run); each with its own key (rm/truth.py re-derives the keys independently)"""
+    from .truth import approved_waiting
+    N = []; Q = []; X = R.get("real") or {}
     add = lambda key, text, btn=None: N.append({"key": key, "text": text, "btn": btn or []})
+    def card(key, text, btn, name=None, since=""):                     # an approval that is waiting for the next run leaves the list
+        if approved_waiting(R, name or key, since): Q.append({"key": key, "text": "Approved - goes live at the next hourly run. " + text[:150].rstrip() + ("..." if len(text) > 150 else "")})
+        else: add(key, text, btn)
     if X.get("paused"): add("real:resume", f"REAL account paused: {X['paused']}", [["Resume", "approve", "real:resume"]])
     for pr_ in ((R.get("decisions") or {}).get("problems") or []): add(pr_["key"], "A decision of yours did not go through: " + pr_["text"])
     if X.get("error"): add("real:error", f"REAL account problem ({X.get('errorAt') or ''}): {X['error']}")
@@ -833,8 +845,8 @@ def needs(R, mem=None):
             [["Approve", "approve", f"aftershock:{n}"], ["Decline", "decline", f"aftershock:{n}"]])
     for n, p in (R.get("promotionPending") or {}).items():
         p = p if isinstance(p, dict) else {}
-        add(f"promo:{n}", f"Contestant {n} has earned promotion into the Arbiter (since {p.get('since') or ''}): {str(p.get('what') or '')[:160]}. Nothing changes until you decide.",
-            [["Approve", "approve", n], ["Decline", "decline", n]])
+        card(f"promo:{n}", f"Contestant {n} has earned promotion into the Arbiter (since {p.get('since') or ''}): {str(p.get('what') or '')[:160]}. Nothing changes until you decide.",
+            [["Approve", "approve", n], ["Decline", "decline", n]], n, p.get("since") or "")
     from .truth import _recent
     LYS = R.get("layers") or {}                                       # phase E: layered odds
     dcl = LYS.get("declined") or {}
@@ -843,25 +855,25 @@ def needs(R, mem=None):
         e = p.get("evidence") or {}; c = e.get("callsPerDay") or {}; m = e.get("earnPerDay") or {}
         if n == "state-weights":
             w = e.get("vsWhole") or {}; c = w.get("callsPerDay") or c; m = w.get("earnPerDay") or m      # review: before/after vs the CURRENT Arbiter
-            add(f"layer:{n}", f"Per-state weights passed their add-on test: letting each family count differently in rising/falling x calm/wild markets "
+            card(f"layer:{n}", f"Per-state weights passed their add-on test: letting each family count differently in rising/falling x calm/wild markets "
                 f"beats the same families without states on {e.get('moves')} days judged out of sample (t {e.get('t')}), and beats the current Arbiter as a whole (t {w.get('t')}); "
                 f"calls the Arbiter would take a day {c.get('before')} -> {c.get('after')}, their results a day {m.get('before')}% -> {m.get('after')}%. "
                 "Approve = the Arbiter's odds use per-state weights (recal refit on top). That changes the odds Blitz and the real account trade on.",
                 [["Approve", "approve", f"layer:{n}"], ["Decline", "decline", f"layer:{n}"]]); continue
-        add(f"layer:{n}", f"Data family {n} passed its add-on test against the whole current Arbiter: better odds on {e.get('moves')} separate days "
+        card(f"layer:{n}", f"Data family {n} passed its add-on test against the whole current Arbiter: better odds on {e.get('moves')} separate days "
             f"judged out of sample (t {e.get('t')}); calls the Arbiter would take a day {c.get('before')} -> {c.get('after')}, their results a day {m.get('before')}% -> {m.get('after')}%. "
             "Approve = it is stacked as a layer on the Arbiter's odds (recal refit on top). That changes the odds Blitz and the real account trade on.",
             [["Approve", "approve", f"layer:{n}"], ["Decline", "decline", f"layer:{n}"]])
     for n, p in pend_d(LYS.get("decayed")):
         if _recent(dcl.get(f"unlayer:{n}")): continue
         e = p.get("evidence") or {}
-        add(f"unlayer:{n}", f"Stacked data family {n} adds nothing lately: the Arbiter's odds are no worse without it on {e.get('moves')} recent days (t {e.get('t')}). Approve = remove its layer.",
+        card(f"unlayer:{n}", f"Stacked data family {n} adds nothing lately: the Arbiter's odds are no worse without it on {e.get('moves')} recent days (t {e.get('t')}). Approve = remove its layer.",
             [["Approve", "approve", f"unlayer:{n}"], ["Decline", "decline", f"unlayer:{n}"]])
-    try:                                                               # owner, Dec 13: invented formulas, one proposal each (rm/voters.py); nothing is applied before Monday's release
+    try:                                                               # owner, Dec 13: invented formulas, one proposal each (rm/voters.py); nothing is applied before its reviewed change
         from . import voters as VT
         for p_ in VT.open_cards(R):
             k_ = VT.card_key(p_); sh_ = f"{p_['share']:.0%}" if p_.get("share") is not None else "about 0%"
-            tail = " It is applied only at Monday's weekly release, after an independent review. Nothing changes before that, and nothing is removed silently."
+            tail = " It is applied only after an independent review. Nothing changes before that, and nothing is removed silently."
             if p_["action"] == "rehome":
                 add(k_, f"Invented formula '{p_['name']}' ({p_.get('english') or p_['expr']}) carries real weight ({sh_} of the invented group). Its inputs belong to {p_['to']}. Approve = it moves into the {p_['to']} group.{tail}",
                     [["Approve", "approve", k_], ["Decline", "decline", k_]])
@@ -872,15 +884,35 @@ def needs(R, mem=None):
     try:                                                               # owner decision (handover): the B bar does not really rise; his Approve is standing, live until he Declines (rm/bbar.py)
         from . import bbar as BB
         if BB.open_card(R): add(BB.KEY, BB.card_text(R), [["Approve", "approve", BB.KEY], ["Decline", "decline", BB.KEY]])
-        elif BB.on_card(R): add(BB.KEY, BB.on_card_text(R), [["Decline", "decline", BB.KEY]])      # fix live or pending: only a way to switch it off
+        elif BB.on_card(R) and not BB.raise_on(R): Q.append({"key": BB.KEY, "text": "Approved - goes live at the next hourly run. B-bar fix (Blitz's B bar)."})      # live = a decision in force (in_force); pending = queued
     except Exception as e: add("bbar:card", f"The B-bar proposal could not be built ({str(e)[:80]}). Tell Claude.")
     for b in ((R.get("releases") or {}).get("batches") or [])[-4:]:      # phase E (f): a batch that broke the trade-count rule
         cr = b.get("countRule") or {}
         if cr and not cr.get("ok"):
-            add(f"release:{b.get('at')}", f"The weekly release of {b.get('at')} ({', '.join(c.get('what', '') for c in b.get('changes') or [])}) broke the trade-count rule: Grade-A calls a day {cr.get('callsBefore')} -> {cr.get('callsAfter')}, the Arbiter record's trades a day {cr.get('tradesBefore')} -> {cr.get('tradesAfter')}, while the Arbiter record's result a day went {cr.get('usdPerDayBefore')} -> {cr.get('usdPerDayAfter')} USD. A notice: undoing it is your call (ask Claude; a reviewed change).")
+            add(f"release:{b.get('at')}", f"The change that went live at {b.get('at')} UTC ({', '.join(c.get('what', '') for c in b.get('changes') or [])}{'; judged together with the change(s) of ' + ', '.join(b['together']) if b.get('together') else ''}) broke the trade-count rule over its first 7 days: Grade-A calls a day {cr.get('callsBefore')} -> {cr.get('callsAfter')}, the Arbiter record's trades a day {cr.get('tradesBefore')} -> {cr.get('tradesAfter')}, while the Arbiter record's result a day went {cr.get('usdPerDayBefore')} -> {cr.get('usdPerDayAfter')} USD. A notice: undoing it is your call (press Reverse under 'Your decisions in force').")
     mc = next((c for c in ((mem or {}).get("healthSummary") or {}).get("checks") or [] if c[0] == "saved memory size"), None)
     if mc and mc[1] != "OK": add("memory", f"Saved memory is getting big ({str(mc[2])[:90]}); GitHub refuses files over 100 MB: ask Claude to slim it down.")
-    return N
+    return N, Q
+
+def in_force(R):
+    """owner, Dec 20: the approved changes that are live now, one plain line each, with a Reverse button (the existing Decline path, same key)"""
+    L = []; champ = R.get("champ") or {}; hist = champ.get("history") or []
+    last = next((h for h in reversed(hist) if h.get("promoted") or h.get("undone")), None)
+    if last and last.get("promoted") and last.get("owner") and champ.get("prev") and isinstance(last.get("evidence"), dict) and last["evidence"].get("approvedAt"):
+        n = last["promoted"]; L.append({"key": n, "since": last.get("at"), "text": f"The Arbiter runs on contestant {n} ({str(last.get('what') or '')[:140]}), since {last.get('at')} UTC. Reverse puts back the previous setting at the next hourly run.", "btn": [["Reverse", "decline", n]]})
+    try:
+        from . import layers as LY
+        S = R.get("layers") or {}
+        for n in LY.members(R):
+            h = next((x for x in reversed(S.get("history") or []) if x.get("added") == n), None)
+            if h and h.get("approvedAt"): L.append({"key": f"layer:{n}", "since": h.get("at"), "text": f"Data family {n} is stacked on the Arbiter's odds, since {h.get('at')} UTC. Reverse takes it out again at the next hourly run.", "btn": [["Reverse", "decline", f"layer:{n}"]]})
+    except Exception: pass
+    try:
+        from . import bbar as BB
+        ch = R.get("bbarChange") or {}
+        if BB.raise_on(R): L.append({"key": BB.KEY, "since": ch.get("liveSince"), "text": BB.on_card_text(R).replace("Press Decline to switch it off.", "Reverse switches it off at the next hourly run.").replace("B-bar fix is ON", "B-bar fix is on"), "btn": [["Reverse", "decline", BB.KEY]]})
+    except Exception: pass
+    return L
 
 def receipts(R):
     """what became of each Approve / Decline (challengers._receipt) and promotions held back (R['promotionHeld'])"""
@@ -905,6 +937,7 @@ def claims(R, mem=None):
             "blitzOpen": sorted(f'{p.get("coin")} {p.get("side")}' for p in B.get("open") or []), "blitzClosed": len(B.get("closed") or []),
             "realEquity": X.get("equity"), "realStart": X.get("start"), "realMoneyIn": real_floor(X)["moneyIn"], "realTrading": real_floor(X)["trading"], "realOpen": sorted(f'{p.get("coin")} {p.get("side")}' for p in (X.get("pos") or {}).values()),
             "realFloor": real_floor(X)["floor"], "contestants": len(arbiter_lane(R)), "needs": sorted(n["key"] for n in needs(R, mem)),
+            "inForce": sorted(x["key"] for x in in_force(R)), "queued": sorted(x["key"] for x in queued(R, mem)),
             "sides": {s: {"on": v["on"], "newPaused": v["newPaused"]} for s, v in S.items()}, "bar": {s: B2[s]["adj"] for s in ("short", "long")},
             "regime": R.get("regimeNow")}
 
@@ -923,7 +956,7 @@ def acct_views(R, mem=None):
                        "closed": [_slim(c) for c in (B.get("closed") or [])[-300:]]} if B else None),
             "real": ({**{k: v for k, v in X.items() if k not in ("log", "copied")}, "log": (X.get("log") or [])[-15:]} if X else None),
             "btcRule": btc_rule(R), "realFloor": real_floor(X), "pairs": P, "gap": target_gap(P), "blitzBySide": blitz_by_side(R),
-            "needs": needs(R, mem), "receipts": receipts(R), "claims": claims(R, mem)}
+            "needs": needs(R, mem), "inForce": in_force(R), "queued": queued(R, mem), "receipts": receipts(R), "claims": claims(R, mem)}
 
 def now_chain(R):
     """'What decides right now': the decision path in the order the code runs it"""
@@ -959,7 +992,7 @@ def referee_view(R, mem):
 def _releases(R):
     from . import releases as RL
     Z = R.get("releases") or {}
-    return {"next": RL.next_release(), "queued": Z.get("queued") or {}, "batches": (Z.get("batches") or [])[-8:]}
+    return {"queued": Z.get("queued") or {}, "batches": (Z.get("batches") or [])[-8:]}
 
 def layers_view(R):
     """phase E: what the page shows about layered odds (stack, racing families, decay checks, the brain's own families)"""

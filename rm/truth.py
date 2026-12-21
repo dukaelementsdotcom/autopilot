@@ -27,6 +27,13 @@ def _recent(at, days=14):
     try: return __import__("time").time() - __import__("calendar").timegm(__import__("time").strptime(str(at)[:16], "%Y-%m-%d %H:%M")) < days * 86400
     except Exception: return False
 
+def approved_waiting(R, key, since=""):
+    """owner, Dec 20: an Approve (newer than `since`, newer than any Decline, not yet used) that the next hourly run applies: such a card is not
+    a 'Needs you' item and shows no buttons"""
+    from . import challengers as CH
+    ok, no = CH._owner_decisions(); at = ok.get(key)
+    return bool(at and at >= since and at > no.get(key, "") and f"{key}|{at}" not in (R.get("approvalsUsed") or []))
+
 def expected(mem):
     """the claims as the executed state says they are"""
     from . import lanes as LN
@@ -44,20 +51,33 @@ def expected(mem):
     if X.get("unknown"): keys.add("real:unknown")
     for pre, q in (("lab", "labPending"), ("arbiter", "arbiterPending"), ("aftershock", "aftershockPending")):
         keys |= {f"{pre}:{k}" for k, v in (R.get(q) or {}).items() if isinstance(v, dict) and not v.get("approved")}
-    keys |= {f"promo:{k}" for k in (R.get("promotionPending") or {})}
+    keys |= {f"promo:{k}" for k, v in (R.get("promotionPending") or {}).items() if not approved_waiting(R, k, (v if isinstance(v, dict) else {}).get("since") or "")}
     LYS = R.get("layers") or {}                                        # phase E: layered odds decisions
     dcl = LYS.get("declined") or {}
-    keys |= {f"layer:{k}" for k, v in (LYS.get("pending") or {}).items() if isinstance(v, dict) and not _recent(dcl.get(f"layer:{k}"))}
-    keys |= {f"unlayer:{k}" for k, v in (LYS.get("decayed") or {}).items() if isinstance(v, dict) and not _recent(dcl.get(f"unlayer:{k}"))}
+    keys |= {f"layer:{k}" for k, v in (LYS.get("pending") or {}).items() if isinstance(v, dict) and not _recent(dcl.get(f"layer:{k}")) and not approved_waiting(R, f"layer:{k}")}
+    keys |= {f"unlayer:{k}" for k, v in (LYS.get("decayed") or {}).items() if isinstance(v, dict) and not _recent(dcl.get(f"unlayer:{k}")) and not approved_waiting(R, f"unlayer:{k}")}
     try:                                                               # owner, Dec 13: voter re-home / remove proposals (rm/voters.py)
         from . import voters as VT
         keys |= {VT.card_key(p_) for p_ in VT.open_cards(R)}
     except Exception: pass
     try:                                                               # handover: the B-bar decision card (rm/bbar.py)
         from . import bbar as BB
-        if BB.open_card(R) or BB.on_card(R): keys.add(BB.KEY)
+        if BB.open_card(R): keys.add(BB.KEY)                          # a live or pending approval is not a Needs-you item (Dec 20)
     except Exception: pass
     keys |= {f"release:{b.get('at')}" for b in ((R.get("releases") or {}).get("batches") or [])[-4:] if (b.get("countRule") or {}) and not b["countRule"].get("ok")}
+    force, queued = set(), set()                                       # Dec 20: decisions in force / approved and queued for the next hourly run
+    try:
+        from . import bbar as BB, layers as LY
+        if BB.raise_on(R): force.add(BB.KEY)
+        elif BB.on_card(R): queued.add(BB.KEY)
+        S_ = R.get("layers") or {}
+        force |= {f"layer:{n}" for n in LY.members(R) if any(h.get("added") == n and h.get("approvedAt") for h in S_.get("history") or [])}
+        ch_ = R.get("champ") or {}; last = next((h for h in reversed(ch_.get("history") or []) if h.get("promoted") or h.get("undone")), None)
+        if last and last.get("promoted") and last.get("owner") and ch_.get("prev") and isinstance(last.get("evidence"), dict) and last["evidence"].get("approvedAt"): force.add(last["promoted"])
+    except Exception: pass
+    queued |= {f"promo:{k}" for k, v in (R.get("promotionPending") or {}).items() if approved_waiting(R, k, (v if isinstance(v, dict) else {}).get("since") or "")}
+    queued |= {f"{pre}:{k}" for pre, q in (("layer", "pending"), ("unlayer", "decayed")) for k, v in (LYS.get(q) or {}).items()
+               if isinstance(v, dict) and not _recent(dcl.get(f"{pre}:{k}")) and approved_waiting(R, f"{pre}:{k}")}
     mc = [c for c in ((mem.get("healthSummary") or {}).get("checks") or []) if c[0] == "saved memory size" and c[1] != "OK"]
     if mc: keys.add("memory")
     M = R.get("model") or {}; reg = R.get("regimeNow")
@@ -65,7 +85,7 @@ def expected(mem):
     return {"blitzEquity": None if B.get("equity") is None else round(float(B["equity"]), 2),
             "blitzOpen": sorted(f"{p.get('coin')} {p.get('side')}" for p in B.get("open") or []),
             "realEquity": X.get("equity"), "realOpen": sorted(f"{p.get('coin')} {p.get('side')}" for p in (X.get("pos") or {}).values()),
-            "contestants": len(lane), "needs": sorted(keys), "sides": sides,
+            "contestants": len(lane), "needs": sorted(keys), "inForce": sorted(force), "queued": sorted(queued), "sides": sides,
             "bar": {s: float(((R.get("adapt2") or {}).get(s) or {}).get("marginAdj", 0.0)) for s in ("short", "long")}, "regime": reg}
 
 def real_from_log(X):
@@ -124,6 +144,8 @@ def check(mem, docs_dir=None, now=None):
     same("Blitz account block vs headline", None if BL.get("equity") is None else round(float(BL["equity"]), 2), P.get("blitzEquity"), 0.01)
     same("real account block vs headline", X.get("equity"), P.get("realEquity"), 0.005)
     same("contestant table vs headline", len(RF.get("lane") or []), P.get("contestants"))
+    same("Decisions in force", P.get("inForce"), E["inForce"])
+    same("Approved, queued for the next run", P.get("queued"), E["queued"])
     same("Needs-you list vs headline", sorted(n.get("key") for n in RF.get("needs") or []), P.get("needs"))
     try:                                                  # the real account vs independent evidence (its own event log, the last Binance check)
         _real_checks(mem, P, (RF.get("real") or {}).get("at"), same, mis, now)
@@ -132,7 +154,7 @@ def check(mem, docs_dir=None, now=None):
         import copy
         from .report import refresh_accounts
         P2 = (refresh_accounts(copy.deepcopy(d), mem.get("referee") or {}, mem).get("referee") or {}).get("claims") or {}
-        for k in ("blitzEquity", "blitzOpen", "realEquity", "realOpen", "contestants", "needs", "sides", "regime"):
+        for k in ("blitzEquity", "blitzOpen", "realEquity", "realOpen", "contestants", "needs", "inForce", "queued", "sides", "regime"):
             a, b = P2.get(k), E.get(k)
             if k == "sides": a = {s: (v or {}).get("on") for s, v in (a or {}).items()}
             same(f"fast-lane refresh: {k}", a, b, 0.01 if k in ("blitzEquity", "realEquity") else None)

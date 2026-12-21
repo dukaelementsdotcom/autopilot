@@ -2,7 +2,7 @@
 
 A decision travels: dashboard button -> GitHub issue -> 'owner decision' workflow -> rm/approvals.json -> a reader in the code -> a receipt
 (R['approvalLog']) or the reader's own marker. This module checks the whole chain every hourly run, independent of the readers:
-  * every Approve / Decline in approvals.json gets a plain state: applied / queued for Monday's release / waiting + why / withdrawn /
+  * every Approve / Decline in approvals.json gets a plain state: applied / queued for the next hourly run / reversed / waiting + why / withdrawn /
     expired / declined / not picked up
   * an Approve with no receipt and no reader marker after ACK_HOURS is a PROBLEM (red health check + a Needs-you line)
   * an Approve the reader ignores (a lab / arbiter / after-shock card that was no longer open when the decision arrived) is a PROBLEM
@@ -38,9 +38,10 @@ def _classify(outcome):
     o = str(outcome or "").lower()
     if o.startswith("applied") or o.startswith("nothing to change") or o.startswith("redirected"): return "applied"
     if o.startswith("approved: queued"): return "queued"
+    if o.startswith("reversed"): return "reversed"
     if o.startswith("withdrawn"): return "withdrawn"
     if o.startswith("expired"): return "expired"
-    if o.startswith("waiting"): return "waiting"
+    if o.startswith(("waiting", "approved, waiting")): return "waiting"
     return "held"
 
 def _state(R, e, now, later_decline, newer=None):
@@ -48,14 +49,17 @@ def _state(R, e, now, later_decline, newer=None):
     name, at, kind = e["name"], e["at"], e["kind"]; age_h = (now - (_epoch(at) or now)) / 3600
     if kind == "decline":
         return "declined", "recorded; the card is hidden (14 days) and the test keeps running", None
-    if later_decline: return "withdrawn", f"you declined it later ({later_decline})", None
+    if later_decline:
+        rc = _receipt(R, name, at)
+        if rc and _classify(rc.get("outcome")) == "reversed": return "reversed", str(rc.get("outcome") or ""), None
+        return "withdrawn", f"you declined it later ({later_decline})", None
     if newer: return "replaced", f"you pressed it again at {newer}; the code reads only the newest press", None   # review: the readers see one decision per name
     rc = _receipt(R, name, at)
     if rc:
         st = _classify(rc.get("outcome")); return st, str(rc.get("outcome") or ""), None
-    if name.startswith("voter:"):                                    # owner, Dec 13: voter re-home / remove approvals wait for the Monday release (R['voterChanges'])
+    if name.startswith("voter:"):                                    # owner, Dec 13: voter re-home / remove approvals wait for their reviewed change (R['voterChanges'])
         fid = name.split(":")[2] if name.count(":") >= 2 else ""; ch = (R.get("voterChanges") or {}).get(fid) or {}
-        if ch.get("approvedAt") == at or ch.get("approvedAt", "") > at: return "waiting", "waiting for Monday's release: your approval is recorded; the change is built in a separately reviewed change", None
+        if ch.get("approvedAt") == at or ch.get("approvedAt", "") > at: return "waiting", "approved, waiting for its reviewed change: your approval is recorded; the change is built in a separately reviewed change", None
         if age_h < ACK_HOURS: return "waiting", "recorded; the next hourly run picks it up", None
     if name == "bbar:raise":                                         # owner, Dec 13: live from his Approve (R['bbarChange'] 'live since ...')
         ch = R.get("bbarChange") or {}

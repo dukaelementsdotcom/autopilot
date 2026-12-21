@@ -599,6 +599,21 @@ def apply_no_sizing_rule(R, log=print):
     R["noSizingRule"] = now; log("challengers: owner's no-sizing rule applied (events sizing off, flat size for the Arbiter's record)")
     return True
 
+def _reverse_promotion(R, n, at, no_at, log=print):
+    """owner, Dec 20: a Decline pressed after an applied promotion reverses it at the next hourly run, the same way OWNER_UNDO does (the old
+    setting 'prev' comes back, with a history entry and a receipt). Only while it is still the Arbiter's latest promotion; otherwise it asks Claude."""
+    champ = R.get("champ") or {}; hist = champ.get("history") or []
+    last = next((h for h in reversed(hist) if h.get("promoted") or h.get("undone")), None)
+    if not (last and last.get("promoted") == n and champ.get("prev")):
+        _receipt(R, n, at, f"applied earlier; your later Decline ({no_at}) could not reverse it by itself (another change came after it): ask Claude"); return False
+    from . import releases as RL
+    champ["cfg"] = dict(champ["prev"]); champ.pop("prev", None); champ["since"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
+    hist.append({"at": champ["since"], "undone": n, "owner": True, "evidence": f"owner's Decline of {no_at} reversed the promotion approved at {at}"})
+    RL.note(R, f"reverse:{n}", f"reversed {n}")
+    _receipt(R, n, at, f"reversed {champ['since']}: your Decline of {no_at} put the Arbiter back on its previous setting; {n} races as a contestant again")
+    log(f"challengers: promotion of {n} REVERSED by the owner's Decline of {no_at}")
+    return True
+
 def _apply_sticky_approvals(R, log=print):
     """STICKY APPROVALS (owner, Dec 12: 'I approved it but nothing happened'). An Approve pressed for a contestant stays attached to it until
     it is carried out or the owner declines it later. Before this, the approval only counted if it was newer than the card's 'since' time,
@@ -612,7 +627,7 @@ def _apply_sticky_approvals(R, log=print):
         key = f"{n}|{at}"
         if key in used:
             if n in no_ and no_[n] > at and any(x["name"] == n and x["at"] == at and str(x["outcome"]).startswith("applied") and not x.get("superseded") for x in R.get("approvalLog") or []):
-                _receipt(R, n, at, f"applied earlier; your later Decline ({no_[n]}) does not undo it by itself: ask Claude to reverse it in a reviewed change")
+                if _reverse_promotion(R, n, at, no_[n], log): return n    # owner, Dec 20: a Decline pressed after the approval was applied reverses it at the next hourly run
             continue
         def final(outcome): _receipt(R, n, at, outcome); used.append(key); del used[:-200]
         if n in no_ and no_[n] >= at: final(f"withdrawn: you declined it at {no_[n]}"); continue
@@ -633,7 +648,7 @@ def _apply_sticky_approvals(R, log=print):
         what = chal[n].get("what", n)
         sc_ = (R.get("chalScores") or {}).get(n) or {}                  # review (E f): the evidence is re-checked when the change is applied
         if sc_ and not (sc_.get("ready") and sc_.get("better")): _receipt(R, n, at, "waiting: its lead is not there right now (re-checked every hour)"); continue
-        if not RL.window_open(R): RL.queue(R, n, f"promote {n}"); _receipt(R, n, at, f"approved: queued for the weekly release ({RL.next_release()})"); continue
+        if not RL.window_open(R): RL.queue(R, n, f"promote {n}"); _receipt(R, n, at, "approved: queued, goes live at the next hourly run"); continue
         new = {k: v for k, v in new.items() if k != "flat"}            # audit: the record's flat size never leaks into the Arbiter's own settings
         champ.update(cfg=new, prev=prev, since=time.strftime("%Y-%m-%d %H:%M", time.gmtime())); RL.note(R, n, f"promoted {n}")
         champ.setdefault("history", []).append({"at": champ["since"], "promoted": n, "what": what, "owner": True,
@@ -691,7 +706,7 @@ def promote(R, log=print):
             R.setdefault("promotionDeclined", {})[n] = no_[n]; pend.pop(n, None); continue
         if n in (R.get("promotionDeclined") or {}) and time.time() - time.mktime(time.strptime(R["promotionDeclined"][n][:16], "%Y-%m-%d %H:%M")) < 14 * 86400: continue
         if n in ok_ and n in pend and ok_[n] >= pend[n].get("since", ""):     # the owner pressed Approve: promote it (same mechanics as before)
-            from . import releases as RL                              # phase E (f): only in the weekly release
+            from . import releases as RL                              # Dec 20: goes live at the next hourly run (window_open is always true)
             if not RL.window_open(R): RL.queue(R, n, f"promote {n}"); pend[n]["queued"] = RL.next_release(); continue
             new = {k: v for k, v in new.items() if k != "flat"}
             champ.update(cfg=new, prev=prev, since=time.strftime("%Y-%m-%d %H:%M", time.gmtime())); RL.note(R, n, f"promoted {n}")

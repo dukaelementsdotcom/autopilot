@@ -1,80 +1,77 @@
-"""WEEKLY TIMED RELEASES (phase E f; owner, Dec 13 00:48: "timed releases instead of a freeze").
+"""CHANGES GO LIVE AT THE NEXT HOURLY RUN (owner, Dec 16 and Dec 20: replaces the weekly Monday release).
 
-Every change to the Arbiter that the owner approves (a data-family layer, removing a layer, a contestant promotion) waits for ONE batch a
-week: the first hourly run at or after Monday 06:00 UTC (a missed Monday catches up on the next run). Not batched: automatic hourly
-learning (stack weights, recal, the live margin adjustments, side records) and reviewed code changes (they go live when merged). Approvals pressed during the week are shown as "queued for the release"; nothing
-changes the Arbiter between releases. Each batch gets a BEFORE / AFTER record over the 7 days on either side: Grade-A calls per day by side,
-the Arbiter record's and Blitz's trades per day and result per trade, and how often graded calls hit vs what the odds predicted.
+Every change to the Arbiter that the owner approves (a data-family layer, removing a layer, a contestant promotion) is applied by the next hourly
+run; an approval that was queued under the old weekly rule is applied at the next run too. A Decline / Reverse is applied the same way. Not
+listed here: automatic hourly learning (stack weights, recal, the live margin adjustments, side records) and reviewed code changes (they go live
+when merged). Each applied change gets its OWN BEFORE / AFTER record around its go-live hour, over 7 days on either side: Grade-A calls per day
+by side, the Arbiter record's and Blitz's trades per day and result per trade, and how often graded calls hit vs what the odds predicted.
+Two changes that go live within 7 days of each other say so and are judged together (one check, 7 days after the later one).
 TRADE-COUNT RULE (owner): no change may lower Grade-A calls per day unless it earns more per day. Each change is tested for it before it
-can be approved (add-on test, promotion rule); the batch's AFTER record checks it again on live data, and a batch that broke it is shown
-under "Needs you" (a notice: undoing it is the owner's call, in a reviewed change)."""
-import time, datetime as dt, numpy as np
+can be approved (add-on test, promotion rule); after 7 days it is checked again on live data, and a change that broke it is shown under
+"Needs you" (a notice: undoing it is the owner's call, with the Reverse button)."""
+import time, numpy as np
 
 H = 3600; DAY = 86400
-WEEKDAY, HOUR = 0, 6            # Monday 06:00 UTC
 WINDOW = 7 * DAY
 
 def _now(): return time.time()
 
 def state(R):
-    return R.setdefault("releases", {"batches": [], "queued": {}, "lastWeek": _week(_now())})      # audit: the first release is the NEXT Monday
-
-def _week(t): y, w, _ = dt.datetime.fromtimestamp(t, dt.timezone.utc).isocalendar(); return f"{y}-W{w:02d}"
+    return R.setdefault("releases", {"batches": [], "queued": {}})
 
 def next_release(t=None):
-    t = _now() if t is None else t; d = dt.datetime.fromtimestamp(t, dt.timezone.utc)
-    cand = (d - dt.timedelta(days=d.weekday())).replace(hour=HOUR, minute=0, second=0, microsecond=0)
-    if cand.timestamp() <= t: cand += dt.timedelta(days=7)
-    return cand.strftime("%Y-%m-%d %H:%M UTC")
-
-def _hour(t): return int(t // H)
-
-def _due(t, last):
-    """the release is due from Monday 06:00 UTC until it has run that ISO week (a missed Monday catches up on the next run)"""
-    d = dt.datetime.fromtimestamp(t, dt.timezone.utc)
-    return (d.weekday() > WEEKDAY or d.hour >= HOUR) and last != _week(t)
+    return "the next hourly run"
 
 def tick(R, t=None):
-    """START of every hourly run: open the window when the release is due (it then closes at the end of this run, changes or not),
-    close a window left open by a run that failed, and carry the queue over (re-built by the approval paths during the run, so a
-    declined, expired or no-longer-valid change drops off)"""
-    t = _now() if t is None else t; S = state(R)
-    if S.get("openNow") is not None and S["openNow"] != _hour(t): finish(R, t, stale=True)
+    """START of every hourly run: carry the queue over (re-built by the approval paths during the run, so a declined, expired or
+    no-longer-valid change drops off); drop the old weekly-window markers"""
+    S = state(R)
+    for k in ("openNow", "openWeek", "lastWeek", "current"): S.pop(k, None)
     S["prevQueued"] = S.get("queued") or {}; S["queued"] = {}
-    if _due(t, S.get("lastWeek")): S["openNow"] = _hour(t); S["openWeek"] = _week(t)
     return S
 
 def window_open(R, t=None):
-    """True only during the weekly release run (opened by tick at the start of that run)"""
-    S = state(R)
-    return S.get("openNow") is not None                               # review: open for the WHOLE run, even when it crosses an hour boundary
+    """always open: an approval goes live at the next hourly run (kept so the readers' calls still work)"""
+    return True
 
 def was_queued(R, key):
-    """approved and waiting for the release: an approval does not expire while it waits"""
+    """approved and waiting (an approval does not expire while it waits)"""
     S = state(R); return key in (S.get("prevQueued") or {}) or key in (S.get("queued") or {})
 
 def queue(R, key, what):
-    """an approved change waiting for the release"""
+    """an approved change waiting for the next run"""
     S = state(R); since = ((S.get("prevQueued") or {}).get(key) or {}).get("since") or time.strftime("%Y-%m-%d %H:%M", time.gmtime())
     S["queued"][key] = {"since": since, "what": what}
 
-def note(R, key, what):
-    """an approved change applied in this release"""
-    S = state(R); S.setdefault("current", []).append({"key": key, "what": what}); S["queued"].pop(key, None); (S.get("prevQueued") or {}).pop(key, None)
+def note(R, key, what, t=None):
+    """an approved change that goes live now: its own record, with its BEFORE numbers. Another change within 7 days of it (before or after)
+    is named on both records and they are judged together."""
+    t = _now() if t is None else t; S = state(R); t0 = int(t // H * H)
+    S["queued"].pop(key, None); (S.get("prevQueued") or {}).pop(key, None)
+    try: bf = metrics(R, t0 - WINDOW, t0)
+    except Exception: bf = {}                                          # a missing record never blocks the change itself
+    b = {"at": time.strftime("%Y-%m-%d %H:%M", time.gmtime(t0)), "t": t0, "changes": [{"key": key, "what": what}], "before": bf}
+    for o in S["batches"]:
+        if "after" not in o and abs(o["t"] - t0) < WINDOW:
+            o.setdefault("together", []).append(b["at"]); b.setdefault("together", []).append(o["at"])
+    S["batches"].append(b); S["batches"] = S["batches"][-26:]
 
 def finish(R, t=None, stale=False):
-    """END of the hourly run (always, even after an error): close the window and record the batch (with its BEFORE record);
-    fill the AFTER records that are due"""
-    t = _now() if t is None else t; S = state(R)
-    if S.get("openNow") is not None:
-        t_open = S.pop("openNow") * H; S["lastWeek"] = S.pop("openWeek", None) or _week(t_open); ch = S.pop("current", [])
-        for k, v in (S.get("prevQueued") or {}).items():               # approvals not reached in this release run (one promotion per run) stay queued
-            if k not in S["queued"] and k not in {c["key"] for c in ch}: S["queued"][k] = v
-        if ch: S["batches"].append({"at": time.strftime("%Y-%m-%d %H:%M", time.gmtime(t_open)), "t": int(t_open), "changes": ch, "before": metrics(R, t_open - WINDOW, t_open)})
-        S["batches"] = S["batches"][-26:]
-    for b in S["batches"]:
-        if "after" not in b and t >= b["t"] + WINDOW:
-            b["after"] = metrics(R, b["t"], b["t"] + WINDOW); b["countRule"] = count_rule(b)
+    """END of the hourly run (always, even after an error): fill the AFTER records that are due (a group of changes within 7 days of each
+    other, 7 days after the LAST of them, judged together on one record: the earliest one)"""
+    t = _now() if t is None else t; S = state(R); B = S["batches"]
+    for b in B:
+        if "after" in b: continue
+        grp = [o for o in B if "after" not in o and (o is b or o["at"] in (b.get("together") or []) or b["at"] in (o.get("together") or []))]
+        last = max(o["t"] for o in grp)
+        if t < last + WINDOW: continue
+        first = min(grp, key=lambda o: o["t"])
+        try: af = metrics(R, last, last + WINDOW)
+        except Exception: af = {}
+        for o in grp:
+            o["after"] = af
+            if o is first: o["countRule"] = count_rule({"before": first.get("before"), "after": af})
+            else: o["judgedWith"] = first["at"]
     return S
 
 def count_rule(b):

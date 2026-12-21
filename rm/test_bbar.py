@@ -33,7 +33,7 @@ def test_approve_recorded_with_receipt_used_once_and_card_goes(monkeypatch):
     R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.apply_approvals(R, log=lambda *_: None); BB.apply_approvals(R, log=lambda *_: None)
     assert R["bbarChange"] == {"approvedAt": AT, "state": BB.PENDING} and len(R["approvalLog"]) == 1 and BB.PENDING == "approved, going live at this run"
     assert R["approvalLog"][0]["outcome"].startswith("waiting, going live")
-    assert not BB.open_card(R) and BB.on_card(R) and "bbar:raise" in keys(R) and "bbar:raise" in TR.expected({"referee": R})["needs"]    # decline-only card (pending)
+    assert not BB.open_card(R) and BB.on_card(R) and "bbar:raise" not in keys(R) and "bbar:raise" not in TR.expected({"referee": R})["needs"] and "bbar:raise" in TR.expected({"referee": R})["queued"]    # approved, queued: not a Needs-you item
     json.dumps(R)
 
 def test_standing_even_without_problem_and_no_expiry(monkeypatch):
@@ -146,7 +146,7 @@ def test_ledger_sample_off_identical_and_on_is_subset(monkeypatch):
 def test_approve_goes_live_with_receipt_and_watchdog_applied(monkeypatch):
     R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=lambda *_: None); BB.update(R, log=lambda *_: None)
     ch = R["bbarChange"]; assert ch["state"].startswith("live since ") and ch["liveSince"] and ch["before"]["sides"]["short"]["problem"] and BB.raise_on(R)
-    assert len(R["approvalLog"]) == 1 and R["approvalLog"][0]["outcome"].startswith("applied") and "bbar:raise" in keys(R)
+    assert len(R["approvalLog"]) == 1 and R["approvalLog"][0]["outcome"].startswith("applied") and "bbar:raise" not in keys(R) and "bbar:raise" in TR.expected({"referee": R})["inForce"]
     assert "Blitz uses it from the next hourly run" in R["approvalLog"][0]["outcome"]
     ents = [{"kind": "approve", "name": "bbar:raise", "at": AT, "issue": 1}]; f = lambda p: [] if p.startswith("issues") else {"workflow_runs": []}
     d = DC.update(R, now=NOW, log=lambda *_: None, fetch=f, ents=ents); assert d["list"][0]["state"] == "applied" and not d["problems"]
@@ -224,7 +224,7 @@ def test_g_old_saved_pending_state_goes_live(monkeypatch):
 def test_h_problem_returns_while_live(monkeypatch):
     R = mk(adj_short=0.0); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=_quiet); assert BB.raise_on(R)
     R["adapt2"]["short"]["marginAdj"] = 0.041; BB.update(R, log=_quiet)
-    assert BB.on_card(R) and "bbar:raise" in keys(R) and "bbar:raise" in TR.expected({"referee": R})["needs"]
+    assert BB.on_card(R) and "bbar:raise" not in keys(R) and "bbar:raise" not in TR.expected({"referee": R})["needs"]
     mg = np.array([0.0705, 0.04]); out = RF._b_bar_add(R, {"adj": 0.041}, mg[:1]); assert np.allclose(out, 0.041)             # problem side raised
     assert np.allclose(RF._b_bar_add(R, {"adj": 0.0}, mg[1:]), 0.02)                                                              # other side: half the margin
     json.dumps(R)
@@ -277,15 +277,17 @@ def test_i3_replaced_and_withdrawn_receipts_leave_no_applied(monkeypatch):
     decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": NO}); BB.update(R2, log=_quiet)
     assert not any(x["outcome"].startswith(("applied", "waiting")) for x in R2["approvalLog"])
 
-def test_i2_live_or_pending_shows_decline_only_card_and_truth_agrees(monkeypatch):
+def test_i2_pending_is_queued_live_is_in_force_with_reverse_and_truth_agrees(monkeypatch):
     for adj in (0.041, 0.0):
-        R = mk(adj_short=adj); decide(monkeypatch, {"bbar:raise": AT}); BB.apply_approvals(R, log=_quiet)                    # pending
-        n = [n for n in RP.needs(R, {}) if n["key"] == "bbar:raise"]; assert len(n) == 1 and n[0]["btn"] == [["Decline", "decline", "bbar:raise"]]
-        BB.update(R, log=_quiet)                                                                                             # live
-        n = [n for n in RP.needs(R, {}) if n["key"] == "bbar:raise"]; assert len(n) == 1 and n[0]["btn"] == [["Decline", "decline", "bbar:raise"]]
-        t = n[0]["text"]; assert t.startswith("B-bar fix is ON (live since ") and "Press Decline to switch it off." in t
+        R = mk(adj_short=adj); decide(monkeypatch, {"bbar:raise": AT}); BB.apply_approvals(R, log=_quiet)                    # pending: queued, no buttons, not Needs you
+        assert not [n for n in RP.needs(R, {}) if n["key"] == "bbar:raise"] and [q["key"] for q in RP.queued(R, {})] == ["bbar:raise"]
+        assert "Approved - goes live at the next hourly run" in RP.queued(R, {})[0]["text"] and not RP.in_force(R)
+        BB.update(R, log=_quiet)                                                                                             # live: a decision in force, with Reverse (the Decline path)
+        assert not [n for n in RP.needs(R, {}) if n["key"] == "bbar:raise"] and not RP.queued(R, {})
+        n = RP.in_force(R); assert len(n) == 1 and n[0]["btn"] == [["Reverse", "decline", "bbar:raise"]]
+        t = n[0]["text"]; assert t.startswith("B-bar fix is on (live since ") and "Reverse switches it off" in t
         assert ("today: shorts." in t) if adj else ("today: no side, so it changes nothing." in t)
-        assert sorted(x["key"] for x in RP.needs(R, {})) == TR.expected({"referee": R})["needs"]
+        E_ = TR.expected({"referee": R}); assert sorted(x["key"] for x in RP.needs(R, {})) == E_["needs"] and [x["key"] for x in n] == E_["inForce"] == ["bbar:raise"]
     decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": "2026-12-14 09:00"})                                              # Decline in the file: card gone at once
     assert "bbar:raise" not in keys(R) and "bbar:raise" not in TR.expected({"referee": R})["needs"]
     BB.update(R, log=_quiet); assert "bbar:raise" not in keys(R)
