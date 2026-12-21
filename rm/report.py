@@ -391,7 +391,7 @@ sec("arbHow",()=>{const bt=BL?((BL.open||[]).concat(BL.closed||[]).reverse().fin
 // ── TESTING ─────────────────────────────────────────────────────────
 sec("lane",()=>{const L=RF.lane||[];$("laneCount").textContent=`${L.length} racing`;
  const age=b=>{const t=Date.parse(String(b||"").replace(" ","T")+"Z");return isNaN(t)?"–":Math.max(0,Math.round((Date.now()-t)/864e5))+" d"};
- const sc=c=>c.account?`${c.me.trades??0} closed trades, return ${c.me.growth!=null?(c.me.growth>=0?"+":"")+c.me.growth+"%":"–"} (Arbiter record ${c.champion.growth!=null?(c.champion.growth>=0?"+":"")+c.champion.growth+"%":"–"})`:c.me.ll!=null?`odds error ${c.me.ll} (Arbiter ${c.champion.ll ?? "–"})`:"collecting its first scored calls";
+ const sc=c=>c.account?`${c.me.trades??0} closed trades, return ${c.me.growth!=null?(c.me.growth>=0?"+":"")+c.me.growth+"%":"–"} (Arbiter record ${c.champion.growth!=null?(c.champion.growth>=0?"+":"")+c.champion.growth+"%":"–"})`:c.me.ll!=null?`odds error ${c.me.ll} vs the Arbiter's ${c.champion.ll ?? "–"} on the same calls (a score: lower is better, not a fault)`:"collecting its first scored calls";
  const stt=c=>c.better&&c.ready?"<b style='color:var(--good)'>waiting for your approval</b>":c.better?"<b style='color:var(--good)'>ahead</b>":esc(c.state||"starting");
  const held=(RCP.held||[]).map(h=>`<div style="font-size:13px"><span class="tag near">held</span><b>${esc(h.name)}</b>: ${esc(h.why)}</div>`).join("");
  const W=Object.entries(RF.witnesses||{}),rj=Object.entries(RF.chalRejected||{});
@@ -419,12 +419,12 @@ sec("votersBox",()=>{const V=RF.voters||{},G=V.groups||[];if(!G.length)return'<p
  const impc=(o,s)=>o&&o[s]!=null?pc(o[s]):"–";
  const inside=G.map(g=>{const S=g.subs||[],rank=c=>/^(p_|x_)/.test(c)||c==="don20";
   const rows=S.map(x=>`<tr><td style="font-size:13px">${esc(x.name)}<div class="mute" style="font-size:11px">${esc(x.col)}</div></td>
-   <td style="font-size:13px">${x.imp?`short ${impc(x.imp,"short")} · long ${impc(x.imp,"long")}`:'<span class="mute">appears after the next weekly retrain</span>'}</td>
+   <td style="font-size:13px">${x.imp?`short ${impc(x.imp,"short")} · long ${impc(x.imp,"long")}`:'<span class="mute">appears after the next weekly retrain (Thursday ~01:20 UTC)</span>'}</td>
    <td style="font-size:13px">${x.live?esc(x.live):'<span class="mute">–</span>'}</td><td style="font-size:12px">${spk(x.hist,rank(x.col))}</td></tr>`).join("");
-  return `<details class="card" style="margin-top:6px"><summary><b>${esc(g.name)}</b> <span class="mute">· ${S.length} measurements${g.impNote?" · importance appears after the next weekly retrain":""}</span></summary>
+  return `<details class="card" style="margin-top:6px"><summary><b>${esc(g.name)}</b> <span class="mute">· ${S.length} measurements${g.impNote?" · importance appears after the next weekly retrain (Thursday ~01:20 UTC)":""}</span></summary>
    <div class="scroll"><table><tr><th>Measurement</th><th>How much it matters inside the group</th><th>Right now (${esc(V.liveCoin||"no coin yet")})</th><th>Its last values (one per hourly run)</th></tr>${rows}</table></div></details>`}).join("");
  const IV=V.invented||[],ivRows=IV.map(f=>{const w=f.weight||{};return `<tr><td style="font-size:13px"><b>${esc(f.name)}</b><div class="mute" style="font-size:12px">${esc(f.english||"–")}</div><div class="mute" style="font-size:11.5px">${esc(f.why||"")}</div></td>
-   <td style="font-size:13px">${f.share==null?'<span class="mute">appears after the next weekly retrain</span>':pc(f.share)+` of the invented group<div class="mute" style="font-size:12px">weight: short ${w.short==null?"–":sg(w.short)} · long ${w.long==null?"–":sg(w.long)}</div>`}</td>
+   <td style="font-size:13px">${f.share==null?'<span class="mute">appears after the next weekly retrain (Thursday ~01:20 UTC)</span>':pc(f.share)+` of the invented group<div class="mute" style="font-size:12px">weight: short ${w.short==null?"–":sg(w.short)} · long ${w.long==null?"–":sg(w.long)}</div>`}</td>
    <td style="font-size:13px">${esc(f.natural||"–")}<div class="mute" style="font-size:11.5px">from: ${esc((f.inputs||[]).join(", "))}</div></td>
    <td style="font-size:13px">${f.decided?`<b>you approved: ${f.decided.action==="rehome"?"re-home to "+esc(f.decided.group):"remove"}</b><div class="mute" style="font-size:12px">${esc(f.decided.state)}</div>`:esc(f.proposal)}</td></tr>`}).join("");
  const TH=V.themes||[],thm=TH.length?TH.map(t=>`<details class="card" style="margin-top:6px"><summary><b>${esc(t.theme)}</b> <span class="mute">· ${t.items.length} add-on layer${t.items.length>1?"s":""}</span></summary>

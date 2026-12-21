@@ -164,7 +164,7 @@ def proposal(group_w, share, natural):
     share = this formula's share of the group's importance (None until the first retrain that saves it)"""
     if group_w is None: return "none", None, "waiting for the brain's weights"
     if group_w < ZERO_W: return "remove", None, "remove (weight about zero: the whole invented group counts for almost nothing)"
-    if share is None: return "none", None, "no proposal yet: its importance appears after the next weekly retrain"
+    if share is None: return "none", None, "no proposal yet: its importance appears after the next weekly retrain (Thursday ~01:20 UTC)"
     if share >= SIGNIF and natural: return "rehome", natural, f"re-home to {natural} (it carries {share:.0%} of the invented group)"
     return "remove", None, f"remove (weight about zero: {share:.0%} of the invented group)"
 
@@ -389,7 +389,7 @@ def _subs(R, V, groups, blocks, calls, J, now):
             v = lv.get(c)
             subs.append({"col": c, "name": plain_name(c, blocks), "imp": {s: (imp[s] or {}).get(c) for s in ("short", "long")} if (imp["short"] or imp["long"]) else None,
                          "live": live_text(c, v) if v is not None else None, "hist": (H.get(c) or [])[-HIST_CAP:]})
-        g["subs"] = subs; g["impNote"] = None if (imp["short"] or imp["long"]) else "importance appears after the next weekly retrain"
+        g["subs"] = subs; g["impNote"] = None if (imp["short"] or imp["long"]) else "importance appears after the next weekly retrain (Thursday ~01:20 UTC)"
     V["subsAbout"] = "live values are for " + (f"{V.get('liveCoin')}" if V.get("liveCoin") else "no coin yet") + (f" (as of {V.get('liveAt')} UTC)" if V.get("liveAt") else "")
 
 def build(R, mem=None, trades=None, J=None, ledger=None):

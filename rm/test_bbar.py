@@ -137,7 +137,7 @@ def test_ledger_sample_off_identical_and_on_is_subset(monkeypatch):
     for side, v in S.items():
         rows = [x for x in Rm["ledger"] if x.get("side") == side and x.get("be") is not None and int(x.get("nfor") or 0) >= 2 and not x.get("unf")]
         mg = np.full(len(rows), v["ladder"] * 2); v2 = {"adj": v["adj"]}
-        ladder_off = RF._b_bar_add(Rm, v2, mg); assert np.array_equal(ladder_off, mg / 2)                       # OFF: the very same numbers
+        ladder_off = RF._b_bar_add({**Rm, "bbarChange": None}, v2, mg); assert np.array_equal(ladder_off, mg / 2)                       # OFF: the very same numbers
         R_on = {**Rm, "bbarChange": ON}; ladder_on = RF._b_bar_add(R_on, v2, mg)
         assert np.all(ladder_on >= ladder_off)                                                                  # never lowers a bar
         assert (np.array_equal(ladder_on, ladder_off) if not v["problem"] else np.allclose(ladder_on, max(v["ladder"], v["adj"])))
