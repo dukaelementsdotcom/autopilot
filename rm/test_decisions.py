@@ -43,7 +43,7 @@ def test_github_side():
     t = lambda h: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(NOW - h * 3600))
     def f(open_issue_h, failed_title):
         def fetch(p):
-            if p.startswith("issues"): return [{"number": 7, "title": "approve: sig-orb", "created_at": t(open_issue_h)}] if open_issue_h is not None else []
+            if p.startswith("issues"): return [{"number": 7, "title": "approve: sig-orb", "created_at": t(open_issue_h), "author_association": "OWNER"}] if open_issue_h is not None else []
             return {"workflow_runs": [{"id": 9, "display_title": failed_title, "created_at": t(2)}] if failed_title else []}
         return fetch
     assert not run({}, [], f(0.1, None))["problems"]                                    # open 6 minutes: fine

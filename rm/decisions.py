@@ -105,7 +105,7 @@ def _github(now, fetch=None, ents=None):
         flagged = set()
         for it in fetch("issues?state=open&per_page=100"):           # still open = the workflow did not finish (it closes every issue it handled)
             t = str(it.get("title") or "").strip()
-            if t.split(":", 1)[0].lower() in ("approve", "decline") and "pull_request" not in it and it.get("number") not in recorded_issue:
+            if t.split(":", 1)[0].lower() in ("approve", "decline") and "pull_request" not in it and it.get("author_association") == "OWNER" and it.get("number") not in recorded_issue:
                 age = (now - (iso(it.get("created_at")) or now)) / 60
                 if age > ISSUE_MIN: flagged.add(t); probs.append({"key": f"issue:{it.get('number')}", "text": f"your decision '{t}' (issue #{it.get('number')}) is still open {age:.0f} minutes later: the workflow did not record it. Press the button again (and close #{it.get('number')}) or ask Claude."})
         since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 3 * 86400))
@@ -120,7 +120,8 @@ def _github(now, fetch=None, ents=None):
             if now - t0 > 3 * 86400: continue
             title = str(r.get("display_title") or "").strip(); kind, _, name = title.partition(":"); kind, name = kind.strip().lower(), name.strip()
             if title in flagged: continue                            # the open issue already says so
-            if not any(e["kind"] == kind and e["name"] == name and (_epoch(e["at"]) or 0) >= t0 - 60 for e in E_):
+            if kind not in ("approve", "decline"): continue          # Dec 21: a failed scheduled / manual sweep has no decision title: nothing of his was lost
+            if not any(e["kind"] == kind and e["name"] == name and (_epoch(e["at"]) or 0) >= t0 - 3600 for e in E_):     # 'at' is the press time (a sweep may record it later)
                 probs.append({"key": f"run:{r.get('id')}", "text": f"the 'owner decision' workflow failed for '{title}' and nothing was recorded. Press the button again or ask Claude."})
         return probs, "checked"
     except Exception as ex: return [], f"could not check GitHub: {str(ex)[:80]}"

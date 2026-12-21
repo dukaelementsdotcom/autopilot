@@ -560,8 +560,12 @@ def _owner_decisions():
     'owner decision' workflow checks the author and records it in rm/approvals.json). Returns ({name: at}, {name: at})."""
     try: d = json.load(open(os.path.join(os.path.dirname(__file__), "approvals.json")))
     except Exception: return {}, {}
-    return ({x["name"]: x.get("at", "") for x in d.get("approve", []) if x.get("name")},
-            {x["name"]: x.get("at", "") for x in d.get("decline", []) if x.get("name")})
+    def newest(L):                                                   # Dec 21: the NEWEST press of a name, not the last one written (a sweep can record an older press late)
+        o = {}
+        for x in L:
+            if x.get("name"): o[x["name"]] = max(o.get(x["name"], ""), x.get("at", ""))
+        return o
+    return newest(d.get("approve", [])), newest(d.get("decline", []))
 OWNER_UNDO = ["steps-coin"]
 
 def _receipt(R, name, at, outcome):

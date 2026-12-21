@@ -1,43 +1,50 @@
 name: owner decision (Approve / Decline buttons on the dashboard)
 # Owner, Dec 8: the dashboard's Approve / Decline buttons open a pre-filled issue titled "approve: NAME" or "decline: NAME".
-# Only the repository owner's issues are acted on; anyone else's are closed untouched. The decision is written to rm/approvals.json
-# and the next hourly run applies it (challengers.promote). Free: GitHub issues + Actions on a public repo.
+# Only the repository owner's issues are acted on. The decision is written to rm/approvals.json and the next hourly run applies it.
+# Dec 21 FIX (owner pressed 16 buttons in seconds; 11 stayed open): GitHub keeps only ONE waiting run per concurrency group and CANCELS the older
+# waiting ones, and a queued run worked on the old checkout so its push conflicted. Now every run starts from the newest main and SWEEPS all open
+# owner decision issues (not only its own), in the order the buttons were pressed (issue time); a cancelled run loses nothing. On a failed push it
+# starts again from the newest main. A half-hourly schedule and a manual start do the same sweep as a safety net.
 on:
   issues:
     types: [opened]
+  workflow_dispatch:
+  schedule:
+    - cron: "11,41 * * * *"
 permissions:
   contents: write
   issues: write
-concurrency: { group: owner-decision, cancel-in-progress: false }
 jobs:
   record:
-    if: startsWith(github.event.issue.title, 'approve:') || startsWith(github.event.issue.title, 'decline:')
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, 'approve:') || startsWith(github.event.issue.title, 'decline:')
+    concurrency: { group: owner-decision, cancel-in-progress: false }     # job level: a stranger's unrelated issue never takes a place in this queue
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - name: record the decision (owner only)
+        with: { ref: main }
+      - name: record every open owner decision (owner only)
         env:
           GH_TOKEN: ${{ github.token }}
-          TITLE: ${{ github.event.issue.title }}
-          AUTHOR: ${{ github.event.issue.user.login }}
-          ASSOC: ${{ github.event.issue.author_association }}
           OWNER: ${{ github.repository_owner }}
-          NUM: ${{ github.event.issue.number }}
         run: |
-          if [ "$AUTHOR" != "$OWNER" ] || [ "$ASSOC" != "OWNER" ]; then
-            gh issue close "$NUM" -R "$GITHUB_REPOSITORY" -c "Ignored: only the repository owner can approve or decline promotions."; exit 0; fi
-          python3 - <<'PY'
-          import json, os, re, time
-          t = os.environ["TITLE"].strip(); kind, _, name = t.partition(":"); kind = kind.strip().lower(); name = name.strip()
-          if kind not in ("approve", "decline") or not re.fullmatch(r"[A-Za-z0-9_.:\-]{1,60}", name): raise SystemExit(f"bad title: {t!r}")
-          p = "rm/approvals.json"; d = json.load(open(p))
-          d.setdefault(kind, []).append({"name": name, "at": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "issue": int(os.environ["NUM"])})
-          json.dump(d, open(p, "w"), indent=1); print(kind, name)
-          PY
+          set -o pipefail
           git config user.name "owner-decision" && git config user.email "owner-decision@users.noreply.github.com"
-          git add rm/approvals.json && git commit -qm "Owner decision: $TITLE (issue #$NUM)"
-          ok=0
-          for i in 1 2 3 4 5; do if git pull -q --rebase origin main && git push -q; then ok=1; break; fi; sleep 5; done
-          if [ "$ok" != "1" ]; then gh issue comment "$NUM" -R "$GITHUB_REPOSITORY" -b "NOT recorded: the save to the repository failed. Press the button again (the dashboard watchdog also flags this)."; exit 1; fi
-          gh issue close "$NUM" -R "$GITHUB_REPOSITORY" -c "Recorded: **$TITLE**. The next hourly run applies it (within about an hour)."
+          cp .github/scripts/sweep_decisions.py /tmp/sweep.py
+          ok=0; recorded=0
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin main && git reset -q --hard origin/main || { sleep $((i * 3)); continue; }
+            gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&creator=$OWNER&per_page=100" --jq '.[] | select(.pull_request == null) | {number, title, createdAt: .created_at, author: {login: .user.login}, authorAssociation: .author_association}' | jq -s . > /tmp/issues.json
+            python3 /tmp/sweep.py /tmp/issues.json /tmp/todo.json
+            if git diff --quiet rm/approvals.json; then ok=1; break; fi
+            git add rm/approvals.json && git commit -qm "Owner decisions recorded (swept from open issues)"
+            if git push -q origin HEAD:main; then ok=1; recorded=1; break; fi
+            sleep $((i * 3))
+          done
+          if [ "$ok" != "1" ]; then echo "NOT recorded: the save failed; the issues stay open and the next sweep retries"; exit 1; fi
+          python3 - <<'PY'
+          import json, os, subprocess
+          repo = os.environ["GITHUB_REPOSITORY"]
+          for num, title, kind in json.load(open("/tmp/todo.json"))["todo"]:
+              subprocess.run(["gh", "issue", "close", str(num), "-R", repo, "-c", f"Recorded: **{title}**. The next hourly run applies it (within about an hour)."], check=False)
+          PY
