@@ -1,0 +1,8 @@
+base older +71.9%/day hits 3.56/day trades 6.00/day | newer +0.0%/day hits 3.33/day trades 7.11/day
+12h older +39.7%/day hits 3.11/day trades 3.78/day | newer +14.0%/day hits 3.22/day trades 4.22/day
+24h older +40.6%/day hits 2.89/day trades 3.33/day | newer +26.8%/day hits 3.33/day trades 4.11/day
+48h older +33.4%/day hits 2.89/day trades 3.33/day | newer +21.9%/day hits 3.11/day trades 3.78/day
+PICK 24h: newer gain +26.8%/day, 10% low +0.2 -> PASS
+all    n 130: entry at hour open: target hit 48%, +1.7% margin/trade | real fill: target hit 52%, +5.3% margin/trade
+older  n 65: entry at hour open: target hit 51%, +4.0% margin/trade | real fill: target hit 58%, +10.9% margin/trade
+newer  n 65: entry at hour open: target hit 46%, -0.6% margin/trade | real fill: target hit 46%, -0.4% margin/trade

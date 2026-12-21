@@ -1,0 +1,19 @@
+graded calls 12508 (2026-11-09 .. 2026-12-19), longs 6254, shorts 6254
+  long: hit 54.7%, mean odds 0.589, mean bar needed 0.809, mean break-even 0.672, cleared the bar 4 (0.1%), hit when cleared 0.0%
+    odds bucket -> n / real hit: (0.0, 0.5]: 373 / 34%; (0.5, 0.55]: 759 / 48%; (0.55, 0.6]: 2208 / 55%; (0.6, 0.65]: 2530 / 59%; (0.65, 0.7]: 368 / 57%; (0.7, 0.75]: 16 / 69%
+    by regime -> n / hit / mean odds / mean bar: down-calm: 1206 / 41% / 0.55 / 0.77; down-wild: 5048 / 58% / 0.60 / 0.82
+  short: hit 71.7%, mean odds 0.638, mean bar needed 0.786, mean break-even 0.672, cleared the bar 98 (1.6%), hit when cleared 87.8%
+    odds bucket -> n / real hit: (0.0, 0.5]: 246 / 49%; (0.5, 0.55]: 262 / 77%; (0.55, 0.6]: 691 / 73%; (0.6, 0.65]: 1840 / 71%; (0.65, 0.7]: 2626 / 73%; (0.7, 0.75]: 583 / 72%; (0.75, 1.0]: 6 / 33%
+    by regime -> n / hit / mean odds / mean bar: down-calm: 1206 / 78% / 0.63 / 0.74; down-wild: 5048 / 70% / 0.64 / 0.80
+
+(a) calls with readings 12428 on 40 days (older 6180, newer 6248); split 2026-11-30
+  single reading R1: newer AUC-like hit gap (top third vs bottom third) +0.093; older -0.116
+  single reading R2: newer AUC-like hit gap (top third vs bottom third) +0.132; older -0.081
+  single reading R3: newer AUC-like hit gap (top third vs bottom third) +0.069; older -0.096
+  single reading R4: newer AUC-like hit gap (top third vs bottom third) -0.002; older +0.012
+  single reading R5: newer AUC-like hit gap (top third vs bottom third) +0.102; older +0.139
+  single reading R6: newer AUC-like hit gap (top third vs bottom third) -0.047; older -0.004
+  BOTH SIDES (pre-registered verdict): newer log-loss gain -39.14 per 1000 calls-units (x1e-3), day-block 5% low -101.67; weights {'R1': np.float64(-0.421), 'R2': np.float64(-0.107), 'R3': np.float64(-0.132), 'R4': np.float64(0.0), 'R5': np.float64(0.317), 'R6': np.float64(-0.064)} -> FAIL
+  longs only (report): newer log-loss gain -9.42 per 1000 calls-units (x1e-3), day-block 5% low -58.10; weights {'R1': np.float64(-0.312), 'R2': np.float64(-0.131), 'R3': np.float64(-0.193), 'R4': np.float64(0.076), 'R5': np.float64(0.334), 'R6': np.float64(-0.118)} -> FAIL
+  shorts only (report): newer log-loss gain -94.98 per 1000 calls-units (x1e-3), day-block 5% low -182.82; weights {'R1': np.float64(-0.572), 'R2': np.float64(-0.073), 'R3': np.float64(-0.049), 'R4': np.float64(-0.11), 'R5': np.float64(0.314), 'R6': np.float64(0.019)} -> FAIL
+VERDICT (a): FAIL: not built

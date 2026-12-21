@@ -1,0 +1,24 @@
+bounce coin-days 2014 on 305 dates; Blitz exits (+1.125%, Arbiter stop, session limit), costs 0.25%
+  older H0      all       : 1167 coin-days, hit  69.2% (break-even ~82.8%), -0.210% per trade, -1.712% per bounce date; stops 184, time exits 175
+  older H0      down-calm :  256 coin-days, hit  85.9% (break-even ~82.7%), +0.448% per trade, +0.802% per bounce date; stops 14, time exits 22
+  older H0      down-wild :  514 coin-days, hit  65.6% (break-even ~82.9%), -0.495% per trade, -1.778% per bounce date; stops 118, time exits 59
+  older H0      up-calm   :  271 coin-days, hit  58.3% (break-even ~82.7%), -0.507% per trade, -0.960% per bounce date; stops 44, time exits 69
+  older H0      up-wild   :  126 coin-days, hit  73.8% (break-even ~82.9%), +0.255% per trade, +0.225% per bounce date; stops 8, time exits 25
+  older reclaim all       : 1105 coin-days, hit  60.0% (break-even ~82.8%), -0.375% per trade, -2.895% per bounce date; stops 173, time exits 269
+  older reclaim down-calm :  243 coin-days, hit  63.0% (break-even ~82.6%), -0.241% per trade, -0.409% per bounce date; stops 31, time exits 59
+  older reclaim down-wild :  495 coin-days, hit  59.8% (break-even ~82.9%), -0.435% per trade, -1.504% per bounce date; stops 92, time exits 107
+  older reclaim up-calm   :  244 coin-days, hit  51.6% (break-even ~82.7%), -0.794% per trade, -1.355% per bounce date; stops 49, time exits 69
+  older reclaim up-wild   :  123 coin-days, hit  71.5% (break-even ~82.9%), +0.435% per trade, +0.374% per bounce date; stops 1, time exits 34
+  newer H0      all       :  847 coin-days, hit  52.1% (break-even ~82.6%), -0.621% per trade, -3.246% per bounce date; stops 149, time exits 257
+  newer H0      down-calm :  269 coin-days, hit  56.9% (break-even ~82.1%), -0.272% per trade, -0.452% per bounce date; stops 31, time exits 85
+  newer H0      down-wild :  409 coin-days, hit  44.5% (break-even ~82.9%), -1.110% per trade, -2.802% per bounce date; stops 113, time exits 114
+  newer H0      up-calm   :  118 coin-days, hit  48.3% (break-even ~82.5%), -0.320% per trade, -0.233% per bounce date; stops 5, time exits 56
+  newer H0      up-wild   :   51 coin-days, hit  96.1% (break-even ~82.9%), +0.765% per trade, +0.241% per bounce date; stops 0, time exits 2
+  newer reclaim all       :  778 coin-days, hit  50.6% (break-even ~82.6%), -0.438% per trade, -2.101% per bounce date; stops 92, time exits 292
+  newer reclaim down-calm :  258 coin-days, hit  53.9% (break-even ~82.1%), -0.180% per trade, -0.287% per bounce date; stops 20, time exits 99
+  newer reclaim down-wild :  372 coin-days, hit  49.2% (break-even ~82.9%), -0.667% per trade, -1.531% per bounce date; stops 64, time exits 125
+  newer reclaim up-calm   :  106 coin-days, hit  37.7% (break-even ~82.5%), -0.580% per trade, -0.379% per bounce date; stops 6, time exits 60
+  newer reclaim up-wild   :   42 coin-days, hit  76.2% (break-even ~82.9%), +0.373% per trade, +0.097% per bounce date; stops 2, time exits 8
+PICK (older) ('H0', 'down-calm'): newer 269 coin-days, hit 56.9%, -0.272% per trade, day 5% low -0.512%, -0.452% per bounce date -> FAIL
+  diagnostic older H0 up-wild: 126 coin-days on 15 dates; per-date mean -0.446%
+  diagnostic newer H0 up-wild: 51 coin-days on 9 dates; per-date mean +0.658%

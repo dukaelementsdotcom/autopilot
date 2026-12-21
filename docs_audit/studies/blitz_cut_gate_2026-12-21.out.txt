@@ -1,0 +1,31 @@
+(a) replayed 130 of 130 trades; replay matches Blitz's recorded target/no-target outcome on 119/130
+    baseline outcomes: target 68, stop 5, time 57
+    older half 2026-11-28..2026-12-09 (65 trades), newer half 2026-12-09..2026-12-18 (65 trades)
+    % on margin per day (x20 lev, before fees):   older   newer
+      base        +71.0     -2.0
+      close30     +36.2    +14.2
+      be30        +45.5     +0.2
+      close60     +47.8    -19.0
+      be60        +54.2    -14.8
+      close90     +62.6     -5.4
+      be90        +67.3     +0.8
+    picked on older half: be90
+    NEWER HALF: gain +2.8 %-of-margin per day, 90% lower bound -4.9; target hits lost 5, losers improved 11
+    VERDICT (a): FAIL
+      all trades close30 : gain/trade -1.56%  target hits lost 17
+      all trades be30    : gain/trade -1.81%  target hits lost 17
+      all trades close60 : gain/trade -2.96%  target hits lost 16
+      all trades be60    : gain/trade -2.18%  target hits lost 16
+      all trades close90 : gain/trade -0.88%  target hits lost 7
+      all trades be90    : gain/trade -0.09%  target hits lost 7
+
+(b) state gate, walk-forward
+    unknown    n  15 won   9 (60%) be 0.75  sum +94% margin
+    down-wild  n  84 won  55 (65%) be 0.81  sum +340% margin
+    down-calm  n  31 won  22 (71%) be 0.79  sum +257% margin
+    rule: be
+    judged first half (2026-11-30..2026-12-09, 8 days): ungated +88.4/day  gated +36.3/day; skipped 33 trades (27 winners, 6 losers); trades/day 7.5 -> 3.4
+    judged second half (2026-12-10..2026-12-18, 8 days): ungated -5.7/day  gated +3.2/day; skipped 49 trades (28 winners, 21 losers); trades/day 7.6 -> 1.5
+    rule: mean<0 (post-hoc diagnostic)
+    judged first half (-..-, 0 days): ungated +0.0/day  gated +0.0/day; skipped 0 trades (0 winners, 0 losers); trades/day 0.0 -> 0.0
+    judged second half (2026-12-18..2026-12-18, 1 days): ungated -90.0/day  gated -90.0/day; skipped 0 trades (0 winners, 0 losers); trades/day 7.0 -> 7.0

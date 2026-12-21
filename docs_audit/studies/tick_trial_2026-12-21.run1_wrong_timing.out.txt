@@ -1,0 +1,14 @@
+graded calls with tick data: 958 (older 472, newer 486); hit rate older 64.4%, newer 66.9%; shorts 479, longs 479
+AUC (0.5 = no information; >0.5 = higher value -> more hits):   older   newer   newer-shorts
+  pre_imb      0.500  0.568  0.593
+  pre_large    0.522  0.590  0.587
+  pre_burst    0.520  0.533  0.509
+  pre_absorb   0.475  0.532  0.539
+  post_imb     0.537  0.485  0.496
+  post_large   0.557  0.484  0.480
+  post_burst   0.507  0.528  0.527
+  post_absorb  0.497  0.477  0.427
+  P15          0.576  0.551  0.567
+PICK (older) post_large direction +: newer AUC 0.484 (day-block 5% low 0.428); keep better 2/3 -> newer hit 67.9% vs 66.9% (+1.0 pts, kept 349/486); Blitz trades on these coins: 48, AUC 0.464
+VERDICT: FAIL (stop tick work)
+reference 'wait and see' P15 on newer: AUC 0.551
