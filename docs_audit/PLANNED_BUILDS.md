@@ -32,6 +32,14 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 - [ ] 2b LONG-SIDE review (owner Dec 18: 2 longs in 126 trades): why long odds never clear the bar (calibration by odds bucket, break-even/margin, regime/recal), plus common long evidence as families (oversold bounce, crowd short + negative funding, level reclaim/breakout, BTC relative strength, short-liquidation bursts, stablecoin inflows)
 - [ ] 2 Decisions UI: approved standing decisions leave the Needs-you count; "Your decisions in force" with a working Reverse button; Opus review
 - [ ] 4 Read the trade snapshots (rm.tradesnap.load()) for the losing streak since Dec 16: which indicators differed for losers (analysis; any build follows the normal test path)
+- [ ] 6 MINOR: verify the Dec 20 witness back-fill on live data (log 'witness back-fill', R.layers.witBack, archive ledger_wit/ledger_hist sizes, no health problem) and tick the Sun Dec 20 item
+- [ ] 6 MINOR: tick the Fri Dec 18 week-watch items from the handover's WEEK WATCH Fri Dec 18 note (done read-only that day)
+- [ ] 6 MINOR (owner Dec 21, moved here): Remove the one-trade-a-day Arbiter trading (champion daily1 paper trading), keeping all its data; verify whether already done (owner decision Dec 11)
+- [ ] 6 MINOR (owner Dec 21, moved here): Wait-and-see contestant (Dec 14): first verdict once it has 20+ trades; compare 5/10/15/30-min windows
+- [ ] 6 MINOR (owner Dec 21, moved here): Flash checker re-run with the new days (Dec 14 study, NOT PROVEN)
+- [ ] 6 MINOR (owner Dec 21, moved here): Liquidation tests liq-fade / liq-follow (unblocked Dec 16): confirm they started and record results
+- [ ] 6 MINOR (owner Dec 21, moved here): Order-book thinning shock witness (needed a week of data, Dec 16): confirm it switched on
+- [ ] 6 MINOR (owner Dec 21, moved here): Find why evolved voter evo69be3c12 lost an input column on Dec 19 11:11 (likely the chips series in compass_mkt.parquet or vix in macro.parquet missing/short); the door no longer errors (Dec 19 fix) but the input itself should be restored
 
 ## Tue Dec 22 10:12 Nairobi: gatekeeper step 2
 - [ ] Move a judgement gate into the odds only if its record proves it is evidence; one gate at a time; Opus review
@@ -49,16 +57,10 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 
 ## Older planned items with no session yet (the catch-up session schedules or does them)
 - [ ] Give climate / events / shock-voice their own family doors, then delete full-data (handover, Dec 13)
-- [ ] Remove the one-trade-a-day Arbiter trading (champion daily1 paper trading), keeping all its data; verify whether already done (owner decision Dec 11)
 - [ ] One "Market climate" dashboard panel: Weather / Calendar / Alarms
-- [ ] Wait-and-see contestant (Dec 14): first verdict once it has 20+ trades; compare 5/10/15/30-min windows
-- [ ] Flash checker re-run with the new days (Dec 14 study, NOT PROVEN)
-- [ ] Liquidation tests liq-fade / liq-follow (unblocked Dec 16): confirm they started and record results
-- [ ] Order-book thinning shock witness (needed a week of data, Dec 16): confirm it switched on
 - [ ] liqh (hourly liquidations witness, Coinalyze, ~90 days history) can never train under witnesses.fit's discovery-years rule: turn it into a live-style witness (rm/livew.py LIVE: warm-up then train on the recorded window, like poly/recorder) so it races (found Dec 17)
 - [ ] Weekly retrain (Thu ~01:20 UTC) invalidates every witness model: they leave the race and their paper accounts restart while 3 per hour are refitted (~8 h of cp gaps). Make witness refits keep continuity (born dates fixed Dec 17; accounts and cp gaps still open)
-- [ ] Find why evolved voter evo69be3c12 lost an input column on Dec 19 11:11 (likely the chips series in compass_mkt.parquet or vix in macro.parquet missing/short); the door no longer errors (Dec 19 fix) but the input itself should be restored
-- [ ] Owner-only: real-money pass rules (he sets them when ready); Jan 2 reminder: December exam result + parked builds
+- [ ] Owner-only: real-money pass rules (he sets them when ready); (Jan 2 reminder switched off Dec 20: plan superseded)
 
 ## Thu Dec 24 10:33 Nairobi: CATCH-UP
 - [ ] (scheduled: trigger created Dec 17) Every item above ticked or explicitly NOT DONE with a reason; do the NOT DONE ones that fit, schedule the rest, tell the owner the full list
