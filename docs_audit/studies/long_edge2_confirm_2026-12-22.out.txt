@@ -1,0 +1,20 @@
+
+A 72h  POOLED n=  707 days= 454 mean=+0.145% win=22.6% low5=-0.361% p=0.3325 | without best 1%: -0.215%
+   T 2020-22   n=  297 days= 179 mean=-0.149% win=20.9% low5=-0.939% p=0.6369 | without best 1%: -0.420%
+   N new coins n=  410 days= 275 mean=+0.358% win=23.9% low5=-0.311% p=0.1914 | without best 1%: +0.014%
+   periods [0.35, -0.21, 0.49, 0.05] | one hour late +0.349% | hold 7 h median
+   Blitz's current exits: n=  707 days= 454 mean=-0.411% win=68.5% low5=-0.541% p=1.0000 | without best 1%: -0.432%
+
+B 24h  POOLED n= 1491 days= 712 mean=+0.165% win=22.0% low5=-0.266% p=0.2823 | without best 1%: -0.246%
+   T 2020-22   n=  558 days= 256 mean=+0.229% win=22.9% low5=-0.479% p=0.3077 | without best 1%: -0.138%
+   N new coins n=  933 days= 456 mean=+0.126% win=21.4% low5=-0.406% p=0.3701 | without best 1%: -0.310%
+   periods [0.61, 0.02, -0.13, 0.09] | one hour late +0.058% | hold 9 h median
+   Blitz's current exits: n= 1491 days= 712 mean=-0.377% win=68.0% low5=-0.484% p=1.0000 | without best 1%: -0.394%
+A 72h CONTROL same breakout, funding POSITIVE: n= 6863 days=1182 mean=-0.522% win=18.7% low5=-0.764% p=0.9998 | without best 1%: -0.951%
+A 72h CONTROL Bitcoin BELOW its 50-day: n= 1053 days= 536 mean=+0.247% win=22.3% low5=-0.259% p=0.2296 | without best 1%: -0.216%
+B 24h CONTROL same breakout, funding POSITIVE: n=12296 days=1361 mean=-0.462% win=19.2% low5=-0.662% p=0.9996 | without best 1%: -0.888%
+B 24h CONTROL Bitcoin BELOW its 50-day: n= 2599 days= 827 mean=+0.028% win=21.1% low5=-0.423% p=0.4887 | without best 1%: -0.348%
+
+ A 72h Holm p 0.5647 {'holm<=0.05': False, 'T>0': False, 'N>0': True, '3 of 4 periods': True, '30 days': True, 'late>0': True, 'without best 1%>0': False} => no
+
+ B 24h Holm p 0.5647 {'holm<=0.05': False, 'T>0': True, 'N>0': True, '3 of 4 periods': True, '30 days': True, 'late>0': True, 'without best 1%>0': False} => no
