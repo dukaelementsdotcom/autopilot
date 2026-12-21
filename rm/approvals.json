@@ -24,6 +24,11 @@
    "name": "voter:rehome:u_trapped_trader_divergenc_bcd7:trend",
    "at": "2026-12-21 19:58",
    "issue": 42
+  },
+  {
+   "name": "voter:remove:u_forced_buy_pressure_a252",
+   "at": "2026-12-21 19:59",
+   "issue": 47
   }
  ],
  "decline": []
