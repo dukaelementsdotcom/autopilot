@@ -29,6 +29,11 @@
    "name": "voter:remove:u_forced_buy_pressure_a252",
    "at": "2026-12-21 19:59",
    "issue": 47
+  },
+  {
+   "name": "voter:rehome:u_forced_buy_corr_oi_tk_3c89:positioning",
+   "at": "2026-12-21 20:01",
+   "issue": 50
   }
  ],
  "decline": []
