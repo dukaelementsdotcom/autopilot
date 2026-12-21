@@ -10,11 +10,12 @@ The old name 'real:resume' still counts (older buttons / receipts). Nothing here
 import time
 KEY = "kill:resume"; NAMES = (KEY, "real:resume")
 
-def resume_at():
-    """the owner's newest Resume press ('YYYY-MM-DD HH:MM', '' if none)"""
+def resume_at(names=NAMES):
+    """the owner's newest Resume press ('YYYY-MM-DD HH:MM', '' if none). The REAL copy also honours the old 'real:resume'; the PAPER record only the new
+    'kill:resume' button (Dec 21: an old real-account press made before the paper stop had a card must not lift it retroactively)"""
     try:
         from .challengers import _owner_decisions
-        yes, _ = _owner_decisions(); return max([(yes.get(n) or "")[:16] for n in NAMES] or [""])
+        yes, _ = _owner_decisions(); return max([(yes.get(n) or "")[:16] for n in names] or [""])
     except Exception: return ""
 
 def paper(R):
@@ -42,7 +43,7 @@ def card_text(R):
 def apply_resume(R, A, now_iso, log=print):
     """called once per hourly run before the paper kill test: lift the paper stop if the owner pressed Resume after it began"""
     if not (A.get("killed") or A.get("paused")): return False
-    p = paper(R); at = resume_at()
+    p = paper(R); at = resume_at((KEY,))
     if not p or not at or at <= (p[1] or "9"): return False
     was = A.get("paused"); A["paused"] = None; A["pausedAt"] = None; A["killFrom"] = time.time()
     if A.get("killed"): A.pop("killed", None); A["peakReset"] = A.get("equity", A.get("cash")); A["peakResetT"] = int(time.time())     # the drawdown is measured from now, or the old peak would re-trip it at once

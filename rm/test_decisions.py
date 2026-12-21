@@ -125,3 +125,11 @@ def test_one_kill_switch_one_resume(monkeypatch):
     A3 = {"paused": "x", "killed": {"at": "2026-12-20 01:00"}, "open": [], "cash": 1, "equity": 1}
     monkeypatch.setattr(LN, "arbiter_acct", lambda R_: A3)
     assert KS.apply_resume(R2, A3, "n") and not A3.get("killed") and A3["peakResetT"] > 0 and A3["peakReset"] == 1    # a hard kill restarts from now, not from the old peak
+
+def test_old_real_resume_does_not_lift_a_paper_stop(monkeypatch):
+    from rm import killswitch as KS, lanes as LN
+    import rm.challengers as CH
+    A = {"paused": "2026-12-17 17:13: x", "open": [], "cash": 1, "equity": 1}
+    monkeypatch.setattr(LN, "arbiter_acct", lambda R_: A)
+    monkeypatch.setattr(CH, "_owner_decisions", lambda: ({"real:resume": "2026-12-18 19:41"}, {}))
+    assert not KS.apply_resume({}, A, "n") and A["paused"] and KS.resume_at() == "2026-12-18 19:41"     # the real copy still honours it
