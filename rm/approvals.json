@@ -34,6 +34,11 @@
    "name": "voter:rehome:u_forced_buy_corr_oi_tk_3c89:positioning",
    "at": "2026-12-21 20:01",
    "issue": 50
+  },
+  {
+   "name": "voter:remove:u_trapped_trader_exhaust_79f6",
+   "at": "2026-12-21 21:22",
+   "issue": 51
   }
  ],
  "decline": []
