@@ -1,0 +1,6 @@
+E 2023-26 MIX      Sharpe +1.05 year +12% vol 11% worst fall 15% x1.55 p=0.0112 (1419 d) | rising +8% flat +20% falling +7% | gross 0.57 traded/day 0.03
+E 2023-26 trend    Sharpe +0.60 year +12% vol 20% worst fall 22% x1.48 p=0.0990 (1419 d) | rising +17% flat +13% falling +3% | gross 0.97 traded/day 0.05
+E 2023-26 crowd    Sharpe +0.52 year +6% vol 12% worst fall 15% x1.24 p=0.1158 (1419 d) | rising -5% flat +21% falling +4% | gross 0.73 traded/day 0.05
+E 2023-26 buyers   Sharpe +0.75 year +14% vol 19% worst fall 28% x1.61 p=0.0740 (1419 d) | rising -0% flat +32% falling +11% | gross 0.94 traded/day 0.07
+E 2023-26 volume   Sharpe +0.71 year +10% vol 14% worst fall 20% x1.43 p=0.0630 (1419 d) | rising +17% flat +9% falling +1% | gross 0.77 traded/day 0.07
+   double costs Sharpe +0.93 year +10% vol 11% worst fall 16% x1.46 p=0.0236 (1419 d)
