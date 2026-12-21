@@ -134,6 +134,11 @@
    "name": "voter:remove:u_forced_buy_corr_oi_0989",
    "at": "2026-12-21 21:48",
    "issue": 64
+  },
+  {
+   "name": "voter:remove:u_forced_buy_corr_oi_0989",
+   "at": "2026-12-21 21:49",
+   "issue": 65
   }
  ],
  "decline": []
