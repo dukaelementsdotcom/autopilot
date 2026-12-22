@@ -193,6 +193,12 @@ def run(budget=None, log=print):
         def _vmap(): from . import votermap; votermap.update(mem["referee"], log=log)
         def _fluid(): from . import fluid; fluid.step(mem["referee"], J, now_iso(), log=log)
         safe("calm trend (paper contestant)", _calm); safe("fluid (paper contestant)", _fluid); safe("voter map", _vmap)
+        def _chairs():                                     # owner, Dec 23: shadow chair gate + regime mask (records only); its unlocked calls go to the impulse paper matrix
+            from . import chairs, impulse; R_ = mem["referee"]; chairs.update(R_, log=log)
+            led = R_.get("ledger") or []
+            if led: impulse.add_calls(R_, chairs.calls_now(R_, max(int(x["t"]) for x in led)))
+        def _impulse(): from . import impulse; impulse.step(mem["referee"], J, now_iso(), log=log)
+        safe("chairs (shadow gate)", _chairs); safe("impulse (paper squeeze engine)", _impulse)     # owner, Dec 23: paper only, 30% x 20x, never opens a Blitz, demo or real trade
     from . import tradesnap                                # owner, Dec 17: RECORD ONLY (entry snapshot, first-hour price path, exit); after the trading pass and its checkpoint, <= 20 s, never touches a decision
     safe("trade snapshots (record only)", tradesnap.run, mem, J, log=log)
 

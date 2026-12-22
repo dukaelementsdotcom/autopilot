@@ -9,7 +9,7 @@ Five parts:
 plus the idea board with each idea's status worked out from the contestants. (Dec 13: the page no longer lists retired contestants or the
 mid-November plan; 'retired' is still built here for the record.)
 """
-import datetime as dt, json, os, re
+import time, datetime as dt, json, os, re
 
 MAIN = {"blitz": "Blitz (paper)"}                           # Dec 13: only Blitz paper and the real copy trade; the Arbiter's own paper record is not an account on the page
 
@@ -66,6 +66,30 @@ def _books(R, now):
     if C_.get("born"):
         e = C_.get("exam") or {}; out.append({"name": "Calm trend", "what": "breakouts in calm coins, 4% stop trailed 8%, both sides; its shorts are the book's crash arm", "days": _days(C_["born"], now), "equity": C_.get("equity"), "start": C_.get("start"),
                     "test": f"closed trades: {(e.get('long') or {}).get('n', 0)} long, {(e.get('short') or {}).get('n', 0)} short; a side is judged every 40"})
+    try:                                                    # Dec 23: squeeze engine + chair calls, paper only, 30% margin x 20x, three exit shapes each
+        from . import impulse, chairs
+        _st = lambda e: time.strftime("%Y-%m-%d %H:%M", time.gmtime(float(e))) if e else None
+        I = impulse.summary(R); A = I.get("accounts") or {}
+        WHAT = {"SQZ_LONG": "buys a coin while forced short covering runs (10x normal, 90% shorts) with buyers and bids confirming",
+                "SNAP_SHORT": "shorts the snap-back once a squeeze has run 2%+ and its forced buying has dried up",
+                "FLUSH_SHORT": "shorts a coin while forced long selling runs (10x normal, 90% longs) with sellers confirming",
+                "BOUNCE_LONG": "buys the bounce once a flush has fallen 2%+ and its forced selling has dried up",
+                "CHAIR_LONG": "long calls the regime mask unlocks (voter groups that point the wrong way in this market are muted)",
+                "CHAIR_SHORT": "short calls the regime mask unlocks (voter groups that point the wrong way in this market are muted)"}
+        if I.get("born"):
+            for trig, w in WHAT.items():
+                sh = {k.split("|")[1]: v for k, v in A.items() if k.split("|")[0] == trig}
+                txt = "; ".join(f"{s.lower()} {v['n']} trades" + (f", {v['meanR']:+.2f}% avg, {v['exam']}" if v["n"] else "") for s, v in sorted(sh.items())) or "no trade yet"
+                out.append({"name": f"Squeeze engine: {trig.replace('_', ' ').lower()}" if not trig.startswith("CHAIR") else f"Chair calls: {trig.split('_')[1].lower()}",
+                            "what": w + " (exits: micro +0.6% / mid +2.5% / runner +5% with a profit lock)", "days": _days(_st(I["born"]), now),
+                            "equity": (sh.get("MID") or {}).get("equity"), "start": 500.0, "test": txt + "; judged every 30 trades"})
+        G = chairs.summary(R)
+        if G.get("born"):
+            ver = [f"{n} {s}: {v}" for n, g in (G.get("gate") or {}).items() for s, v in g.items() if not str(v).startswith("waiting")]
+            out.append({"name": "Chair gate (shadow)", "what": "tests every racing layer as a new independent voter (unlike volatility and trend) or as a replacement for one (same signal, earlier); mutes "
+                        + (", ".join(G.get("masked") or []) or "nothing yet"), "days": _days(_st(G["born"]), now), "equity": None, "start": None,
+                        "test": "; ".join(ver) if ver else "waiting for 300 scored calls over 10 days per side"})
+    except Exception: pass
     return out
 
 

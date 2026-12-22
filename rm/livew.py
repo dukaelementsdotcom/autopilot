@@ -372,7 +372,7 @@ def prob_rows(m, side, J, rows, base):
 # its z-score against its own recent past, shifted one hour later - or one day + one hour for daily tables - so nothing is known
 # early), recorded until its warm-up is over, then trained and entered exactly like the recorder / whales / news witnesses.
 import re
-KNOWN_COLLECT = {"events.parquet", "rec_depth.parquet", "rec_funding.parquet", "rec_liq.parquet", "rec_depth_x.parquet", "rec_liq_x.parquet", "hl_whales.parquet", "poly.parquet",     # owner, Dec 8: poly has its own witness (poly_features); the recorder's cross-venue tables belong to the recorder witness
+KNOWN_COLLECT = {"hl_ctx.parquet", "fund_disp.parquet", "cb_prem5.parquet", "events.parquet", "rec_depth.parquet", "rec_funding.parquet", "rec_liq.parquet", "rec_depth_x.parquet", "rec_liq_x.parquet", "hl_whales.parquet", "poly.parquet",     # owner, Dec 8: poly has its own witness (poly_features); the recorder's cross-venue tables belong to the recorder witness
                  "deribit_opt.parquet",         # Deribit options: recorded for the January bull-market build, deliberately NOT auto-wired
                  # Dec 11, flow lab (rm/flowlab.py): its files are its own; its route into the Arbiter is the flow-confirm contestant (exam ->
                  # race -> owner's Approve). Raw 5-minute prices / the buffer are not evidence, the 5-minute book / liquidation / premium copies
