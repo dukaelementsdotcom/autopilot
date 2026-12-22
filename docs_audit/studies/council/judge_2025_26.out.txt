@@ -1,0 +1,9 @@
+JUDGE
+frozen   Sharpe -0.19 growth x0.69/yr p 0.7606 | 2025: -20% 2026: -39% | averaged account fall 67%, single starts median 74% worst 78% wiped 0 | months + 48% typical -3% worst -38% | changes/day 27
+harder   Sharpe -1.16 growth x0.36/yr p 0.9774 | 2025: -60% 2026: -67% | averaged account fall 89%, single starts median 91% worst 93% wiped 0 | months + 30% typical -8% worst -41% | changes/day 27
+trend     Sharpe -0.29 growth x0.65/yr p 0.8197 | 2025: -5% 2026: -55% | averaged account fall 76%, single starts median 80% worst 86% wiped 0 | months + 39% typical -6% worst -39% | changes/day 28
+positioning Sharpe -0.23 growth x0.69/yr p 0.7562 | 2025: -34% 2026: -26% | averaged account fall 72%, single starts median 74% worst 75% wiped 0 | months + 39% typical -5% worst -38% | changes/day 25
+agree    Sharpe -0.27 growth x0.67/yr p 0.8007 | 2025: -17% 2026: -45% | averaged account fall 69%, single starts median 73% worst 85% wiped 0 | months + 48% typical -1% worst -39% | changes/day 29
+clash,tr Sharpe -1.11 growth x0.38/yr p 0.9767 | 2025: -63% 2026: -60% | averaged account fall 87%, single starts median 91% worst 95% wiped 0 | months + 39% typical -2% worst -36% | changes/day 29
+size 4x  Sharpe -0.19 growth x0.83/yr p 0.7128 | 2025: -10% 2026: -24% | averaged account fall 48%, single starts median 55% worst 60% wiped 0 | months + 48% typical -2% worst -26% | changes/day 27
+size 3x  Sharpe -0.19 growth x0.88/yr p 0.6864 | 2025: -6% 2026: -16% | averaged account fall 38%, single starts median 45% worst 47% wiped 0 | months + 48% typical -1% worst -20% | changes/day 27
