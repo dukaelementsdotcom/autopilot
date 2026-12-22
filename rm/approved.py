@@ -49,7 +49,7 @@ def shape_of(R, cfg, A=None):
 def waiting(R):
     """approved cards that still need a hand-built change: [{key, at, days}]"""
     out = []
-    for pre, q in (("lab", "labPending"), ("arbiter", "arbiterPending"), ("aftershock", "aftershockPending"), ("calm", "calmPending"), ("fluid", "fluidPending")):
+    for pre, q in (("lab", "labPending"), ("arbiter", "arbiterPending"), ("aftershock", "aftershockPending"), ("calm", "calmPending"), ("fluid", "fluidPending"), ("impulse", "impulsePending")):
         for k, p in (R.get(q) or {}).items():
             if isinstance(p, dict) and p.get("approved"): out.append({"key": f"{pre}:{k}", "at": p["approved"], "days": round((time.time() - _at(p["approved"])) / 86400, 1)})
     n = [c for _, c in voter_waiting(R) if c.get("approvedAt")]

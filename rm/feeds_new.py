@@ -1,15 +1,21 @@
-"""TWO NEW RECORDERS (storage only: nothing reads them for decisions). Run once an hour, after the recorder and the OKX collector.
+"""NEW RECORDERS (read only by the paper combos of rm/impulse.py; no real decision reads them). Run once an hour, after the recorder and the OKX collector.
   collect/hl_ctx.parquet     Hyperliquid perps: funding (per 8 h), open interest USD, premium, mark
   collect/fund_disp.parquet  funding on Binance / OKX / Hyperliquid per coin and hour, the spread between them and Hyperliquid's lead
   collect/cb_prem5.parquet   Coinbase vs Binance spot price, 5-minute bars, BTC / ETH / SOL
+  collect/venue5.parquet     open interest (USD) and futures-minus-spot gap on OKX, Bitget, Gate and Hyperliquid, every 5 minutes, last 14 days
+                             (taken by the 5-minute lane, rm/impulse_live.py; when that is silent, one snapshot an hour is taken here)
+  collect/venue_h.parquet    the same, the last snapshot of every hour, kept for good
+  collect/macro5.parquet     the dollar index and the volume and price of the big Bitcoin / Ether ETFs, 5-minute bars (Yahoo, unofficial)
+Already recorded elsewhere, so not repeated: Deribit options (deribit_opt), stablecoin mints (stables_mints). Bybit refuses US servers.
 A row stamped t may use anything seen during hour (or bar) t, so it is only known from the END of it."""
 import os, time, datetime as dt
 import numpy as np, pandas as pd, requests
+from concurrent.futures import ThreadPoolExecutor
 from . import config as C
 from .calmtrend import FOUR_H
 
 H = 3600; BAR = 300; DAY = 86400
-BUDGET = 22.0                   # seconds for both feeds together
+BUDGET = 42.0                   # seconds for all feeds together
 BACKFILL = 7 * DAY
 RECOMPUTE = 48 * H              # dispersion hours rebuilt each run, so late-arriving venue rows are filled in
 UA = {"User-Agent": "research-machine/1.0"}
@@ -160,9 +166,93 @@ def coinbase(now, deadline):
     last = out.drop_duplicates("coin", keep="last")
     return {**info, "new_rows": len(rows), "rows": int(len(out)), "prem_bp": {c: round(float(p) * 1e4, 2) for c, p in zip(last.coin, last.prem)}}
 
+# ── feed 3: open interest and basis per exchange ─────────────────────────────────────────────────────
+VENUES = ("okx", "bitget", "gate", "hl")
+VCOLS = [f"oi_{v}" for v in VENUES] + [f"bs_{v}" for v in VENUES]
+
+def _coin(base):
+    """an exchange's coin name -> the repo's (PEPE and kPEPE -> 1000PEPE)"""
+    if base.startswith("k") and base[1:].isupper(): return "1000" + base[1:]
+    return "1000" + base if base in THOUSAND else base
+
+def _f(x):
+    try: return float(x)
+    except (TypeError, ValueError): return np.nan
+
+def _get(url, deadline, **params):
+    r = requests.get(url, params=params, headers=UA, timeout=_timeout(deadline, 8)); r.raise_for_status(); return r.json()
+
+def _okx(dl):
+    b = "https://www.okx.com/api/v5/"; mk = {x["instId"]: _f(x["markPx"]) for x in _get(b + "public/mark-price", dl, instType="SWAP")["data"]}
+    ix = {x["instId"]: _f(x["idxPx"]) for x in _get(b + "market/index-tickers", dl, quoteCcy="USDT")["data"]}
+    return {_coin(x["instId"][:-10]): (_f(x["oiUsd"]), mk.get(x["instId"], np.nan) / ix.get(x["instId"][:-5], np.nan) - 1)
+            for x in _get(b + "public/open-interest", dl, instType="SWAP")["data"] if x["instId"].endswith("-USDT-SWAP")}
+
+def bitget_rows(dl): return _get("https://api.bitget.com/api/v2/mix/market/tickers", dl, productType="USDT-FUTURES")["data"]
+
+def _bitget(dl):
+    return {_coin(x["symbol"][:-4]): (_f(x["holdingAmount"]) * _f(x["markPrice"]), _f(x["markPrice"]) / _f(x["indexPrice"]) - 1) for x in bitget_rows(dl) if x["symbol"].endswith("USDT") and _f(x.get("indexPrice")) > 0}
+
+def _gate(dl):
+    return {_coin(x["name"][:-5]): (_f(x["position_size"]) * _f(x["quanto_multiplier"]) * _f(x["mark_price"]), _f(x["mark_price"]) / _f(x["index_price"]) - 1)
+            for x in _get("https://api.gateio.ws/api/v4/futures/usdt/contracts", dl) if x["name"].endswith("_USDT") and _f(x.get("index_price")) > 0}
+
+def _hl(dl):
+    r = requests.post(HL_URL, json={"type": "metaAndAssetCtxs"}, headers=UA, timeout=_timeout(dl, 8))
+    if r.status_code == 429: time.sleep(2); r = requests.post(HL_URL, json={"type": "metaAndAssetCtxs"}, headers=UA, timeout=_timeout(dl, 8))
+    r.raise_for_status(); meta, ctx = r.json()
+    return {_coin(u["name"]): (_f(c["openInterest"]) * _f(c["markPx"]), _f(c["markPx"]) / _f(c["oraclePx"]) - 1) for u, c in zip(meta["universe"], ctx) if _f(c.get("oraclePx")) > 0}
+
+def venue_snapshot(now, deadline, coins=None):
+    """(one row per coin seen on 2 or more exchanges, {exchange: coins or error}). t = the 5-minute mark at or before now: the values are of that moment, nothing later"""
+    coins = set(coins or C.COINS); got, info = {}, {}
+    with ThreadPoolExecutor(4) as ex:
+        jobs = {v: ex.submit(f, deadline) for v, f in (("okx", _okx), ("bitget", _bitget), ("gate", _gate), ("hl", _hl))}
+        for v, j in jobs.items():
+            try: got[v] = {c: x for c, x in j.result().items() if c in coins}; info[v] = len(got[v])
+            except Exception as e: info[v] = _err(e)
+    rows = []
+    for c in sorted(coins):
+        x = {v: got[v][c] for v in got if c in got[v]}
+        if len(x) >= 2: rows.append({"t": int(now) // BAR * BAR, "coin": c, **{f"oi_{v}": x[v][0] if v in x else np.nan for v in VENUES}, **{f"bs_{v}": x[v][1] if v in x else np.nan for v in VENUES}})
+    return pd.DataFrame(rows, columns=["t", "coin"] + VCOLS).astype({q: "float32" for q in VCOLS}), info
+
+def venues(now, deadline, buf=None):
+    """moves the 5-minute lane's snapshots into the saved tables; takes its own snapshot when the lane has been silent for 20 minutes"""
+    os.makedirs(KEEP(""), exist_ok=True); info = {}
+    path = buf or os.path.join(os.environ.get("RM_IMPULSE_STATE", "impulse_state"), "venue_buf.parquet")
+    try: new = pd.read_parquet(path)
+    except Exception: new = pd.DataFrame()
+    info["from_lane"] = int(len(new))
+    if new.empty or now - new.t.max() > 1200: snap, info["own"] = venue_snapshot(now, deadline); new = pd.concat([new, snap]) if len(new) else snap
+    if new.empty: return {**info, "error": "no exchange answered"}
+    out = _merge(KEEP("venue5.parquet"), new, ["coin", "t"]); out = out[out.t >= now - 14 * DAY]; _save(out, KEEP("venue5.parquet"))
+    hr = new.sort_values("t").assign(h=lambda d: d.t // H).drop_duplicates(["coin", "h"], keep="last").drop(columns="h")
+    old = _read("venue_h.parquet"); al = pd.concat([old, hr]) if len(old) else hr
+    al = al.sort_values("t").assign(h=lambda d: d.t // H).drop_duplicates(["coin", "h"], keep="last").drop(columns="h").sort_values(["coin", "t"]).reset_index(drop=True); _save(al, KEEP("venue_h.parquet"))
+    return {**info, "rows5": int(len(out)), "rowsH": int(len(al)), "newest": int(out.t.max())}
+
+# ── feed 4: the dollar and the ETFs ───────────────────────────────────────────────────────────────
+MACRO = {"DXY": "DX-Y.NYB", "IBIT": "IBIT", "FBTC": "FBTC", "ETHA": "ETHA"}
+
+def macro(now, deadline):
+    """The dollar index and the Bitcoin / Ether ETFs during the day (price and shares traded). Why: ETF trading bursts show US institutions acting long before the daily flow figures."""
+    end = int(now) // BAR * BAR - BAR; rows, info = [], {}; os.makedirs(KEEP(""), exist_ok=True)
+    for sym, y in MACRO.items():
+        try:
+            for i, host in enumerate(("query1", "query2")):                     # it limits shared addresses at times: the second door, then the next hour (5 days are re-read each time)
+                r = requests.get(f"https://{host}.finance.yahoo.com/v8/finance/chart/{y}", params={"interval": "5m", "range": "5d"}, headers={"User-Agent": "Mozilla/5.0 (research-machine)"}, timeout=_timeout(deadline, 8))
+                if r.status_code != 429: break
+            r.raise_for_status(); x = r.json()["chart"]["result"][0]; q = x["indicators"]["quote"][0]
+            rows += [{"t": int(t), "coin": sym, "c": float(c), "v": float(v or 0)} for t, c, v in zip(x.get("timestamp") or [], q["close"], q["volume"]) if c is not None and t % BAR == 0 and t <= end]
+        except Exception as e: info[f"{sym}_error"] = _err(e)
+    if not rows: return {**info, "error": "no macro data"}
+    out = _merge(KEEP("macro5.parquet"), pd.DataFrame(rows), ["coin", "t"]); _save(out, KEEP("macro5.parquet"))
+    return {**info, "rows": int(len(out)), "newest": {c: int(t) for c, t in out.groupby("coin").t.max().items()}}
+
 def record(log=print):
     t0 = time.time(); deadline = t0 + BUDGET; out = {}
-    for name, fn, until in (("funding", funding, t0 + 14), ("coinbase", coinbase, deadline)):
+    for name, fn, until in (("funding", funding, t0 + 14), ("coinbase", coinbase, t0 + 22), ("venues", venues, t0 + 32), ("macro", macro, deadline)):
         try: out[name] = fn(time.time(), until)
         except Exception as e: out[name] = {"error": _err(e)}
     out["secs"] = round(time.time() - t0, 1)

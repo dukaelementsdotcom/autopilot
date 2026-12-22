@@ -119,6 +119,15 @@ jobs:
             git fetch --depth 1 origin evo && git --work-tree=evo_state checkout FETCH_HEAD -- . && git reset -q
           fi
 
+      - name: read the squeeze engine's 5-minute paper lane (read-only here)
+        if: steps.dup.outputs.skip != 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p impulse_state
+          if git ls-remote --exit-code --heads origin impulse >/dev/null 2>&1; then
+            git fetch --depth 1 origin impulse && git --work-tree=impulse_state checkout FETCH_HEAD -- . && git reset -q
+          fi
+
       - name: research day
         if: steps.dup.outputs.skip != 'true'
         env:

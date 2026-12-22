@@ -372,7 +372,7 @@ def prob_rows(m, side, J, rows, base):
 # its z-score against its own recent past, shifted one hour later - or one day + one hour for daily tables - so nothing is known
 # early), recorded until its warm-up is over, then trained and entered exactly like the recorder / whales / news witnesses.
 import re
-KNOWN_COLLECT = {"hl_ctx.parquet", "fund_disp.parquet", "cb_prem5.parquet", "events.parquet", "rec_depth.parquet", "rec_funding.parquet", "rec_liq.parquet", "rec_depth_x.parquet", "rec_liq_x.parquet", "hl_whales.parquet", "poly.parquet",     # owner, Dec 8: poly has its own witness (poly_features); the recorder's cross-venue tables belong to the recorder witness
+KNOWN_COLLECT = {"hl_ctx.parquet", "fund_disp.parquet", "cb_prem5.parquet", "venue5.parquet", "venue_h.parquet", "macro5.parquet", "events.parquet", "rec_depth.parquet", "rec_funding.parquet", "rec_liq.parquet", "rec_depth_x.parquet", "rec_liq_x.parquet", "hl_whales.parquet", "poly.parquet",     # owner, Dec 8: poly has its own witness (poly_features); the recorder's cross-venue tables belong to the recorder witness
                  "deribit_opt.parquet",         # Deribit options: recorded for the January bull-market build, deliberately NOT auto-wired
                  # Dec 11, flow lab (rm/flowlab.py): its files are its own; its route into the Arbiter is the flow-confirm contestant (exam ->
                  # race -> owner's Approve). Raw 5-minute prices / the buffer are not evidence, the 5-minute book / liquidation / premium copies
@@ -537,7 +537,7 @@ def features(P, log=print):
 # ── orphan check: every saved data file must belong to something that uses it ────────────────────────────────────────────
 RAW_PATTERNS = [r"^[0-9A-Z]+_(k|m|s|f|hl)\.parquet$", r"^book_[0-9A-Z]+\.parquet$", r"^(book_|spot_)?manifest\.json$", r"^version(_\w+)?\.txt$",
                 r"^cz_(liq_d|liq_h|oifr_d|markets)\.(parquet|json)$", r"^(macro|onchain)\.parquet$", r"^compass_\w+\.parquet$", r"^ext$"]
-COLLECT_KNOWN = KNOWN_COLLECT | {"rec5m_srvfill.json", "rec5m_nospot.json", "digest.jsonl", "calendar.json", "ipos.json", "hl_top.json", "stamps.json", "growth.jsonl", "news", "deribit"}
+COLLECT_KNOWN = KNOWN_COLLECT | {"rec5m_srvfill.json", "rec5m_nospot.json", "digest.jsonl", "calendar.json", "ipos.json", "hl_top.json", "stamps.json", "growth.jsonl", "impulse_in.json", "news", "deribit"}
 
 def orphans(recent_days=14):
     """files that nothing reads, written in the last two weeks (a collector whose data is never used). Old leftovers are listed by

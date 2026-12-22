@@ -15,7 +15,7 @@ from . import challengers as CH
 ACK_HOURS = 2
 ISSUE_MIN = 30
 PATH = lambda: os.path.join(os.path.dirname(__file__), "approvals.json")
-READERS = {"lab": "labPending", "arbiter": "arbiterPending", "aftershock": "aftershockPending", "calm": "calmPending", "fluid": "fluidPending"}
+READERS = {"lab": "labPending", "arbiter": "arbiterPending", "aftershock": "aftershockPending", "calm": "calmPending", "fluid": "fluidPending", "impulse": "impulsePending"}
 
 def _epoch(at):
     try: return calendar.timegm(time.strptime(str(at)[:16], "%Y-%m-%d %H:%M"))

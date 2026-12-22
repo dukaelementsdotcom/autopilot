@@ -96,3 +96,32 @@ def test_one_feed_crashing_does_not_stop_the_other(monkeypatch):
     monkeypatch.setattr(F, "funding", bad)
     out = F.record(log=lambda *a: None)
     assert out["funding"]["error"].startswith("RuntimeError") and out["coinbase"]["new_rows"] > 0
+
+
+# ── Dec 23: exchanges' open interest / basis, and the dollar + ETFs ──
+def test_venues_join_names_and_survive_one_down(tmp_path, monkeypatch):
+    import pandas as pd, pytest
+    from rm import feeds_new as F, config as C
+    monkeypatch.setattr(C, "STATE_DIR", str(tmp_path)); monkeypatch.setenv("RM_IMPULSE_STATE", str(tmp_path / "lane"))
+    def get(url, dl, **k):
+        if "bitget" in url: return {"data": [{"symbol": "PEPEUSDT", "holdingAmount": "10", "markPrice": "2", "indexPrice": "2.02"}, {"symbol": "BTCUSDT", "holdingAmount": "1", "markPrice": "100", "indexPrice": "100"}]}
+        if "gateio" in url: return [{"name": "PEPE_USDT", "position_size": 100, "quanto_multiplier": "0.1", "mark_price": "2", "index_price": "2"}, {"name": "BTC_USDT", "position_size": 1, "quanto_multiplier": "1", "mark_price": "101", "index_price": "100"}]
+        raise RuntimeError("down")
+    monkeypatch.setattr(F, "_get", get); monkeypatch.setattr(F, "_hl", lambda dl: (_ for _ in ()).throw(RuntimeError("down")))
+    now = 1_800_000_123; d, info = F.venue_snapshot(now, now, ["BTC", "1000PEPE"]); p = d.set_index("coin").loc["1000PEPE"]
+    assert len(d) == 2 and p.oi_bitget == 20 and p.oi_gate == 20 and p.bs_bitget == pytest.approx(2 / 2.02 - 1) and pd.isna(p.oi_okx) and "down" in info["okx"] and (d.t == now // 300 * 300).all()
+    (tmp_path / "lane").mkdir(); buf = pd.concat([d.assign(t=now // 300 * 300 - 300 * i) for i in range(30)]); buf.to_parquet(tmp_path / "lane/venue_buf.parquet")
+    r = F.venues(now, now); assert r["from_lane"] == 60 and "own" not in r and r["rows5"] == 60 and r["rowsH"] == 2 * len({t // 3600 for t in buf.t}); assert F.venues(now, now)["rows5"] == 60
+    assert "own" in F.venues(now + 7200, now)                                   # the lane went silent: the hourly run takes its own snapshot
+
+
+def test_macro_drops_the_unfinished_bar(tmp_path, monkeypatch):
+    import pandas as pd
+    from rm import feeds_new as F, config as C
+    monkeypatch.setattr(C, "STATE_DIR", str(tmp_path)); now = 1_800_000_000 // 300 * 300 + 100
+    class R:
+        status_code = 200
+        def raise_for_status(self): pass
+        def json(self): return {"chart": {"result": [{"timestamp": [now - 100 - 600, now - 100 - 300, now - 100], "indicators": {"quote": [{"close": [1.0, None, 3.0], "volume": [5, 6, None]}]}}]}}
+    monkeypatch.setattr(F.requests, "get", lambda *a, **k: R()); monkeypatch.setattr(F, "_timeout", lambda *a: 1); r = F.macro(now, now + 9)
+    assert r["rows"] == 4 and set(pd.read_parquet(tmp_path / "collect/macro5.parquet").coin) == set(F.MACRO)

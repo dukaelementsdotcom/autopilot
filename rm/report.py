@@ -104,6 +104,8 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <section data-tab="now">
 <div class="grid" style="margin-top:12px" id="tiles"></div>
 <div id="nowNeeds"></div>
+<h2>Squeeze signals, live <span class="tag dead">paper only</span></h2>
+<div id="impNow"></div>
 <h2>What decides right now</h2>
 <p class="help">The path every new trade goes through, in the order the code runs it. Each step can stop a trade. Everything in these steps is what actually executes.</p>
 <div class="chain" id="chain"></div>
@@ -152,6 +154,9 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 </section>
 
 <section data-tab="testing">
+<h2>Squeeze engine <span class="tag">paper only · every 5 minutes</span></h2>
+<p class="help">Watches forced buying and selling (liquidations) on every coin and enters on paper at the live price, at 30% margin, 20x and 15x side by side. Each line is one signal with one exit: micro (+0.6%, 2 h; 04 and 10 mean +0.4% and +1.0%), mid (+2.5%, 48 h), runner (+5% with a profit lock, 72 h; runfix has no lock). A tag means one thing was changed (X6, X15: how strong the burst must be; W15: a 15-minute burst) or newer data had to agree. An account that passes its exam comes to Needs you; one that clearly loses is retired with the reason.</p>
+<div id="impBox"></div>
 <h2>Racing into the Arbiter <span class="tag" id="laneCount"></span></h2>
 <p class="help">Contestants in the Arbiter lane: data and ways of weighing the evidence, each judged on the Arbiter's own calls. One can replace part of the Arbiter only with a proven lead AND your Approve. Retired contestants are not counted (their records are kept).</p>
 <div id="lane"></div>
@@ -582,6 +587,21 @@ sec("bdHead",()=>{const B=D.board;return B?`Built ${esc(B.at)} from the live sta
   document.querySelectorAll(".liveeq").forEach(v=>{const u=tot[v.dataset.acct];if(u!=null)v.textContent=usd(+v.dataset.cash+u)});
   note.textContent=`Live estimates from ${src} prices, ${new Date().toLocaleTimeString()} (every 5 s, in your browser), shown separately under each open trade. Account figures are the recorded ones; trades are booked by Binance and the machine, not by this page.`}
  go();setInterval(go,5000)})();
+// Dec 23: the squeeze engine's 5-minute paper lane. Drawn from the page's copy, then refreshed from its own branch (public data, read by YOUR browser)
+let impHTML=null;(()=>{const I0=RF.impulse||{};let V=I0.view||null,src="the page's copy";const hm=t=>t?new Date(t*1000).toISOString().slice(5,16).replace("T"," "):"–",nm=s=>esc(String(s||"").replace(/_/g," ").toLowerCase()),pc=(v,d=2)=>v==null?"–":`${v>=0?"+":"−"}${Math.abs(v).toFixed(d)}%`,cl=v=>v==null?"":`style="color:var(--${v>=0?"good":"bad"})"`;
+ const armNm=a=>{const p=a.split("|");return `${nm(p[0])}${p[1]!="BASE"?` <span class="tag">${esc(p[1])}</span>`:""} · ${esc(p[2].toLowerCase())}`};
+ const head=()=>{const age=Math.round((Date.now()/1000-V.at)/60),bad=age>20||Object.keys(V.errors||{}).length;return `<div><b style="color:var(--${bad?"warn":"good"})">${bad?"⚠":"●"} last checked ${age<1?"just now":age+" min ago"}</b> <span class="mute" style="font-size:12.5px">· bar ${hm(V.lastBar)} UTC · market ${esc(V.regime||"?")} · ${V.runs24} checks in 24 h, longest pause ${Math.round((V.gap||0)/60)} min · from ${src}</span>${Object.keys(V.errors||{}).length?`<div class="mute" style="font-size:12.5px">Problems: ${esc(JSON.stringify(V.errors))}</div>`:""}</div>`};
+ const sigs=n=>{const S=(V.signals||[]).slice(0,n);return S.length?`<div class="scroll"><table><tr><th>Bar closed (UTC)</th><th>Coin</th><th>Signal</th><th>Forced volume</th><th>What happened</th></tr>${S.map(s=>`<tr><td>${hm(s.t)}</td><td><b>${esc(s.coin)}</b></td><td>${nm(s.trigger)}${s.variant!="BASE"?` <span class="tag">${esc(s.variant)}</span>`:""}</td><td>${s.m&&s.m.x!=null?`${s.m.x.toFixed(1)}x normal, $${Math.round((s.m.liq6||0)/1000)}k`:"–"}</td><td style="font-size:12.5px">${s.why?esc(s.why):`entered ${s.entered} paper account${s.entered==1?"":"s"} ${s.lag}s after the bar`}</td></tr>`).join("")}</table></div>`:`<p class="mute">No signal has fired yet.</p>`};
+ const near=()=>(V.near||[]).length?`<p class="nums">Closest to firing: ${V.near.slice(0,4).map(x=>`<b>${esc(x.coin)}</b> ${esc(x.who)} ${x.x}x`).join(" · ")} (fires at 6x, 10x or 15x, with the other conditions)</p>`:"";
+ const board=()=>{const R_=V.rows||[],a=R_.filter(r=>r.status!="retired"),d=R_.filter(r=>r.status=="retired"),row=r=>`<tr><td>${armNm(r.arm)}</td><td>${esc(r.side.toLowerCase())}</td><td>${r.n}${r.open?` <span class="mute">+${r.open} open</span>`:""}</td><td>${r.win==null?"–":r.win+"%"}</td><td ${cl(r.r)}>${pc(r.r,3)}</td><td ${cl(r.eq["20"]-500)}>${usd(r.eq["20"])} <span class="mute">fell ${r.dd["20"]}%</span></td><td ${cl(r.eq["15"]-500)}>${usd(r.eq["15"])} <span class="mute">fell ${r.dd["15"]}%</span></td><td style="font-size:12.5px">${r.status=="passed"?"<b>passed</b>":r.status=="retired"?esc(r.why||"retired"):`judged at ${r.next}${r.p!=null?`, last p ${r.p}`:""}`}</td></tr>`,
+   h=`<tr><th>Signal · exit</th><th>Side</th><th>Closed</th><th>Won</th><th>A trade, after costs</th><th>$500 at 30% x 20</th><th>$500 at 30% x 15</th><th>Exam</th></tr>`;
+  return `<p class="nums">${V.armsN} paper accounts registered, ${a.length} have traded, ${d.length} retired, ${V.openN} positions open, ${V.missed} signals missed. The order below is by account size and proves nothing until an account passes.</p>${a.length?`<div class="scroll"><table>${h}${a.slice(0,20).map(row).join("")}</table></div>${a.length>20?`<details><summary>${a.length-20} more</summary><div class="scroll"><table>${h}${a.slice(20).map(row).join("")}</table></div></details>`:""}`:""}${d.length?`<details><summary>Retired, and why (${d.length})</summary><div class="scroll"><table>${h}${d.map(row).join("")}</table></div></details>`:""}`};
+ const open_=()=>(V.open||[]).length?`<p class="nums">Open: ${V.open.slice(0,10).map(o=>`<b>${esc(o.coin)}</b> ${esc(o.side.toLowerCase())} <span ${cl(o.now)}>${pc(o.now)}</span>`).join(" · ")}</p>`:"";
+ const chairs=()=>{const C=I0.chairs||{},G=C.progress||[];return `<h4 style="margin:14px 0 4px">Chair gate (records only)</h4><p class="nums">Muted now: ${(C.masked||[]).map(esc).join(", ")||"nothing"}. A layer is judged after 300 scored calls over 10 days on a side.</p>${G.length?`<div class="scroll"><table><tr><th>Layer</th><th>Side</th><th>Calls</th><th>Days</th><th>Verdict</th></tr>${G.map(g=>`<tr><td>${esc(g.layer)}</td><td>${esc(g.side)}</td><td>${g.n} / 300</td><td>${g.days} / 10</td><td>${esc(g.verdict)}</td></tr>`).join("")}</table></div>`:`<p class="mute">First scored calls appear about 2 days after the start (${hm(C.born)} UTC), when their results are known.</p>`}`};
+ const feeds=()=>{const F=I0.feeds||[];return F.length?`<h4 style="margin:14px 0 4px">New data feeds</h4><div class="scroll"><table><tr><th>Feed</th><th>Rows</th><th>Newest (UTC)</th><th>State</th></tr>${F.map(f=>`<tr><td>${esc(f.what)}</td><td>${f.rows==null?"–":f.rows.toLocaleString()}</td><td>${hm(f.newest)}</td><td style="color:var(--${f.ok?"good":"warn"})">${f.ok?"ok":"late"}</td></tr>`).join("")}</table></div>`:""};
+ impHTML=()=>{sec("impNow",()=>V&&V.at?card("",head()+sigs(4)+near()+open_()+`<p class="nums"><a href="#testing" data-go="testing">All accounts and results →</a></p>`):card("",`<span class="mute">Starts with its first 5-minute run.</span>`));
+  sec("impBox",()=>V&&V.at?card("",head()+`<h4 style="margin:12px 0 4px">Latest signals</h4>`+sigs(12)+near()+open_()+`<h4 style="margin:14px 0 4px">Accounts</h4>`+board()+chairs()+feeds()):card("",`<span class="mute">Starts with its first 5-minute run.</span>`+chairs()+feeds()))};
+ impHTML();const pull=()=>fetch("https://api.github.com/repos/dukaelementsdotcom/autopilot/contents/live.json?ref=impulse",{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-store"}).then(r=>r.ok?r.json():null).then(x=>{if(x&&x.at&&(!V||x.at>=V.at)){V=x;src="the live lane";impHTML()}}).catch(()=>{});pull();setInterval(pull,300000);setInterval(impHTML,60000)})();
 // light / dark / follow the device
 (()=>{const b=$("themebtn"),L={light:"☀︎ Light",dark:"☾ Dark","":"◐ Auto"},nx={"":"light",light:"dark",dark:""};const cur=()=>document.documentElement.dataset.theme||"";b.textContent=L[cur()];
  b.onclick=()=>{const t=nx[cur()];if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;try{t?localStorage.setItem("theme",t):localStorage.removeItem("theme")}catch(e){};b.textContent=L[t]}})();
@@ -875,6 +895,11 @@ def _needs(R, mem=None):
         if p.get("approved"): continue
         add(f"fluid:{n}", f"The Arbiter's book (the slow judge: longs, pairs and calm-trend shorts held together) finished its {p.get('days')} live paper days at {p.get('ret')}%, inside its history's normal range (a safety check, not proof that it earns). Approve = built for the real side in a reviewed change, with its own small-position size (it is not a Blitz trade).",
             [["Approve", "approve", f"fluid:{n}"], ["Decline", "decline", f"fluid:{n}"]])
+    for n, p in pend("impulsePending"):                               # Dec 23: an arm of the squeeze engine passed its forward exam
+        if p.get("approved"): continue
+        g = p.get("growth") or {}; f_ = p.get("fall") or {}
+        add(f"impulse:{n}", f"Squeeze engine: {p.get('label') or n} passed its forward paper exam: {p.get('mean')}% a trade after costs over {p.get('n')} live paper trades in {p.get('weeks')} weeks (corrected p {round(p.get('p') or 0, 4)}). At 30% margin the account grew x{g.get('20')} at 20x (deepest fall {f_.get('20')}%) and x{g.get('15')} at 15x (deepest fall {f_.get('15')}%). Approve = it goes into a separately reviewed build for real trades; no real trade opens from this button alone.",
+            [["Approve", "approve", f"impulse:{n}"], ["Decline", "decline", f"impulse:{n}"]])
     for n, p in pend("calmPending"):                                  # owner, Dec 22: the calm-trend contestant passed its live exam on one side
         if p.get("approved"): continue
         add(f"calm:{n}", f"Calm trend ({n}s) passed its live exam: {p.get('mean')}% a trade after costs over {p.get('n')} live paper trades in {p.get('weeks')} separate weeks (p {p.get('p')}). Approve = built into the Arbiter in a reviewed change, with its own size (Blitz's 30% at 20x is far too big for it).",
@@ -1049,13 +1074,17 @@ def referee_view(R, mem):
             "squeeze": R.get("squeeze"), "arbiterTests": R.get("arbiterTests"), "v2Note": _v2_note(),
             "champ": {k: (R.get("champ") or {}).get(k) for k in ("cfg", "since", "history")}, "judge": (R.get("obs") or {}).get("judge"),
             "lane": arbiter_lane(R), "witnesses": R.get("witnesses"), "chalRejected": {k: v for k, v in (R.get("chalRejected") or {}).items()},
-            "riskLab": R.get("riskLab"), "events": R.get("events"), "brief": R.get("brief"), "arbiterRecord": _arbiter_paused(R), "layers": layers_view(R), "releases": _releases(R), "voters": R.get("voters") or {}, "calm": _calm_view(R), "fluid": _fluid_view(R), "voterMap": R.get("voterMap") or {}}
+            "riskLab": R.get("riskLab"), "events": R.get("events"), "brief": R.get("brief"), "arbiterRecord": _arbiter_paused(R), "layers": layers_view(R), "releases": _releases(R), "voters": R.get("voters") or {}, "impulse": _impulse_view(R), "calm": _calm_view(R), "fluid": _fluid_view(R), "voterMap": R.get("voterMap") or {}}
 
 def _fluid_view(R):
     from . import fluid as FL
     S = R.get("fluid") or {}
     return {**{k: S.get(k) for k in ("born", "at", "start", "equity", "hold", "px", "mark", "arms", "shorts", "shortsClosed", "bookUsd", "shortUsd", "shortOpenUsd", "exam", "day30", "ordersADay", "traded")}, "days": (S.get("days") or [])[-8:], "orders": (S.get("orders") or [])[-14:],
             "curve": (S.get("curve") or [])[-120:], "history": FL.HISTORY, "needDays": FL.NEED_DAYS}
+
+def _impulse_view(R):
+    from . import impulse_auto as IA
+    return IA.page(R)
 
 def _calm_view(R):
     from . import calmtrend as CT

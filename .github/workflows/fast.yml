@@ -108,3 +108,40 @@ jobs:
         if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
         continue-on-error: true
+
+  # Dec 23: the squeeze engine, PAPER ONLY. Its own job on its own machine, with its own branch ("impulse"): it has no Binance keys, never touches the state branch, and a
+  # failure here cannot reach the job above. It also runs while the hourly run is working. At most 3 minutes, so the next fast lane is never held up for long.
+  impulse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    continue-on-error: true            # its failure shows on the Health tab, it never turns the fast lane red
+    permissions:
+      contents: write
+    env:
+      RM_RELAY_KEY: ${{ secrets.RM_RELAY_KEY }}
+      RM_OWN_RELAY: ${{ secrets.RM_OWN_RELAY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: read the recordings (only the files it needs) and its own saved record
+        id: own
+        run: |
+          mkdir -p state impulse_state
+          git fetch -q --depth 1 --filter=blob:none origin state
+          for f in rec5m_buf rec5m_liq rec_funding fund_disp deribit_opt; do git show FETCH_HEAD:collect/$f.parquet > state/$f.tmp && mkdir -p state/collect && mv state/$f.tmp state/collect/$f.parquet || rm -f state/$f.tmp; done
+          git show FETCH_HEAD:collect/impulse_in.json > state/collect/impulse_in.json 2>/dev/null || rm -f state/collect/impulse_in.json
+          sha=$(git ls-remote origin refs/heads/impulse | cut -f1)            # fails the job when GitHub does not answer: a record is never restarted by accident
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ -n "$sha" ]; then git fetch -q --depth 1 origin impulse; git --work-tree=impulse_state checkout FETCH_HEAD -- .; git reset -q; fi
+      - run: python -W ignore -m rm.impulse_live
+      - name: save its record
+        run: |
+          cd impulse_state && [ -f state.json.gz ]
+          rm -rf .git && git init -q -b impulse
+          git config user.name "research-machine" && git config user.email "research-machine@users.noreply.github.com"
+          git add -A && git commit -qm "squeeze engine (paper) $(date -u +%FT%H:%MZ)"
+          git push -q --force-with-lease=refs/heads/impulse:${{ steps.own.outputs.sha }} "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/impulse

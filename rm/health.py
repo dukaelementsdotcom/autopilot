@@ -194,6 +194,10 @@ def write(mem, J, timings, problems, live, t0, log=print):
     if F_.get("born"):
         late_ = (time.time() - (F_["day"] * 86400 if F_.get("day") else _born_ts(F_["born"]))) / 3600
         chk("the Arbiter's book is up to date", late_ < 36, warn=late_ < 60, detail=f"last weights {'day ' + time.strftime('%Y-%m-%d', time.gmtime(F_['day'] * 86400)) if F_.get('day') else 'not set yet, starts at the next 00:00 UTC'}")
+    try:                                                   # Dec 23: the paper squeeze engine's own 5-minute lane
+        from . import impulse_auto as IA
+        ok_, d_ = IA.health(R); chk("squeeze engine (5-minute paper lane)", ok_, warn=True, detail=d_)
+    except Exception as e: chk("squeeze engine (5-minute paper lane)", False, warn=True, detail=str(e)[:150])
     chk("no broken parts", not problems, warn=len(problems) <= 2, detail="; ".join(problems[:6]) or "none")
     age = None
     try: age = (now - time.mktime(time.strptime(RM.get("trainedAt"), "%Y-%m-%d %H:%M"))) / 86400 if RM.get("trainedAt") else None
