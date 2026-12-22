@@ -103,3 +103,5 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 
 ## Thu Dec 24 10:33 Nairobi: CATCH-UP
 - [ ] (scheduled: trigger created Dec 17) Every item above ticked or explicitly NOT DONE with a reason; do the NOT DONE ones that fit, schedule the rest, tell the owner the full list
+- [x] DONE Dec 22: THE COUNCIL / SQUAD (24 voters, 304 measurements, long and short voters apart, agree / clash, voter form): great on 2022-24, FAILED on 2025-26. Not built. studies/council_2026-12-22.md
+- [x] DONE Dec 22: Blitz with 1 to 3 trades and nine exits on the exact replay of the Arbiter's calls: none passes; today's Blitz rules lose after costs on Sep 2024 - Dec 2026. OWNER DECISION waiting: keep or pause the real-money copy
