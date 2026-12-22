@@ -11,7 +11,7 @@ EXTRA = ("r24", "r72", "r168", "tr50", "p_vol24", "p_r24", "p_r72", "p_r168", "p
 
 def main(folds=13):
     t0 = time.time(); log = lambda *a: print(*a, flush=True)
-    J = Judge(features.build(blocks=[])); P = J.P; orig = RF.fam_cols; RF.fam_cols = lambda P_, changes=None: {k: v for k, v in orig(P_).items() if k != "invented"}
+    from .labtest_matrix import data; data(log); J = Judge(features.build(blocks=[])); P = J.P; orig = RF.fam_cols; RF.fam_cols = lambda P_, changes=None: {k: v for k, v in orig(P_).items() if k != "invented"}
     coins = sorted(set(map(str, J.coin))); ci = {c: i for i, c in enumerate(coins)}; cid = np.array([ci[str(c)] for c in J.coin], np.int16); end = int(J.t_end); extra = [c for c in EXTRA if c in P.columns]
     fams = list(RF.fam_cols(P)) + ["similar"]; parts = []; meta = {"coins": coins, "extra": extra, "fams": fams, "folds": []}; log("panel", len(P), "rows", len(coins), "coins", round(time.time() - t0), "s")
     base = {"all_c": cid, "all_t": J.t.astype(np.int64), "O": J.O.astype(np.float32), "H": J.H.astype(np.float32), "L": J.L.astype(np.float32), "C": J.Cl.astype(np.float32), "dvol": J.dvol.astype(np.float32)}
