@@ -1,0 +1,3065 @@
+{
+ "n_decision_set": 878,
+ "n_unlabelled_or_no_normal": 27,
+ "n_used": 851,
+ "scan_hours": 94,
+ "days": 41,
+ "day_first": "Nov 12",
+ "day_last": "Dec 22",
+ "decision_set": {
+  "calls": 851,
+  "calls_per_day": 20.75609756097561,
+  "base_avg_ret": 9.379110955367968e-05,
+  "base_win": 0.5558166862514688,
+  "base_per_day": 0.0019467374202483236
+ },
+ "fixes": {
+  "fix1_main": {
+   "decision_set": {
+    "verdict": "FAIL",
+    "affected": 81,
+    "episodes": 11,
+    "affected_avg_without_fix": -0.005000654671306704,
+    "affected_wins": 45,
+    "gain_per_day": 0.009879342155508366,
+    "gain_first_half": 0.0,
+    "gain_second_half": 0.01928823944646871,
+    "boot90": [
+     -0.005015463719720804,
+     0.02761966661764677
+    ],
+    "total_before": 0.07981623423018126,
+    "total_after": 0.48486926260602436,
+    "days": 41,
+    "trades_per_day_before": 20.75609756097561,
+    "trades_per_day_after": 18.78048780487805
+   },
+   "stream": {
+    "verdict": "FAIL",
+    "affected": 10,
+    "episodes": 10,
+    "affected_avg_without_fix": -0.0021619257884290567,
+    "affected_wins": 6,
+    "gain_per_day": 0.000527298972787575,
+    "gain_first_half": 0.0,
+    "gain_second_half": 0.0010294884706805035,
+    "boot90": [
+     -0.001708527189753597,
+     0.003720725995828224
+    ],
+    "total_before": 0.010216883664222383,
+    "total_after": 0.031836141548512956,
+    "days": 41,
+    "trades_per_day_before": 2.2195121951219514,
+    "trades_per_day_after": 1.975609756097561,
+    "trades_before": 91,
+    "trades_after": 81
+   },
+   "VERDICT": "FAIL"
+  },
+  "fix2_main": {
+   "decision_set": {
+    "verdict": "FAIL",
+    "affected": 117,
+    "episodes": 17,
+    "affected_avg_without_fix": -0.007218404586031941,
+    "affected_wins": 52,
+    "gain_per_day": 0.005595817479555208,
+    "gain_first_half": -0.0009584924991619552,
+    "gain_second_half": 0.011838017459285841,
+    "boot90": [
+     -0.008616577297744666,
+     0.02204107157477322
+    ],
+    "total_before": 0.07981623423018126,
+    "total_after": 0.3092447508919449,
+    "days": 41,
+    "trades_per_day_before": 20.75609756097561,
+    "trades_per_day_after": 20.75609756097561
+   },
+   "stream": {
+    "verdict": "FAIL",
+    "affected": 14,
+    "episodes": 14,
+    "affected_avg_without_fix": -0.006273120291292519,
+    "affected_wins": 6,
+    "gain_per_day": 0.00028736182430736003,
+    "gain_first_half": -0.0005268572666233493,
+    "gain_second_half": 0.0010628085775747022,
+    "boot90": [
+     -0.001877316592199317,
+     0.0030780364199119704
+    ],
+    "total_before": 0.010216883664222383,
+    "total_after": 0.021998718460824133,
+    "days": 41,
+    "trades_per_day_before": 2.2195121951219514,
+    "trades_per_day_after": 2.2439024390243905,
+    "trades_before": 91,
+    "trades_after": 92
+   },
+   "VERDICT": "FAIL"
+  },
+  "both_main": {
+   "decision_set": {
+    "verdict": "FAIL",
+    "affected": 117,
+    "episodes": 17,
+    "affected_avg_without_fix": -0.007218404586031941,
+    "affected_wins": 52,
+    "gain_per_day": 0.009214559788417079,
+    "gain_first_half": -0.0009584924991619552,
+    "gain_second_half": 0.018903181014682822,
+    "boot90": [
+     -0.006122679232524638,
+     0.02811654854780082
+    ],
+    "total_before": 0.07981623423018126,
+    "total_after": 0.4576131855552815,
+    "days": 41,
+    "trades_per_day_before": 20.75609756097561,
+    "trades_per_day_after": 18.78048780487805
+   },
+   "stream": {
+    "verdict": "FAIL",
+    "affected": 14,
+    "episodes": 14,
+    "affected_avg_without_fix": -0.006273120291292519,
+    "affected_wins": 6,
+    "gain_per_day": 0.0006337478659714,
+    "gain_first_half": -0.0005268572666233493,
+    "gain_second_half": 0.001739086087490209,
+    "boot90": [
+     -0.0017617640235114652,
+     0.0037917127738045084
+    ],
+    "total_before": 0.010216883664222383,
+    "total_after": 0.036200546169049774,
+    "days": 41,
+    "trades_per_day_before": 2.2195121951219514,
+    "trades_per_day_after": 1.975609756097561,
+    "trades_before": 91,
+    "trades_after": 81
+   },
+   "VERDICT": "FAIL"
+  },
+  "fix1_build": {
+   "decision_set": {
+    "verdict": "PASS",
+    "affected": 88,
+    "episodes": 13,
+    "affected_avg_without_fix": -0.005627600791209334,
+    "affected_wins": 46,
+    "gain_per_day": 0.012078752917717596,
+    "gain_first_half": 0.00045421810699588854,
+    "gain_second_half": 0.02314973845173827,
+    "boot90": [
+     -0.003247249666582693,
+     0.030231616880340446
+    ],
+    "total_before": 0.07981623423018126,
+    "total_after": 0.5750451038566029,
+    "days": 41,
+    "trades_per_day_before": 20.75609756097561,
+    "trades_per_day_after": 18.609756097560975
+   },
+   "stream": {
+    "verdict": "PASS",
+    "affected": 12,
+    "episodes": 12,
+    "affected_avg_without_fix": -0.00610030166868403,
+    "affected_wins": 6,
+    "gain_per_day": 0.001785454146931911,
+    "gain_first_half": 0.00045421810699588854,
+    "gain_second_half": 0.003053297994490027,
+    "boot90": [
+     -0.0010593257552945884,
+     0.0054196210019047475
+    ],
+    "total_before": 0.010216883664222383,
+    "total_after": 0.08342050368843074,
+    "days": 41,
+    "trades_per_day_before": 2.2195121951219514,
+    "trades_per_day_after": 1.9268292682926829,
+    "trades_before": 91,
+    "trades_after": 79
+   },
+   "VERDICT": "PASS"
+  },
+  "fix2_build": {
+   "decision_set": {
+    "verdict": "FAIL",
+    "affected": 218,
+    "episodes": 28,
+    "affected_avg_without_fix": -0.007277189889211303,
+    "affected_wins": 84,
+    "gain_per_day": 0.0021966977424973475,
+    "gain_first_half": 0.011860388401461563,
+    "gain_second_half": -0.0070068171708019085,
+    "boot90": [
+     -0.02197943986998485,
+     0.02616040677798924
+    ],
+    "total_before": 0.07981623423018126,
+    "total_after": 0.1698808416725726,
+    "days": 41,
+    "trades_per_day_before": 20.75609756097561,
+    "trades_per_day_after": 20.75609756097561
+   },
+   "stream": {
+    "verdict": "PASS",
+    "affected": 23,
+    "episodes": 23,
+    "affected_avg_without_fix": -0.008553159934912591,
+    "affected_wins": 8,
+    "gain_per_day": 0.0014126247557970826,
+    "gain_first_half": 0.0015008141045982789,
+    "gain_second_half": 0.001328634899795943,
+    "boot90": [
+     -0.0014342099500844864,
+     0.004800169698354397
+    ],
+    "total_before": 0.010216883664222383,
+    "total_after": 0.06813449865190277,
+    "days": 41,
+    "trades_per_day_before": 2.2195121951219514,
+    "trades_per_day_after": 2.2439024390243905,
+    "trades_before": 91,
+    "trades_after": 92
+   },
+   "VERDICT": "FAIL"
+  },
+  "both_build": {
+   "decision_set": {
+    "verdict": "PASS",
+    "affected": 218,
+    "episodes": 28,
+    "affected_avg_without_fix": -0.007277189889211303,
+    "affected_wins": 84,
+    "gain_per_day": 0.0062448403744616065,
+    "gain_first_half": 0.011820779347963623,
+    "gain_second_half": 0.0009344223044596832,
+    "boot90": [
+     -0.018572744993600534,
+     0.032033849836288784
+    ],
+    "total_before": 0.07981623423018126,
+    "total_after": 0.3358546895831071,
+    "days": 41,
+    "trades_per_day_before": 20.75609756097561,
+    "trades_per_day_after": 18.609756097560975
+   },
+   "stream": {
+    "verdict": "PASS",
+    "affected": 23,
+    "episodes": 23,
+    "affected_avg_without_fix": -0.008553159934912591,
+    "affected_wins": 8,
+    "gain_per_day": 0.0019008439877938104,
+    "gain_first_half": 0.0014612050511003376,
+    "gain_second_half": 0.0023195477370256895,
+    "boot90": [
+     -0.001246614920172491,
+     0.005726766378211528
+    ],
+    "total_before": 0.010216883664222383,
+    "total_after": 0.0881514871637686,
+    "days": 41,
+    "trades_per_day_before": 2.2195121951219514,
+    "trades_per_day_after": 1.9268292682926829,
+    "trades_before": 91,
+    "trades_after": 79
+   },
+   "VERDICT": "PASS"
+  }
+ },
+ "affected_cases_main": {
+  "fix1_blocked": [
+   {
+    "t": 1796385600,
+    "coin": "1000PEPE",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1796385600,
+    "coin": "TIA",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1796385600,
+    "coin": "WLD",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1796558400,
+    "coin": "1000PEPE",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1796558400,
+    "coin": "1000SHIB",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1796558400,
+    "coin": "APT",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1796558400,
+    "coin": "UNI",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1796817600,
+    "coin": "DOGE",
+    "base_how": "time",
+    "base_ret": -0.01620967741935484
+   },
+   {
+    "t": 1796817600,
+    "coin": "HYPE",
+    "base_how": "time",
+    "base_ret": -0.0188543982216578
+   },
+   {
+    "t": 1796817600,
+    "coin": "LINK",
+    "base_how": "time",
+    "base_ret": -0.02192918397427302
+   },
+   {
+    "t": 1796817600,
+    "coin": "NEAR",
+    "base_how": "stop",
+    "base_ret": -0.0425
+   },
+   {
+    "t": 1796817600,
+    "coin": "SOL",
+    "base_how": "time",
+    "base_ret": -0.017362681744749624
+   },
+   {
+    "t": 1797336000,
+    "coin": "ATOM",
+    "base_how": "time",
+    "base_ret": 0.0007188841201716764
+   },
+   {
+    "t": 1797336000,
+    "coin": "DOGE",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797336000,
+    "coin": "ETC",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797336000,
+    "coin": "ETH",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797336000,
+    "coin": "FIL",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797336000,
+    "coin": "ICP",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797336000,
+    "coin": "LTC",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797336000,
+    "coin": "WLD",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797336000,
+    "coin": "ZEC",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797357600,
+    "coin": "AAVE",
+    "base_how": "time",
+    "base_ret": -0.0005387632671896435
+   },
+   {
+    "t": 1797357600,
+    "coin": "APT",
+    "base_how": "time",
+    "base_ret": 0.002418536735321212
+   },
+   {
+    "t": 1797357600,
+    "coin": "ATOM",
+    "base_how": "time",
+    "base_ret": 0.006047008547008554
+   },
+   {
+    "t": 1797357600,
+    "coin": "DOGE",
+    "base_how": "time",
+    "base_ret": 0.0052330976579762056
+   },
+   {
+    "t": 1797357600,
+    "coin": "ETC",
+    "base_how": "time",
+    "base_ret": -0.0025
+   },
+   {
+    "t": 1797357600,
+    "coin": "FIL",
+    "base_how": "time",
+    "base_ret": -0.004872166578808677
+   },
+   {
+    "t": 1797357600,
+    "coin": "OP",
+    "base_how": "time",
+    "base_ret": 0.002483388704318849
+   },
+   {
+    "t": 1797357600,
+    "coin": "TIA",
+    "base_how": "time",
+    "base_ret": 0.004852941176470499
+   },
+   {
+    "t": 1797357600,
+    "coin": "ZEC",
+    "base_how": "time",
+    "base_ret": -0.015258270294682122
+   },
+   {
+    "t": 1797465600,
+    "coin": "APT",
+    "base_how": "stop",
+    "base_ret": -0.0425
+   },
+   {
+    "t": 1797465600,
+    "coin": "BCH",
+    "base_how": "time",
+    "base_ret": -0.026630190796857526
+   },
+   {
+    "t": 1797465600,
+    "coin": "HBAR",
+    "base_how": "time",
+    "base_ret": -0.01762756829984188
+   },
+   {
+    "t": 1797465600,
+    "coin": "LTC",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797465600,
+    "coin": "OP",
+    "base_how": "time",
+    "base_ret": -0.023167726550079423
+   },
+   {
+    "t": 1797465600,
+    "coin": "SUI",
+    "base_how": "time",
+    "base_ret": -0.03115221489161167
+   },
+   {
+    "t": 1797465600,
+    "coin": "TAO",
+    "base_how": "stop",
+    "base_ret": -0.0425
+   },
+   {
+    "t": 1797465600,
+    "coin": "TIA",
+    "base_how": "stop",
+    "base_ret": -0.0425
+   },
+   {
+    "t": 1797465600,
+    "coin": "WLD",
+    "base_how": "stop",
+    "base_ret": -0.0425
+   },
+   {
+    "t": 1797465600,
+    "coin": "ZEC",
+    "base_how": "time",
+    "base_ret": -0.020174590466806284
+   },
+   {
+    "t": 1797508800,
+    "coin": "AAVE",
+    "base_how": "time",
+    "base_ret": -0.01284069881354075
+   },
+   {
+    "t": 1797508800,
+    "coin": "ADA",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797508800,
+    "coin": "APT",
+    "base_how": "time",
+    "base_ret": -0.016049337260677445
+   },
+   {
+    "t": 1797508800,
+    "coin": "ATOM",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797508800,
+    "coin": "BTC",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797508800,
+    "coin": "CRV",
+    "base_how": "time",
+    "base_ret": -0.014855212355212281
+   },
+   {
+    "t": 1797508800,
+    "coin": "ENA",
+    "base_how": "stop",
+    "base_ret": -0.0425
+   },
+   {
+    "t": 1797508800,
+    "coin": "INJ",
+    "base_how": "time",
+    "base_ret": -0.012584711577248855
+   },
+   {
+    "t": 1797508800,
+    "coin": "JUP",
+    "base_how": "time",
+    "base_ret": -0.007628205128205133
+   },
+   {
+    "t": 1797508800,
+    "coin": "LINK",
+    "base_how": "time",
+    "base_ret": -0.010126438319507559
+   },
+   {
+    "t": 1797508800,
+    "coin": "TAO",
+    "base_how": "time",
+    "base_ret": 0.0006172069825436406
+   },
+   {
+    "t": 1797508800,
+    "coin": "WLD",
+    "base_how": "stop",
+    "base_ret": -0.0425
+   },
+   {
+    "t": 1797508800,
+    "coin": "XLM",
+    "base_how": "time",
+    "base_ret": 0.007516694490818085
+   },
+   {
+    "t": 1797530400,
+    "coin": "1000PEPE",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797530400,
+    "coin": "ALGO",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797530400,
+    "coin": "CRV",
+    "base_how": "time",
+    "base_ret": 0.007194258016405634
+   },
+   {
+    "t": 1797530400,
+    "coin": "FIL",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797530400,
+    "coin": "JUP",
+    "base_how": "time",
+    "base_ret": 0.0029972513743127933
+   },
+   {
+    "t": 1797530400,
+    "coin": "ONDO",
+    "base_how": "time",
+    "base_ret": 0.006390968647636934
+   },
+   {
+    "t": 1797530400,
+    "coin": "SUI",
+    "base_how": "time",
+    "base_ret": -0.007023312456506692
+   },
+   {
+    "t": 1797530400,
+    "coin": "TAO",
+    "base_how": "time",
+    "base_ret": -0.000667379352474142
+   },
+   {
+    "t": 1797616800,
+    "coin": "ALGO",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797616800,
+    "coin": "FET",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797638400,
+    "coin": "ALGO",
+    "base_how": "time",
+    "base_ret": -0.0034514747859182007
+   },
+   {
+    "t": 1797638400,
+    "coin": "ARB",
+    "base_how": "time",
+    "base_ret": -0.02531021897810221
+   },
+   {
+    "t": 1797638400,
+    "coin": "ETH",
+    "base_how": "time",
+    "base_ret": -0.015386364518508024
+   },
+   {
+    "t": 1797638400,
+    "coin": "FET",
+    "base_how": "stop",
+    "base_ret": -0.0425
+   },
+   {
+    "t": 1797638400,
+    "coin": "FIL",
+    "base_how": "time",
+    "base_ret": -0.015506396588486248
+   },
+   {
+    "t": 1797638400,
+    "coin": "LINK",
+    "base_how": "time",
+    "base_ret": -0.006023342141688635
+   },
+   {
+    "t": 1797638400,
+    "coin": "WLD",
+    "base_how": "stop",
+    "base_ret": -0.0425
+   },
+   {
+    "t": 1797638400,
+    "coin": "ZEC",
+    "base_how": "time",
+    "base_ret": -0.0027927400468383077
+   },
+   {
+    "t": 1797768000,
+    "coin": "1000PEPE",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797768000,
+    "coin": "ALGO",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797768000,
+    "coin": "ARB",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797768000,
+    "coin": "FET",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797768000,
+    "coin": "FIL",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797768000,
+    "coin": "INJ",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797768000,
+    "coin": "LTC",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797768000,
+    "coin": "OP",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797768000,
+    "coin": "TAO",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   },
+   {
+    "t": 1797768000,
+    "coin": "WIF",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999
+   }
+  ],
+  "fix2_exited": [
+   {
+    "t": 1794830400,
+    "coin": "ENA",
+    "base_how": "time",
+    "base_ret": -0.014642237640936674,
+    "exit_main_ret": -0.037192107545533426
+   },
+   {
+    "t": 1794830400,
+    "coin": "JUP",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.0273716936439004
+   },
+   {
+    "t": 1795953600,
+    "coin": "AAVE",
+    "base_how": "time",
+    "base_ret": -0.013595243326375977,
+    "exit_main_ret": -0.018868230253762438
+   },
+   {
+    "t": 1795953600,
+    "coin": "ADA",
+    "base_how": "time",
+    "base_ret": -0.02003155680224405,
+    "exit_main_ret": -0.01722650771388493
+   },
+   {
+    "t": 1795953600,
+    "coin": "APT",
+    "base_how": "stop",
+    "base_ret": -0.0359,
+    "exit_main_ret": -0.01869433198380568
+   },
+   {
+    "t": 1795953600,
+    "coin": "ATOM",
+    "base_how": "time",
+    "base_ret": -0.01828947368421054,
+    "exit_main_ret": -0.015657894736842214
+   },
+   {
+    "t": 1795953600,
+    "coin": "AVAX",
+    "base_how": "time",
+    "base_ret": -0.02309424618770637,
+    "exit_main_ret": -0.018535214588901165
+   },
+   {
+    "t": 1795953600,
+    "coin": "BTC",
+    "base_how": "time",
+    "base_ret": -0.020292617307546168,
+    "exit_main_ret": -0.017086240457393577
+   },
+   {
+    "t": 1795953600,
+    "coin": "CRV",
+    "base_how": "time",
+    "base_ret": -0.007863528009535067,
+    "exit_main_ret": -0.015610846245530437
+   },
+   {
+    "t": 1795953600,
+    "coin": "DOGE",
+    "base_how": "stop",
+    "base_ret": -0.027899999999999998,
+    "exit_main_ret": -0.023440550133096726
+   },
+   {
+    "t": 1795953600,
+    "coin": "DOT",
+    "base_how": "time",
+    "base_ret": -0.015158227848101278,
+    "exit_main_ret": -0.016740506329113936
+   },
+   {
+    "t": 1795953600,
+    "coin": "ETH",
+    "base_how": "time",
+    "base_ret": -0.018107505796986174,
+    "exit_main_ret": -0.016743149155383684
+   },
+   {
+    "t": 1795953600,
+    "coin": "FET",
+    "base_how": "stop",
+    "base_ret": -0.035500000000000004,
+    "exit_main_ret": -0.025132020117351165
+   },
+   {
+    "t": 1795953600,
+    "coin": "HBAR",
+    "base_how": "time",
+    "base_ret": -0.021331294894195274,
+    "exit_main_ret": -0.0157013201320132
+   },
+   {
+    "t": 1795953600,
+    "coin": "LTC",
+    "base_how": "stop",
+    "base_ret": -0.0242,
+    "exit_main_ret": -0.014974012474012454
+   },
+   {
+    "t": 1795953600,
+    "coin": "TAO",
+    "base_how": "time",
+    "base_ret": -0.024154636313159387,
+    "exit_main_ret": -0.019157412548584118
+   },
+   {
+    "t": 1795953600,
+    "coin": "XLM",
+    "base_how": "time",
+    "base_ret": -0.01644585726004928,
+    "exit_main_ret": -0.01562551271534048
+   },
+   {
+    "t": 1796083200,
+    "coin": "FET",
+    "base_how": "time",
+    "base_ret": -0.00908436213991777,
+    "exit_main_ret": -0.02225308641975308
+   },
+   {
+    "t": 1796385600,
+    "coin": "1000PEPE",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.0025
+   },
+   {
+    "t": 1796385600,
+    "coin": "TIA",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.004196065128900951
+   },
+   {
+    "t": 1796385600,
+    "coin": "WLD",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.0020623632385119617
+   },
+   {
+    "t": 1796558400,
+    "coin": "1000PEPE",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": 0.0003735632183908986
+   },
+   {
+    "t": 1796558400,
+    "coin": "1000SHIB",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.005605590062111771
+   },
+   {
+    "t": 1796558400,
+    "coin": "APT",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": 0.0012443166622091795
+   },
+   {
+    "t": 1796558400,
+    "coin": "UNI",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -2.5365008661055663e-05
+   },
+   {
+    "t": 1796814000,
+    "coin": "SEI",
+    "base_how": "time",
+    "base_ret": -0.028918786692759237,
+    "exit_main_ret": -0.013589367253750817
+   },
+   {
+    "t": 1796817600,
+    "coin": "DOGE",
+    "base_how": "time",
+    "base_ret": -0.01620967741935484,
+    "exit_main_ret": -8.064516129042097e-05
+   },
+   {
+    "t": 1796817600,
+    "coin": "HYPE",
+    "base_how": "time",
+    "base_ret": -0.0188543982216578,
+    "exit_main_ret": -0.003929025087329365
+   },
+   {
+    "t": 1796817600,
+    "coin": "LINK",
+    "base_how": "time",
+    "base_ret": -0.02192918397427302,
+    "exit_main_ret": -0.001026061905399957
+   },
+   {
+    "t": 1796817600,
+    "coin": "NEAR",
+    "base_how": "stop",
+    "base_ret": -0.0425,
+    "exit_main_ret": -0.0028513703443428986
+   },
+   {
+    "t": 1796817600,
+    "coin": "SOL",
+    "base_how": "time",
+    "base_ret": -0.017362681744749624,
+    "exit_main_ret": -0.003146203554119534
+   },
+   {
+    "t": 1797120000,
+    "coin": "ARB",
+    "base_how": "stop",
+    "base_ret": -0.0425,
+    "exit_main_ret": -0.0197413793103449
+   },
+   {
+    "t": 1797120000,
+    "coin": "AVAX",
+    "base_how": "time",
+    "base_ret": -0.014832812228591388,
+    "exit_main_ret": -0.016743529616119635
+   },
+   {
+    "t": 1797120000,
+    "coin": "LTC",
+    "base_how": "time",
+    "base_ret": -0.0044935210565661176,
+    "exit_main_ret": -0.008231373037627632
+   },
+   {
+    "t": 1797120000,
+    "coin": "ZEC",
+    "base_how": "time",
+    "base_ret": -0.009911803676917137,
+    "exit_main_ret": -0.010339673162921748
+   },
+   {
+    "t": 1797336000,
+    "coin": "ATOM",
+    "base_how": "time",
+    "base_ret": 0.0007188841201716764,
+    "exit_main_ret": -0.0014270386266094412
+   },
+   {
+    "t": 1797336000,
+    "coin": "DOGE",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.00271929824561395
+   },
+   {
+    "t": 1797336000,
+    "coin": "ETC",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.0025
+   },
+   {
+    "t": 1797336000,
+    "coin": "ETH",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.003912661153958675
+   },
+   {
+    "t": 1797336000,
+    "coin": "FIL",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.0025
+   },
+   {
+    "t": 1797336000,
+    "coin": "ICP",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.0032102272727273524
+   },
+   {
+    "t": 1797336000,
+    "coin": "LTC",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": 0.0025594485201113795
+   },
+   {
+    "t": 1797336000,
+    "coin": "WLD",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": 6.0163850486433246e-05
+   },
+   {
+    "t": 1797336000,
+    "coin": "ZEC",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.004621730318576274
+   },
+   {
+    "t": 1797357600,
+    "coin": "AAVE",
+    "base_how": "time",
+    "base_ret": -0.0005387632671896435,
+    "exit_main_ret": -0.002038532533456319
+   },
+   {
+    "t": 1797357600,
+    "coin": "APT",
+    "base_how": "time",
+    "base_ret": 0.002418536735321212,
+    "exit_main_ret": -0.0028074085459577143
+   },
+   {
+    "t": 1797357600,
+    "coin": "ATOM",
+    "base_how": "time",
+    "base_ret": 0.006047008547008554,
+    "exit_main_ret": -0.0014316239316239307
+   },
+   {
+    "t": 1797357600,
+    "coin": "DOGE",
+    "base_how": "time",
+    "base_ret": 0.0052330976579762056,
+    "exit_main_ret": -0.0013952717631462344
+   },
+   {
+    "t": 1797357600,
+    "coin": "ETC",
+    "base_how": "time",
+    "base_ret": -0.0025,
+    "exit_main_ret": -0.0003021978021978491
+   },
+   {
+    "t": 1797357600,
+    "coin": "FIL",
+    "base_how": "time",
+    "base_ret": -0.004872166578808677,
+    "exit_main_ret": -0.0025
+   },
+   {
+    "t": 1797357600,
+    "coin": "OP",
+    "base_how": "time",
+    "base_ret": 0.002483388704318849,
+    "exit_main_ret": -0.0008388704318937554
+   },
+   {
+    "t": 1797357600,
+    "coin": "TIA",
+    "base_how": "time",
+    "base_ret": 0.004852941176470499,
+    "exit_main_ret": -0.002932525951557166
+   },
+   {
+    "t": 1797357600,
+    "coin": "ZEC",
+    "base_how": "time",
+    "base_ret": -0.015258270294682122,
+    "exit_main_ret": -0.007177494798303161
+   },
+   {
+    "t": 1797444000,
+    "coin": "APT",
+    "base_how": "time",
+    "base_ret": -0.0040812776723592676,
+    "exit_main_ret": -0.005030044275774899
+   },
+   {
+    "t": 1797444000,
+    "coin": "ATOM",
+    "base_how": "time",
+    "base_ret": -0.009021739130434789,
+    "exit_main_ret": -0.004673913043478263
+   },
+   {
+    "t": 1797444000,
+    "coin": "BTC",
+    "base_how": "time",
+    "base_ret": -0.011239886864547905,
+    "exit_main_ret": -0.006842876437102652
+   },
+   {
+    "t": 1797444000,
+    "coin": "CRV",
+    "base_how": "time",
+    "base_ret": 0.0007840722495895849,
+    "exit_main_ret": -0.0033210180623972825
+   },
+   {
+    "t": 1797444000,
+    "coin": "DOT",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.004376172607879926
+   },
+   {
+    "t": 1797444000,
+    "coin": "ENA",
+    "base_how": "time",
+    "base_ret": 0.004458250497017816,
+    "exit_main_ret": -0.003494035785288299
+   },
+   {
+    "t": 1797444000,
+    "coin": "ETC",
+    "base_how": "time",
+    "base_ret": 0.0020045045045046085,
+    "exit_main_ret": -0.0025
+   },
+   {
+    "t": 1797444000,
+    "coin": "FET",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.0025
+   },
+   {
+    "t": 1797444000,
+    "coin": "ICP",
+    "base_how": "time",
+    "base_ret": -0.0025,
+    "exit_main_ret": -0.003970588235294119
+   },
+   {
+    "t": 1797444000,
+    "coin": "JUP",
+    "base_how": "time",
+    "base_ret": 0.007422822491730959,
+    "exit_main_ret": -0.0025
+   },
+   {
+    "t": 1797444000,
+    "coin": "LINK",
+    "base_how": "time",
+    "base_ret": -0.0026453699665649564,
+    "exit_main_ret": -0.0014824102340456936
+   },
+   {
+    "t": 1797444000,
+    "coin": "SOL",
+    "base_how": "time",
+    "base_ret": -0.0013905325443787876,
+    "exit_main_ret": 0.0026775147928994295
+   },
+   {
+    "t": 1797444000,
+    "coin": "UNI",
+    "base_how": "time",
+    "base_ret": -0.003293440888653708,
+    "exit_main_ret": -0.004086881777307533
+   },
+   {
+    "t": 1797465600,
+    "coin": "APT",
+    "base_how": "stop",
+    "base_ret": -0.0425,
+    "exit_main_ret": -0.0025
+   },
+   {
+    "t": 1797465600,
+    "coin": "BCH",
+    "base_how": "time",
+    "base_ret": -0.026630190796857526,
+    "exit_main_ret": -0.0019388327721661374
+   },
+   {
+    "t": 1797465600,
+    "coin": "HBAR",
+    "base_how": "time",
+    "base_ret": -0.01762756829984188,
+    "exit_main_ret": -0.0015968615940391668
+   },
+   {
+    "t": 1797465600,
+    "coin": "LTC",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.002998132004981398
+   },
+   {
+    "t": 1797465600,
+    "coin": "OP",
+    "base_how": "time",
+    "base_ret": -0.023167726550079423,
+    "exit_main_ret": -0.0009101748807630705
+   },
+   {
+    "t": 1797465600,
+    "coin": "SUI",
+    "base_how": "time",
+    "base_ret": -0.03115221489161167,
+    "exit_main_ret": -0.0008034872761545487
+   },
+   {
+    "t": 1797465600,
+    "coin": "TAO",
+    "base_how": "stop",
+    "base_ret": -0.0425,
+    "exit_main_ret": 0.0007808398950131233
+   },
+   {
+    "t": 1797465600,
+    "coin": "TIA",
+    "base_how": "stop",
+    "base_ret": -0.0425,
+    "exit_main_ret": 0.0006333930170097511
+   },
+   {
+    "t": 1797465600,
+    "coin": "WLD",
+    "base_how": "stop",
+    "base_ret": -0.0425,
+    "exit_main_ret": 0.0027328623757195236
+   },
+   {
+    "t": 1797465600,
+    "coin": "ZEC",
+    "base_how": "time",
+    "base_ret": -0.020174590466806284,
+    "exit_main_ret": -0.0005293139549205988
+   },
+   {
+    "t": 1797508800,
+    "coin": "AAVE",
+    "base_how": "time",
+    "base_ret": -0.01284069881354075,
+    "exit_main_ret": -0.0030442473059758045
+   },
+   {
+    "t": 1797508800,
+    "coin": "ADA",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.0017283950617284802
+   },
+   {
+    "t": 1797508800,
+    "coin": "APT",
+    "base_how": "time",
+    "base_ret": -0.016049337260677445,
+    "exit_main_ret": -0.0016163475699557512
+   },
+   {
+    "t": 1797508800,
+    "coin": "ATOM",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": 0.003917112299465246
+   },
+   {
+    "t": 1797508800,
+    "coin": "BTC",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.0026063568735815567
+   },
+   {
+    "t": 1797508800,
+    "coin": "CRV",
+    "base_how": "time",
+    "base_ret": -0.014855212355212281,
+    "exit_main_ret": -0.0040444015444015885
+   },
+   {
+    "t": 1797508800,
+    "coin": "ENA",
+    "base_how": "stop",
+    "base_ret": -0.0425,
+    "exit_main_ret": -0.0007332155477032523
+   },
+   {
+    "t": 1797508800,
+    "coin": "INJ",
+    "base_how": "time",
+    "base_ret": -0.012584711577248855,
+    "exit_main_ret": -0.0043152480839046894
+   },
+   {
+    "t": 1797508800,
+    "coin": "JUP",
+    "base_how": "time",
+    "base_ret": -0.007628205128205133,
+    "exit_main_ret": -0.004038461538461512
+   },
+   {
+    "t": 1797508800,
+    "coin": "LINK",
+    "base_how": "time",
+    "base_ret": -0.010126438319507559,
+    "exit_main_ret": -0.003704174471501131
+   },
+   {
+    "t": 1797508800,
+    "coin": "TAO",
+    "base_how": "time",
+    "base_ret": 0.0006172069825436406,
+    "exit_main_ret": -0.0025
+   },
+   {
+    "t": 1797508800,
+    "coin": "WLD",
+    "base_how": "stop",
+    "base_ret": -0.0425,
+    "exit_main_ret": -0.005822259136212654
+   },
+   {
+    "t": 1797508800,
+    "coin": "XLM",
+    "base_how": "time",
+    "base_ret": 0.007516694490818085,
+    "exit_main_ret": -0.0016652754590984736
+   },
+   {
+    "t": 1797530400,
+    "coin": "1000PEPE",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.007641388174807149
+   },
+   {
+    "t": 1797530400,
+    "coin": "ALGO",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.001553030303030276
+   },
+   {
+    "t": 1797530400,
+    "coin": "CRV",
+    "base_how": "time",
+    "base_ret": 0.007194258016405634,
+    "exit_main_ret": -0.0002628635346756548
+   },
+   {
+    "t": 1797530400,
+    "coin": "FIL",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": 0.00019905533063423056
+   },
+   {
+    "t": 1797530400,
+    "coin": "JUP",
+    "base_how": "time",
+    "base_ret": 0.0029972513743127933,
+    "exit_main_ret": -0.002999750124937476
+   },
+   {
+    "t": 1797530400,
+    "coin": "ONDO",
+    "base_how": "time",
+    "base_ret": 0.006390968647636934,
+    "exit_main_ret": -0.002032054281703374
+   },
+   {
+    "t": 1797530400,
+    "coin": "SUI",
+    "base_how": "time",
+    "base_ret": -0.007023312456506692,
+    "exit_main_ret": -0.0023260264439805343
+   },
+   {
+    "t": 1797530400,
+    "coin": "TAO",
+    "base_how": "time",
+    "base_ret": -0.000667379352474142,
+    "exit_main_ret": -0.0031108735491754596
+   },
+   {
+    "t": 1797616800,
+    "coin": "ALGO",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.00060964083175798
+   },
+   {
+    "t": 1797616800,
+    "coin": "FET",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.00027777777777786847
+   },
+   {
+    "t": 1797638400,
+    "coin": "ALGO",
+    "base_how": "time",
+    "base_ret": -0.0034514747859182007,
+    "exit_main_ret": -0.0005970504281635992
+   },
+   {
+    "t": 1797638400,
+    "coin": "ARB",
+    "base_how": "time",
+    "base_ret": -0.02531021897810221,
+    "exit_main_ret": -0.003412408759124114
+   },
+   {
+    "t": 1797638400,
+    "coin": "ETH",
+    "base_how": "time",
+    "base_ret": -0.015386364518508024,
+    "exit_main_ret": -0.0033345085456262464
+   },
+   {
+    "t": 1797638400,
+    "coin": "FET",
+    "base_how": "stop",
+    "base_ret": -0.0425,
+    "exit_main_ret": -0.0036467889908257207
+   },
+   {
+    "t": 1797638400,
+    "coin": "FIL",
+    "base_how": "time",
+    "base_ret": -0.015506396588486248,
+    "exit_main_ret": -0.010602345415778307
+   },
+   {
+    "t": 1797638400,
+    "coin": "LINK",
+    "base_how": "time",
+    "base_ret": -0.006023342141688635,
+    "exit_main_ret": -0.0047650056625141305
+   },
+   {
+    "t": 1797638400,
+    "coin": "WLD",
+    "base_how": "stop",
+    "base_ret": -0.0425,
+    "exit_main_ret": -0.007556890012642136
+   },
+   {
+    "t": 1797638400,
+    "coin": "ZEC",
+    "base_how": "time",
+    "base_ret": -0.0027927400468383077,
+    "exit_main_ret": -0.00718384074941442
+   },
+   {
+    "t": 1797768000,
+    "coin": "1000PEPE",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": 0.002330917874396089
+   },
+   {
+    "t": 1797768000,
+    "coin": "ALGO",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.0025
+   },
+   {
+    "t": 1797768000,
+    "coin": "ARB",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": 0.0018440486533449212
+   },
+   {
+    "t": 1797768000,
+    "coin": "FET",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": 0.004533997655334153
+   },
+   {
+    "t": 1797768000,
+    "coin": "FIL",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": 0.001616117850953234
+   },
+   {
+    "t": 1797768000,
+    "coin": "INJ",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": 0.000999222395023288
+   },
+   {
+    "t": 1797768000,
+    "coin": "LTC",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": -0.0015766389658356614
+   },
+   {
+    "t": 1797768000,
+    "coin": "OP",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": 0.002315409309791359
+   },
+   {
+    "t": 1797768000,
+    "coin": "TAO",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": 0.003732294617563707
+   },
+   {
+    "t": 1797768000,
+    "coin": "WIF",
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "exit_main_ret": 0.0025804403048264465
+   }
+  ]
+ },
+ "real": {
+  "n": 58,
+  "days": 13,
+  "base_total": -0.18061400066452676,
+  "actual_pct_sum": -0.0496,
+  "main": {
+   "fix1_blocked": 5,
+   "fix1_blocked_avg_ret": -0.008183028801505916,
+   "fix1_total": -0.13969885665699716,
+   "fix2_exited": 11,
+   "fix2_exited_avg_without": -0.015359995472631994,
+   "fix2_total": -0.09658943037738249,
+   "both_total": -0.09240333457289476
+  },
+  "build": {
+   "fix1_blocked": 7,
+   "fix1_blocked_avg_ret": -0.01605431033755959,
+   "fix1_total": -0.06823382830160964,
+   "fix2_exited": 13,
+   "fix2_exited_avg_without": -0.01326056688875313,
+   "fix2_total": -0.13405358404759948,
+   "both_total": -0.11812276014283095
+  },
+  "rows": [
+   {
+    "coin": "ZEC",
+    "t": 1796889600,
+    "fill": 1796894822,
+    "day": 20797,
+    "stop": 0.04,
+    "actual_pct": -0.68,
+    "actual_usd": -111.78,
+    "base_how": "time",
+    "base_ret": -0.012125613616846736,
+    "base_exit": 1796907600,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.012125613616846736,
+    "exit_main_exit": 1796907600,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.012125613616846736,
+    "exit_build_exit": 1796907600
+   },
+   {
+    "coin": "NEAR",
+    "t": 1796904000,
+    "fill": 1796909345,
+    "day": 20797,
+    "stop": 0.04,
+    "actual_pct": 1.12,
+    "actual_usd": 99.02,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1796909700,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1796909700,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1796909700
+   },
+   {
+    "coin": "NEAR",
+    "t": 1796907600,
+    "fill": 1796912910,
+    "day": 20797,
+    "stop": 0.04,
+    "actual_pct": 1.02,
+    "actual_usd": 92.7,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1796915100,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1796915100,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1796915100
+   },
+   {
+    "coin": "NEAR",
+    "t": 1796911200,
+    "fill": 1796916497,
+    "day": 20797,
+    "stop": 0.04,
+    "actual_pct": 0.97,
+    "actual_usd": 89.83,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1796934600,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1796934600,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1796934600
+   },
+   {
+    "coin": "CRV",
+    "t": 1796936400,
+    "fill": 1796941813,
+    "day": 20797,
+    "stop": 0.04,
+    "actual_pct": 1.13,
+    "actual_usd": 114.52,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1796943900,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1796943900,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1796943900
+   },
+   {
+    "coin": "ENA",
+    "t": 1796940000,
+    "fill": 1796945395,
+    "day": 20797,
+    "stop": 0.04,
+    "actual_pct": -0.34,
+    "actual_usd": -85.23,
+    "base_how": "time",
+    "base_ret": -0.0057119914346896,
+    "base_exit": 1796954400,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.0057119914346896,
+    "exit_main_exit": 1796954400,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.0057119914346896,
+    "exit_build_exit": 1796954400
+   },
+   {
+    "coin": "CRV",
+    "t": 1797087600,
+    "fill": 1797093361,
+    "day": 20799,
+    "stop": 0.04,
+    "actual_pct": 0.95,
+    "actual_usd": 96.54,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797102300,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797102300,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797102300
+   },
+   {
+    "coin": "ZEC",
+    "t": 1797098400,
+    "fill": 1797104042,
+    "day": 20799,
+    "stop": 0.0393,
+    "actual_pct": 0.33,
+    "actual_usd": 11.01,
+    "base_how": "time",
+    "base_ret": 0.000833746607706133,
+    "base_exit": 1797112800,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": 0.000833746607706133,
+    "exit_main_exit": 1797112800,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": 0.000833746607706133,
+    "exit_build_exit": 1797112800
+   },
+   {
+    "coin": "ZEC",
+    "t": 1797109200,
+    "fill": 1797114869,
+    "day": 20799,
+    "stop": 0.0374,
+    "actual_pct": 1.11,
+    "actual_usd": 124.2,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797117300,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797117300,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797117300
+   },
+   {
+    "coin": "LTC",
+    "t": 1797112800,
+    "fill": 1797118201,
+    "day": 20799,
+    "stop": 0.0397,
+    "actual_pct": -1.13,
+    "actual_usd": -211.25,
+    "base_how": "time",
+    "base_ret": -0.015116704516780217,
+    "base_exit": 1797127200,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.015116704516780217,
+    "exit_main_exit": 1797127200,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.015116704516780217,
+    "exit_build_exit": 1797127200
+   },
+   {
+    "coin": "ZEC",
+    "t": 1797123600,
+    "fill": 1797129272,
+    "day": 20800,
+    "stop": 0.0375,
+    "actual_pct": 1.04,
+    "actual_usd": 110.3,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797134400,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797134400,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797134400
+   },
+   {
+    "coin": "ZEC",
+    "t": 1797130800,
+    "fill": 1797136354,
+    "day": 20800,
+    "stop": 0.037,
+    "actual_pct": -1.3,
+    "actual_usd": -226.54,
+    "base_how": "time",
+    "base_ret": -0.016616404762897153,
+    "base_exit": 1797145200,
+    "blk_main": false,
+    "exit_main_how": "wave",
+    "exit_main_ret": -0.01704712183735571,
+    "exit_main_exit": 1797138300,
+    "blk_build": false,
+    "exit_build_how": "wave",
+    "exit_build_ret": -0.01704712183735571,
+    "exit_build_exit": 1797138300
+   },
+   {
+    "coin": "ETC",
+    "t": 1797141600,
+    "fill": 1797147242,
+    "day": 20800,
+    "stop": 0.04,
+    "actual_pct": 0.81,
+    "actual_usd": 75.0,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797151200,
+    "blk_main": true,
+    "exit_main_how": "wave",
+    "exit_main_ret": 0.0035120240480962417,
+    "exit_main_exit": 1797147600,
+    "blk_build": true,
+    "exit_build_how": "wave",
+    "exit_build_ret": 0.0035120240480962417,
+    "exit_build_exit": 1797147600
+   },
+   {
+    "coin": "LTC",
+    "t": 1797145200,
+    "fill": 1797150693,
+    "day": 20800,
+    "stop": 0.0361,
+    "actual_pct": 1.28,
+    "actual_usd": 144.7,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797163800,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797163800,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797163800
+   },
+   {
+    "coin": "BNB",
+    "t": 1797159600,
+    "fill": 1797165024,
+    "day": 20800,
+    "stop": 0.0183,
+    "actual_pct": -0.22,
+    "actual_usd": -68.63,
+    "base_how": "time",
+    "base_ret": -0.004720889688409177,
+    "base_exit": 1797174000,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.004720889688409177,
+    "exit_main_exit": 1797174000,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.004720889688409177,
+    "exit_build_exit": 1797174000
+   },
+   {
+    "coin": "LTC",
+    "t": 1797170400,
+    "fill": 1797175701,
+    "day": 20800,
+    "stop": 0.04,
+    "actual_pct": -1.39,
+    "actual_usd": -232.58,
+    "base_how": "time",
+    "base_ret": -0.017139071176173786,
+    "base_exit": 1797195600,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.017139071176173786,
+    "exit_main_exit": 1797195600,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.017139071176173786,
+    "exit_build_exit": 1797195600
+   },
+   {
+    "coin": "LTC",
+    "t": 1797192000,
+    "fill": 1797197295,
+    "day": 20800,
+    "stop": 0.038,
+    "actual_pct": 0.1,
+    "actual_usd": -19.21,
+    "base_how": "time",
+    "base_ret": -0.003750312578144465,
+    "base_exit": 1797206400,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.003750312578144465,
+    "exit_main_exit": 1797206400,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.003750312578144465,
+    "exit_build_exit": 1797206400
+   },
+   {
+    "coin": "ATOM",
+    "t": 1797202800,
+    "fill": 1797208156,
+    "day": 20800,
+    "stop": 0.0259,
+    "actual_pct": -0.92,
+    "actual_usd": -148.55,
+    "base_how": "time",
+    "base_ret": -0.009650153217568954,
+    "base_exit": 1797217200,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.009650153217568954,
+    "exit_main_exit": 1797217200,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.009650153217568954,
+    "exit_build_exit": 1797217200
+   },
+   {
+    "coin": "ONDO",
+    "t": 1797213600,
+    "fill": 1797219866,
+    "day": 20801,
+    "stop": 0.0315,
+    "actual_pct": -0.51,
+    "actual_usd": -89.59,
+    "base_how": "time",
+    "base_ret": -0.008058128763316252,
+    "base_exit": 1797231600,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.008058128763316252,
+    "exit_main_exit": 1797231600,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.008058128763316252,
+    "exit_build_exit": 1797231600
+   },
+   {
+    "coin": "ZEC",
+    "t": 1797228000,
+    "fill": 1797233442,
+    "day": 20801,
+    "stop": 0.04,
+    "actual_pct": -0.47,
+    "actual_usd": -81.24,
+    "base_how": "time",
+    "base_ret": -0.005626314313753005,
+    "base_exit": 1797242400,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.005626314313753005,
+    "exit_main_exit": 1797242400,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.005626314313753005,
+    "exit_build_exit": 1797242400
+   },
+   {
+    "coin": "ZEC",
+    "t": 1797238800,
+    "fill": 1797244156,
+    "day": 20801,
+    "stop": 0.04,
+    "actual_pct": 1.13,
+    "actual_usd": 110.6,
+    "base_how": "time",
+    "base_ret": 0.0070362306645912285,
+    "base_exit": 1797253200,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": 0.0070362306645912285,
+    "exit_main_exit": 1797253200,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": 0.0070362306645912285,
+    "exit_build_exit": 1797253200
+   },
+   {
+    "coin": "BTC",
+    "t": 1797249600,
+    "fill": 1797254015,
+    "day": 20801,
+    "stop": 0.0284,
+    "actual_pct": -0.47,
+    "actual_usd": -82.55,
+    "base_how": "time",
+    "base_ret": -0.007486073888573041,
+    "base_exit": 1797264000,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.007486073888573041,
+    "exit_main_exit": 1797264000,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.007486073888573041,
+    "exit_build_exit": 1797264000
+   },
+   {
+    "coin": "CRV",
+    "t": 1797260400,
+    "fill": 1797264819,
+    "day": 20801,
+    "stop": 0.0351,
+    "actual_pct": 0.98,
+    "actual_usd": 99.56,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797266100,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797266100,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797266100
+   },
+   {
+    "coin": "ZEC",
+    "t": 1797264000,
+    "fill": 1797268367,
+    "day": 20801,
+    "stop": 0.04,
+    "actual_pct": 0.96,
+    "actual_usd": 102.77,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797275400,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797275400,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797275400
+   },
+   {
+    "coin": "ADA",
+    "t": 1797274800,
+    "fill": 1797279173,
+    "day": 20801,
+    "stop": 0.03,
+    "actual_pct": 1.0,
+    "actual_usd": 112.89,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797282300,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797282300,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797282300
+   },
+   {
+    "coin": "DOGE",
+    "t": 1797278400,
+    "fill": 1797282790,
+    "day": 20801,
+    "stop": 0.03,
+    "actual_pct": 1.03,
+    "actual_usd": 123.14,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797287700,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797287700,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797287700
+   },
+   {
+    "coin": "ATOM",
+    "t": 1797285600,
+    "fill": 1797289956,
+    "day": 20801,
+    "stop": 0.0327,
+    "actual_pct": 0.43,
+    "actual_usd": 44.22,
+    "base_how": "time",
+    "base_ret": 0.0017553191489360557,
+    "base_exit": 1797300000,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": 0.0017553191489360557,
+    "exit_main_exit": 1797300000,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": 0.0017553191489360557,
+    "exit_build_exit": 1797300000
+   },
+   {
+    "coin": "ICP",
+    "t": 1797296400,
+    "fill": 1797300669,
+    "day": 20802,
+    "stop": 0.0392,
+    "actual_pct": -0.07,
+    "actual_usd": -23.91,
+    "base_how": "time",
+    "base_ret": -0.0010454545454545443,
+    "base_exit": 1797318000,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.0010454545454545443,
+    "exit_main_exit": 1797318000,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.0010454545454545443,
+    "exit_build_exit": 1797318000
+   },
+   {
+    "coin": "1000SHIB",
+    "t": 1797314400,
+    "fill": 1797318806,
+    "day": 20802,
+    "stop": 0.0308,
+    "actual_pct": -1.26,
+    "actual_usd": -186.17,
+    "base_how": "time",
+    "base_ret": -0.012177419354838754,
+    "base_exit": 1797328800,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.012177419354838754,
+    "exit_main_exit": 1797328800,
+    "blk_build": false,
+    "exit_build_how": "wave",
+    "exit_build_ret": -0.015403225806451627,
+    "exit_build_exit": 1797327900
+   },
+   {
+    "coin": "SUI",
+    "t": 1797325200,
+    "fill": 1797329509,
+    "day": 20802,
+    "stop": 0.0364,
+    "actual_pct": -2.2,
+    "actual_usd": -289.7,
+    "base_how": "time",
+    "base_ret": -0.024532956859840808,
+    "base_exit": 1797339600,
+    "blk_main": true,
+    "exit_main_how": "wave",
+    "exit_main_ret": -0.003425754489909174,
+    "exit_main_exit": 1797330000,
+    "blk_build": true,
+    "exit_build_how": "wave",
+    "exit_build_ret": -0.003425754489909174,
+    "exit_build_exit": 1797330000
+   },
+   {
+    "coin": "ATOM",
+    "t": 1797343200,
+    "fill": 1797347573,
+    "day": 20802,
+    "stop": 0.0293,
+    "actual_pct": 0.86,
+    "actual_usd": 86.11,
+    "base_how": "time",
+    "base_ret": -0.010075757575757582,
+    "base_exit": 1797368400,
+    "blk_main": false,
+    "exit_main_how": "wave",
+    "exit_main_ret": -0.015487012987012999,
+    "exit_main_exit": 1797358500,
+    "blk_build": false,
+    "exit_build_how": "wave",
+    "exit_build_ret": -0.01656926406926408,
+    "exit_build_exit": 1797358200
+   },
+   {
+    "coin": "WLD",
+    "t": 1797350400,
+    "fill": 1797354789,
+    "day": 20802,
+    "stop": 0.04,
+    "actual_pct": -0.52,
+    "actual_usd": -70.97,
+    "base_how": "time",
+    "base_ret": -0.0077219321148825106,
+    "base_exit": 1797368400,
+    "blk_main": false,
+    "exit_main_how": "wave",
+    "exit_main_ret": -0.01659921671018281,
+    "exit_main_exit": 1797358500,
+    "blk_build": false,
+    "exit_build_how": "wave",
+    "exit_build_ret": -0.017121409921671,
+    "exit_build_exit": 1797358200
+   },
+   {
+    "coin": "ATOM",
+    "t": 1797364800,
+    "fill": 1797369229,
+    "day": 20802,
+    "stop": 0.0276,
+    "actual_pct": 0.11,
+    "actual_usd": 0.85,
+    "base_how": "time",
+    "base_ret": -0.0003517722878625118,
+    "base_exit": 1797379200,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.0003517722878625118,
+    "exit_main_exit": 1797379200,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.0003517722878625118,
+    "exit_build_exit": 1797379200
+   },
+   {
+    "coin": "ENA",
+    "t": 1797375600,
+    "fill": 1797380015,
+    "day": 20802,
+    "stop": 0.04,
+    "actual_pct": -1.05,
+    "actual_usd": -125.67,
+    "base_how": "time",
+    "base_ret": -0.015105042016806645,
+    "base_exit": 1797390000,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.015105042016806645,
+    "exit_main_exit": 1797390000,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.015105042016806645,
+    "exit_build_exit": 1797390000
+   },
+   {
+    "coin": "ENA",
+    "t": 1797386400,
+    "fill": 1797391350,
+    "day": 20803,
+    "stop": 0.04,
+    "actual_pct": 1.09,
+    "actual_usd": 103.76,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797403500,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797403500,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797403500
+   },
+   {
+    "coin": "ATOM",
+    "t": 1797400800,
+    "fill": 1797405207,
+    "day": 20803,
+    "stop": 0.0191,
+    "actual_pct": -0.22,
+    "actual_usd": -34.48,
+    "base_how": "time",
+    "base_ret": -0.003595290251916759,
+    "base_exit": 1797415200,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.003595290251916759,
+    "exit_main_exit": 1797415200,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.003595290251916759,
+    "exit_build_exit": 1797415200
+   },
+   {
+    "coin": "ZEC",
+    "t": 1797411600,
+    "fill": 1797415885,
+    "day": 20803,
+    "stop": 0.04,
+    "actual_pct": -0.8,
+    "actual_usd": -95.17,
+    "base_how": "time",
+    "base_ret": -0.006587524938768198,
+    "base_exit": 1797426000,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.006587524938768198,
+    "exit_main_exit": 1797426000,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.006587524938768198,
+    "exit_build_exit": 1797426000
+   },
+   {
+    "coin": "ATOM",
+    "t": 1797422400,
+    "fill": 1797426702,
+    "day": 20803,
+    "stop": 0.0231,
+    "actual_pct": 0.88,
+    "actual_usd": 81.55,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797433500,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797433500,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797433500
+   },
+   {
+    "coin": "SUI",
+    "t": 1797429600,
+    "fill": 1797433971,
+    "day": 20803,
+    "stop": 0.0388,
+    "actual_pct": 0.92,
+    "actual_usd": 89.81,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797437700,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797437700,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797437700
+   },
+   {
+    "coin": "SOL",
+    "t": 1797436800,
+    "fill": 1797441175,
+    "day": 20803,
+    "stop": 0.04,
+    "actual_pct": 1.08,
+    "actual_usd": 111.48,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797444000,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797444000,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797444000
+   },
+   {
+    "coin": "ZEC",
+    "t": 1797440400,
+    "fill": 1797444808,
+    "day": 20803,
+    "stop": 0.04,
+    "actual_pct": -4.12,
+    "actual_usd": -494.44,
+    "base_how": "stop",
+    "base_ret": -0.0425,
+    "base_exit": 1797449400,
+    "blk_main": false,
+    "exit_main_how": "stop",
+    "exit_main_ret": -0.0425,
+    "exit_main_exit": 1797449400,
+    "blk_build": false,
+    "exit_build_how": "stop",
+    "exit_build_ret": -0.0425,
+    "exit_build_exit": 1797449400
+   },
+   {
+    "coin": "HBAR",
+    "t": 1797447600,
+    "fill": 1797451992,
+    "day": 20803,
+    "stop": 0.04,
+    "actual_pct": -0.2,
+    "actual_usd": -26.5,
+    "base_how": "time",
+    "base_ret": -0.005882187147688779,
+    "base_exit": 1797462000,
+    "blk_main": true,
+    "exit_main_how": "wave",
+    "exit_main_ret": -0.0004706877113867013,
+    "exit_main_exit": 1797452400,
+    "blk_build": true,
+    "exit_build_how": "wave",
+    "exit_build_ret": -0.0004706877113867013,
+    "exit_build_exit": 1797452400
+   },
+   {
+    "coin": "DOT",
+    "t": 1797458400,
+    "fill": 1797462770,
+    "day": 20803,
+    "stop": 0.04,
+    "actual_pct": -2.51,
+    "actual_usd": -224.53,
+    "base_how": "time",
+    "base_ret": -0.028965028355387546,
+    "base_exit": 1797472800,
+    "blk_main": false,
+    "exit_main_how": "wave",
+    "exit_main_ret": -0.01006143667296787,
+    "exit_main_exit": 1797469800,
+    "blk_build": true,
+    "exit_build_how": "wave",
+    "exit_build_ret": -0.004390359168241967,
+    "exit_build_exit": 1797463200
+   },
+   {
+    "coin": "XLM",
+    "t": 1797469200,
+    "fill": 1797474110,
+    "day": 20804,
+    "stop": 0.0255,
+    "actual_pct": -2.74,
+    "actual_usd": -201.3,
+    "base_how": "stop",
+    "base_ret": -0.027999999999999997,
+    "base_exit": 1797489600,
+    "blk_main": true,
+    "exit_main_how": "wave",
+    "exit_main_ret": -0.0025,
+    "exit_main_exit": 1797474600,
+    "blk_build": true,
+    "exit_build_how": "wave",
+    "exit_build_ret": -0.0025,
+    "exit_build_exit": 1797474600
+   },
+   {
+    "coin": "DOGE",
+    "t": 1797487200,
+    "fill": 1797491625,
+    "day": 20804,
+    "stop": 0.04,
+    "actual_pct": -0.55,
+    "actual_usd": -39.28,
+    "base_how": "time",
+    "base_ret": -0.006901408450704199,
+    "base_exit": 1797501600,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.006901408450704199,
+    "exit_main_exit": 1797501600,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.006901408450704199,
+    "exit_build_exit": 1797501600
+   },
+   {
+    "coin": "WLD",
+    "t": 1797498000,
+    "fill": 1797502312,
+    "day": 20804,
+    "stop": 0.04,
+    "actual_pct": -2.37,
+    "actual_usd": -143.42,
+    "base_how": "time",
+    "base_ret": -0.02216568338249756,
+    "base_exit": 1797512400,
+    "blk_main": false,
+    "exit_main_how": "wave",
+    "exit_main_ret": -0.006433136676499484,
+    "exit_main_exit": 1797505800,
+    "blk_build": false,
+    "exit_build_how": "wave",
+    "exit_build_ret": -0.03249016715830873,
+    "exit_build_exit": 1797503700
+   },
+   {
+    "coin": "ZEC",
+    "t": 1797508800,
+    "fill": 1797513062,
+    "day": 20804,
+    "stop": 0.04,
+    "actual_pct": 1.1,
+    "actual_usd": 50.7,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797522600,
+    "blk_main": true,
+    "exit_main_how": "wave",
+    "exit_main_ret": -0.0013016776512880944,
+    "exit_main_exit": 1797513600,
+    "blk_build": true,
+    "exit_build_how": "wave",
+    "exit_build_ret": -0.0013016776512880944,
+    "exit_build_exit": 1797513600
+   },
+   {
+    "coin": "APT",
+    "t": 1797537600,
+    "fill": 1797542028,
+    "day": 20804,
+    "stop": 0.0379,
+    "actual_pct": 1.05,
+    "actual_usd": 51.39,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797548700,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797548700,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797548700
+   },
+   {
+    "coin": "TAO",
+    "t": 1797544800,
+    "fill": 1797549167,
+    "day": 20804,
+    "stop": 0.04,
+    "actual_pct": 1.06,
+    "actual_usd": 54.87,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797550500,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797550500,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797550500
+   },
+   {
+    "coin": "ENA",
+    "t": 1797548400,
+    "fill": 1797552779,
+    "day": 20804,
+    "stop": 0.04,
+    "actual_pct": 1.12,
+    "actual_usd": 61.79,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797560700,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797560700,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797560700
+   },
+   {
+    "coin": "ZEC",
+    "t": 1797559200,
+    "fill": 1797564201,
+    "day": 20805,
+    "stop": 0.04,
+    "actual_pct": 0.36,
+    "actual_usd": 16.27,
+    "base_how": "time",
+    "base_ret": 0.00011981815379863122,
+    "base_exit": 1797577200,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": 0.00011981815379863122,
+    "exit_main_exit": 1797577200,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": 0.00011981815379863122,
+    "exit_build_exit": 1797577200
+   },
+   {
+    "coin": "NEAR",
+    "t": 1797573600,
+    "fill": 1797578013,
+    "day": 20805,
+    "stop": 0.04,
+    "actual_pct": 1.01,
+    "actual_usd": 59.66,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797582000,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797582000,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797582000
+   },
+   {
+    "coin": "ALGO",
+    "t": 1797580800,
+    "fill": 1797585106,
+    "day": 20805,
+    "stop": 0.04,
+    "actual_pct": 1.01,
+    "actual_usd": 62.9,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797587100,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797587100,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797587100
+   },
+   {
+    "coin": "ALGO",
+    "t": 1797584400,
+    "fill": 1797588710,
+    "day": 20805,
+    "stop": 0.04,
+    "actual_pct": 0.98,
+    "actual_usd": 64.43,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797589800,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797589800,
+    "blk_build": false,
+    "exit_build_how": "target",
+    "exit_build_ret": 0.008749999999999999,
+    "exit_build_exit": 1797589800
+   },
+   {
+    "coin": "ENA",
+    "t": 1797588000,
+    "fill": 1797592319,
+    "day": 20805,
+    "stop": 0.04,
+    "actual_pct": 0.18,
+    "actual_usd": 5.62,
+    "base_how": "time",
+    "base_ret": -0.0025,
+    "base_exit": 1797602400,
+    "blk_main": false,
+    "exit_main_how": "time",
+    "exit_main_ret": -0.0025,
+    "exit_main_exit": 1797602400,
+    "blk_build": false,
+    "exit_build_how": "time",
+    "exit_build_ret": -0.0025,
+    "exit_build_exit": 1797602400
+   },
+   {
+    "coin": "ZEC",
+    "t": 1797598800,
+    "fill": 1797603068,
+    "day": 20805,
+    "stop": 0.04,
+    "actual_pct": -4.11,
+    "actual_usd": -315.88,
+    "base_how": "stop",
+    "base_ret": -0.0425,
+    "base_exit": 1797605400,
+    "blk_main": false,
+    "exit_main_how": "stop",
+    "exit_main_ret": -0.0425,
+    "exit_main_exit": 1797605400,
+    "blk_build": false,
+    "exit_build_how": "stop",
+    "exit_build_ret": -0.0425,
+    "exit_build_exit": 1797605400
+   },
+   {
+    "coin": "ALGO",
+    "t": 1797602400,
+    "fill": 1797606904,
+    "day": 20805,
+    "stop": 0.04,
+    "actual_pct": -4.05,
+    "actual_usd": -232.97,
+    "base_how": "stop",
+    "base_ret": -0.0425,
+    "base_exit": 1797621900,
+    "blk_main": false,
+    "exit_main_how": "wave",
+    "exit_main_ret": -0.015121359223301064,
+    "exit_main_exit": 1797610500,
+    "blk_build": true,
+    "exit_build_how": "wave",
+    "exit_build_ret": -0.00735436893203884,
+    "exit_build_exit": 1797607500
+   },
+   {
+    "coin": "ADA",
+    "t": 1797901200,
+    "fill": 1797905517,
+    "day": 20809,
+    "stop": 0.0276,
+    "actual_pct": 1.04,
+    "actual_usd": 40.68,
+    "base_how": "target",
+    "base_ret": 0.008749999999999999,
+    "base_exit": 1797917400,
+    "blk_main": false,
+    "exit_main_how": "target",
+    "exit_main_ret": 0.008749999999999999,
+    "exit_main_exit": 1797917400,
+    "blk_build": false,
+    "exit_build_how": "wave",
+    "exit_build_ret": -0.011264940239043744,
+    "exit_build_exit": 1797907500
+   }
+  ]
+ },
+ "dec15": [
+  {
+   "coin": "1000SHIB",
+   "fill": "07:13",
+   "actual_pct": -1.26,
+   "actual_usd": -186.17,
+   "sim_hold_ret": -0.012177419354838754,
+   "sim_hold_how": "time",
+   "main": {
+    "gate_blocks": false,
+    "x_at_entry": 1.1831953225246143,
+    "share_at_entry": 0.10899241082794349,
+    "exit_how": "time",
+    "exit_ret": -0.012177419354838754,
+    "exit_time": "10:00",
+    "first_wave_bar_close": null
+   },
+   "build": {
+    "gate_blocks": false,
+    "x_at_entry": 1.1831953225246143,
+    "share_at_entry": 0.10899241082794349,
+    "exit_how": "wave",
+    "exit_ret": -0.015403225806451627,
+    "exit_time": "09:45",
+    "first_wave_bar_close": "09:45"
+   }
+  },
+  {
+   "coin": "SUI",
+   "fill": "10:11",
+   "actual_pct": -2.2,
+   "actual_usd": -289.7,
+   "sim_hold_ret": -0.024532956859840808,
+   "sim_hold_how": "time",
+   "main": {
+    "gate_blocks": true,
+    "x_at_entry": 6.290699087432651,
+    "share_at_entry": 0.8075174039580469,
+    "exit_how": "wave",
+    "exit_ret": -0.003425754489909174,
+    "exit_time": "10:20",
+    "first_wave_bar_close": "10:20"
+   },
+   "build": {
+    "gate_blocks": true,
+    "x_at_entry": 6.290699087432651,
+    "share_at_entry": 0.8075174039580469,
+    "exit_how": "wave",
+    "exit_ret": -0.003425754489909174,
+    "exit_time": "10:20",
+    "first_wave_bar_close": "10:20"
+   }
+  },
+  {
+   "coin": "SUI",
+   "fill": "15:12",
+   "actual_pct": 0.92,
+   "actual_usd": 89.81,
+   "sim_hold_ret": 0.008749999999999999,
+   "sim_hold_how": "target",
+   "main": {
+    "gate_blocks": false,
+    "x_at_entry": 1.1561309980401717,
+    "share_at_entry": 0.12130260122646645,
+    "exit_how": "target",
+    "exit_ret": 0.008749999999999999,
+    "exit_time": "16:15",
+    "first_wave_bar_close": "19:50"
+   },
+   "build": {
+    "gate_blocks": false,
+    "x_at_entry": 1.1561309980401717,
+    "share_at_entry": 0.12130260122646645,
+    "exit_how": "target",
+    "exit_ret": 0.008749999999999999,
+    "exit_time": "16:15",
+    "first_wave_bar_close": "19:30"
+   }
+  }
+ ],
+ "wave_hours_main": [
+  {
+   "from": "11-13 10:15",
+   "to": "11-13 13:10",
+   "minutes": 175
+  },
+  {
+   "from": "11-13 13:35",
+   "to": "11-13 15:20",
+   "minutes": 105
+  },
+  {
+   "from": "11-13 18:40",
+   "to": "11-13 18:45",
+   "minutes": 5
+  },
+  {
+   "from": "11-15 04:40",
+   "to": "11-15 05:35",
+   "minutes": 55
+  },
+  {
+   "from": "11-15 05:45",
+   "to": "11-15 05:45",
+   "minutes": 0
+  },
+  {
+   "from": "11-15 09:10",
+   "to": "11-15 09:35",
+   "minutes": 25
+  },
+  {
+   "from": "11-15 10:05",
+   "to": "11-15 12:00",
+   "minutes": 115
+  },
+  {
+   "from": "11-16 14:40",
+   "to": "11-16 15:00",
+   "minutes": 20
+  },
+  {
+   "from": "11-17 23:10",
+   "to": "11-18 01:40",
+   "minutes": 150
+  },
+  {
+   "from": "11-21 09:20",
+   "to": "11-21 09:45",
+   "minutes": 25
+  },
+  {
+   "from": "11-21 11:35",
+   "to": "11-21 16:35",
+   "minutes": 300
+  },
+  {
+   "from": "11-22 08:40",
+   "to": "11-22 15:15",
+   "minutes": 395
+  },
+  {
+   "from": "11-23 05:45",
+   "to": "11-23 06:15",
+   "minutes": 30
+  },
+  {
+   "from": "11-23 14:00",
+   "to": "11-23 16:55",
+   "minutes": 175
+  },
+  {
+   "from": "11-25 17:45",
+   "to": "11-25 21:15",
+   "minutes": 210
+  },
+  {
+   "from": "11-26 00:20",
+   "to": "11-26 03:15",
+   "minutes": 175
+  },
+  {
+   "from": "11-27 02:10",
+   "to": "11-27 05:25",
+   "minutes": 195
+  },
+  {
+   "from": "11-27 08:20",
+   "to": "11-27 11:15",
+   "minutes": 175
+  },
+  {
+   "from": "11-29 13:25",
+   "to": "11-29 16:25",
+   "minutes": 180
+  },
+  {
+   "from": "11-29 18:20",
+   "to": "11-29 21:25",
+   "minutes": 185
+  },
+  {
+   "from": "11-30 22:55",
+   "to": "12-01 01:05",
+   "minutes": 130
+  },
+  {
+   "from": "12-01 02:25",
+   "to": "12-01 05:20",
+   "minutes": 175
+  },
+  {
+   "from": "12-03 22:35",
+   "to": "12-03 23:05",
+   "minutes": 30
+  },
+  {
+   "from": "12-04 12:25",
+   "to": "12-04 13:25",
+   "minutes": 60
+  },
+  {
+   "from": "12-06 12:30",
+   "to": "12-06 15:30",
+   "minutes": 180
+  },
+  {
+   "from": "12-09 12:40",
+   "to": "12-09 13:20",
+   "minutes": 40
+  },
+  {
+   "from": "12-09 14:40",
+   "to": "12-09 17:45",
+   "minutes": 185
+  },
+  {
+   "from": "12-13 05:05",
+   "to": "12-13 06:00",
+   "minutes": 55
+  },
+  {
+   "from": "12-13 06:20",
+   "to": "12-13 06:30",
+   "minutes": 10
+  },
+  {
+   "from": "12-13 06:45",
+   "to": "12-13 06:45",
+   "minutes": 0
+  },
+  {
+   "from": "12-13 07:10",
+   "to": "12-13 08:00",
+   "minutes": 50
+  },
+  {
+   "from": "12-15 10:05",
+   "to": "12-15 14:30",
+   "minutes": 265
+  },
+  {
+   "from": "12-15 18:15",
+   "to": "12-15 21:00",
+   "minutes": 165
+  },
+  {
+   "from": "12-16 19:50",
+   "to": "12-16 23:00",
+   "minutes": 190
+  },
+  {
+   "from": "12-17 01:10",
+   "to": "12-17 01:30",
+   "minutes": 20
+  },
+  {
+   "from": "12-17 01:40",
+   "to": "12-17 03:30",
+   "minutes": 110
+  },
+  {
+   "from": "12-17 03:45",
+   "to": "12-17 04:00",
+   "minutes": 15
+  },
+  {
+   "from": "12-17 11:10",
+   "to": "12-17 13:30",
+   "minutes": 140
+  },
+  {
+   "from": "12-17 14:55",
+   "to": "12-17 20:00",
+   "minutes": 305
+  },
+  {
+   "from": "12-18 16:15",
+   "to": "12-18 19:25",
+   "minutes": 190
+  },
+  {
+   "from": "12-18 21:55",
+   "to": "12-19 04:25",
+   "minutes": 390
+  },
+  {
+   "from": "12-20 13:10",
+   "to": "12-20 14:00",
+   "minutes": 50
+  }
+ ]
+}
