@@ -134,3 +134,12 @@ def test_old_real_resume_does_not_lift_a_paper_stop(monkeypatch):
     monkeypatch.setattr(LN, "arbiter_acct", lambda R_: A)
     monkeypatch.setattr(CH, "_owner_decisions", lambda: ({"real:resume": "2026-12-18 19:41"}, {}))
     assert not KS.apply_resume({}, A, "n") and A["paused"] and KS.resume_at() == "2026-12-18 19:41"     # the real copy still honours it
+
+def test_a_decision_recorded_while_the_run_was_on_is_not_called_lost():
+    """Dec 23: Reverse pressed at 16:09 and safely recorded; the run that had started at 16:05 read its older copy of the file and said 'it was lost'"""
+    now = 1_798_042_700; z = lambda t: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+    def fetch_for(closed_min):
+        it = {"title": "decline: layer:witness-weather", "number": 78, "author_association": "OWNER", "created_at": z(now - closed_min * 60 - 20), "closed_at": z(now - closed_min * 60), "body": ""}
+        return lambda p: [it] if p.startswith("issues?state=closed") else ({"workflow_runs": []} if "runs" in p else [])
+    assert not [x for x in DC._github(now, fetch_for(9), [])[0] if "lost" in x["text"]]
+    assert [x for x in DC._github(now, fetch_for(90), [])[0] if "issue #78" in x["text"] and "lost" in x["text"]]            # really missing: still reported, an hour later

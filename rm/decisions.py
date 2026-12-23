@@ -14,6 +14,7 @@ from . import challengers as CH
 
 ACK_HOURS = 2
 ISSUE_MIN = 30
+CLOSED_MIN = 60                 # a run reads the decision file it started with: a button pressed while it ran is recorded, only not in ITS copy (Dec 23: "it was lost" was shown for a Reverse that was safe)
 PATH = lambda: os.path.join(os.path.dirname(__file__), "approvals.json")
 READERS = {"lab": "labPending", "arbiter": "arbiterPending", "aftershock": "aftershockPending", "calm": "calmPending", "fluid": "fluidPending", "impulse": "impulsePending"}
 
@@ -115,6 +116,7 @@ def _github(now, fetch=None, ents=None):
         for it in fetch(f"issues?state=closed&since={since}&per_page=100"):   # closed as 'Recorded' but missing from approvals.json (a push that never landed)
             t = str(it.get("title") or "").strip()
             if t.split(":", 1)[0].lower() in ("approve", "decline") and "pull_request" not in it and it.get("author_association") == "OWNER" and it.get("number") not in recorded_issue \
+               and now - (iso(it.get("closed_at")) or iso(it.get("created_at")) or now) > CLOSED_MIN * 60 \
                and (iso(it.get("created_at")) or 0) > now - 3 * 86400 and not any(x in str(it.get("body") or "").lower() for x in ("ignored: only the repository owner",)):
                 probs.append({"key": f"issue:{it.get('number')}", "text": f"your decision '{t}' (issue #{it.get('number')}) was closed but is not in the decision file: it was lost. Press the button again or ask Claude."})
         runs = (fetch("actions/workflows/owner_decision.yml/runs?per_page=15&status=failure") or {}).get("workflow_runs") or []
