@@ -36,3 +36,18 @@ Forecast: lib.REL, ridge 3000, all past data, refit each quarter, 2 days gap; fo
 Q1 comparison (b) is the stronger version of HAR (also on changes). Q2 test = the logistic base + the weather's touch chance (linear), as in explore4. Q3 as written above.
 **Q2b (added now, before opening):** +1.125% before the stop within 8 hours, entries at 00 / 08 / 16 UTC, base = lib.KNOWN8, test = base + the 8-hour forecast. Same pass rule as Q2.
 Q2 and Q2b each need the low end of a 95% range above 0 (2.5% luck each, 5% together).
+
+---
+## VERDICT on the judge years (January 2024 to November 2026, opened once; judge.out.txt)
+| question | result | |
+|---|---|---|
+| Q1 forecast, per coin | error against "last week repeats" -40.7% (1 day), -30.2% (3 days); against HAR -21.9% / -15.1%, better in 2024, 2025 and 2026 | **PASS** |
+| Q1 forecast, market | -46.5% / -33.1%; against HAR -27.6% / -18.2% | **PASS** |
+| Q2 odds of +2% before the stop in 48 h | log loss 0.65612, gain 0.0010 (range 0.0002 to 0.0018), both sides, all three years | **PASS**, small |
+| Q2b odds of +1.125% before the stop in 8 h | log loss 0.64001, gain 0.0033 (range 0.0025 to 0.0040), both sides, all three years | **PASS** |
+| Q3 direction on calm days | -0.32% a call after costs, p 0.83 | **FAIL**: do not test direction rules on these years again |
+
+What it does NOT show: a profit. Knowing how much price will move makes the odds more accurate; it does not say which way, so on its own it earns nothing (every group of entries still lost about its costs).
+Base odds here were volatility only, not the Arbiter's real ones; whether it still adds something on top of the whole Arbiter is exactly what its race (add-on test) decides.
+Not equal in the explore years: Q2 showed no gain there (-0.0007). The judge years decide by the rule written before, but this is a reason to expect a small effect.
+Built: rm/weather.py (same model, hourly, 8 h / 1 day / 3 days), data family `weather`, squeeze-engine record, card, health check.

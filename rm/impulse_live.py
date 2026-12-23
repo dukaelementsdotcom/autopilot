@@ -190,7 +190,7 @@ def enter(S, arm, order, now, quote, sig, regime, tape=None):
     if len(mine) >= I.MAX_OPEN: A["skipped"] += 1; return None
     sh = SHAPES[cfg["shape"]]; sd = I.TRIGGERS[cfg["trigger"]]; mid, half, _, sym = quote; stp = float(np.clip(sh["k"] * sig, sh["lo"], sh["hi"])); first = int(now // 60 + 1) * 60
     p = {"arm": arm, "coin": order["coin"], "sym": sym, "sd": sd, "sid": order["sid"], "t": int(now), "entry": mid * (1 + sd * (half + DELAY)), "half": round(half, 6), "stop": round(stp, 5), "lock": -stp, "armed": False, "best": 0.0,
-         "mae": 0.0, "mfe": 0.0, "tMae": 0, "next": first, "end": int(now) + sh["hold"], "mark": mid, "sig": round(float(sig), 5), "hs": [round(float(x), 3) if np.isfinite(x) else None for x in tape] if tape else None, "regime": regime, "margin": {L: MARGIN * x["eq"] for L, x in A["lev"].items()}}
+         "mae": 0.0, "mfe": 0.0, "tMae": 0, "next": first, "end": int(now) + sh["hold"], "mark": mid, "sig": round(float(sig), 5), "hs": [round(float(x), 3) if np.isfinite(x) else None for x in tape] if tape else None, "wx": (S.get("wx") or {}).get(order["coin"]), "regime": regime, "margin": {L: MARGIN * x["eq"] for L, x in A["lev"].items()}}
     S["open"].append(p); return p
 
 def walk(p, M):
@@ -225,7 +225,7 @@ def close(S, p, px, t, how, fund):
     w = p["t"] // WEEK
     if w not in A["weeks"]: A["weeks"].append(w)
     S["closed"].append({"arm": p["arm"], "coin": p["coin"], "side": "LONG" if p["sd"] > 0 else "SHORT", "sid": p["sid"], "t": p["t"], "entry": p["entry"], "exitT": int(t), "exit": float(px), "how": how, "r": round(r, 6), "gross": round(gross, 6),
-                        "fund": round(f, 6), "half": p["half"], "stop": p["stop"], "mae": round(p["mae"], 5), "mfe": round(p["mfe"], 5), "minToMae": max(0, (p["tMae"] - p["t"]) // 60) if p["tMae"] else None, "regime": p["regime"], "hs": p.get("hs")})
+                        "fund": round(f, 6), "half": p["half"], "stop": p["stop"], "mae": round(p["mae"], 5), "mfe": round(p["mfe"], 5), "minToMae": max(0, (p["tMae"] - p["t"]) // 60) if p["tMae"] else None, "regime": p["regime"], "hs": p.get("hs"), "wx": p.get("wx")})          # wx = the weather forecast at entry: [expected daily-size move over the next 8 h in %, next day against the last month]
     passage(S, p, sh, t, how)
     del S["closed"][:-KEEP_CLOSED]; S["open"].remove(p)
 
@@ -338,7 +338,7 @@ def run(now=None, log=print):
     # calls handed over by the hourly run (chair gate) and today's market state
     regime = "unknown"
     try:
-        x = json.load(open(f"{C.STATE_DIR}/collect/impulse_in.json")); regime = x.get("regime") or "unknown"
+        x = json.load(open(f"{C.STATE_DIR}/collect/impulse_in.json")); regime = x.get("regime") or "unknown"; wx = x.get("weather") or {}; S["wx"] = wx.get("coins") or {} if now - (wx.get("at") or 0) < 4 * H else {}
         for c in x.get("calls") or []:
             key = f"{c['coin']}|{c['side']}|{c['t']}"
             if key in S["calls"]: continue

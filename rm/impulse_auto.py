@@ -140,7 +140,7 @@ def hand_over(R, calls, now=None):
     """the chair gate's unlocked calls and today's market state, for the 5-minute lane"""
     reg = R.get("regimeNow"); reg = reg.get("state") or reg.get("reg") if isinstance(reg, dict) else reg
     p = f"{C.STATE_DIR}/collect/impulse_in.json"; os.makedirs(os.path.dirname(p), exist_ok=True)
-    json.dump({"at": int(now or time.time()), "regime": str(reg or "unknown"), "calls": calls or []}, open(p + ".tmp", "w")); os.replace(p + ".tmp", p)
+    json.dump({"at": int(now or time.time()), "regime": str(reg or "unknown"), "calls": calls or [], "weather": {"at": (R.get("weather") or {}).get("at"), "coins": {c: [v.get("8"), v.get("ratio")] for c, v in ((R.get("weather") or {}).get("coins") or {}).items()}}}, open(p + ".tmp", "w")); os.replace(p + ".tmp", p)
 
 FEEDS = (("hl_ctx", "Hyperliquid funding, open interest and premium", 3), ("fund_disp", "Funding gap between Binance, OKX and Hyperliquid", 3), ("cb_prem5", "Coinbase premium, 5 min (BTC, ETH, SOL)", 3),
          ("venue5", "Open interest and basis on 4 exchanges, 5 min", 3), ("deribit_opt", "Bitcoin and Ether options: skew, volatility, put / call", 3), ("macro5", "Dollar index and Bitcoin / Ether ETFs, 5 min", 80),

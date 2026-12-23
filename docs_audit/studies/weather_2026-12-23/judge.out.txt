@@ -1,0 +1,10 @@
+data to 2026-11-30 23:00:00
+Q1 1d per coin: rows 31950 better than HAR by 21.9% (range 17.5 to 26.2), against last week 40.7%, years [np.float64(19.9), np.float64(24.6), np.float64(20.8)] -> PASS
+Q1 1d market: rows 1065 better than HAR by 27.6% (range 21.9 to 33.4), against last week 46.5%, years [np.float64(25.2), np.float64(29.2), np.float64(28.8)] -> PASS
+Q1 3d per coin: rows 31890 better than HAR by 15.1% (range 10.3 to 20.6), against last week 30.2%, years [np.float64(16.3), np.float64(15.9), np.float64(12.0)] -> PASS
+Q1 3d market: rows 1063 better than HAR by 18.2% (range 12.2 to 25.1), against last week 33.1%, years [np.float64(20.1), np.float64(17.6), np.float64(16.1)] -> PASS
+Q2 +2% in 48 h: rows 63810 base 0.65612 gain [0.001034, 0.000239, 0.001817, 0.005] sides [np.float64(0.00104), np.float64(0.001027)] years [np.float64(0.000547), np.float64(0.001239), np.float64(0.001344)] -> PASS
+   next 8 hours, error: last 8 h 0.1576 last week 0.1901 weather 0.1029
+Q2b +1.125% in 8 h: rows 95850 base 0.64001 gain [0.003266, 0.002516, 0.003985, 0.0] sides [np.float64(0.003539), np.float64(0.002993)] years [np.float64(0.001675), np.float64(0.003541), np.float64(0.004708)] -> PASS
+Q3 calm days (the rule) 770 days, after costs % per 3 days [np.float64(-0.316), np.float64(-0.91), np.float64(0.345)] p 0.8325 -> FAIL
+   for information: wild days, no call 292 days, after costs % per 3 days [np.float64(0.369), np.float64(-1.066), np.float64(1.805)] p 0.3185 -> 

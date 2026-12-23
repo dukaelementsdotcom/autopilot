@@ -47,6 +47,8 @@ WITNESSES = {
                 "what": "Coin-against-market witness (accuracy idea 3, Dec 23): how much of this coin's move was just the market (its beta to Bitcoin over 7 days), what is left after taking that out, how it ranks among all coins on that leftover, and how far it is from the average coin"},
     "volx":    {"cols": ["w_pk24", "w_pk72", "w_gk24", "w_pkr", "w_vov", "w_vdv", "w_er24", "w_er72", "w_dh7", "w_dl7", "w_dh30", "w_dl30", "w_dh7z", "w_dl7z"],
                 "what": "Sharper volatility and trend witness (accuracy idea 2, Dec 23): volatility measured from each hour's high-low range (Parkinson, Garman-Klass), how jumpy the volatility itself is, volatility against the options fear gauge, how clean a trend is (efficiency ratio) and how far price sits from its 7- and 30-day highs and lows"},
+    "weather": {"cols": ["w_wx_8", "w_wx_24", "w_wx_72", "w_wx_t48", "w_wx_t8"],
+                "what": "Weather witness (Dec 23): how much prices are expected to move over the next 8 hours, 1 day and 3 days (its forecast error is about a third lower than assuming the last week repeats), and how likely +2% then is before the stop. It says how much, never which way"},
     "recent":  {"cols": BRAIN_COLS, "recency_days": 180, "dedupe_h": 24, "min_rows": 8000,
                 "what": "Recency-weighted brain (accuracy idea 6, Dec 23): the same measurements as the Arbiter's brain, trained with the newer part of its training years counting more (like every witness it trains up to a year before today) and with overlapping 48-hour samples thinned to one per coin per day"},
     "horizons": {"cols": BRAIN_COLS, "horizons": [12, 24, 48],
@@ -188,6 +190,9 @@ def panel_extras(P, log=print, dvol=None):
     except Exception as e: log(f"   coin-against-market features skipped: {e}")
     try: out.update(vol_trend_features(P, dvol))
     except Exception as e: log(f"   volatility / trend features skipped: {e}")
+    try:
+        from . import weather; out.update(weather.features(P, log, dvol))
+    except Exception as e: log(f"   weather forecast skipped: {type(e).__name__}: {str(e)[:120]}")
     try: out.update(LW.features(P, log))                       # recorder / whales / news, from our own recordings
     except Exception as e: log(f"   live witness features skipped: {e}")
     try:

@@ -96,7 +96,7 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 - [ ] OPEN: the four families pass or fail by themselves in the add-on test (>= 10 judged days, Holm). A pass -> Needs you card layer:witness-<name> -> owner Approve -> Monday release
 
 ## Older planned items with no session yet (the catch-up session schedules or does them)
-- [ ] Give climate / events / shock-voice their own family doors, then delete full-data (handover, Dec 13)
+- [ ] (climate DONE Dec 23: its working half is the data family 'weather'; events and shock-voice still open) Give climate / events / shock-voice their own family doors, then delete full-data (handover, Dec 13)
 - [ ] One "Market climate" dashboard panel: Weather / Calendar / Alarms
 - [ ] liqh (hourly liquidations witness, Coinalyze, ~90 days history) can never train under witnesses.fit's discovery-years rule: turn it into a live-style witness (rm/livew.py LIVE: warm-up then train on the recorded window, like poly/recorder) so it races (found Dec 17)
 - [ ] Weekly retrain (Thu ~01:20 UTC) invalidates every witness model: they leave the race and their paper accounts restart while 3 per hour are refitted (~8 h of cp gaps). Make witness refits keep continuity (born dates fixed Dec 17; accounts and cp gaps still open)

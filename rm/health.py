@@ -198,6 +198,8 @@ def write(mem, J, timings, problems, live, t0, log=print):
         from . import impulse_auto as IA
         ok_, d_ = IA.health(R); chk("squeeze engine (5-minute paper lane)", ok_, warn=True, detail=d_)
     except Exception as e: chk("squeeze engine (5-minute paper lane)", False, warn=True, detail=str(e)[:150])
+    wx_ = (mem.get("referee") or {}).get("weather") or {}; w365 = ((wx_.get("score") or {}).get("24") or {}).get("365")           # Dec 23: the weather forecast must stay fresh and keep beating "the last week repeats"
+    chk("weather forecast fresh and still useful", bool(wx_.get("at")) and time.time() - wx_["at"] < 6 * 3600 and (w365 or 0) > 5, warn=True, detail=f"made for {time.strftime('%Y-%m-%d %H:%M', time.gmtime(wx_['at']))} UTC; error {w365}% lower than 'last week repeats' over 12 months" if wx_.get("at") else "no forecast yet")
     chk("no broken parts", not problems, warn=len(problems) <= 2, detail="; ".join(problems[:6]) or "none")
     age = None
     try: age = (now - time.mktime(time.strptime(RM.get("trainedAt"), "%Y-%m-%d %H:%M"))) / 86400 if RM.get("trainedAt") else None
