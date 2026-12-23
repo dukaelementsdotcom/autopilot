@@ -16,6 +16,27 @@ Owner: "invent your own trading patterns and ideas ... don't copy old ideas". Th
 9. **TEFLON**. Does the coin climb when Bitcoin climbs but refuse to fall when Bitcoin falls? Then its owners do not sell: buy. The opposite (falls with every dip, ignores every rise) = nobody wants it: short.
 10. **THE SLEEPER**. A forgotten coin (activity at its lowest in 60 days) has no trapped owners waiting to sell. When it suddenly wakes (10 times its normal activity in a day), nothing stands in the way: go with the direction of the awakening.
 11. **THE DETECTIVE**. One hidden seller leaves several fingerprints (2, 4, 6, 8, 9 are different fingerprints of the same act). Equal vote of those that worked on the explore years.
+12. **FALSE DEATH**. Inside one hour the futures price is thrown far below the spot price (1% or more below its normal gap) while spot stays calm: a machine was closing somebody's position, no real owner sold. The corpse gets up: buy. Mirror image (futures thrown above spot): short. Entered at the next hour's open.
+13. **THE BATON**. The sun hands the chip shares around the world. When Seoul trades (00:00-06:00 UTC), Samsung and SK Hynix have a real price while Micron, SanDisk and the chip funds on Binance are asleep. If Seoul runs and the sleepers have not caught up, buy the sleepers (or short them), hold until New York opens.
+14. **NIGHT WATCH**. Same as Ghost Hours on ordinary nights (21:00-13:00 UTC, Monday to Thursday).
+
+## Changes made while exploring (2021-2023 only), all before the judge years
+- Toll Gate, first version (short right after the gate): 1-minute prices show the whole drop happens in the first minute, nobody can catch it. THROWN OUT.
+- **TOLL TIDE** (second version, found from the same minutes): the crowd that must pay runs for the exit in the second half of the toll period, BEFORE the gate. Toll meter = average futures-spot gap over the last 4 hours, known at entry. Enter half a toll period before the gate, leave at the gate.
+- Hidden Hand, Big Feet, Stops Listening, Air and Stone: my first guess of the direction was wrong and the reversed ones do not pay their costs. Dropped, not judged. Sleeper and Ghost Hours: nothing on the explore data. Dropped.
+- False Death split in three: one coin alone thrown DOWN (nothing), one coin alone thrown either way then shorted ("Lone Madman": looked like +2.4% a day, but -0.6% to -0.8% once each coin counts once and pays its funding: dropped), and the WHOLE MARKET thrown down at once = **FIRE SALE**: kept.
+- Night Watch loses. Dropped.
+
+## FROZEN (committed before 2024-2026 was opened). Five ideas are judged, so Holm over 5
+| idea | exact rule | explore result |
+|---|---|---|
+| TOLL TIDE | meter = mean hourly futures-spot gap of the last half toll period (4 h at an 8 h toll, 2 h at a 4 h toll). At half a period before the gate: meter <= -0.40% buy, >= +0.40% short. Out at the gate. Coin trades >= $5m a day. No hedge | 3,683 trades, +0.48% each, t 2.8 |
+| FIRE SALE | in the last finished hour at least 20% of all tradable coins had their futures thrown 2% or more below their usual gap (mean of the 24 hours before). Buy every thrown coin, out after 4 h, each coin at most once in 24 h. No hedge | 37 days in 3 years, +2.08% each, 63% won, all years up |
+| PAYING TO LOSE | tenth of the coins with the strongest score each side, 3 days | +24% a year per dollar held, t 1.95 |
+| TEFLON | the 3% strongest and 3% weakest (at least 3 coins a side), 3 days | +65% a year, t 1.7, all years up |
+| BATON | Seoul = mean move of Samsung and SK Hynix 00:00-03:00 UTC; gap = Seoul minus the mean move of the 15 sleeping chip contracts. If the gap is 0.5% or more, trade the sleepers towards Seoul until 15:00 UTC. Explore: Jun 3 to Sep 14 2026; judge: Sep 15 to Nov 30 2026 | 57 days, +0.77%, t 1.8 |
+
+Costs 0.25% a round trip everywhere (0.125% of each dollar traded in the daily books), funding paid. Test number = weekly sums of the results (weeks with trades), one-sided. PASS = Holm-corrected p <= 0.05 AND the last 12 months (Dec 2025 to Nov 2026) above zero.
 
 ## Test
 - Coins: at least 14 days old, median dollar volume of the last 7 days at least $5 million a day, prices present. Stable and index coins left out. Share coins only in idea 1.
