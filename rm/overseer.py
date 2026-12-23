@@ -109,7 +109,7 @@ def promises(mem, J):
         hz = cl.get("horizons") or {}
         det = "; ".join(f"{h}: {(v.get('market') or {}).get('verdict', '?')}" for h, v in hz.items()) or cl.get("why") or cl.get("status", "")
         late = age is not None and age > 48
-        out.append({"source": "Market climate model (next 1, 3, 7 days: up / sideways / down, calm / wild)", "user": "the full-data Arbiter + climate-side contestant",
+        out.append({"source": "Market climate model (next 1, 3, 7 days: up / sideways / down, calm / wild)", "user": "the full-data Arbiter (racing) + a block in the Arbiter's own paper record",
                     "status": "BROKEN" if late else ("in use" if cl.get("fed") else "on track"),
                     "detail": (f"not refitted for {age:.0f}h; " if late else "") + det + (" (feeds the full-data Arbiter)" if cl.get("fed") else " (shown, feeds nothing until it beats the simple baselines on unseen days)")})
     sh = mem.get("shocks") or {} if isinstance(mem, dict) else {}      # owner, Dec 9: shock alarm (step 2) + after-shock study (step 3)

@@ -764,8 +764,7 @@ def _trade(J, B, R, Hd, A, cfg, rows, S, REG, V, now_iso, newest, ctx, log=print
                         if (name == "short" and x_["macro"] == 1) or (name == "long" and x_["tide"] != 1): continue
                     elif x_["tide"] != (1 if name == "long" else -1): continue
                 except Exception: continue                     # a reader failure only stops the contestant, never the Arbiter
-            elif cfg.get("climate") and _climate_side(R, name, int(J.t[i])) is not None:      # climate-side contestant (owner, Dec 9): the proven climate forecast decides the side
-                if not _climate_side(R, name, int(J.t[i])): continue
+            elif cfg.get("climate") and _climate_side(R, name, int(J.t[i])) is False: continue      # the proven climate forecast may only BLOCK a side of this paper record, never open one (owner, Dec 23)
             elif not (cfg.get("statebar") or cfg.get("active") or fast or side_live(({**R, "regimeOverride": {}} if cfg.get("noregime") else R), name, sd, None if cfg.get("noregime") else REG.get(int(J.t[i])))): continue      # the state plan decides which side trades where
             g = K[name]["grade"][pos]
             if g == "B" and int(J.t[i] % 86400 // H) < 18 and not active and not cfg.get("relaxedBar"): g = None
@@ -1260,7 +1259,8 @@ REG_ON_MOVES = 15      # independent market moves in a regime before a side is s
 REG_OFF_MOVES = 30     # ... and before it is switched off there (the same bar we use to judge anything)
 
 def _climate_side(R, name, t):
-    """None until the climate model's 3-day forecast is proven (then the normal side gate decides); otherwise True / False. Never raises."""
+    """None until the climate model's 3-day forecast is proven (then the normal side gate decides); otherwise True / False. Never raises.
+    Only the Arbiter's own paper record asks (_trade), and only a False counts. Blitz and the real copy never ask (rm/shorts.py; locked by test_climate.py)."""
     try:
         from . import climate as CL
         return CL.side_ok(R, name, t)

@@ -23,7 +23,7 @@ How it is proven (the owner's rules: no look-ahead, realistic costs, unseen data
     slices, and a simple trading test (long the basket when 'up' is most likely, short when 'down' is, held for the horizon,
     config.FEE per round trip) is positive after costs
 No islands: when a horizon is proven its unseen-day forecasts become a 'climate' voice in the full-data Arbiter (fulldata.groups), and
-the 'climate-side' contestant lets the forecast decide which side may trade (it behaves exactly like the Arbiter until 3 days is proven).
+'climate-side' (approved Dec 20) lets the 3-day forecast BLOCK a side of the Arbiter's own paper record once it is proven; it can never open one (Dec 23). Blitz and the real copy do not read it.
 Nothing reaches the champion except through the owner's Approve button."""
 import os, time, numpy as np, pandas as pd
 from . import config as C

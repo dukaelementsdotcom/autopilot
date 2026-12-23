@@ -103,3 +103,29 @@ def test_bootstrap_rejects_noise():
     rng = np.random.default_rng(5); n = 600; t = np.repeat(np.arange(200), 3) * DAY; y = rng.integers(0, 3, n)
     ref = np.full((n, 3), 1 / 3); p = rng.dirichlet([20, 20, 20], n)
     assert CL.boot_gain(t, y, p, ref) < 0
+
+
+# ── Dec 23: the forecast may only block, and only in the Arbiter's own paper record ──
+def test_blitz_never_hears_the_climate(monkeypatch):
+    """the calls Blitz (and through it the real account) chooses from are the same whatever the forecast says, also with climate-side approved and proven"""
+    from rm import shorts as SH, challengers as CH, referee as RF, test_v2 as V2
+    monkeypatch.setattr(RF, "stop_pct", lambda d: np.full(len(np.atleast_1d(d)), 0.04)); J_, B, S, rows = V2._stub([0.50, 0.715, 0.78, 0.95]); T = int(np.max(J_.t[rows]))
+    for live in (True, False):
+        got = []
+        for side in (None, {"long": True, "short": True, "at": T}, {"long": False, "short": False, "at": T}):
+            R = {"champ": {"cfg": {**CH.CHAMP, "climate": True}}, "override": {"short": {"live": live}}, "costs": {"estimate": 0.002, "measuredFills": 20}, "climate": {"side": side}}
+            assert SH._entry_cfg(R)["climate"] is True and SH._entry_cfg(R)["v2"]; got.append(list(RF._cands(J_, B, R, None, SH._entry_cfg(R), rows, S, {})["short"]["grade"]))
+        assert got[0] == got[1] == got[2] and any(got[0]) is live
+    for f in ("shorts.py", "realcopy.py", "fast.py"): assert "climate" not in open(__import__("os").path.join(__import__("os").path.dirname(SH.__file__), f)).read().lower()
+
+def test_the_paper_record_can_be_blocked_but_not_opened(monkeypatch):
+    from types import SimpleNamespace as N
+    from rm import referee as RF
+    T = 1_797_000_000 // H * H; Jx = N(t=np.array([T]), coin=np.array(["SOL"]), dvol=np.array([.03])); B = {"sides": {"short": {"live": True}}}; opened = []
+    monkeypatch.setattr(RF, "_cands", lambda *a, **k: {"short": {"grade": ["A"], "ev": [1.0], "pt": [.8], "stop": [.03], "be": [.6], "T": [.02], "Hz": [48]}}); monkeypatch.setattr(RF, "_open", lambda *a, **k: opened.append(1))
+    monkeypatch.setattr(RF.time, "time", lambda: T + 60)
+    def go(climate, live, cfg={}):
+        opened.clear(); A = {"open": [], "closed": [], "cash": 500.0, "equity": 500.0}; R = {"override": {"short": {"live": live}}, "climate": {"side": None if climate is None else {"short": climate, "long": climate, "at": T}}}
+        RF._trade(Jx, B, R, None, A, {"climate": True, "relaxedBar": True, **cfg}, np.array([0]), {}, {T: "up-calm"}, {}, "2026-12-12 00:00", T, {}, lambda *a: None); return len(opened)
+    assert go(None, True) == 1 and go(True, True) == 1 and go(False, True) == 0            # it can block
+    assert go(True, False) == 0 and go(None, False) == 0                                   # it cannot open a side the live record switched off
