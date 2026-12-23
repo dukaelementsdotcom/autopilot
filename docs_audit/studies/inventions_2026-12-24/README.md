@@ -59,3 +59,10 @@ What carried over: somebody is FORCED, or one market wakes up BEFORE another. Fo
 17. **HOMEWORK ECHO**. Leveraged funds must buy after an up day and sell after a down day, all in the last hour in New York. That push is homework, not opinion. After a big day, the extra move of the last hour is given back overnight: fade it from 21:00 to 08:00 UTC.
 18. **THE CLOCK SPEEDS UP**. When a coin gets too crowded, Binance shortens its toll period (8 h to 4 h, 4 h to 1 h). The crowd's rent suddenly comes more often, so the payers leave: trade AGAINST the payers from the first short toll, for 1 or 3 days.
 Explore / judge: 15-17 explore up to Sep 14 2026, judge Sep 15 to Nov 30 2026. 18: explore 2023-2024, judge 2025 to Nov 2026. Same costs. Whatever earns on explore is frozen and judged; Holm then counts ALL ideas judged in both rounds.
+
+## ROUND 2 FROZEN (before its judge period was opened)
+- BATON BACK: gap 1% or more, 21:00 to 07:00 UTC (explore 35 nights, +1.11%).
+- TWO THERMOMETERS: gap 1% or more, 08:00 to 15:00 UTC, Monday to Thursday nights (explore 144 trades, +0.58%).
+- CLOCK SPEEDS UP, direction REVERSED by the explore years: trade WITH the payers for 24 h, entered one hour after the first short toll (explore only 25 events, +3.2% after costs).
+- HOMEWORK ECHO: loses on explore, dropped.
+Judged together with round 1: Holm over 8.

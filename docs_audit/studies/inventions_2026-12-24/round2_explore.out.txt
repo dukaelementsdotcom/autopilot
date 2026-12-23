@@ -1,0 +1,18 @@
+BATON BACK gap>=0.005 out 01:00              n   41 wk  15 mean -0.25% med -0.39 t -0.95 won 49%
+BATON BACK gap>=0.005 out 07:00              n   41 wk  15 mean +0.68% med +0.75 t +1.05 won 56%
+BATON BACK gap>=0.01 out 01:00               n   35 wk  14 mean +0.01% med +0.17 t +0.02 won 54%
+BATON BACK gap>=0.01 out 07:00               n   35 wk  14 mean +1.11% med +0.84 t +1.46 won 63%
+TWO THERMOMETERS gap>=0.01 from 08:00        n  144 wk  28 mean +0.58% med +1.16 t +1.60 won 59%
+TWO THERMOMETERS gap>=0.01 from 12:00        n  196 wk  28 mean +0.20% med +0.44 t +0.51 won 56%
+TWO THERMOMETERS gap>=0.02 from 08:00        n   40 wk  20 mean +0.85% med +1.04 t +1.10 won 57%
+TWO THERMOMETERS gap>=0.02 from 12:00        n   65 wk  24 mean +0.10% med +0.20 t +0.17 won 52%
+HOMEWORK ECHO day>=1.0                       n  381 wk  29 mean -0.10% med -0.07 t -0.58 won 48%
+HOMEWORK ECHO day>=1.5                       n  269 wk  29 mean -0.19% med -0.11 t -1.11 won 46%
+CLOCK SPEEDS UP all 24h                      n   25 wk   7 mean -3.74% med -1.88 t -3.33 won 24%
+CLOCK SPEEDS UP payers pay >=0.1% 24h        n   11 wk   6 mean -6.55% med -6.35 t -2.69 won 27%
+CLOCK SPEEDS UP shorts pay 24h               n   14 wk   7 mean -5.25% med -3.14 t -2.57 won 36%
+CLOCK SPEEDS UP longs pay 24h                n 11
+CLOCK SPEEDS UP all 72h                      n   25 wk   7 mean -5.14% med -3.18 t -1.43 won 24%
+CLOCK SPEEDS UP payers pay >=0.1% 72h        n   11 wk   6 mean -7.50% med -6.98 t -0.97 won 9%
+CLOCK SPEEDS UP shorts pay 72h               n   14 wk   7 mean -5.78% med -4.36 t -0.95 won 21%
+CLOCK SPEEDS UP longs pay 72h                n 11
