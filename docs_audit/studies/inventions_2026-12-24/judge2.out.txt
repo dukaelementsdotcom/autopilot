@@ -1,0 +1,11 @@
+BATON BACK               n   17 wk   9 mean +0.26% med +0.22 t +0.49 won 53%
+TWO THERMOMETERS         n   96 wk  12 mean +0.17% med -0.04 t +0.27 won 49%
+CLOCK WITH THE PAYERS    n  256 wk  83 mean -5.46% med +2.93 t -1.89 won 57%
+FIRE SALE                p 0.0421 Holm 0.3371
+BATON                    p 0.119 Holm 0.8333
+TEFLON                   p 0.2792 Holm 1
+BATON BACK               p 0.3199 Holm 1
+TWO THERMOMETERS         p 0.3975 Holm 1
+TOLL TIDE                p 0.779 Holm 1
+PAYING TO LOSE           p 0.9183 Holm 1
+CLOCK WITH THE PAYERS    p 0.9687 Holm 1

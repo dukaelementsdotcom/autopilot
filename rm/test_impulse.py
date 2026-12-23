@@ -133,7 +133,7 @@ def test_hand_over_view_page_health(tmp_path, monkeypatch):
     R = {"impulse": {"v": 2, "view": v}}; assert A.health(R, NOW + 60)[0] and not A.health(R, NOW + 7200)[0] and not A.health({}, NOW)[0]; p = A.page(R); json.dumps(p); assert not any(f["ok"] for f in p["feeds"])
 def test_lane_is_isolated_from_real_money():
     src = open(L.__file__).read() + open(A.__file__).read(); assert "realcopy" not in src and "BINANCE" not in src and "memory.json" not in src
-    y = open(os.path.join(os.path.dirname(os.path.dirname(L.__file__)), ".github/workflows/fast.yml")).read(); job = y[y.index("\n  impulse:"):]; assert "BINANCE" not in job and "origin/state" not in job and "heads/state" not in job
+    y = open(os.path.join(os.path.dirname(os.path.dirname(L.__file__)), ".github/workflows/fast.yml")).read(); job = y[y.index("\n  impulse:"):]; job = job[:job.index("\n  inventions:")] if "\n  inventions:" in job else job; assert "BINANCE" not in job and "origin/state" not in job and "heads/state" not in job
 
 # ── Dec 23: growth speed and first passage ──
 def test_growth_per_hour():

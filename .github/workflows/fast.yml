@@ -145,3 +145,28 @@ jobs:
           git config user.name "research-machine" && git config user.email "research-machine@users.noreply.github.com"
           git add -A && git commit -qm "squeeze engine (paper) $(date -u +%FT%H:%MZ)"
           git push -q --force-with-lease=refs/heads/impulse:${{ steps.own.outputs.sha }} "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/impulse
+
+  # Dec 24: our own inventions, PAPER ONLY (rm/inventions.py). Its own job, its own branch ("inventions"), public prices only: no keys of any kind, no recordings, no state branch.
+  inventions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    continue-on-error: true            # its failure shows on the Health tab, it never turns the fast lane red
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: read its own saved record
+        id: own
+        run: |
+          mkdir -p inventions_state
+          sha=$(git ls-remote origin refs/heads/inventions | cut -f1)         # fails the job when GitHub does not answer: a record is never restarted by accident
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ -n "$sha" ]; then git fetch -q --depth 1 origin inventions; git --work-tree=inventions_state checkout FETCH_HEAD -- .; git reset -q; fi
+      - run: python3 -m rm.inventions
+      - name: save its record
+        run: |
+          cd inventions_state && [ -f state.json.gz ]
+          rm -rf .git && git init -q -b inventions
+          git config user.name "research-machine" && git config user.email "research-machine@users.noreply.github.com"
+          git add -A && git commit -qm "inventions (paper) $(date -u +%FT%H:%MZ)"
+          git push -q --force-with-lease=refs/heads/inventions:${{ steps.own.outputs.sha }} "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/inventions

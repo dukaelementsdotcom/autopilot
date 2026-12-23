@@ -66,3 +66,23 @@ Explore / judge: 15-17 explore up to Sep 14 2026, judge Sep 15 to Nov 30 2026. 1
 - CLOCK SPEEDS UP, direction REVERSED by the explore years: trade WITH the payers for 24 h, entered one hour after the first short toll (explore only 25 events, +3.2% after costs).
 - HOMEWORK ECHO: loses on explore, dropped.
 Judged together with round 1: Holm over 8.
+
+---
+# VERDICT OF ROUND 2 (judge2.out.txt)
+Baton Back +0.26% (17 nights), Two Thermometers +0.17% (96 trades), Clock with the payers -5.5% (a few violent squeezes; dead). No idea of either round passed the full bar (Holm over 8; best: Fire Sale raw p 0.04, corrected 0.34).
+
+# WHAT RACES FORWARD (rm/inventions.py, paper only, from Dec 24 2026)
+Five that stayed above zero after costs on data they had never seen. None is proven. They get fresh events, a new exam and their own 5% error budget.
+| idea | unseen history, mean per EVENT at measured costs | caution |
+|---|---|---|
+| BATON | +0.93% on 36 days, 61% won | the frozen test charged 0.25% a round trip (+0.82%, weekly t 1.25); real spreads on these contracts are about 0.01-0.03%, so 0.14% is what a trade costs: weekly t 1.41, p 0.09 (counted by days 1.98). That change was made AFTER judging |
+| BATON BACK | +0.37% on 17 nights | tiny sample |
+| TWO THERMOMETERS | +0.65% on 40 mornings | tiny sample |
+| TOLL TIDE, 8-hour tolls only | +0.37% on 965 gates | "8-hour only" was seen after the judge years were opened: only the forward record counts |
+| FIRE SALE | +1.61% on 17 hours of 14 days, 65% won | rare (about 5 days a year); all three days of 2026 lost |
+
+**Leverage** (lev in explore_scripts; 30% margin, isolated, liquidations on hourly highs and lows). Unseen part, 20x / 5x: Baton x2.22 (fell 43%) / x1.59 (fell 13%); Baton Back x0.87 / x1.08; Thermometers x1.45 / x1.39; Fire Sale x0.63 / x1.24; Toll Tide wiped out / x4.07 but after a 95% fall. So every idea keeps books at 20x, 15x and 5x.
+
+**Differences between the history and the live lane**: history = Binance prices; live = Bitget prices, spreads and fees (Binance refuses GitHub's machines). The gap to spot is read every 5 minutes (history: hourly bars of Binance's premium index); in a crash the 1-minute prices are fetched. Holidays of New York and Seoul are skipped live, they were not in the history.
+
+**Independent review (Opus 5.6)**: safe to push; Baton, Fire Sale and 8-hour Toll Tide reproduced, no look-ahead; entering an hour later changes little (+0.95%, +1.99%, +0.36%). Fixed before the first trade: fills use a price fetched after the measurement; the coin floor on Bitget is $0.5m a day (at $2m Toll Tide would hardly ever trade); Fire Sale needs 20 coins, not 50; missed Fire Sale hours are counted; Two Thermometers waits when too few shares answer.
