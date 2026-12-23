@@ -477,7 +477,7 @@ def build(R, mem=None, trades=None, J=None, ledger=None):
         if not L_.is_family(n): continue
         te = (S.get("tests") or {}).get(n) or {}
         wit.append({"name": n, "entered": chal[n].get("born"), "what": str(chal[n].get("what") or (W.get(n[8:]) or {}).get("what") or "")[:160],
-                    "status": ("stacked (votes now)" if n in (S.get("stack") or []) else "racing" if n in (S.get("racing") or []) else
+                    "status": ("stacked (votes now)" if n in L_.live_families(R) else "approved, still learning (no vote yet)" if n in (S.get("stack") or []) else "racing" if n in (S.get("racing") or []) else
                                "waiting in line" if n in (S.get("queue") or []) else "left the race" if n in (S.get("done") or {}) else "recording"),
                     "days": te.get("moves"), "t": te.get("t"), "verdict": te.get("verdict")})
     V["witnesses"] = wit; V["at"] = now; V["trainedAt"] = M.get("trainedAt")

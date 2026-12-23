@@ -194,3 +194,13 @@ def test_fed_window_uses_rate_decisions_only(tmp_path, monkeypatch):
     pd.DataFrame([{"t": now + 5 * H, "kind": "fomc", "name": "FOMC Meeting Minutes"}, {"t": now + 30 * H, "kind": "fomc", "name": "Fed rate decision"},
                   {"t": now + 6 * H, "kind": "jobs", "name": "Nonfarm Payrolls"}]).to_parquet(tmp_path / "collect" / "events.parquet")
     R = {}; SQ.update(R, now=now); assert R["squeeze"]["fed"] == [now + 30 * H]
+
+
+def test_adapt2_looks_back_30_market_moves_however_many_calls_there_are():
+    """Dec 23: with many calls a day the last 300 calls held 9 moves, so shorts had no adjustment at all"""
+    H = 3600; L = []; t0 = 1_790_000_000 // (6 * H) * (6 * H)
+    for m in range(45):
+        for k in range(36):                                                     # 36 calls a move: 300 calls are 9 moves
+            L.append({"t": t0 + m * 6 * H + (k % 6) * H, "coin": f"C{k}", "side": "short", "prob": 0.70, "be": 0.69, "y": int(m >= 15 and k % 2 == 0), "ret": 0.0, "reg": "down-wild"})
+    a = RF.adapt2({"ledger": L})["short"]
+    assert a["n"] == RF.RECORD_MOVES and abs(a["hit"] - 0.5) < 1e-6 and a["marginAdj"] == RF.V2_ADAPT_MAX       # only the last 30 moves: the 15 all-lost ones before them do not count

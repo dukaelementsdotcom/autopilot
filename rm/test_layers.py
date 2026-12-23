@@ -212,3 +212,86 @@ def test_owner_promotion_never_swaps_the_odds_slot_for_a_data_family():
         assert CH.promote(R, lambda *a: None) is None
         assert R["champ"]["cfg"] == cfg and not R["champ"]["history"]
     finally: CH._owner_decisions = od; CH.OWNER_PROMOTIONS = op
+
+
+# ── Dec 23: a layer adds only what it knows ─────────────────────────────────────────────────────────────────────────────────
+def _approved(L, name="witness-good"):
+    return {"ledger": L, "chal": {}, "layers": {"stack": [name], "fit": {}, "racing": [], "queue": [], "done": {}, "tests": {}, "pending": {}, "decayed": {}, "history": []}}
+
+def test_an_approved_family_without_live_calls_changes_no_odds_at_all(monkeypatch):
+    """the Dec 23 case: weather passed on back-filled history, had no scored live call, got weight 0 and still moved every short"""
+    for L in (ledger(fams=()), [dict(x, cp={k: {**v, "bf": 1} for k, v in x["cp"].items()}) for x in ledger(fams=("witness-good",))]):
+        R = _approved(L); LY.refit(R, L); S = R["layers"]
+        assert S["fit"] == {} and S["live"] == [] and S["learning"]["witness-good"] == {"days": 0, "need": LY.LIVE_DAYS} and not LY.active(R)
+        assert all(LY.ledger_prob(R, x) == x["prob"] for x in L[:50])
+        raw = np.array([0.55, 0.7]); assert list(LY.live_prob(R, "short", raw, {"witness-good": np.array([0.9, 0.9])})) == list(raw)
+        monkeypatch.setattr(IG, "_scored", lambda R_, L=L: L); a, b = dict(R), {"ledger": L}
+        IG.fit_recal(a, log=lambda *_: None); IG.fit_recal(b, log=lambda *_: None)
+        assert a["recal"]["short"]["ysFast"] == b["recal"]["short"]["ysFast"]               # recal is the one it was without the layer
+
+def test_a_family_counts_only_after_enough_live_days():
+    L = ledger(fams=("witness-good",)); t9 = sorted({x["t"] // 86400 for x in L})[-(LY.LIVE_DAYS - 1)]; t10 = sorted({x["t"] // 86400 for x in L})[-LY.LIVE_DAYS]
+    old = lambda c: [x if x["t"] // 86400 >= c else dict(x, cp={"witness-good": {**x["cp"]["witness-good"], "bf": 1}}) for x in L]
+    R = _approved(old(t9)); LY.refit(R, R["ledger"]); assert not LY.active(R) and R["layers"]["learning"]["witness-good"]["days"] == LY.LIVE_DAYS - 1
+    R = _approved(old(t10)); LY.refit(R, R["ledger"]); assert LY.active(R) and LY.live_families(R) == ["witness-good"] and R["layers"]["learning"] == {}
+    f = R["layers"]["fit"]["long"]; assert f["coef"][0] == 1.0 and f["icpt"] == 0.0 and 0 < f["coef"][1] <= LY.K_MAX
+
+def test_a_layer_moves_odds_only_by_its_own_opinion():
+    """an average opinion, a shut door and a missing opinion all leave the raw odds; a useless family gets a weight near zero"""
+    L = ledger(fams=("witness-good",)); R = _approved(L); LY.refit(R, L); f = R["layers"]["fit"]["short"]
+    raw = np.array([0.6, 0.6, 0.6]); z = LY._lg(raw) + f["mean"][0]; p = LY.live_prob(R, "short", raw, {"witness-good": LY._sig(z + np.array([0.0, 0.5, -0.5]))})
+    assert abs(p[0] - 0.6) < 1e-9 and p[1] > 0.6 > p[2]
+    assert np.allclose(LY.live_prob(R, "short", raw, {"witness-good": None}), raw) and abs(LY.ledger_prob(R, {"side": "short", "prob": 0.6, "t": L[0]["t"], "cp": {}}) - 0.6) < 1e-9
+    N = ledger(fams=("witness-noise",)); Q = _approved(N, "witness-noise"); LY.refit(Q, N); assert 0 <= Q["layers"]["fit"]["short"]["coef"][1] < 0.35 < f["coef"][1]
+
+def test_a_fit_saved_by_the_old_form_is_never_used():
+    R = _approved(ledger()); R["layers"]["fit"] = {s: {"icpt": 0.57, "coef": [0.69, 0.0], "fams": ["witness-good"], "states": None, "brain": False} for s in ("long", "short")}
+    assert not LY.active(R) and list(LY.live_prob(R, "short", np.array([0.6]), {})) == [0.6]
+    R["layers"]["live"] = ["witness-good"]; assert list(LY.live_prob(R, "short", np.array([0.6]), {})) == [0.6]
+
+def _drifting(seed, shut=False):
+    """40 days; the market itself turns (many more wins in the last 12 days). 'witness-late' knows nothing: a constant offset plus noise, and only in those 12 days"""
+    rng = np.random.default_rng(seed); L = []; t0 = 1_790_000_000 // 86400 * 86400
+    for m in range(160):
+        late = m >= 112; base = 1.2 if late else -0.4
+        for k in range(6):
+            z = rng.normal(0, 1); raw = LY._sig(0.2 + 0.5 * z); y = int(rng.random() < LY._sig(base + 0.6 * z)); cp = {"witness-old": {"p": round(float(LY._sig(LY._lg(raw) + rng.normal(0, 0.3))), 4)}}
+            if late: cp["witness-late"] = {"p": round(float(LY._sig(LY._lg(raw) + 0.5 + rng.normal(0, 0.1))), 4)}
+            elif shut: cp["witness-late"] = {"p": round(float(raw), 4)}                       # a shut door records the raw odds
+            L.append({"t": t0 + m * 6 * H + k * 600, "coin": f"C{k}", "side": "short" if k % 2 else "long", "prob": round(float(raw), 3), "y": y, "ret": 0.0, "be": 0.6, "cp": cp})
+    return L
+
+def test_a_family_without_skill_earns_no_weight_from_when_it_had_data():
+    """review Dec 23: with 'no opinion' coded as 0 but applied minus its average, a useless family that was only there while the market was good got full weight"""
+    for shut in (False, True):
+        ks = []
+        for seed in range(6):
+            L = _drifting(seed, shut); R = _approved(L); R["layers"]["stack"] = ["witness-old", "witness-late"]; LY.refit(R, L)
+            assert R["layers"]["live"] == ["witness-old", "witness-late"]; ks += [R["layers"]["fit"][s]["coef"][2] for s in ("long", "short")]
+        assert np.mean(ks) < 0.2 and max(ks) < 0.45, ks
+
+def test_live_and_ledger_agree_when_the_door_is_shut_or_the_opinion_is_extreme():
+    L = _drifting(1, True); R = _approved(L); R["layers"]["stack"] = ["witness-old", "witness-late"]; LY.refit(R, L)
+    R["layers"]["fit"]["short"]["coef"][1:] = [0.4, 0.8]
+    for d_old, d_late in ((0.3, 0.0), (0.3, None), (2.5, 0.4), (0.0, 0.0), (-3.0, 5.0)):
+        raw = 0.64; q = lambda d: None if d is None else float(LY._sig(LY._lg(raw) + d))
+        cp = {n: {"p": q(d)} for n, d in (("witness-old", d_old), ("witness-late", d_late)) if d is not None}
+        a = LY.ledger_prob(R, {"side": "short", "prob": raw, "t": L[-1]["t"], "cp": cp}); b = LY.live_prob(R, "short", np.array([raw]), {n: None if q(d) is None else np.array([q(d)]) for n, d in (("witness-old", d_old), ("witness-late", d_late))})
+        assert abs(a - float(b[0])) < 1e-9
+        if not d_old and not d_late: assert abs(a - raw) < 1e-9
+
+def test_both_sides_must_have_enough_live_days():
+    L = [x for x in ledger(fams=("witness-good",)) if x["side"] == "long"] + [x for x in ledger(fams=("witness-good",)) if x["side"] == "short"][:9]
+    R = _approved(sorted(L, key=lambda x: x["t"])); LY.refit(R, R["ledger"]); assert not LY.active(R)
+
+def test_per_state_weights_never_learn_from_back_filled_opinions():
+    L = state_ledger(); rng = np.random.default_rng(3)
+    for x in L: x["cp"] = {"witness-bf": {"p": round(float(LY._sig(LY._lg(x["prob"]) + (0.8 if x["y"] else -0.8) + rng.normal(0, 0.2))), 4), "bf": 1}}       # 'knows' the outcome, but only in back-filled rows
+    R = _approved(L, "witness-bf"); R["layers"]["perState"] = True; LY.refit(R, L); a = {s: f["coef"] for s, f in R["layers"]["fit"].items()}
+    assert R["layers"]["live"] == [] and all(f["fams"] == [] for f in R["layers"]["fit"].values())
+    P = {"ledger": L, "chal": {}, "layers": {"stack": [], "perState": True}}; LY.refit(P, L); assert a == {s: f["coef"] for s, f in P["layers"]["fit"].items()}
+    assert LY.ledger_prob(R, L[-1]) == LY.ledger_prob(P, L[-1])
+
+def test_old_live_days_do_not_open_the_gate():
+    L = ledger(n_moves=480, fams=("witness-good",)); d = sorted({x["t"] // 86400 for x in L}); keep = set(d[:15]) | {d[-1]}         # 15 days long ago, one day now
+    L = [x if x["t"] // 86400 in keep else dict(x, cp={}) for x in L]; R = _approved(L); LY.refit(R, L); assert not LY.active(R)

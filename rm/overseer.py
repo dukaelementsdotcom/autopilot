@@ -297,21 +297,36 @@ API_CHECKS = ("live relay", "collector:", "AI (Groq)", "whale accounts", "Hyperl
 def compose(mem, rep, now):
     """the daily report: what Volvox discovered, promoted, killed or mutated by itself; a human is asked for something only when
     health is red or an outside service broke"""
+    from . import report as RP
     R = mem.get("referee") or {}; A = __import__("rm.lanes", fromlist=["arbiter_acct"]).arbiter_acct(R) or {}; O = mem.get("overseer") or {}
-    eq = A.get("equity", A.get("cash", 0)); start = A.get("start", 500)
-    curve = A.get("curve") or []; eq24 = next((v for t, v in reversed(curve) if t <= now - DAY), start)
-    checks = rep.get("checks") or []
+    checks = rep.get("checks") or []; X = R.get("real") or {}; B = RP.blitz_acct(R) or {}
     red = [c for c in checks if c["status"] == "FAIL"]
-    api = [c for c in checks if c["status"] != "OK" and c["check"].startswith(API_CHECKS)]
-    needs = []
-    if A.get("killed") or A.get("paused"): needs.append(f"**The kill switch stopped trading**: {A.get('paused')}. Press Resume on the dashboard (Needs you) to restart it.")
-    if red: needs.append("**Health is red**: " + "; ".join(f"{c['check']} ({c['detail'][:140]})" for c in red))
-    if api: needs.append("**An outside service is failing**: " + "; ".join(f"{c['check']} ({c['detail'][:140]})" for c in api))
+    api = [c for c in checks if c["status"] != "OK" and c not in red and c["check"].startswith(API_CHECKS)]
+    needs = [f"**Health is red**: " + "; ".join(f"{c['check']} ({c['detail'][:140]})" for c in red)] if red else []
+    try: needs += [n["text"][:300] for n in RP.needs(R, mem)]                                    # exactly the dashboard's Needs you list, never a second opinion
+    except Exception as e: needs.append(f"The Needs you list could not be read ({str(e)[:80]}): please look at the dashboard")
     ev = [e for e in (O.get("events") or []) if e["at"] >= _utc(now - DAY)]
     by = lambda *k: [e["what"] for e in ev if e["kind"] in k]
-    title = f"Volvox daily {time.strftime('%b %d', time.gmtime(now))}: {_money(eq)} ({(eq / eq24 - 1) * 100:+.1f}% in 24h) · " + ("NEEDS YOU" if needs else "ran by itself")
+    # owner, Dec 23: the two accounts that trade come first (it used to lead with the Arbiter's research record and the retired Binance demo)
+    b_eq = B.get("equity"); b24 = [c for c in B.get("closed") or [] if (c.get("exitT") or 0) > now - DAY]; b_usd = sum(c.get("usd") or 0 for c in b24); fall = RP.blitz_fall(R) or {}
+    x24 = [c for c in X.get("closed") or [] if (RP._ts(c.get("closedAt")) or 0) > now - DAY]; mi = RP.real_floor(X)["moneyIn"] if X.get("equity") is not None else None
+    opn = lambda ps: "open: " + ", ".join(f"{p.get('coin')} {p.get('side')}" for p in ps) if ps else "nothing open"
+    title = (f"Volvox daily {time.strftime('%b %d', time.gmtime(now))}: " + (f"real {_money(X['equity'])}" if X.get("equity") is not None else "real account not read")
+             + (f", Blitz {_money(b_eq)}" if b_eq is not None else "") + " · " + ("NEEDS YOU" if needs else "nothing needs you"))
     L = [f"# {title}", ""]
     if needs: L += ["## Needs you", *(f"- {n}" for n in needs), ""]
+    L += ["## Your money and Blitz"]
+    if X.get("equity") is not None:
+        L.append(f"- **Real Binance (your money): {_money(X['equity'])}**" + (f", {_money(X['equity'] - mi)} on the {_money(mi)} you put in" if mi else "") + f". Last 24 h: {len(x24)} trade(s) closed ({_money(sum(c.get('usd') or 0 for c in x24))}); {opn(list((X.get('pos') or {}).values()))}")
+    if b_eq is not None:
+        L.append(f"- **Blitz (paper): {_money(b_eq)}**, {(b_eq / B['start'] - 1) * 100:+.1f}% since its {_money(B['start'])} start" + (f", {fall['below']:+.1f}% from its top of {_money(fall['peak'])} on {fall['peakAt']}" if fall else "") + f". Last 24 h: {len(b24)} trade(s) closed ({_money(b_usd)}); {opn(B.get('open') or [])}")
+    try: L.append("- Allowed to trade now: " + "; ".join(f"{s}s {'ON' if v['on'] else 'OFF'}" for s, v in RP.side_switch(R).items()))
+    except Exception: pass
+    F_ = R.get("fluid") or {}
+    if F_.get("equity") is not None: L.append(f"- The Arbiter's book (paper): {_money(F_['equity'])}")
+    if A.get("equity") is not None: L.append(f"- The Arbiter's research record (paper, measures the calls only): {_money(A['equity'])}")
+    L.append("")
+    if api: L += ["## Small service problems (nothing for you to do)", *(f"- {c['check']}: {c['detail'][:140]}" for c in api), ""]
     def sec(head, items, empty):
         L.extend([f"## {head}", *(f"- {x}" for x in items)] if items else [f"## {head}", f"- {empty}"]); L.append("")
     # DISCOVERED: new data / data reaching its warm-up / tables found
@@ -328,14 +343,10 @@ def compose(mem, rep, now):
     except Exception: pass
     sec("Mutated", mut, "nothing mutated today")
     adj = by("damped", "released")
-    for s, v in (R.get("adapt") or {}).items(): adj.append(f"{s}s: {v.get('why')}")
+    for s, v in (R.get("adapt2") or {}).items(): adj.append(f"{s}s, the bar Blitz and the real account trade on: {v.get('why')}")
     for r in (O.get("repairsToday") or []):
         if r["at"] >= _utc(now - DAY): adj.append(f"repair: {r['what']}")
     sec("Self-adjusted", adj, "no adjustments")
-    closed24 = [x for x in A.get("closed", []) if x.get("exitT", 0) > now - DAY]
-    L += ["## Money (one line)", f"- Arbiter {_money(eq)} ({(eq / start - 1) * 100:+.1f}% since start, {(eq / eq24 - 1) * 100:+.1f}% in 24h); "
-          f"{len(closed24)} trade(s) closed today ({_money(sum(x.get('usd', 0) for x in closed24))}), {len(A.get('open', []))} open"
-          + (f"; Binance demo {_money((R.get('demo') or {}).get('acct', {}).get('equity', 0))}" if (R.get('demo') or {}).get("acct") else ""), ""]
     near = [(n, s) for n, s in (R.get("chalScores") or {}).items() if n != "champion" and not _is_family(n) and (s.get("better") or s.get("lead", 0) >= 0.6 * s.get("zNeeded", 4))]       # Dec 13: data families pass only through layers.verdict + Holm, so no 'lead of z' line for them
     if near: L += ["## Closest to promotion", *(f"- {n}: " + (f"{s['me']['growth']:+.1f}% vs {s['champion']['growth']:+.1f}%, {s.get('bets', 0)} of 20 trades" if s.get("account") else f"lead {s.get('lead', 0):+.2f} of {s.get('zNeeded', 4)} needed, {s.get('bets', 0)} market moves") for n, s in near[:5]), ""]
     L += [f"_Health {rep.get('overall')}; {sum(p['status'] == 'in use' for p in O.get('promises') or [])} data sources in use, {sum(p['status'] == 'on track' for p in O.get('promises') or [])} on track. Written automatically by the overseer._"]

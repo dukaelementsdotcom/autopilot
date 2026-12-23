@@ -7,6 +7,11 @@ What the family ADDS is its log-odds difference to the Arbiter's raw odds: delta
 LAYERS. The Arbiter's odds are built in layers, per side:
     raw brain odds -> stack (a regularised logistic layer on [logit(raw), delta of every stacked family]) -> recal (isotonic, the top layer)
 With no stacked family the stack is skipped entirely, so the odds are exactly what they were before this module (raw -> recal).
+A LAYER ADDS ONLY WHAT IT KNOWS (Dec 23, after the first family ever was stacked): the add-on test may use back-filled history, the live odds may
+not. An approved family therefore LEARNS first: it changes no odds at all until LIVE_DAYS separate days of its own LIVE opinions are scored on each
+side. From then on logit(odds) = logit(raw) + k x (its delta - its average delta), with k = its fitted weight / the raw odds' fitted weight (between
+0 and 1: never read upside down, never more than its own odds in full). No opinion, a shut door or a missing row = exactly neutral. That is the model the add-on test judged, up to a level and a slope that recal sets anyway, but a weight of zero now means exactly the raw
+odds: before, a zero-weight layer still re-fitted level and slope and moved every short by about 2 points without knowing anything.
 The stack is refit every hour on the scored ledger (calls made in the same 6 hours count as one market move), and recal is refit on the
 STACK's output (integrity.fit_recal reads ledger_prob), so recal is always the Arbiter's own top layer, refit after each addition.
 
@@ -47,6 +52,9 @@ FOLDS = 5
 MARGIN = 0.02                   # the live bar's minimum above break-even (referee.V2_MIN_MARGIN)
 LAYER_RESET = {"witness-whales": 1797163200, "witness-auto-cftc": 1797163200}   # 2026-12-13 12:00 UTC: fixed and un-parked, so their old recorded odds do not count
 RECENT_DAYS = 60               # decay checks look at the recent ledger only
+LIVE_DAYS = EARLY_DAYS          # an approved family changes no live odds before this many separate days of its own LIVE opinions are scored
+DELTA_MIN, DELTA_MAX = 0.005, 1.0   # smaller than this is rounding (a shut door records the raw odds) = no opinion; one opinion never counts for more than 1 log-odds
+K_MAX = 1.0                     # at most the family's own odds in full
 FAMILY_PREFIX = ("witness-", "sig-")
 FAMILY_NAMES = ()                # owner, Dec 13: the full-data Arbiter no longer races (a lump that cannot say which source helps); it stays a plain shadow reference
 SIG_CACHE = {}                  # back-filled signal-family odds (integrity._sig_back)
@@ -131,10 +139,45 @@ def _apply(fit, raw_logit, deltas):
     for c, d in zip(fit["coef"][1:], deltas): z = z + c * d
     return _sig(z)
 
+def live_families(R):
+    """the stacked families that really move the live odds now: approved AND with enough scored live days of their own (set by refit)"""
+    S = (R or {}).get("layers") or {}; return [f for f in (S.get("live") or []) if f in (S.get("stack") or [])]
+
 def active(R):
-    """is anything layered on the raw odds? (stacked families or the approved per-state weights)"""
-    S = (R or {}).get("layers") or {}
-    return bool(S.get("stack")) or bool(S.get("perState"))
+    """is anything layered on the raw odds right now? (stacked families that have finished learning, or the approved per-state weights)"""
+    return bool(live_families(R)) or bool(((R or {}).get("layers") or {}).get("perState"))
+
+def _opinion(x, f):
+    """family f's LIVE opinion on this ledger row (its log-odds difference), or None: nothing recorded, back-filled, before the family's reset, or a shut door"""
+    e = (x.get("cp") or {}).get(f)
+    if not e or e.get("p") is None or e.get("bf") or x["t"] < LAYER_RESET.get(f, 0): return None
+    d = float(_clean(_delta(x, f))); return d if math.isfinite(d) else None
+
+def _clean(d):
+    """one rule for the ledger and for live: |delta| up to DELTA_MIN (or not a number) = no opinion (NaN), beyond DELTA_MAX it is cut off there"""
+    d = np.asarray(d, float); return np.where(np.abs(np.nan_to_num(d)) > DELTA_MIN, np.clip(d, -DELTA_MAX, DELTA_MAX), np.nan)
+
+def _live_only(x, fams):
+    """the row with only the live opinions of these families in it (per-state weights: back-filled opinions never set a live weight)"""
+    return dict(x, cp={f: x["cp"][f] for f in fams if _opinion(x, f) is not None})
+
+def live_days(rows, f):
+    """separate days with a real live opinion of family f among the scored rows, on the side that has fewer"""
+    cut = max([x["t"] for x in rows] or [0]) - RECENT_DAYS * 86400                # the same window the live layer is fitted on
+    return min(len({x["t"] // 86400 for x in rows if x["side"] == s and x["t"] >= cut and _opinion(x, f) is not None}) for s in ("long", "short"))
+
+def _fit_live(rows, fams):
+    """the live layer: z = logit(raw) + sum of k x (delta - average delta) over the families. Fitted on the last RECENT_DAYS days of rows with a live
+    opinion, exactly in the form it is applied: the average is taken out first and a missing opinion is 0 (review Dec 23: otherwise a family
+    without skill earns weight from WHEN it had data)."""
+    cut = max([x["t"] for x in rows] or [0]) - RECENT_DAYS * 86400; d = [x for x in rows if x["t"] >= cut and any(_opinion(x, f) is not None for f in fams)]
+    if not d: return None
+    D = np.array([[np.nan if (o := _opinion(x, f)) is None else o for f in fams] for x in d], float); has = np.isfinite(D); w = _weights(d)[:, None] * has
+    m = (np.nan_to_num(D) * w).sum(0) / np.maximum(w.sum(0), 1e-9)
+    r = _lr(d, np.column_stack([_lg([x["prob"] for x in d]), np.where(has, np.nan_to_num(D) - m, 0.0)]))
+    if r is None or r[1][0] <= 0: return None                              # the raw odds must still point the right way; otherwise the layer stays out
+    return {"icpt": 0.0, "coef": [1.0] + [float(np.clip(c / max(r[1][0], 0.5), 0.0, K_MAX)) for c in r[1][1:]],
+            "mean": [float(v) for v in m], "fams": list(fams), "states": None, "brain": False, "form": "delta"}
 
 def _scored(R):
     from . import integrity as IG
@@ -143,23 +186,34 @@ def _scored(R):
 # ── the live stack ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 def refit(R, rows=None, log=print):
     """refit the stack per side on the whole scored ledger (called every hour before recal is refit)"""
-    S = state(R); st = S["stack"]
-    if not active(R): S["fit"] = {}; return S["fit"]
-    rows = _scored(R) if rows is None else rows; out = {}
+    S = state(R)
+    if not members(R): S.update(fit={}, live=[], learning={}); return S["fit"]
+    rows = _scored(R) if rows is None else rows; out = {}; days = {f: live_days(rows, f) for f in S["stack"]}
+    st = [f for f in S["stack"] if days[f] >= LIVE_DAYS]
+    S["live"] = st; S["learning"] = {f: {"days": n, "need": LIVE_DAYS} for f, n in days.items() if f not in st}
+    if not active(R): S["fit"] = {}; return S["fit"]                       # approved, still learning: the odds are exactly the raw odds
     for side in ("long", "short"):
-        d = [x for x in rows if x["side"] == side]; f = _fit(d, st, states=bool(S.get("perState")))
+        d = [x for x in rows if x["side"] == side]; f = _fit([_live_only(x, st) for x in d], st, states=True) if S.get("perState") else _fit_live(d, st)
         if f: f.update(n=len(d), moves=len({x["t"] // (6 * H) for x in d}), at=time.strftime("%Y-%m-%d %H:%M", time.gmtime())); out[side] = f
     S["fit"] = out; return out
 
 def _fit_now(R, side):
     S = (R or {}).get("layers") or {}; f = (S.get("fit") or {}).get(side)
-    if not active(R) or not f or f.get("fams") != list(S.get("stack") or []) or (f.get("states") is not None) != bool(S.get("perState")): return None
-    return f
+    if not active(R) or not f or f.get("fams") != live_families(R) or (f.get("states") is not None) != bool(S.get("perState")): return None
+    return f if f.get("form") == "delta" or f.get("states") is not None else None      # a fit saved by the old form is never used
+
+def _centred(f, cols):
+    """each family's delta minus its average (a family without an opinion on a row, None or NaN, stays neutral)"""
+    return [np.where(np.isfinite(c), np.nan_to_num(c) - m, 0.0) for c, m in zip(cols, f["mean"])]
 
 def ledger_prob(R, x):
     """the stack's odds for a scored ledger row (= its raw odds when nothing is layered); recal is fitted on this"""
     f = _fit_now(R, x["side"])
     if f is None: return float(x["prob"])
+    if f.get("form") == "delta":
+        cols = [np.array([np.nan if (o := _opinion(x, g)) is None else o]) for g in f["fams"]]
+        return float(_predict(f, np.column_stack([_lg([x["prob"]])] + _centred(f, cols)))[0])
+    x = _live_only(x, f["fams"])
     return float(_predict(f, _X([x], f["fams"], brain=f.get("states") is not None), [x.get("reg")])[0])
 
 def live_prob(R, side, raw, doors, brain=None, base=None, regs=None):
@@ -169,8 +223,11 @@ def live_prob(R, side, raw, doors, brain=None, base=None, regs=None):
     raw = np.asarray(raw, float); f = _fit_now(R, side)
     if f is None: return raw
     lr = _lg(raw); cols = [lr]
+    if f.get("form") == "delta":
+        cols += _centred(f, [np.full(len(raw), np.nan) if doors.get(g) is None else _clean(_lg(doors[g]) - lr) for g in f["fams"]])
+        return _predict(f, np.column_stack(cols), regs)
     for g in f["fams"]:
-        p = doors.get(g); cols.append(np.zeros(len(raw)) if p is None else _lg(p) - lr)
+        p = doors.get(g); cols.append(np.zeros(len(raw)) if p is None else np.nan_to_num(_lg(p) - lr))
     if f.get("states") is not None:
         for g in BRAIN:
             p = (brain or {}).get(g); cols.append(np.zeros(len(raw)) if p is None or base is None else _lg(p) - _lg(base))
@@ -417,7 +474,7 @@ def apply_approvals(R, rows=None, log=print):
             if n in members(R): final("nothing to change: already stacked"); continue
             if n not in S["pending"]: CH._receipt(R, key, at, "waiting: its add-on test is not passing right now"); continue
             if not RL.window_open(R): RL.queue(R, key, f"stack {n}"); CH._receipt(R, key, at, "approved: queued, goes live at the next hourly run"); continue
-            stack_now(R, n, at, log, rows); RL.note(R, key, f"stacked {n}"); final(f"applied {now} stacked as a layer; recal refit on top")
+            stack_now(R, n, at, log, rows); RL.note(R, key, f"stacked {n}"); final(f"applied {now}: approved as a layer. " + (f"It learns first and changes no odds until {LIVE_DAYS} days of its own live calls are scored ({S['learning'][n]['days']} so far)" if n in (S.get("learning") or {}) else "It counts in the odds now; recal refit on top"))
         else:
             if n not in members(R): final("nothing to change: not stacked"); continue
             if n not in S["decayed"]: CH._receipt(R, key, at, "waiting: the 'without' check no longer says it adds nothing"); continue

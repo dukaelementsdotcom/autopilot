@@ -615,7 +615,7 @@ def _cands(J, B, R, Hd, cfg, rows, S, REG):
 V2_NOTE = ("Active Arbiter v2 (owner, Dec 9): (1) fresher odds: the calibration map of the last 30 days, trusted sooner; (2) side first: a side "
            "switched off by its live record or the market state gives no calls, and a side with a proven live record needs only half the "
            "safety margin; (3) two-way live adjustment fed by every familiar candidate near break-even, judged against the odds it really "
-           "trades on (bounded +/-8 points, 10 market moves); when calls hit less often than predicted the relaxed B bar rises too (owner's standing Approve 'bbar:raise', Dec 13: on a side where the adjustment is bigger than half the margin, grade B also needs break-even + the adjustment, so the rise binds); "
+           "trades on (bounded +/-8 points, judged on the last 30 market moves, at least 10); when calls hit less often than predicted the relaxed B bar rises too (owner's standing Approve 'bbar:raise', Dec 13: on a side where the adjustment is bigger than half the margin, grade B also needs break-even + the adjustment, so the rise binds); "
            "(4) break-even at the measured trading cost, but never below the assumed 0.25% until exit slippage and funding are measured; "
            "plus the relaxed bar (grade B at break-even) the cautious Arbiter and Blitz already use. New shorts stop during a short-squeeze wave "
            "(short liquidations 4x normal, 75%+ shorts) and in the 8 hours before a Fed decision. A warning (not a block) shows when a side's "
@@ -662,9 +662,10 @@ def _lprob(R, x):
 def adapt2(R):
     """two-way live adjustment for v2: every familiar scored candidate within 5 points below break-even or above (one per coin, side
     and 6 hours), compared with the odds v2 really trades on (the 30-day calibration). Calls hitting more often than predicted lower
-    the margin, less often raise it; bounded +/-8 points; needs 10 separate market moves."""
+    the margin, less often raise it; bounded +/-8 points; needs 10 separate market moves. Judged on the last 30 separate market moves
+    (Dec 23; it was the last 300 calls: at 100 short candidates a day that is 3 days, so shorts often had 9 moves and no adjustment at all)."""
     seen = set(); d = {"long": [], "short": []}
-    for x in (R.get("ledger") or [])[-3000:]:
+    for x in R.get("ledger") or []:
         if x.get("y") is None or x.get("unf") or x["side"] not in d: continue
         p = IG_recal(R, x["side"], _lprob(R, x), fast=True)
         if p < x["be"] - 0.05: continue
@@ -673,7 +674,7 @@ def adapt2(R):
         seen.add(k); d[x["side"]].append({"t": x["t"], "y": x["y"], "prob": p, "ret": x["ret"], "be": x["be"]})
     out = {}
     for name, rows_ in d.items():
-        mv = _moves(sorted(rows_, key=lambda x: x["t"])[-300:])
+        mv = _moves(_last_moves(sorted(rows_, key=lambda x: x["t"])))
         if len(mv) < 10: out[name] = {"marginAdj": 0.0, "n": len(mv), "why": f"needs 10 separate market moves ({len(mv)} so far)"}; continue
         hit = float(np.mean([m["y"] for m in mv])); pred = float(np.mean([m["prob"] for m in mv]))
         adj = float(np.clip(pred - hit, -V2_ADAPT_MAX, V2_ADAPT_MAX))
@@ -690,7 +691,7 @@ def adapt2(R):
             k = (x["coin"], x["t"] // (6 * H))
             if k in seen2: continue
             seen2.add(k); ww.append({"t": x["t"], "y": y_, "prob": p, "ret": r_, "be": x["be"]})
-        rec_ = _moves(sorted(ww, key=lambda x: x["t"])[-200:])[-V2_BRAKE_MOVES:]
+        rec_ = _moves(_last_moves(sorted(ww, key=lambda x: x["t"]), V2_BRAKE_MOVES))
         if len(rec_) >= V2_BRAKE_MOVES and name in out:
             h8 = float(np.mean([m["y"] for m in rec_])); b8 = float(np.mean([m["be"] for m in rec_])); a8 = float(np.mean([m["ret"] for m in rec_]))
             if h8 < b8 - V2_BRAKE_GAP and a8 < 0:

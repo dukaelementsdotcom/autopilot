@@ -62,7 +62,7 @@ def _sig_back():
     if LY.SIG_CACHE.get("key") != (p, key):
         d = {}
         try:
-            for r in archive.read("ledger_sig"): d.setdefault((r["coin"], r["side"], r["t"]), {}).update(r.get("cp") or {})
+            for r in archive.read("ledger_sig"): d.setdefault((r["coin"], r["side"], r["t"]), {}).update({k: {**v, "bf": 1} for k, v in (r.get("cp") or {}).items()})     # Dec 23: marked as back-filled, so it never counts as a live opinion in the live layer
         except Exception: d = {}                                       # review: a damaged side file never stops recal or the layers
         LY.SIG_CACHE.clear(); LY.SIG_CACHE.update(key=(p, key), d=d)
     return LY.SIG_CACHE["d"]
