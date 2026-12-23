@@ -359,7 +359,7 @@ sec("monthly",()=>{const acc={},add=(name,m,u,start)=>{const k=m+"|"+name,o=acc[
 const B2=NW.bar||{},AUC=RF.recal||{},MD=RF.model||{},SS0=RF.shadowStats||{};
 sec("arbNow",()=>{const S=NW.sides||{},cr=RF.callRateBySide||{},gr=s=>((cr[s]||{}).A??0)+((cr[s]||{}).B??0),on=["short","long"].filter(s=>(S[s]||{}).on),off=["short","long"].filter(s=>S[s]&&!S[s].on);if(!on.length&&!off.length)return"";
  return card(on.length?`Open for new trades: ${on.map(s=>s+"s").join(" and ")}`:`<span style="color:var(--bad)">Nothing can be traded right now: shorts and longs are both switched off</span>`,
-  `<div style="font-size:14px;margin-top:4px">${off.length?`${off.map(s=>`<b>${s}s off</b>: their latest scored calls won ${pc((SS0[s]||{}).hit)} against a break-even of ${pc((SS0[s]||{}).be)} (${(SS0[s]||{}).moves??"–"} separate market moves).`).join(" ")} ${off.filter(s=>gr(s)>0).map(s=>`The ${s} side keeps being graded and scored while it is off (${gr(s).toFixed(1)} calls a day), so it comes back by itself when that record clears break-even.`).join(" ")} ${off.filter(s=>!(gr(s)>0)).map(s=>`The ${s} side cannot come back that way: no ${s} call has cleared the bar in 7 days, so its record does not grow. The Arbiter&rsquo;s book, below, takes longs without that switch.`).join(" ")}`:"No side is switched off."}</div>`)});
+  `<div style="font-size:14px;margin-top:4px">${off.length?off.map(s=>`<p style="margin:6px 0"><b>${s}s off</b>, decided by ${esc({state:"their live record in this market",overall:"their overall live record",changepoint:"the changepoint detector",exam:"the exam of the last weekly training"}[S[s].source]||"their record")}: ${esc(S[s].reason||"")}. ${esc(S[s].back||"")}</p>`).join("")+`<p class="mute" style="margin:6px 0">The Arbiter&rsquo;s book, below, takes longs without this switch.</p>`:"No side is switched off."}</div>`)});
 sec("arbTiles",()=>{const t=(lab,val,sub)=>`<div class="card"><div class="mute">${lab}</div><div class="big" style="font-size:20px">${val}</div><div class="mute" style="font-size:12.5px">${sub}</div></div>`,cr=RF.callRateBySide||{},bs=RF.blitzBySide||{};
  const wk=((BL&&BL.closed)||[]).concat((BL&&BL.open)||[]).filter(r=>r.t&&r.t>Date.now()/1000-7*86400);
  return t("Blitz trades a day (last 7 days)",(wk.length/7).toFixed(1),`${wk.filter(r=>String(r.side).toUpperCase()=="SHORT").length} short, ${wk.filter(r=>String(r.side).toUpperCase()=="LONG").length} long: what really traded`)
@@ -786,7 +786,7 @@ def _state_moves(R, side, reg):
 
 def side_switch(R):
     """ONE answer per side, from referee.side_live (the only thing that switches a side), with its three inputs labelled"""
-    from .referee import side_live, REG_ON_MOVES, REG_OFF_MOVES
+    from .referee import side_live, REG_ON_MOVES, REG_OFF_MOVES, RECORD_MOVES, RECORD_MIN, RECORD_FAST
     reg = R.get("regimeNow"); M = R.get("model") or {}; out = {}
     try:
         from .squeeze import blocked_shorts
@@ -811,13 +811,25 @@ def side_switch(R):
                "overall": f"their overall live record says {'on' if on else 'off'} (this market state has no verdict yet): {(ov or {}).get('why', '')}",
                "changepoint": "the changepoint detector unlocked longs",
                "exam": f"their exam decides (no live record has a verdict yet): {exam}"}[src]
+        # the short version for the top of the Arbiter tab: the real reason, and the real ways back (Dec 23: the page used to quote a record that did not decide)
+        reason = state.rsplit(":", 1)[0] if src == "state" else (ov or {}).get("why", "") if src == "overall" else "it unlocked longs" if src == "changepoint" else exam
+        st_ = (R.get("shadowStats") or {}).get(side) or {}; rate = (R.get("callRateBySide") or {}).get(side) or {}; grows = (rate.get("A") or 0) + (rate.get("B") or 0) > 0
+        ways = []
+        if rv is not None: ways.append(f"their live record in a {RGP.get(reg, reg)} market both beats break-even and earns on average")
+        else:
+            if reg: ways.append(f"{REG_ON_MOVES} separate market moves in a {RGP.get(reg, reg)} market beat break-even and earn on average (it has {n_here})")
+            now_ = (f" (now {round(st_['hit'] * 100)}% of calls and {round(st_['hitMoves'] * 100)}% of moves against {round(st_['be'] * 100)}%, {st_['avg']:+.2f}% a call, {st_.get('moves')} moves{'' if (st_.get('moves') or 0) >= RECORD_MIN else f'; it counts from {RECORD_MIN} moves'})"
+                    if all(st_.get(k) is not None for k in ("hit", "be", "avg", "hitMoves")) else "")
+            ways.append(f"the overall record of the last {RECORD_MOVES} moves beats break-even by 3 points, per call and per move, and earns more than 0.15% a call, while the last {RECORD_FAST} moves are not losing{now_}")
+        back = "It comes back when " + ", or when ".join(ways) + "." + ("" if grows else " No call on this side has cleared the bar in 7 days, so the overall record is not growing.")
+        if src == "exam": back += " The weekly training also gives it a new exam."
         paused = side == "short" and on and sq_block
         gates = []
         if side == "short":
             if SQ.get("wave"): gates.append(f"squeeze guard: {SQ.get('why')}")
             for T in SQ.get("fed") or []: gates.append(f"Fed decision at {__import__('time').strftime('%Y-%m-%d %H:%M', __import__('time').gmtime(T))} UTC: no new shorts in the 8 hours before")
         sentence = (f"{side.capitalize()}s are {'ON' if on else 'OFF'} because {why}." + (" New shorts are paused right now by the squeeze guard / Fed window." if paused else ""))
-        out[side] = {"on": on, "newPaused": paused, "source": src, "sentence": sentence, "exam": exam, "state": state,
+        out[side] = {"on": on, "reason": reason, "back": "" if on else back, "newPaused": paused, "source": src, "sentence": sentence, "exam": exam, "state": state,
                      "verdict": f"{'ON' if on else 'OFF'}" + (" (new shorts paused now)" if paused else "") + f", decided by {({'state': 'its live record in this market state', 'overall': 'its overall live record', 'changepoint': 'the changepoint detector', 'exam': 'its exam'})[src]}",
                      "gates": gates, "movesHere": n_here}
     return out

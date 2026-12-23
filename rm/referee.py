@@ -1317,12 +1317,16 @@ def _shadow_resolve(J, R, newest):
         cutn = (R.get("sideRecordFrom") or {}).get(name, 10 ** 12)
         d = sorted([x for x in sh if x["side"] == name and x.get("y") is not None and x["t"] <= cutn] + [x for x in led if x["side"] == name], key=lambda x: x["t"])
         if not d: continue
-        last = d[-60:]
+        last = _last_moves(d)
         stats[name] = {"n": len(d), "recentN": len(last), "hit": round(float(np.mean([x["y"] for x in last])), 3), "pred": round(float(np.mean([x["prob"] for x in last])), 3),
                        "be": round(float(np.mean([x["be"] for x in last])), 3), "avg": round(float(np.mean([x["ret"] for x in last])) * 100, 3),
                        "open": sum(1 for x in sh if x["side"] == name and "y" not in x), "moves": len(_moves(last)),
                        "from": int(last[0]["t"]), "to": int(last[-1]["t"]),
                        "hitMoves": round(float(np.mean([m["y"] for m in _moves(last)])), 3)}
+        f = _last_moves(d, RECORD_FAST); fm = _moves(f)                    # the brake: the last 10 moves alone may switch a side off, never on
+        stats[name]["fast"] = {"n": len(f), "moves": len(fm), "hit": round(float(np.mean([x["y"] for x in f])), 3), "be": round(float(np.mean([x["be"] for x in f])), 3), "avg": round(float(np.mean([x["ret"] for x in f])) * 100, 3),
+                               "hitMoves": round(float(np.mean([m["y"] for m in fm])), 3)}
+        stats[name]["fast"]["bad"] = bool(len(fm) >= RECORD_FAST and stats[name]["fast"]["avg"] < 0 and max(stats[name]["fast"]["hit"], stats[name]["fast"]["hitMoves"]) < stats[name]["fast"]["be"])
     wk = [x for x in sh if x["t"] > newest - 7 * 86400]
     R["callRate"] = {g: round(sum(1 for x in wk if x["grade"] == g) / 7, 2) for g in ("A", "B")}          # calls per day, last 7 days (both sides)
     # owner, Dec 12: the per-side call rate counts the Arbiter's REAL graded calls (the ledger's champion grade, on the calibrated odds it trades on).
@@ -1334,12 +1338,14 @@ def _shadow_resolve(J, R, newest):
     # promotion / demotion on live evidence (at least 25 resolved calls)
     ov = R.setdefault("override", {})
     for name in list(ov):                                                # evidence that no longer meets the standard is withdrawn
-        if stats.get(name, {}).get("moves", 0) < 10: ov.pop(name)
+        if stats.get(name, {}).get("moves", 0) < RECORD_MIN: ov.pop(name)
     for name, st in stats.items():
-        if st["moves"] < 10: continue                                    # 10 independent market moves, not 25 calls from one move
-        if st["avg"] > 0.15 and st["hit"] >= st["be"] + 0.03 and st["hitMoves"] >= st["be"] + 0.03:     # Dec 9: must also hold per market move, not only per call
+        if st["moves"] < RECORD_MIN: continue                            # 10 independent market moves, not 25 calls from one move
+        fs = st["fast"]
+        if fs["bad"]: ov[name] = {"live": False, "why": f"their last {fs['moves']} separate market moves lost on average: {fs['n']} calls, hit {fs['hit']:.0%} vs {fs['be']:.0%}, avg {fs['avg']:+.2f}%"}
+        elif st["avg"] > 0.15 and st["hit"] >= st["be"] + 0.03 and st["hitMoves"] >= st["be"] + 0.03:     # Dec 9: must also hold per market move, not only per call
             ov[name] = {"live": True, "why": f"live shadow record, last {st['recentN']} calls ({st['moves']} separate market moves, {_d(st['from'])} to {_d(st['to'])}): hit {st['hit']:.0%} vs break-even {st['be']:.0%}, avg {st['avg']:+.2f}% after costs; {'not yet enough separate moves to rule out luck' if _z(st) < 2 else 'unlikely to be luck'}"}
-        elif st["avg"] < 0 and st["hit"] < st["be"]: ov[name] = {"live": False, "why": f"live shadow record below break-even: {st['recentN']} calls, hit {st['hit']:.0%} vs {st['be']:.0%}, avg {st['avg']:+.2f}%"}
+        elif st["avg"] < 0 and st["hit"] < st["be"]: ov[name] = {"live": False, "why": f"live shadow record below break-even: {st['recentN']} calls ({st['moves']} separate market moves, {_d(st['from'])} to {_d(st['to'])}), hit {st['hit']:.0%} vs {st['be']:.0%}, avg {st['avg']:+.2f}%"}
 
 def postmortem(J, x):
     """plain-English account of one finished trade: what the evidence said, what the price did, and the verdict"""
@@ -1383,14 +1389,24 @@ def _ledger_calls(R, sh):
     cut = R.setdefault("sideRecordFrom", {})
     for side in ("long", "short"):
         if side not in cut: cut[side] = int(max((x["t"] for x in sh if x["side"] == side), default=0))
-    seen = {(x["coin"], x["side"], x["t"] // 86400) for x in sh if x["t"] <= cut.get(x["side"], 0)}; out = []
+    # Dec 23: the scored calls of the last 60 moves of each side are kept here (the ledger holds only its newest 4000 rows, about 12 days): when a side went quiet, its newest calls fell out and its old ones came back
+    kept = R.setdefault("sideCalls", {"long": [], "short": []}); out = [dict(x) for s in ("long", "short") for x in kept.setdefault(s, []) if x["t"] > cut.get(s, 0)]
+    seen = {(x["coin"], x["side"], x["t"] // 86400) for x in sh if x["t"] <= cut.get(x["side"], 0)} | {(x["coin"], x["side"], x["t"] // 86400) for x in out}
     for x in sorted(R.get("ledger") or [], key=lambda x: x["t"]):
         cp = (x.get("cp") or {}).get("champion") or {}; g = cp.get("g")
         if g not in ("A", "B") or "T" in cp or "Hz" in cp or x["t"] <= cut.get(x["side"], 0) or x.get("y") is None or x.get("ret") is None: continue
         k = (x["coin"], x["side"], x["t"] // 86400)
         if k in seen: continue
-        seen.add(k); out.append({"t": x["t"], "coin": x["coin"], "side": x["side"], "grade": g, "y": x["y"], "ret": x["ret"], "be": x["be"], "prob": cp.get("p", x.get("prob"))})
-    return out
+        seen.add(k); out.append({"t": x["t"], "coin": x["coin"], "side": x["side"], "grade": g, "y": x["y"], "ret": x["ret"], "be": x["be"], "prob": cp.get("p", x.get("prob"))}); kept.setdefault(x["side"], []).append(dict(out[-1]))
+    for s in kept: kept[s] = _last_moves(sorted(kept[s], key=lambda x: x["t"]), 2 * RECORD_MOVES)
+    return sorted(out, key=lambda x: x["t"])
+
+RECORD_MOVES, RECORD_MIN, RECORD_FAST = 30, 10, 10          # Dec 23: a side is judged on its last 30 separate market moves (it was the last 60 calls: at 50 calls a day that is 2 days and never 10 moves)
+
+def _last_moves(d, k=RECORD_MOVES):
+    """every call made in the last k separate market moves (6-hour windows with calls); d sorted by time"""
+    w = sorted({x["t"] // (6 * H) for x in d})[-k:]
+    return [x for x in d if x["t"] // (6 * H) >= w[0]] if w else []
 
 def _d(t): return time.strftime("%b %d", time.gmtime(int(t)))
 def _z(st):
