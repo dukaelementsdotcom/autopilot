@@ -22,3 +22,17 @@ direction over 3 days with p <= 0.05 (blocks of 10 days). If it fails, direction
 
 **What follows.** Q1 + Q2 pass -> the forecast becomes a data family ("witness-weather") that races for a place in the Arbiter's odds through the normal add-on test and the owner's Approve.
 Q2 fails -> it is not wired into the odds. Nothing here changes a live trade by itself.
+
+---
+## Explore years (2021-2023), before the judge years were opened
+- **The forecast works once it predicts the CHANGE from the coin's last 7 days** (levels drift down over the years and mislead a plain model). Error against "the last week repeats": -33% for 1 day,
+  -24% for 3 days, -40% for the next 8 hours, better in every year. A small ridge model does it; trees add nothing.
+- **The Arbiter's 48-hour question:** weather as a single "touch chance" is the best single volatility number, but on top of all the brain already knows it adds nothing (gain -0.0007, luck).
+- **Blitz's own trade** (+1.125% within 8 hours): a small gain, 0.0008, p 0.06.
+- **Position size in the Arbiter's book:** steadier risk, but the last 7 days do that as well, and Sharpe is no better (1.35 -> 1.22). DROPPED, not tested on the judge years.
+
+## Frozen for the judge years (one run of judge.py)
+Forecast: lib.REL, ridge 3000, all past data, refit each quarter, 2 days gap; for 8 hours lib.SREL.
+Q1 comparison (b) is the stronger version of HAR (also on changes). Q2 test = the logistic base + the weather's touch chance (linear), as in explore4. Q3 as written above.
+**Q2b (added now, before opening):** +1.125% before the stop within 8 hours, entries at 00 / 08 / 16 UTC, base = lib.KNOWN8, test = base + the 8-hour forecast. Same pass rule as Q2.
+Q2 and Q2b each need the low end of a 95% range above 0 (2.5% luck each, 5% together).
