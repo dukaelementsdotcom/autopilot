@@ -4,9 +4,9 @@ LOOKS     each arm is judged when it reaches 30, 60, 90 ... closed trades, never
 CHANCE    p = the chance that an arm with no edge looks this good: a one-sided t-test on time blocks (1 day for MICRO, 3 days for the longer shapes), so trades
           opened in the same market move count as one piece of evidence. It replaces the first draft's resampling of whole weeks, which would have called any
           arm with 3 good weeks certain (that happens by luck 1 time in 8).
-CORRECTED for looking many times: look k may only spend 5% x 6 / (pi^2 k^2), which adds up to 5% over all looks.
-          for many arms: Holm over ALL registered arms, not only those judged so far. The 12 base arms share half the 5%, the 78 challengers a quarter, the 46 physics
-          arms a quarter (split again when the physics arms joined, before any arm had reached its first look; the total stays 5%).
+CORRECTED for looking many times: look k may only spend its share x 6 / (pi^2 k^2), which adds up to the whole share over all looks.
+          for many arms: Holm over ALL registered arms, not only those judged so far. This exam owns 2.5% (12 base arms 1.25%, 78 challengers 0.625%, 46 physics arms
+          0.625%); the fast reader (rm/impulse_fast.py) owns the other 2.5%. Split before any arm had reached its first look; the total stays 5%.
 PASS      corrected p <= 5%, average result above 0 after all costs, trades in 3 or more separate weeks, and 30% margin compounding above 1 at 20x or at 15x.
           -> a Needs-you card. Approve records your wish; real trades still need a separately reviewed build. Nothing here trades real money.
 RETIRE    at a look: average below 0 with 90% confidence; or, from 90 trades on, average below 0 and both leverages shrinking. A retired arm opens nothing
@@ -16,7 +16,7 @@ from . import config as C, impulse as I
 from .impulse import ARMS, SHAPES
 
 EVERY, ALPHA, WEEKS, LOSE_P, HARD_N = 30, 0.05, 3, 0.10, 90
-SHARE = {"base": 0.5, "challenger": 0.25, "physics": 0.25}
+SHARE = {"base": 0.25, "challenger": 0.125, "physics": 0.125}          # adds up to half: the other half of the 5% belongs to the fast reader (rm/impulse_fast.py)
 DAY = 86400
 
 def block_p(blocks):
@@ -100,7 +100,11 @@ def view(S):
         k = (p["coin"], p["sd"], p["t"]); q = trades.setdefault(k, {"coin": p["coin"], "side": "LONG" if p["sd"] > 0 else "SHORT", "t": p["t"], "entry": p["entry"], "now": round(p["sd"] * (p["mark"] / p["entry"] - 1) * 100, 2), "arms": 0}); q["arms"] += 1
     ats = [t for t in S.get("ats") or [] if t >= (S.get("at") or 0) - DAY]
     return {"at": S.get("at"), "born": S.get("born"), "lastBar": S.get("lastBar"), "errors": S.get("errors") or {}, "near": S.get("near") or [], "signals": (S.get("signals") or [])[-12:][::-1], "signalsN": S.get("seq", 0), "missed": S.get("missed", 0),
-            "armsN": len(ARMS), "rows": rows, "open": sorted(trades.values(), key=lambda q: -q["t"])[:20], "openN": len(S.get("open") or []), "venues": S.get("venues") or {}, "runs24": len(ats), "gap": max([b - a for a, b in zip(ats, ats[1:])], default=0), "secs": S.get("secs"), "regime": S.get("regime"), "fpt": passage_table(S), "tape": S.get("tape") or {}}
+            "armsN": len(ARMS), "rows": rows, "open": sorted(trades.values(), key=lambda q: -q["t"])[:20], "openN": len(S.get("open") or []), "venues": S.get("venues") or {}, "runs24": len(ats), "gap": max([b - a for a, b in zip(ats, ats[1:])], default=0), "secs": S.get("secs"), "regime": S.get("regime"), "fpt": passage_table(S), "tape": S.get("tape") or {}, "fast": _fast(S)}
+
+def _fast(S):
+    from . import impulse_fast as FR
+    return FR.view(S)
 
 # ── the hourly side: cards, receipts, archive, hand-over ─────────────────────────────────────────────
 def card(a): return a.replace("|", ".")          # the decision recorder refuses names with "|" (.github/scripts/sweep_decisions.py)
@@ -111,6 +115,7 @@ def label(a):
 def hourly(R, now_iso, log=print, d=None):
     """reads the lane's branch (never writes it): keeps a small copy for the page and health, archives closed trades, keeps the cards and receipts"""
     from . import impulse_live as LV, archive
+    quick = lambda S: (S.get("fast") or {}).get("passed") or {}
     from .challengers import _owner_decisions, _receipt
     from .calmtrend import _epoch
     S = LV.load_state(d); H_ = R.get("impulse") or {}; old = H_ if H_.get("v") == 2 else {"v": 2, "archT": 0}
@@ -122,10 +127,11 @@ def hourly(R, now_iso, log=print, d=None):
     ok, no = _owner_decisions(); P = R.setdefault("impulsePending", {})
     for a, x in S["arms"].items():
         q = card(a)
-        if a not in ARMS or x["status"] != "passed": P.pop(q, None); continue
+        won = x.get("passed") or quick(S).get(a)                           # by the 30/60/90 exam or by the fast reader; a retired account keeps no card
+        if a not in ARMS or not won or x["status"] == "retired": P.pop(q, None); continue
         k = f"impulse:{q}"; yes, nay = ok.get(k, ""), no.get(k, "")
         if nay and nay >= yes and time.time() - _epoch(nay) < 14 * DAY: P.pop(q, None); continue
-        p = P.setdefault(q, {"since": now_iso}); p.update(x["passed"], label=label(a))
+        p = P.setdefault(q, {"since": now_iso}); p.update(won, label=label(a))
         if yes and yes > nay: p["approved"] = yes; _receipt(R, k, yes, "approved, waiting: goes into a separately reviewed build for real trades; it keeps running on paper meanwhile")
         else: p.pop("approved", None)
     log(f"impulse: lane last ran {(time.time() - S['at']) / 60:.0f} min ago, {len(new)} closed trades archived, {len(P)} cards"); return X

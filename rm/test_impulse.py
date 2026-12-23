@@ -24,7 +24,7 @@ names = lambda out: {o["trigger"] for o in out}
 
 # ── signals ──
 def test_registered_arms():
-    tiers = [a["tier"] for a in I.ARMS.values()]; assert [tiers.count(k) for k in ("base", "challenger", "physics")] == [12, 78, 46] and sum(A.SHARE.values()) == 1 and I.MARGIN == .30 and I.LEVS == (20, 15)
+    tiers = [a["tier"] for a in I.ARMS.values()]; assert [tiers.count(k) for k in ("base", "challenger", "physics")] == [12, 78, 46] and sum(A.SHARE.values()) == .5 and I.MARGIN == .30 and I.LEVS == (20, 15)
     assert all(re.fullmatch(r"[A-Za-z0-9_.:\-]{1,60}", "impulse:" + A.card(a)) for a in I.ARMS)          # the Approve button's recorder accepts every name
 @pytest.mark.parametrize("side,name", [(1, "SQZ_LONG"), (-1, "FLUSH_SHORT")])
 def test_ride_fires_at_the_bar_close(side, name):

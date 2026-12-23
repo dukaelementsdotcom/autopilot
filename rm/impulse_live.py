@@ -97,6 +97,11 @@ def quotes(coins):
         if x["symbol"].endswith("USDT") and c in want and b > 0 and a >= b: out[c] = ((a + b) / 2, (a - b) / (a + b), (a - b) / b > COARSE, x["symbol"])
     return out
 
+def _patient(url, **q):
+    """one second chance: up to 49 coins are asked in a row, close to the exchange's limit"""
+    try: return _json(url, **q)
+    except requests.RequestException: time.sleep(1.0); return _json(url, **q)
+
 def futures_minutes(open_, now, stop):
     """{coin: finished 1-minute futures candles [t, o, h, l, c]} for the coins with open paper trades; a coin that does not answer is replayed next time"""
     end = int(now) // 60 * 60; need = {}
@@ -104,11 +109,11 @@ def futures_minutes(open_, now, stop):
     def one(sym, s):
         out = []
         while s < end and time.time() < stop:
-            e = min(end, s + 197 * 60); k = _json("https://api.bitget.com/api/v2/mix/market/history-candles" if e < end - 7200 else "https://api.bitget.com/api/v2/mix/market/candles", symbol=sym, productType="USDT-FUTURES", granularity="1m", startTime=(s - 60) * 1000, endTime=e * 1000, limit=200)["data"]
+            e = min(end, s + 197 * 60); k = _patient("https://api.bitget.com/api/v2/mix/market/history-candles" if e < end - 7200 else "https://api.bitget.com/api/v2/mix/market/candles", symbol=sym, productType="USDT-FUTURES", granularity="1m", startTime=(s - 60) * 1000, endTime=e * 1000, limit=200)["data"]
             out += [[int(x[0]) // 1000, *map(float, x[1:5])] for x in k if s <= int(x[0]) // 1000 < e]; s = e
         return sorted(out)
     res = {}
-    with ThreadPoolExecutor(6) as ex:
+    with ThreadPoolExecutor(5) as ex:
         jobs = {c: ex.submit(one, *v) for c, v in need.items()}
         for c, j in jobs.items():
             try: x = j.result()
@@ -181,7 +186,7 @@ class Context:
 # ── trades ───────────────────────────────────────────────────────────────────────────────────────────
 def enter(S, arm, order, now, quote, sig, regime, tape=None):
     cfg = ARMS[arm]; A = S["arms"][arm]; mine = [p for p in S["open"] if p["arm"] == arm]
-    if A["status"] != "running" or any(p["coin"] == order["coin"] for p in mine): return None
+    if A["status"] == "retired" or any(p["coin"] == order["coin"] for p in mine): return None
     if len(mine) >= I.MAX_OPEN: A["skipped"] += 1; return None
     sh = SHAPES[cfg["shape"]]; sd = I.TRIGGERS[cfg["trigger"]]; mid, half, _, sym = quote; stp = float(np.clip(sh["k"] * sig, sh["lo"], sh["hi"])); first = int(now // 60 + 1) * 60
     p = {"arm": arm, "coin": order["coin"], "sym": sym, "sd": sd, "sid": order["sid"], "t": int(now), "entry": mid * (1 + sd * (half + DELAY)), "half": round(half, 6), "stop": round(stp, 5), "lock": -stp, "armed": False, "best": 0.0,
@@ -190,7 +195,7 @@ def enter(S, arm, order, now, quote, sig, regime, tape=None):
 
 def walk(p, M):
     """finished 1-minute bars after the entry; returns (exit price, time, how) or None"""
-    sh = SHAPES[ARMS[p["arm"]]["shape"]]; sd, e = p["sd"], p["entry"]
+    sh = p.get("exit") or SHAPES[ARMS[p["arm"]]["shape"]]; sd, e = p["sd"], p["entry"]
     for x in M[np.searchsorted(M[:, 0], p["next"]):]:
         t = int(x[0]); o, h, l, c = map(float, x[1:5]); lo, hi = (l / e - 1, h / e - 1) if sd > 0 else (1 - h / e, 1 - l / e)
         if t >= p["end"]: return o, t, "time"
@@ -211,6 +216,8 @@ def close(S, p, px, t, how, fund):
     """books one trade on its arm: r = price move - fees - funding, as a fraction of the position"""
     A = S["arms"][p["arm"]]; sh = ARMS[p["arm"]]["shape"]; gross = p["sd"] * (px / p["entry"] - 1); out = C.FEE_MAKER if how == "target" else C.FEE_TAKER + p["half"] + DELAY
     f = p["sd"] * fund; r = gross - C.FEE_TAKER - out - f
+    from . import impulse_fast as FR
+    FR.booked(S, p, r)
     for L, x in A["lev"].items():
         x["eq"] += max(p["margin"][L] * int(L) * r, -p["margin"][L]); x["logg"] += float(np.log(max(1 + MARGIN * max(int(L) * r, -1), 1e-9)))
     A["n"] += 1; A["wins"] += int(r > 0); A["sumR"] += r; A["sumFund"] += f; A["sumGross"] += gross + p["half"] + DELAY       # gross = from the middle price, before every cost
@@ -266,6 +273,7 @@ def _near(M):
 def handle(S, orders, now, quote_of, ctx, sig_of, regime):
     """write every order down and enter the arms it belongs to. When more signals fire at once than an account has room for, the strongest burst goes first; signals without a burst size go in an
     order drawn from coin + time (always the same for the same signal, no favourites)"""
+    from . import impulse_fast as FR
     n = 0
     for o in sorted(orders, key=lambda o: (o["te"], -(o["m"].get("x") or 0), zlib.crc32(f"{o['coin']}{o['te']}".encode()))):
         late = now - o["te"]; S["seq"] += 1; o["sid"] = S["seq"]; row = {"sid": o["sid"], "t": o["te"], "seen": int(now), "coin": o["coin"], "trigger": o["trigger"], "variant": o["variant"], "m": o["m"], "entered": 0}
@@ -275,7 +283,7 @@ def handle(S, orders, now, quote_of, ctx, sig_of, regime):
         elif q[2]: row["why"] = "spread too wide"
         elif sig is None: row["why"] = "not enough price history"
         else:
-            row["px"] = q[0]; row["lag"] = int(late); ok = {}
+            row["px"] = q[0]; row["lag"] = int(late); ok = {}; FR.follow(S, o, now, quote_of, sig_of)       # the fast reader's shadow trades: beside the accounts, never in them
             for a, cfg in ARMS.items():
                 if cfg["trigger"] != o["trigger"] or cfg["variant"] != o["variant"]: continue
                 k = cfg["combo"]
@@ -297,17 +305,17 @@ def settle(S, M, F, now):
         if x: close(S, p, *x, paid(F, p["coin"], p["t"] + 1, x[1]))
 
 def run(now=None, log=print):
-    from . import flowlab as FL, feeds_new as FN, impulse_auto as AU
+    from . import flowlab as FL, feeds_new as FN, impulse_auto as AU, impulse_fast as FR
     from .calmtrend import funding
     t0 = time.time(); now = now or t0; stop = t0 + 100; S = prepare(load_state(), now); err = {}
     coins = [c for c in FL.scan_coins()]; clock = int(now) // BAR * BAR
     # prices: the hourly run's 48 hours of 5-minute bars, then live 1-minute bars up to now
-    buf = pd.read_parquet(f"{C.STATE_DIR}/collect/rec5m_buf.parquet"); last = (buf.groupby("coin").t.max() + BAR).to_dict(); FM = futures_minutes(S["open"], now, t0 + 40)
+    buf = pd.read_parquet(f"{C.STATE_DIR}/collect/rec5m_buf.parquet"); last = (buf.groupby("coin").t.max() + BAR).to_dict(); Z = FR.prepare(S, now); FM = futures_minutes(S["open"] + Z["probes"], now, t0 + 45)
     coins = [c for c in coins if c in last]; M = minutes(coins, {c: max(last[c], clock - 3 * DAY) for c in coins}, now, stop); K = {}
     for c in coins:
         g = buf[buf.coin == c]; parts = [g[["t", "o", "h", "l", "c", "v", "tb"]]] + ([FL.kl_5m(M[c].tolist())] if c in M else [])
         d = pd.concat(parts).drop_duplicates("t", keep="last").sort_values("t"); K[c] = {q: d[q].to_numpy("int64" if q == "t" else "float64") for q in d.columns}
-    settle(S, FM, funding(), now)
+    settle(S, FM, funding(), now); FR.replay(S, FM, now, walk)
     # the exchanges' open interest and basis, kept 26 hours here and moved to the permanent tables by the hourly run
     bp = os.path.join(DIR(), "venue_buf.parquet")
     try: vb = pd.read_parquet(bp)
@@ -346,7 +354,7 @@ def run(now=None, log=print):
         def sig_of(c):
             k = K.get(c); return I.vol_at(k, int(k["t"][-1])) if k is not None and len(k["t"]) and k["t"][-1] >= now - 1800 else None
         entered = handle(S, orders, time.time() if now == t0 else now, q, ctx, sig_of, regime)
-    mark(S); AU.referee(S, now, log=log)
+    mark(S); FR.update(S, now, log=log); AU.referee(S, now, log=log)
     if ctx.errors: err["combo inputs"] = ctx.errors
     S["tape"] = {k: sum(tape_regime(x) == k for x in tape.values()) for k in ("trending", "between", "fading", "not measured")}; S.update(at=int(now), beat=beat, errors=err, venues=vi, regime=regime, priced=len(M), secs=round(time.time() - t0, 1), runs=(S.get("runs") or 0) + 1); S["ats"] = ((S.get("ats") or []) + [int(now)])[-300:]
     save_state(S); json.dump(AU.view(S), open(os.path.join(DIR(), "live.json"), "w"), separators=(",", ":"))
