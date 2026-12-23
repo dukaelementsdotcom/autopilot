@@ -184,6 +184,11 @@
    "name": "voter:rehome:u_forced_buy_signal_5d7d:flow",
    "at": "2026-12-21 21:49",
    "issue": 74
+  },
+  {
+   "name": "layer:witness-weather",
+   "at": "2026-12-23 14:53",
+   "issue": 77
   }
  ],
  "decline": []
