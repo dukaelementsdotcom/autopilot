@@ -191,5 +191,11 @@
    "issue": 77
   }
  ],
- "decline": []
+ "decline": [
+  {
+   "name": "layer:witness-weather",
+   "at": "2026-12-23 16:09",
+   "issue": 78
+  }
+ ]
 }
