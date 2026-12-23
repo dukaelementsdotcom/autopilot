@@ -25,11 +25,12 @@ THE EXIT SHAPES
   RUNNER  take profit +5%; same stop as MID; once the best gain reaches +1.5% the stop moves to +0.3%, then keeps at least half of the best gain; 72 hours.
   RUNFIX  the same as RUNNER without the moving stop (is the ratchet worth it?).
 
-THE ARMS (one paper account each, 90 in all)
+THE ARMS (one paper account each, 136 in all; the first 90 are unchanged since Dec 23 00:00 UTC, the 46 "physics" arms joined the same morning, before any arm had been judged)
   base        4 triggers x MICRO, MID, RUNNER (12)                          chair calls  2 x MICRO, MID, RUNNER (6)
   challengers 4 triggers x MICRO, MID, RUNNER with ONE thing changed: X6 (6x normal), X15 (15x), W15 (15-minute window) (36)
               4 triggers x MICRO04, MICRO10, RUNFIX (12)
-  combos      a base trigger taken only when newer data agrees, x MICRO, MID, RUNNER (24): see COMBOS below."""
+  combos      a base trigger taken only when newer data agrees, x MICRO, MID, RUNNER (24): see COMBOS below.
+  physics     12 new triggers x MICRO, MID, RUNNER (36) and the Hurst router (10): rm/physics.py explains each one."""
 import time, numpy as np
 from . import config as C
 
@@ -48,7 +49,9 @@ _M = {"k": 1.5, "lo": 0.0035, "hi": 0.012, "hold": 2 * H}; _W = {"k": 3.0, "lo":
 SHAPES = {"MICRO": {"tp": 0.006, **_M}, "MICRO04": {"tp": 0.004, **_M}, "MICRO10": {"tp": 0.010, **_M}, "MID": {"tp": 0.025, **_W, "hold": 48 * H},
           "RUNNER": {"tp": 0.050, **_W, "hold": 72 * H, "ratchet": True}, "RUNFIX": {"tp": 0.050, **_W, "hold": 72 * H}}
 assert max(s["hi"] for s in SHAPES.values()) < LIQ_DIST          # every stop sits inside the liquidation distance
-TRIGGERS = {"SQZ_LONG": 1, "SNAP_SHORT": -1, "FLUSH_SHORT": -1, "BOUNCE_LONG": 1, "CHAIR_LONG": 1, "CHAIR_SHORT": -1}
+PHYSICS = {"HAWKES_LONG": 1, "HAWKES_SHORT": -1, "COOL_SHORT": -1, "COOL_LONG": 1, "KYLE_LONG": 1, "KYLE_SHORT": -1, "FUEL_LONG": 1, "FUEL_SHORT": -1,
+           "ISING_LONG": 1, "ISING_SHORT": -1, "SPRING_LONG": 1, "SPRING_SHORT": -1}
+TRIGGERS = {"SQZ_LONG": 1, "SNAP_SHORT": -1, "FLUSH_SHORT": -1, "BOUNCE_LONG": 1, "CHAIR_LONG": 1, "CHAIR_SHORT": -1, **PHYSICS}
 VARIANTS = {"BASE": {"xmin": X_MIN, "n": N6}, "X6": {"xmin": 6.0, "n": N6}, "X15": {"xmin": 15.0, "n": N6}, "W15": {"xmin": X_MIN, "n": 3}}
 CORE = ("MICRO", "MID", "RUNNER"); LIQ_TRIGGERS = tuple(TRIGGERS)[:4]
 COMBOS = {  # name: (trigger, plain rule). The checks themselves are in impulse_live.Context
@@ -60,6 +63,8 @@ COMBOS = {  # name: (trigger, plain rule). The checks themselves are in impulse_
     "OIOUT_S": ("SNAP_SHORT", "open interest over the exchanges fell 2% or more in the last hour: the positions are really closed"),
     "OIOUT_L": ("BOUNCE_LONG", "open interest over the exchanges fell 2% or more in the last hour: the positions are really closed"),
     "DOLLAR": ("BOUNCE_LONG", "the dollar fell against the euro over the last hour")}
+
+ROUTES = {"HTREND": (("SQZ_LONG", "FLUSH_SHORT"), ("MID", "RUNNER")), "HFADE": (("SNAP_SHORT", "BOUNCE_LONG"), ("MICRO04", "MICRO", "MICRO10"))}      # the tape decides which exit a base signal gets
 
 def arms():
     """{arm id: {trigger, variant, combo, shape, tier}}; the id is trigger|variant or combo|shape"""
@@ -74,6 +79,11 @@ def arms():
         for s in CORE: add(tr, "BASE", None, s, "challenger")
     for c, (tr, _) in COMBOS.items():
         for s in CORE: add(tr, "BASE", c, s, "challenger")
+    for tr in PHYSICS:
+        for s in CORE: add(tr, "BASE", None, s, "physics")
+    for r, (trs, shapes) in ROUTES.items():
+        for tr in trs:
+            for s in shapes: add(tr, "BASE", r, s, "physics")
     return out
 ARMS = arms()
 

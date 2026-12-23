@@ -24,7 +24,7 @@ names = lambda out: {o["trigger"] for o in out}
 
 # ── signals ──
 def test_registered_arms():
-    assert len(I.ARMS) == 90 and sum(a["tier"] == "base" for a in I.ARMS.values()) == 12 and I.MARGIN == .30 and I.LEVS == (20, 15)
+    tiers = [a["tier"] for a in I.ARMS.values()]; assert [tiers.count(k) for k in ("base", "challenger", "physics")] == [12, 78, 46] and sum(A.SHARE.values()) == 1 and I.MARGIN == .30 and I.LEVS == (20, 15)
     assert all(re.fullmatch(r"[A-Za-z0-9_.:\-]{1,60}", "impulse:" + A.card(a)) for a in I.ARMS)          # the Approve button's recorder accepts every name
 @pytest.mark.parametrize("side,name", [(1, "SQZ_LONG"), (-1, "FLUSH_SHORT")])
 def test_ride_fires_at_the_bar_close(side, name):
@@ -61,7 +61,7 @@ def test_enters_at_the_live_price_with_spread():
 def test_no_entry(kw, why):
     S = st(); assert put(S, **kw) == 0 and why in S["signals"][0]["why"] and not S["open"]
 def test_combo_and_variant_routing():
-    S = st(); assert put(S, ctx=Ctx(True)) == 15 and put(st(), ctx=Ctx(False)) == 6; S = st(); put(S, order(variant="X6")); assert {p["arm"].split("|")[1] for p in S["open"]} == {"X6"}
+    S = st(); assert put(S, ctx=Ctx(True)) == 17 and put(st(), ctx=Ctx(False)) == 6; S = st(); put(S, order(variant="X6")); assert {p["arm"].split("|")[1] for p in S["open"]} == {"X6"}
 def test_three_open_and_one_per_coin():
     S = st(); [put(S, order(coin=c)) for c in ("AAA", "AAA", "BBB", "CCC", "DDD")]; a = "SQZ_LONG|BASE|MID"
     assert sorted(p["coin"] for p in S["open"] if p["arm"] == a) == ["AAA", "BBB", "CCC"] and S["arms"][a]["skipped"] == 1
@@ -134,3 +134,22 @@ def test_hand_over_view_page_health(tmp_path, monkeypatch):
 def test_lane_is_isolated_from_real_money():
     src = open(L.__file__).read() + open(A.__file__).read(); assert "realcopy" not in src and "BINANCE" not in src and "memory.json" not in src
     y = open(os.path.join(os.path.dirname(os.path.dirname(L.__file__)), ".github/workflows/fast.yml")).read(); job = y[y.index("\n  impulse:"):]; assert "BINANCE" not in job and "origin/state" not in job and "heads/state" not in job
+
+# ── Dec 23: growth speed and first passage ──
+def test_growth_per_hour():
+    S = st(); a = "SQZ_LONG|BASE|MICRO"; fill(S, a, [.01, -.005]); x = S["arms"][a]; x["born"] = NOW - 36000; g = A.speed(x, NOW)
+    for lev in (20, 15): assert g[str(lev)] == pytest.approx(100 * (np.log(1 + .3 * lev * .01) + np.log(1 - .3 * lev * .005)) / 10, abs=1e-3)
+def test_first_passage_counts_an_entry_once_and_has_the_right_break_even():
+    S = st(); put(S); hs = (0.6, 0.9)
+    for a in ("SQZ_LONG|BASE|MICRO", "SQZ_LONG|BASE|RUNNER"):
+        p = only(S, a); p["hs"] = list(hs); L.close(S, p, p["entry"] * 1.006, NOW + 600, "target", 0.0)
+        L.passage(S, p, a.split("|")[2], NOW + 600, "target")                      # the same entry again, as another arm would report it
+    assert list(S["fpt"]) == ["MICRO|LONG|trending"]; x = A.passage_table(S)[0]; loss, win = .006 + 2 * C.FEE_TAKER + .0003 + L.DELAY, .006 - C.FEE_TAKER - C.FEE_MAKER
+    assert x["n"] == 1 and x["hit"] == 100 and x["walk"] == 50 and x["be"] == pytest.approx(100 * loss / (loss + win), abs=.1) and x["min"] == 10
+    be = loss / (loss + win); assert be * win - (1 - be) * loss == pytest.approx(0)
+def test_router_opens_the_right_exits():
+    class T(Ctx):
+        tape = {"AAA": (0.62, 0.9)}
+        def check(s, k, c): return L.Context.check(s, k, c) if k in I.ROUTES else None
+    S = st(); put(S, ctx=T()); got = {p["arm"] for p in S["open"]}; assert {"SQZ_LONG|HTREND|MID", "SQZ_LONG|HTREND|RUNNER"} <= got and only(S, "SQZ_LONG|HTREND|MID")["hs"] == [.62, .9]
+    S = st(); put(S, order("BOUNCE_LONG"), ctx=T()); assert not any("HFADE" in p["arm"] for p in S["open"])

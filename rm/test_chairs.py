@@ -89,3 +89,32 @@ def test_calls_now_filters():
     R["ledger"] = [_row(coin=f"c{i}", fams=good) for i in range(25)]
     assert len(CH.calls_now(R, T0)) == 10
     assert CH.calls_now(_R(rows), T0) == []
+
+
+# ── Dec 23: the new data feeds as candidate chairs ──
+def _feed_state(tmp_path, monkeypatch, T, poison=0.0):
+    import pandas as pd
+    from rm import config as C
+    monkeypatch.setattr(C, "STATE_DIR", str(tmp_path)); (tmp_path / "collect").mkdir(exist_ok=True); g = np.random.default_rng(0); h = np.arange(T - 60 * 3600, T + 5 * 3600, 3600); b = np.arange(T - 40 * 3600, T + 5 * 3600, 300)
+    late = lambda t, known: np.where(t + known > T, poison, 0.0); w = lambda n, d: pd.DataFrame(d).to_parquet(tmp_path / "collect" / f"{n}.parquet")
+    w("fund_disp", {"t": h, "coin": "AAA", "disp": g.random(len(h)) + late(h, 3600), "lead": g.random(len(h)) + late(h, 3600)}); w("deribit_opt", {"t": h, "cur": "BTC", "rr25_7": g.random(len(h)) + late(h, 3600)})
+    w("cb_prem5", {"t": b, "coin": "BTC", "prem": g.random(len(b)) + late(b, 300)}); w("venue5", {"t": b, "coin": "AAA", **{f"{k}_{v}": g.random(len(b)) + 1 + late(b, 60) for k in ("oi", "bs") for v in ("okx", "bitget", "gate", "hl")}})
+    w("macro5", {"t": np.r_[b, b], "coin": ["DXY"] * len(b) + ["IBIT"] * len(b), "c": 1 + np.r_[g.random(len(b)), g.random(len(b))] + late(np.r_[b, b], 300), "v": np.r_[b * 0, b * 0 + 5] + late(np.r_[b, b], 300)})
+
+
+def test_feeds_never_use_what_came_after_the_call(tmp_path, monkeypatch):
+    from rm import chairs as CH
+    T = 1_800_000_000 // 3600 * 3600; rows = [{"t": T, "coin": "AAA"}, {"t": T, "coin": "BBB"}]
+    _feed_state(tmp_path, monkeypatch, T); a = CH.feed_values(rows); _feed_state(tmp_path, monkeypatch, T, poison=1e6); b = CH.feed_values(rows)
+    assert set(a) == set(CH.FEEDS)
+    for k in a: np.testing.assert_array_equal(a[k], b[k], err_msg=k); assert np.isfinite(a[k][0]), k
+    assert np.isnan(a["funding gap"][1]) and np.isfinite(a["dollar 1 h"][1])                 # a coin without its own rows stays empty; market-wide feeds reach every coin
+
+
+def test_feed_judge_finds_skill_and_refuses_noise_and_thin_data():
+    from rm import chairs as CH
+    g = np.random.default_rng(0); n = 1600; T = 1_800_000_000 // 86400 * 86400; v = g.standard_normal(n); y = (g.random(n) < 1 / (1 + np.exp(1.2 * v))).astype(int); fam = g.standard_normal((n, 2))
+    d = [{"t": int(T + i * 20 * 86400 // n), "coin": "AAA", "side": "long", "y": int(y[i]), "prob": .5, "fams": {"volatility": fam[i, 0], "trend": fam[i, 1]}} for i in range(n)]
+    r = CH.judge_feed(v, d); assert r["verdict"] == "HELPER" and r["sign"] == -1 and CH.judge_feed(g.standard_normal(n), d)["verdict"] == "no" and CH.judge_feed(v[:200], d[:200])["verdict"] == "waiting"
+    for i in range(n): d[i]["fams"]["trend"] = v[i] ** 2                                     # a bent relation: rank correlation sees nothing, mutual information does
+    assert CH.judge_feed(v, d)["verdict"] == "no" and CH.judge_feed(v, d)["rhoTrend"] > .35

@@ -5,7 +5,8 @@ CHANCE    p = the chance that an arm with no edge looks this good: a one-sided t
           opened in the same market move count as one piece of evidence. It replaces the first draft's resampling of whole weeks, which would have called any
           arm with 3 good weeks certain (that happens by luck 1 time in 8).
 CORRECTED for looking many times: look k may only spend 5% x 6 / (pi^2 k^2), which adds up to 5% over all looks.
-          for many arms: Holm over ALL registered arms, not only those judged so far. The 12 base arms share half the 5%, the 78 others the other half.
+          for many arms: Holm over ALL registered arms, not only those judged so far. The 12 base arms share half the 5%, the 78 challengers a quarter, the 46 physics
+          arms a quarter (split again when the physics arms joined, before any arm had reached its first look; the total stays 5%).
 PASS      corrected p <= 5%, average result above 0 after all costs, trades in 3 or more separate weeks, and 30% margin compounding above 1 at 20x or at 15x.
           -> a Needs-you card. Approve records your wish; real trades still need a separately reviewed build. Nothing here trades real money.
 RETIRE    at a look: average below 0 with 90% confidence; or, from 90 trades on, average below 0 and both leverages shrinking. A retired arm opens nothing
@@ -15,7 +16,7 @@ from . import config as C, impulse as I
 from .impulse import ARMS, SHAPES
 
 EVERY, ALPHA, WEEKS, LOSE_P, HARD_N = 30, 0.05, 3, 0.10, 90
-SHARE = {"base": 0.5, "challenger": 0.5}
+SHARE = {"base": 0.5, "challenger": 0.25, "physics": 0.25}
 DAY = 86400
 
 def block_p(blocks):
@@ -71,6 +72,16 @@ def referee(S, now, log=print):
             x["status"] = "retired"; x["retired"] = {"at": int(now), "n": x["n"], "why": why(x, a, [c for c in S["closed"] if c["arm"] == a])}; log(f"impulse referee: {a} retired: {x['retired']['why']}")
     return new
 
+def speed(x, now):
+    """growth per hour of each leverage: the sum of log growth after fees, slippage and funding, divided by the hours since the arm started. In % an hour"""
+    hrs = max((now - x["born"]) / 3600, 1.0); return {L: round(100 * v["logg"] / hrs, 4) for L, v in x["lev"].items()}
+
+def passage_table(S):
+    out = []
+    for k, x in (S.get("fpt") or {}).items():
+        sh, side, reg = k.split("|"); n = x["n"]; out.append({"shape": sh, "side": side, "tape": reg, "n": n, "hit": round(100 * x["hit"] / n, 1), "be": round(100 * x["be"] / n, 1), "walk": round(100 * x["walk"] / n, 1), "stop": round(100 * x["stop"] / n, 1), "min": round(x["min"] / n), "minWalk": round(x["minWalk"] / n)})
+    return sorted(out, key=lambda r: (r["shape"], r["side"], r["tape"]))
+
 # ── the page ─────────────────────────────────────────────────────────────────────────────────────────
 def view(S):
     """live.json: what the dashboard shows, small enough to be fetched every few minutes"""
@@ -81,15 +92,15 @@ def view(S):
         n = x["n"]; L = x["looks"][-1] if x["looks"] else None
         if n or op.get(a) or x["status"] != "running":
             rows.append({"arm": a, "side": ARMS[a]["side"], "tier": ARMS[a]["tier"], "n": n, "open": len(op.get(a, [])), "win": round(100 * x["wins"] / n, 1) if n else None, "r": round(100 * x["sumR"] / n, 3) if n else None,
-                         "eq": {v: round(q["mtm"], 2) for v, q in x["lev"].items()}, "dd": {v: round(q["dd"] * 100, 1) for v, q in x["lev"].items()}, "status": x["status"], "next": (n // EVERY + 1) * EVERY,
+                         "eq": {v: round(q["mtm"], 2) for v, q in x["lev"].items()}, "dd": {v: round(q["dd"] * 100, 1) for v, q in x["lev"].items()}, "gh": speed(x, S.get("at") or time.time()), "status": x["status"], "next": (n // EVERY + 1) * EVERY,
                          "p": round(L["pCorr"], 4) if L else None, "why": (x.get("retired") or {}).get("why")})
-    rows.sort(key=lambda r: (r["status"] == "retired", -(r["eq"]["20"])))
+    rows.sort(key=lambda r: (r["status"] == "retired", r["n"] == 0, -max(r["gh"].values())))
     trades = {}
     for p in S.get("open") or []:
         k = (p["coin"], p["sd"], p["t"]); q = trades.setdefault(k, {"coin": p["coin"], "side": "LONG" if p["sd"] > 0 else "SHORT", "t": p["t"], "entry": p["entry"], "now": round(p["sd"] * (p["mark"] / p["entry"] - 1) * 100, 2), "arms": 0}); q["arms"] += 1
     ats = [t for t in S.get("ats") or [] if t >= (S.get("at") or 0) - DAY]
     return {"at": S.get("at"), "born": S.get("born"), "lastBar": S.get("lastBar"), "errors": S.get("errors") or {}, "near": S.get("near") or [], "signals": (S.get("signals") or [])[-12:][::-1], "signalsN": S.get("seq", 0), "missed": S.get("missed", 0),
-            "armsN": len(ARMS), "rows": rows, "open": sorted(trades.values(), key=lambda q: -q["t"])[:20], "openN": len(S.get("open") or []), "venues": S.get("venues") or {}, "runs24": len(ats), "gap": max([b - a for a, b in zip(ats, ats[1:])], default=0), "secs": S.get("secs"), "regime": S.get("regime")}
+            "armsN": len(ARMS), "rows": rows, "open": sorted(trades.values(), key=lambda q: -q["t"])[:20], "openN": len(S.get("open") or []), "venues": S.get("venues") or {}, "runs24": len(ats), "gap": max([b - a for a, b in zip(ats, ats[1:])], default=0), "secs": S.get("secs"), "regime": S.get("regime"), "fpt": passage_table(S), "tape": S.get("tape") or {}}
 
 # ── the hourly side: cards, receipts, archive, hand-over ─────────────────────────────────────────────
 def card(a): return a.replace("|", ".")          # the decision recorder refuses names with "|" (.github/scripts/sweep_decisions.py)
@@ -138,6 +149,7 @@ def page(R, now=None):
         try: t = pd.read_parquet(f"{C.STATE_DIR}/collect/{f}.parquet", columns=["t"]).t; feeds.append({"what": what, "rows": int(len(t)), "newest": int(t.max()), "ok": bool(now - t.max() < late * 3600)})
         except Exception: feeds.append({"what": what, "rows": None, "newest": None, "ok": False})
     G = [{"layer": n, "side": s, "n": v.get("n", 0), "days": v.get("days", 0), "verdict": v.get("verdict")} for n, g in (C_.get("gate") or {}).items() for s, v in g.items()]
+    G += [{"layer": f"feed: {n}", "side": s, "n": v.get("n", 0), "days": v.get("days", 0), "verdict": v.get("verdict")} for n, g in (C_.get("feeds") or {}).items() for s, v in g.items()]
     return {"view": (R.get("impulse") or {}).get("view"), "feeds": feeds, "chairs": {"born": C_.get("born"), "masked": chairs.summary(R)["masked"], "progress": sorted(G, key=lambda g: (-g["n"], g["layer"]))}}
 
 def health(R, now=None):

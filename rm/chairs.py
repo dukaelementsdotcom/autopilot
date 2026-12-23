@@ -21,6 +21,9 @@ THE FROZEN RULES, in plain English
    coin flip (the low end of the 90% range of its AUC is above 0.50; whole days are resampled), and adding it to the odds lowers
    log-loss on the second half of the days after being fitted on the first half (the last 48 hours of the first half are left out,
    because their results overlap the second half).
+   Unlike / like is measured two ways and the LARGER counts: rank correlation, and mutual information put on the same 0-1 scale (sees bent relations too). A replacement
+   must also send more information forward than it receives (transfer entropy over 6 hours, both directions). The eight new data feeds are judged the same way as possible new
+   chairs (judge_feed). These parts were added on Dec 23, when no forward call had been scored yet.
    AUC = the chance a winning call was rated above a losing one (0.50 = coin flip). Lead = how much better the layer matches the group's
    value 6 hours LATER than 6 hours EARLIER, on the same coin.
    Verdicts are RECORDED ONLY. Putting a layer into the live odds needs the owner's Approve and a reviewed code change later.
@@ -107,6 +110,30 @@ def _rows(R, born):
         if x.get("t", 0) >= born: out[(x["coin"], x["side"], x["t"])] = x
     return sorted(out.values(), key=lambda x: (x["t"], x["coin"], x["side"]))
 
+# nonlinear dependence (Dec 23, before any forward call had been judged)
+def info_corr(a, b, bins=5):
+    """mutual information of two readings in 5 x 5 equal-count boxes (Miller-Madow corrected), put on the scale of a correlation: sqrt(1 - exp(-2 MI)).
+    For a straight-line normal relation it equals |correlation|; it also sees bent and U-shaped ones."""
+    a, b = np.asarray(a, float), np.asarray(b, float); ok = np.isfinite(a) & np.isfinite(b)
+    if ok.sum() < 50: return None
+    x, y = _boxes(a[ok], bins), _boxes(b[ok], bins); mi = _H(x) + _H(y) - _H(x * bins + y)
+    return float(np.sqrt(1 - np.exp(-2 * max(mi, 0.0))))
+
+def _boxes(v, k): return np.searchsorted(np.unique(np.quantile(v, np.arange(1, k) / k)), v, side="right")
+
+def _H(z):
+    c = np.unique(z, return_counts=True)[1]; p = c / c.sum(); return float(-(p * np.log(p)).sum() + (len(p) - 1) / (2 * c.sum()))
+
+def transfer(x, y, y2, k=3):
+    """transfer entropy x -> y: how much x now tells about y later that y now does not (3 x 3 x 3 boxes)"""
+    x, y, y2 = (np.asarray(v, float) for v in (x, y, y2)); ok = np.isfinite(x) & np.isfinite(y) & np.isfinite(y2)
+    if ok.sum() < 100: return None
+    a, b, c = _boxes(x[ok], k), _boxes(y[ok], k), _boxes(y2[ok], k); return float(_H(b * k + c) + _H(a * k + b) - _H(b) - _H((a * k + b) * k + c))
+
+def dependence(a, b):
+    """the larger of |rank correlation| and the information correlation"""
+    v = [abs(z) for z in (spearman(a, b), info_corr(a, b)) if z is not None]; return max(v) if v else None
+
 def _losses(y, p):
     p = np.clip(p, 1e-3, 1 - 1e-3)
     return (round(float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))), 5), round(float(np.mean((p - y) ** 2)), 5))
@@ -188,8 +215,8 @@ def judge(layer, d, idx):
     names = sorted({f for x in d for f in (x.get("fams") or {})})
     F = {f: np.array([(x.get("fams") or {}).get(f, np.nan) for x in d], float) for f in names}
     rho = {f: spearman(p, v) for f, v in F.items()}
-    known = {f: r for f, r in rho.items() if r is not None}
-    chair = max(known, key=lambda f: abs(known[f])) if known else None
+    known = {f: r for f, r in ((f, dependence(p, v)) for f, v in F.items()) if r is not None}
+    chair = max(known, key=lambda f: known[f]) if known else None; te = None
     auc, lo, hi = auc_days(p, y, day)
     fam_auc = auc_days(F[chair], y, day, B=1)[0] if chair else None
     live_auc = auc_days(prob, y, day, B=1)[0]
@@ -197,14 +224,16 @@ def judge(layer, d, idx):
     if chair:
         a = spearman(p, [_fam_at(idx, x, LEAD_H, chair) for x in d]); b = spearman(p, [_fam_at(idx, x, -LEAD_H, chair) for x in d])
         if a is not None and b is not None: lead = a - b
+        here = F[chair]; later = [_fam_at(idx, x, LEAD_H, chair) for x in d]; own = {(x["coin"], x["side"], x["t"]): {layer: x["cp"][layer]["p"]} for x in d}
+        out_, in_ = transfer(p, here, later), transfer(here, p, [_fam_at(own, x, LEAD_H, layer) for x in d]); te = None if out_ is None or in_ is None else out_ - in_
     gain = logloss_gain(prob, p, y, t)
-    rv, rt = rho.get("volatility"), rho.get("trend")
-    replace = bool(chair and abs(known[chair]) >= RHO_HIGH and lo is not None and lo > 0.50 and auc is not None and fam_auc is not None and auc >= fam_auc and lead is not None and lead > 0)
+    rv, rt = known.get("volatility"), known.get("trend")
+    replace = bool(chair and te is not None and te > 0 and known[chair] >= RHO_HIGH and lo is not None and lo > 0.50 and auc is not None and fam_auc is not None and auc >= fam_auc and lead is not None and lead > 0)
     helper = bool(rv is not None and rt is not None and abs(rv) < RHO_LOW and abs(rt) < RHO_LOW and lo is not None and lo > 0.50 and gain is not None and gain > 0)
     r = lambda v: None if v is None else round(float(v), 4)
     return {"verdict": "REPLACEMENT" if replace else "HELPER" if helper else "no", "n": len(d), "days": days, "rhoVol": r(rv), "rhoTrend": r(rt),
             "chair": chair, "rhoChair": r(known.get(chair)), "auc": r(auc), "lo": r(lo), "hi": r(hi), "chairAuc": r(fam_auc), "liveAuc": r(live_auc),
-            "lead": r(lead), "gain": None if gain is None else round(gain, 5), "evicts": chair if replace else None}
+            "lead": r(lead), "te": r(te), "gain": None if gain is None else round(gain, 5), "evicts": chair if replace else None}
 
 def _layers(R):
     return [n for n in ((R.get("layers") or {}).get("racing") or []) if n != "champion"]
@@ -217,16 +246,67 @@ def _gate(R, rows):
         out[n] = {s: judge(n, [x for x in have if x["side"] == s and x.get("y") is not None], idx) for s in SIDES}
     return out
 
+# ── the new data feeds as candidate chairs ──────────────────────────────────────────────────────────────────────────────
+FEEDS = ("funding gap", "Hyperliquid funding lead", "Coinbase premium", "basis", "open interest 1 h", "options skew 24 h", "dollar 1 h", "ETF volume burst")
+
+def feed_values(rows):
+    """{feed: value per row}, using only what was already recorded when the call's hour t began (hourly rows count from the end of their hour, 5-minute bars from their close)"""
+    import pandas as pd, os
+    from . import config as C
+    t = np.array([x["t"] for x in rows], "int64"); coin = [x["coin"] for x in rows]; out = {}
+    def tab(n):
+        p = f"{C.STATE_DIR}/collect/{n}.parquet"; return pd.read_parquet(p) if os.path.exists(p) else pd.DataFrame(columns=["t", "coin"])
+    def asof(d, col, known, old, back=0, by=True):
+        """newest value known by t - back and at most `old` seconds older"""
+        d = d[d[col].notna()] if col in d else d.iloc[:0]
+        if d.empty: return np.full(len(t), np.nan)
+        r = pd.DataFrame({"k": d.t.astype("int64") + known, "v": d[col].astype(float), **({"coin": d.coin.astype(str)} if by else {})}).sort_values("k"); q = pd.DataFrame({"k": t - back, "i": np.arange(len(t)), **({"coin": pd.Series(coin, dtype=str)} if by else {})}).sort_values("k")
+        if by: r["coin"] = r.coin.astype(object); q["coin"] = q.coin.astype(object)
+        return pd.merge_asof(q, r, on="k", tolerance=int(old), **({"by": "coin"} if by else {})).sort_values("i").v.to_numpy()
+    f = tab("fund_disp"); out["funding gap"] = asof(f, "disp", H, 3 * H); out["Hyperliquid funding lead"] = asof(f, "lead", H, 3 * H)
+    c = tab("cb_prem5")
+    if len(c): c = c[c.coin == "BTC"].sort_values("t"); c = c.assign(x=c.prem.rolling(6).mean() - c.prem.rolling(288, min_periods=200).mean())
+    out["Coinbase premium"] = asof(c, "x", 300, 2 * H, by=False)
+    v = tab("venue5")
+    if len(v): v = v.assign(bs=v[[k for k in v if k.startswith("bs_")]].median(axis=1), oi=v[[k for k in v if k.startswith("oi_")]].sum(axis=1, min_count=4))
+    out["basis"] = asof(v, "bs", 60, 2 * H); out["open interest 1 h"] = asof(v, "oi", 60, H) / asof(v, "oi", 60, H, back=H) - 1
+    o = tab("deribit_opt"); o = o[o.cur == "BTC"] if len(o) else o; out["options skew 24 h"] = asof(o, "rr25_7", H, 4 * H, by=False) - asof(o, "rr25_7", H, 4 * H, back=24 * H, by=False)
+    m = tab("macro5"); d = m[m.coin == "DXY"] if len(m) else m; out["dollar 1 h"] = asof(d, "c", 300, 2 * H, by=False) / asof(d, "c", 300, 2 * H, back=H, by=False) - 1
+    e = m[m.coin == "IBIT"].sort_values("t") if len(m) else m
+    if len(e): e = e.assign(x=np.log1p(e.v.rolling(12).mean()) - np.log1p(e.v.rolling(390, min_periods=78).mean()))
+    out["ETF volume burst"] = asof(e, "x", 300, 2 * H, by=False)
+    return {k: np.asarray(out[k], float) for k in FEEDS}
+
+def judge_feed(v, d):
+    """one feed, one side. Its direction is learned on the first half of the days and everything is judged on the second half (48 h in between left out). HELPER = little shared information with
+    volatility and trend (below 0.35), picks winners (low end of the AUC range above 0.50) and lowers log-loss when added to the odds. Recorded only."""
+    ok = np.isfinite(v); d = [x for x, k in zip(d, ok) if k]; v = v[ok]; days = len({x["t"] // 86400 for x in d}); base = {"n": len(d), "days": days}
+    if len(d) < MIN_ROWS or days < MIN_DAYS: return {"verdict": "waiting", **base, "why": f"waiting: {len(d)} of {MIN_ROWS}, {days} of {MIN_DAYS} days"}
+    t = np.array([x["t"] for x in d]); y = np.array([x["y"] for x in d], int); prob = np.array([x["prob"] for x in d], float); day = t // 86400; u = np.unique(day); cut = u[len(u) // 2]; tr, te = t < cut * 86400 - EMBARGO, day >= cut
+    if tr.sum() < 30 or v[tr].std() == 0 or len(set(y[tr])) < 2: return {"verdict": "no", **base, "why": "no variation to learn from"}
+    z = np.clip((v - v[tr].mean()) / v[tr].std(), -5, 5); sg = np.sign(spearman(z[tr], y[tr]) or 1.0); auc, lo, hi = auc_days(sg * z[te], y[te], day[te]); gain = logloss_gain(prob, _sig(sg * z), y, t)
+    dep = {f: dependence(z, [(x.get("fams") or {}).get(f, np.nan) for x in d]) for f in ("volatility", "trend")}; r = lambda q: None if q is None else round(float(q), 4)
+    good = all(q is not None and q < RHO_LOW for q in dep.values()) and lo is not None and lo > 0.50 and gain is not None and gain > 0
+    return {"verdict": "HELPER" if good else "no", **base, "rhoVol": r(dep["volatility"]), "rhoTrend": r(dep["trend"]), "auc": r(auc), "lo": r(lo), "hi": r(hi), "gain": r(gain), "sign": int(sg)}
+
+def _feed_gate(rows):
+    lab = [x for x in rows if x.get("y") is not None]
+    if not lab: return {f: {s: {"verdict": "waiting", "n": 0, "days": 0, "why": f"waiting: 0 of {MIN_ROWS}, 0 of {MIN_DAYS} days"} for s in SIDES} for f in FEEDS}
+    V = feed_values(lab); side = np.array([x["side"] for x in lab])
+    return {f: {s: judge_feed(V[f][side == s], [x for x in lab if x["side"] == s]) for s in SIDES} for f in FEEDS}
+
 # ── hourly entry point ──────────────────────────────────────────────────────────────────────────────────────────────────
 def update(R, now=None, log=print):
     now = now or time.time()
     C = R.setdefault("chairs", {})
     C.setdefault("born", int(now // H) * H)
     _remember(C, R, now)                                    # every hour: cheap, and the mask is dated when it starts
-    if C.get("at") and now - C["at"] < EVERY: return C
+    if C.get("at") and now - C["at"] < EVERY and ("feeds" in C or "feedError" in C): return C
     rows = _rows(R, C["born"])
     C["record"] = _record(C, rows)
     C["gate"] = _gate(R, rows)
+    try: C["feeds"] = _feed_gate(rows); C.pop("feedError", None)
+    except Exception as e: C["feedError"] = f"{type(e).__name__}: {str(e)[:120]}"
     C["at"] = now
     n = sum(v["n"] for v in C["record"].values())
     found = [f"{k} {s} {v['verdict']}" for k, g in C["gate"].items() for s, v in g.items() if v["verdict"] in ("HELPER", "REPLACEMENT")]

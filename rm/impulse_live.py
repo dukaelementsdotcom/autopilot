@@ -163,6 +163,9 @@ class Context:
             return bool(float(k[-1][4]) > float(k[-13][4])) if len(k) == 13 and self.now - int(k[-1][0]) / 1000 < 1200 else None
         return self._once("dollar", f)
     def check(self, combo, coin):
+        if combo in I.ROUTES:
+            from . import physics
+            return physics.route_ok(combo, getattr(self, "tape", {}).get(coin))
         both = lambda a, b: None if a is None or b is None else a and b
         no = lambda a: None if a is None else not a
         if combo == "CBGAP": return both(self.premium_up(), self.gap_wider(coin))
@@ -176,13 +179,13 @@ class Context:
         raise KeyError(combo)
 
 # ── trades ───────────────────────────────────────────────────────────────────────────────────────────
-def enter(S, arm, order, now, quote, sig, regime):
+def enter(S, arm, order, now, quote, sig, regime, tape=None):
     cfg = ARMS[arm]; A = S["arms"][arm]; mine = [p for p in S["open"] if p["arm"] == arm]
     if A["status"] != "running" or any(p["coin"] == order["coin"] for p in mine): return None
     if len(mine) >= I.MAX_OPEN: A["skipped"] += 1; return None
     sh = SHAPES[cfg["shape"]]; sd = I.TRIGGERS[cfg["trigger"]]; mid, half, _, sym = quote; stp = float(np.clip(sh["k"] * sig, sh["lo"], sh["hi"])); first = int(now // 60 + 1) * 60
     p = {"arm": arm, "coin": order["coin"], "sym": sym, "sd": sd, "sid": order["sid"], "t": int(now), "entry": mid * (1 + sd * (half + DELAY)), "half": round(half, 6), "stop": round(stp, 5), "lock": -stp, "armed": False, "best": 0.0,
-         "mae": 0.0, "mfe": 0.0, "tMae": 0, "next": first, "end": int(now) + sh["hold"], "mark": mid, "regime": regime, "margin": {L: MARGIN * x["eq"] for L, x in A["lev"].items()}}
+         "mae": 0.0, "mfe": 0.0, "tMae": 0, "next": first, "end": int(now) + sh["hold"], "mark": mid, "sig": round(float(sig), 5), "hs": [round(float(x), 3) if np.isfinite(x) else None for x in tape] if tape else None, "regime": regime, "margin": {L: MARGIN * x["eq"] for L, x in A["lev"].items()}}
     S["open"].append(p); return p
 
 def walk(p, M):
@@ -215,8 +218,22 @@ def close(S, p, px, t, how, fund):
     w = p["t"] // WEEK
     if w not in A["weeks"]: A["weeks"].append(w)
     S["closed"].append({"arm": p["arm"], "coin": p["coin"], "side": "LONG" if p["sd"] > 0 else "SHORT", "sid": p["sid"], "t": p["t"], "entry": p["entry"], "exitT": int(t), "exit": float(px), "how": how, "r": round(r, 6), "gross": round(gross, 6),
-                        "fund": round(f, 6), "half": p["half"], "stop": p["stop"], "mae": round(p["mae"], 5), "mfe": round(p["mfe"], 5), "minToMae": max(0, (p["tMae"] - p["t"]) // 60) if p["tMae"] else None, "regime": p["regime"]})
+                        "fund": round(f, 6), "half": p["half"], "stop": p["stop"], "mae": round(p["mae"], 5), "mfe": round(p["mfe"], 5), "minToMae": max(0, (p["tMae"] - p["t"]) // 60) if p["tMae"] else None, "regime": p["regime"], "hs": p.get("hs")})
+    passage(S, p, sh, t, how)
     del S["closed"][:-KEEP_CLOSED]; S["open"].remove(p)
+
+def tape_regime(hs):
+    h = (hs or [None])[0]; return "not measured" if h is None else "trending" if h > 0.55 else "fading" if h < 0.45 else "between"
+
+def passage(S, p, sh, t, how):
+    """first-passage record per exit, side and Hurst regime: how often the target came first, against the driftless chance and the break-even rate. The same entry traded by several arms
+    counts once; RUNNER is left out (its moving stop has no single break-even; RUNFIX is its twin without one)"""
+    if sh == "RUNNER" or p.get("sig") is None: return
+    key = f"{p['coin']}|{p['sd']}|{sh}|{p['t']}"; seen = S.setdefault("fptSeen", [])
+    if key in seen: return
+    seen.append(key); del seen[:-3000]; tp, st = SHAPES[sh]["tp"], p["stop"]; win = tp - C.FEE_TAKER - C.FEE_MAKER; loss = st + 2 * C.FEE_TAKER + p["half"] + DELAY
+    x = S.setdefault("fpt", {}).setdefault(f"{sh}|{'LONG' if p['sd'] > 0 else 'SHORT'}|{tape_regime(p.get('hs'))}", {"n": 0, "hit": 0, "stop": 0, "walk": 0.0, "be": 0.0, "min": 0.0, "minWalk": 0.0})
+    x["n"] += 1; x["hit"] += how == "target"; x["stop"] += how == "stop"; x["walk"] += st / (st + tp); x["be"] += loss / (win + loss); x["min"] += (t - p["t"]) / 60; x["minWalk"] += min(60 * tp * st / max(p["sig"], 1e-5) ** 2, SHAPES[sh]["hold"] / 60)
 
 def mark(S):
     """equity with the open trades at the last price, and the deepest fall from the peak"""
@@ -263,7 +280,7 @@ def handle(S, orders, now, quote_of, ctx, sig_of, regime):
                 k = cfg["combo"]
                 if k and k not in ok: ok[k] = ctx.check(k, o["coin"])
                 if k and ok[k] is None: S["arms"][a]["noInput"] += 1
-                if (not k or ok[k]) and enter(S, a, o, now, q, sig, regime): row["entered"] += 1
+                if (not k or ok[k]) and enter(S, a, o, now, q, sig, regime, getattr(ctx, "tape", {}).get(o["coin"])): row["entered"] += 1
             row["combos"] = {k: v for k, v in ok.items()}; n += row["entered"]
         S["signals"].append(row)
     del S["signals"][:-400]
@@ -296,13 +313,17 @@ def run(now=None, log=print):
     snap, vi = FN.venue_snapshot(now, time.time() + 12, coins); vb = pd.concat([x for x in (vb, snap) if len(x)]) if len(vb) or len(snap) else vb
     if len(vb): vb = vb.drop_duplicates(["coin", "t"], keep="last"); vb = vb[vb.t >= now - KEEP_BUF].sort_values(["coin", "t"]).reset_index(drop=True); os.makedirs(DIR(), exist_ok=True); vb.to_parquet(bp, index=False)
     # signals: only bars the recorder has finished writing
-    orders = []; beat = None
+    orders = []; beat = None; tape = {}
     try:
         liq = pd.read_parquet(f"{C.STATE_DIR}/collect/rec5m_liq.parquet"); liq = liq[liq.t >= now - 12 * DAY]; since = int(liq.t.max())
         dep = pd.DataFrame(server_rows("depth", now - 40 * 60, now)); beat = int(dep.t.max()); fresh = FL.agg_server("liq", server_rows("liq", since, now))
         if len(fresh): liq = pd.concat([liq, fresh]).drop_duplicates(["coin", "t"], keep="last")
         upto = min(clock - BAR, (beat + 60) // BAR * BAR - BAR); book = FL.agg_server("book", dep.to_dict("records"))
         orders = signals(S, K, liq[liq.t <= upto], book[book.t <= upto], upto, now); S["lastBar"] = upto
+        try:                                                    # rm/physics.py: a fault there never stops the first engine
+            from . import physics as PH
+            M_ = PH.measure(K, liq, dep, vb, upto); tape = PH.router(M_); orders += PH.orders(M_, S.setdefault("phys", {}), S.setdefault("physBorn", int(now)), now, FRESH)
+        except Exception as e: err["physics"] = f"{type(e).__name__}: {str(e)[:100]}"
     except Exception as e: err["recorder"] = f"{type(e).__name__}: {str(e)[:100]}"
     # calls handed over by the hourly run (chair gate) and today's market state
     regime = "unknown"
@@ -315,7 +336,7 @@ def run(now=None, log=print):
         del S["calls"][:-2000]
     except FileNotFoundError: pass
     except Exception as e: err["hand-over"] = type(e).__name__
-    ctx = Context(now, vb); entered = 0
+    ctx = Context(now, vb); ctx.tape = tape; entered = 0
     if orders:
         q = {}
         try: q = quotes(coins)
@@ -325,7 +346,7 @@ def run(now=None, log=print):
         entered = handle(S, orders, time.time() if now == t0 else now, q, ctx, sig_of, regime)
     mark(S); AU.referee(S, now, log=log)
     if ctx.errors: err["combo inputs"] = ctx.errors
-    S.update(at=int(now), beat=beat, errors=err, venues=vi, regime=regime, priced=len(M), secs=round(time.time() - t0, 1), runs=(S.get("runs") or 0) + 1); S["ats"] = ((S.get("ats") or []) + [int(now)])[-300:]
+    S["tape"] = {k: sum(tape_regime(x) == k for x in tape.values()) for k in ("trending", "between", "fading", "not measured")}; S.update(at=int(now), beat=beat, errors=err, venues=vi, regime=regime, priced=len(M), secs=round(time.time() - t0, 1), runs=(S.get("runs") or 0) + 1); S["ats"] = ((S.get("ats") or []) + [int(now)])[-300:]
     save_state(S); json.dump(AU.view(S), open(os.path.join(DIR(), "live.json"), "w"), separators=(",", ":"))
     log(f"impulse live: bar {time.strftime('%H:%M', time.gmtime(S.get('lastBar') or 0))}, {len(orders)} signals, {entered} paper entries, {len(S['open'])} open, {len(S['closed'])} closed kept, {len(M)} coins priced, exchanges {vi}, errors {err or 'none'}, {S['secs']} s")
     return S
