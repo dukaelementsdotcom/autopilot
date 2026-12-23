@@ -9,7 +9,7 @@ EXIT   on 1-minute futures prices after the entry. Target = a waiting order at t
        The runner's stop is moved at 5-minute marks only. Entry pays the taker fee 0.05%. Funding is added from the recorded settlements.
 SIZE   30% of the account as margin at 20x, and the same trades at 15x, each compounding by itself; at most 3 open per arm, one per coin, no daily limit.
        Equity and deepest fall include the open trades at today's price, every 5 minutes."""
-import gzip, json, os, sys, time
+import gzip, json, os, sys, time, zlib
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, pandas as pd, requests
 from . import config as C, impulse as I
@@ -264,9 +264,10 @@ def _near(M):
     return sorted(out, key=lambda z: -z["x"])[:6]
 
 def handle(S, orders, now, quote_of, ctx, sig_of, regime):
-    """write every order down and enter the arms it belongs to"""
+    """write every order down and enter the arms it belongs to. When more signals fire at once than an account has room for, the strongest burst goes first; signals without a burst size go in an
+    order drawn from coin + time (always the same for the same signal, no favourites)"""
     n = 0
-    for o in sorted(orders, key=lambda o: (o["te"], -(o["m"].get("x") or 0), o["coin"])):
+    for o in sorted(orders, key=lambda o: (o["te"], -(o["m"].get("x") or 0), zlib.crc32(f"{o['coin']}{o['te']}".encode()))):
         late = now - o["te"]; S["seq"] += 1; o["sid"] = S["seq"]; row = {"sid": o["sid"], "t": o["te"], "seen": int(now), "coin": o["coin"], "trigger": o["trigger"], "variant": o["variant"], "m": o["m"], "entered": 0}
         q = quote_of.get(o["coin"]); sig = sig_of(o["coin"])
         if late > o.get("fresh", FRESH): row["why"] = f"missed: seen {late / 60:.0f} min late"; S["missed"] += 1
@@ -281,6 +282,7 @@ def handle(S, orders, now, quote_of, ctx, sig_of, regime):
                 if k and k not in ok: ok[k] = ctx.check(k, o["coin"])
                 if k and ok[k] is None: S["arms"][a]["noInput"] += 1
                 if (not k or ok[k]) and enter(S, a, o, now, q, sig, regime, getattr(ctx, "tape", {}).get(o["coin"])): row["entered"] += 1
+            if not row["entered"]: row["why"] = "no room: its accounts already hold 3 trades or this coin"
             row["combos"] = {k: v for k, v in ok.items()}; n += row["entered"]
         S["signals"].append(row)
     del S["signals"][:-400]

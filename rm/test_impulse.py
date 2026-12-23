@@ -153,3 +153,10 @@ def test_router_opens_the_right_exits():
         def check(s, k, c): return L.Context.check(s, k, c) if k in I.ROUTES else None
     S = st(); put(S, ctx=T()); got = {p["arm"] for p in S["open"]}; assert {"SQZ_LONG|HTREND|MID", "SQZ_LONG|HTREND|RUNNER"} <= got and only(S, "SQZ_LONG|HTREND|MID")["hs"] == [.62, .9]
     S = st(); put(S, order("BOUNCE_LONG"), ctx=T()); assert not any("HFADE" in p["arm"] for p in S["open"])
+
+def test_full_accounts_say_so_and_slots_have_no_alphabet():
+    coins = ["AAA", "BBB", "CCC", "DDD"]; q = {c: (100.0, .0003, False, "X") for c in coins}; first = set()
+    for k in range(12):
+        S = st(); L.handle(S, [{"trigger": "FUEL_LONG", "variant": "BASE", "coin": c, "te": NOW - 45 - k, "m": {}} for c in coins], NOW, q, Ctx(), lambda c: .004, "up-calm"); left = [s for s in S["signals"] if not s["entered"]]
+        assert len(left) == 1 and "no room" in left[0]["why"]; first.add(left[0]["coin"])
+    assert len(first) > 1
