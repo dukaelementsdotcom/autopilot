@@ -47,3 +47,15 @@ Costs 0.25% a round trip everywhere (0.125% of each dollar traded in the daily b
 - Only ideas that earn after costs on the explore years are judged.
 - PASS = profit after costs in the judge years, corrected for the number of ideas judged (Holm, 5%, one-sided t on weekly results), AND the last 12 months are positive.
 - Whatever passes gets its own forward paper account. What only comes near may race forward too, but is called "near", never "passed".
+
+---
+# VERDICT OF ROUND 1 (judge years opened once, judge.out.txt)
+Nobody passed the full bar. Fire Sale +1.70% a trade on unseen data (11 of 14 days up, but the three days of 2026 lost), corrected p 0.21. Baton +0.82% a day on 36 unseen days, corrected p 0.48. Toll Tide as frozen: -0.05%; seen AFTERWARDS: 8-hour tolls +0.49% (1,243 trades), 4-hour tolls -0.09% (15,582 trades; that clock hardly existed in the explore years). Paying to Lose and Teflon: dead.
+
+# ROUND 2 (written before any of these four was looked at)
+What carried over: somebody is FORCED, or one market wakes up BEFORE another. Four new inventions on those two mechanisms:
+15. **THE BATON COMES BACK**. New York trades chips while Seoul sleeps. If the American chip shares ran during New York hours (13:00-20:00 UTC) and the Samsung / SK Hynix contracts have not caught up, trade Seoul towards New York, from 21:00 UTC until Seoul has opened (01:00 UTC).
+16. **TWO THERMOMETERS**. Strategy, Coinbase, Circle, Bitmine and the miners are Bitcoin in a share's clothes. While New York sleeps, Bitcoin keeps moving. Gap = their usual sensitivity x Bitcoin's move since the close, minus their own move. Trade the gap from 08:00 until 15:00 UTC.
+17. **HOMEWORK ECHO**. Leveraged funds must buy after an up day and sell after a down day, all in the last hour in New York. That push is homework, not opinion. After a big day, the extra move of the last hour is given back overnight: fade it from 21:00 to 08:00 UTC.
+18. **THE CLOCK SPEEDS UP**. When a coin gets too crowded, Binance shortens its toll period (8 h to 4 h, 4 h to 1 h). The crowd's rent suddenly comes more often, so the payers leave: trade AGAINST the payers from the first short toll, for 1 or 3 days.
+Explore / judge: 15-17 explore up to Sep 14 2026, judge Sep 15 to Nov 30 2026. 18: explore 2023-2024, judge 2025 to Nov 2026. Same costs. Whatever earns on explore is frozen and judged; Holm then counts ALL ideas judged in both rounds.
