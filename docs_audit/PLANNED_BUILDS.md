@@ -88,11 +88,12 @@ Anything left NOT DONE is picked up by the catch-up session (Thu Dec 24) and, if
 - [ ] Dec 22 run (studies/squeeze_recheck_2026-12-22.json; period Nov 12-Dec 22, split Dec 2): fix 1 main waiting 11 episodes (0 in 1st half); fix 1 building waiting 13 (1 in 1st half); fix 2 main waiting 17 (3 in 1st half); fix 2 BUILDING DECIDED: 28 episodes (4/24) -> FAIL (decision set 2nd half -0.70%/day), dropped, never re-test. Squeeze fix 1 (5-min wave at entry) and fix 2 (exit when a wave starts), incl. the 'building' 2.5x/60% variant (>= 10 episodes, >= 4 per half)
 
 ## Wed Dec 23 10:12 Nairobi: accuracy ideas for the existing voters
-- [ ] (3) coin vs market features
-- [ ] (6) recency weighting + de-duplicating overlapping samples at retrain
-- [ ] (7) several models per group / 12h-24h-48h horizons
-- [ ] (2) better volatility and trend inputs
-- [ ] Voters board: sub-voter importance check; 'invented' formulas re-home/remove cards (END STATE: no 'invented' group)
+- [x] DONE Dec 23 (built, Opus-reviewed, racing from next hourly runs) (3) coin vs market features = witness 'cmkt' (rm/witnesses.py)
+- [x] DONE Dec 23 (6) recency weighting + de-duplicating overlapping samples = witness 'recent' (180-day half-life, one row per coin per day, hour staggered)
+- [x] DONE Dec 23 (7) 12h-24h-48h horizons averaged = witness 'horizons'
+- [x] DONE Dec 23 (2) better volatility and trend inputs = witness 'volx' (Parkinson / Garman-Klass, vol-of-vol, vol vs fear gauge, efficiency ratio, distance from 7/30-day highs/lows)
+- [x] DONE Dec 23 Voters board checked on live state: sub-voter importance filled after the Dec 21 retrain; all 16 invented-formula cards approved (re-home/remove), waiting for the Mon Dec 28 retrain trial; nothing to raise or tidy
+- [ ] OPEN: the four families pass or fail by themselves in the add-on test (>= 10 judged days, Holm). A pass -> Needs you card layer:witness-<name> -> owner Approve -> Monday release
 
 ## Older planned items with no session yet (the catch-up session schedules or does them)
 - [ ] Give climate / events / shock-voice their own family doors, then delete full-data (handover, Dec 13)

@@ -20,6 +20,9 @@ SECTORS = {
     "meme": "DOGE 1000PEPE 1000SHIB WIF ORDI", "exchange": "BNB HYPE", "privacy": "ZEC"}
 SECTOR_OF = {c: s for s, cs in SECTORS.items() for c in cs.split()}
 
+from . import referee as _RF
+BRAIN_COLS = sorted({c for cols in _RF.FAMILIES.values() for c in cols})      # the brain's own measurements (not the invented formulas, which can retire)
+
 WITNESSES = {
     "macro":   {"cols": ["w_ndx1", "w_ndx5", "w_spx5", "w_vix", "w_vix5", "w_y10_5", "w_dxy5"], "what": "Outside-world witness: Nasdaq, S&P 500, VIX, US yields and the dollar (risk-on / risk-off), known only from the next day"},
     "onchain": {"cols": ["w_btcnet", "w_btcsup7", "w_ethnet", "w_ethsup7"], "what": "On-chain witness: Bitcoin and Ethereum flowing into / out of exchanges, and exchange balances"},
@@ -40,6 +43,14 @@ WITNESSES = {
                 "what": "Spot-vs-perp CVD witness: is a move bought with real money (spot) or with leverage (perps)? The gap between spot's and perps' net aggressive buying over 1, 3 and 7 days, how unusual it is for this coin, and whether it is opening or closing (Binance archive since 2020)"},
     "xoi":     {"cols": ["w_x_oi1", "w_x_oi7", "w_x_oiz", "w_x_bn7", "w_x_fr", "w_x_frz", "w_x_fr7", "w_x_frsp", "w_x_moi7", "w_x_mfr", "w_x_frrel"],
                 "what": "Cross-exchange leverage witness: total open interest and funding summed over Binance, Bybit and OKX (not just Binance), how fast leverage is building and where, what longs pay across the market, and how much the exchanges disagree (Coinalyze, daily since 2020)"},
+    "cmkt":    {"cols": ["w_cm_beta", "w_cm_corr", "w_cm_res24", "w_cm_resz", "w_cm_rrank", "w_cm_rel1", "w_cm_rel24", "w_cm_rel72", "w_cm_disp"],
+                "what": "Coin-against-market witness (accuracy idea 3, Dec 23): how much of this coin's move was just the market (its beta to Bitcoin over 7 days), what is left after taking that out, how it ranks among all coins on that leftover, and how far it is from the average coin"},
+    "volx":    {"cols": ["w_pk24", "w_pk72", "w_gk24", "w_pkr", "w_vov", "w_vdv", "w_er24", "w_er72", "w_dh7", "w_dl7", "w_dh30", "w_dl30", "w_dh7z", "w_dl7z"],
+                "what": "Sharper volatility and trend witness (accuracy idea 2, Dec 23): volatility measured from each hour's high-low range (Parkinson, Garman-Klass), how jumpy the volatility itself is, volatility against the options fear gauge, how clean a trend is (efficiency ratio) and how far price sits from its 7- and 30-day highs and lows"},
+    "recent":  {"cols": BRAIN_COLS, "recency_days": 180, "dedupe_h": 24, "min_rows": 8000,
+                "what": "Recency-weighted brain (accuracy idea 6, Dec 23): the same measurements as the Arbiter's brain, trained with the newer part of its training years counting more (like every witness it trains up to a year before today) and with overlapping 48-hour samples thinned to one per coin per day"},
+    "horizons": {"cols": BRAIN_COLS, "horizons": [12, 24, 48],
+                "what": "Three-horizon brain (accuracy idea 7, Dec 23): the same measurements as the Arbiter's brain, trained separately on the 12-hour, 24-hour and 48-hour version of the '+2% before the stop' question and averaged"},
     "shock":   {"cols": ["w_shock1", "w_shock4", "w_shockN"], "what": "Shock witness: how unusual the market's last moves were (what usually follows a shock like this)"},
 }
 WAITING_INPUTS = {}     # witness -> why it gave no opinion this run (its columns are missing from the panel); a plain status, not an error
@@ -61,7 +72,63 @@ def _daily_to_hourly(ts_hours, d_t, vals, lag_days=1):
     s = s[~s.index.duplicated(keep="last")]
     return s.reindex(np.union1d(s.index, ts_hours)).ffill().reindex(ts_hours).values
 
-def panel_extras(P, log=print):
+class AvgModel:
+    """several models of the same question (e.g. 12 h / 24 h / 48 h) as one: the average of their log-odds"""
+    def __init__(self, models): self.models = list(models)
+    def predict_proba(self, X):
+        ps = [np.clip(m.predict_proba(X)[:, 1], 1e-3, 1 - 1e-3) for m in self.models]
+        z = np.mean([np.log(p / (1 - p)) for p in ps], axis=0)
+        p = 1.0 / (1.0 + np.exp(-z)); return np.column_stack([1 - p, p])
+
+def _coin_groups(P):
+    """row positions of each coin, oldest hour first"""
+    c = P.coin.values; t = P.t.values; o = np.lexsort((t, c)); cs = c[o]
+    cut = np.flatnonzero(cs[1:] != cs[:-1]) + 1
+    return np.split(o, cut)
+
+def coin_market_features(P):
+    """accuracy idea 3: this coin against the market. Everything uses the panel's own columns, which already see hours <= t-1 only."""
+    n = len(P); out = {k: np.full(n, np.nan, np.float32) for k in ("w_cm_beta", "w_cm_corr", "w_cm_res24", "w_cm_resz")}
+    r1, b1 = P.r1.values.astype(float), P.btc_r1.values.astype(float)
+    for ix in _coin_groups(P):
+        x = pd.Series(r1[ix]); y = pd.Series(b1[ix]); x, y = x.where(y.notna()), y.where(x.notna()); R = lambda s: s.rolling(168, min_periods=72).mean()
+        mx, my, mxy, mxx, myy = R(x), R(y), R(x * y), R(x * x), R(y * y)
+        cov = mxy - mx * my; vy = (myy - my * my).replace(0, np.nan); vx = (mxx - mx * mx).replace(0, np.nan)
+        beta = cov / vy; out["w_cm_beta"][ix] = beta.values; out["w_cm_corr"][ix] = (cov / np.sqrt(vx * vy)).values
+        res = P.r24.values[ix] - beta.values * P.btc_r24.values[ix]
+        out["w_cm_res24"][ix] = res; out["w_cm_resz"][ix] = res / (P.vol24.values[ix] * np.sqrt(24) + 1e-9)
+    g = pd.DataFrame({"t": P.t.values, "r1": r1, "r24": P.r24.values, "r72": P.r72.values, "res": out["w_cm_res24"]})
+    out["w_cm_rrank"] = g.groupby("t").res.rank(pct=True).astype("float32").values
+    for c in ("r1", "r24", "r72"): out[f"w_cm_rel{c[1:]}"] = (g[c] - g.groupby("t")[c].transform("mean")).astype("float32").values
+    out["w_cm_disp"] = g.groupby("t").r24.transform("std").astype("float32").values
+    return out
+
+def vol_trend_features(P, dvol=None):
+    """accuracy idea 2: range-based volatility, vol-of-vol, volatility against the options fear gauge, trend efficiency, distance from highs / lows.
+    The panel's _hi/_lo/_cl/px are the bar OF hour t, so every one is shifted one hour first: row t sees completed hours <= t-1 only."""
+    n = len(P); names = ("w_pk24", "w_pk72", "w_gk24", "w_pkr", "w_vov", "w_vdv", "w_er24", "w_er72", "w_dh7", "w_dl7", "w_dh30", "w_dl30", "w_dh7z", "w_dl7z")
+    if not all(c in P.columns for c in ("_hi", "_lo", "_cl", "px")): return {}
+    out = {k: np.full(n, np.nan, np.float32) for k in names}
+    dv = None if dvol is None and "dvol" not in P.columns else np.asarray(dvol if dvol is not None else P.dvol.values, float); L2 = 4 * np.log(2)
+    for ix in _coin_groups(P):
+        sh = lambda a: pd.Series(np.asarray(a, float)[ix]).shift(1)
+        hi, lo, cl, op = sh(P._hi.values), sh(P._lo.values), sh(P._cl.values), sh(P.px.values)
+        lhl = np.log(hi / lo).where(hi > lo); pk = lhl ** 2 / L2; gk = 0.5 * lhl ** 2 - (2 * np.log(2) - 1) * np.log(cl / op) ** 2
+        pk24, pk72, pk168 = pk.rolling(24, min_periods=12).mean(), pk.rolling(72, min_periods=36).mean(), pk.rolling(168, min_periods=72).mean()
+        out["w_pk24"][ix] = np.sqrt(pk24); out["w_pk72"][ix] = np.sqrt(pk72); out["w_gk24"][ix] = np.sqrt(gk.rolling(24, min_periods=12).mean().clip(lower=0))
+        out["w_pkr"][ix] = np.sqrt(pk24 / pk168.replace(0, np.nan))
+        sp = np.sqrt(pk); out["w_vov"][ix] = sp.rolling(72, min_periods=36).std() / sp.rolling(72, min_periods=36).mean().replace(0, np.nan)
+        if dv is not None: out["w_vdv"][ix] = np.sqrt(pk24) * np.sqrt(8760) * 100 / pd.Series(dv[ix]).replace(0, np.nan)
+        ad = cl.diff().abs()
+        for k in (24, 72): out[f"w_er{k}"][ix] = (cl - cl.shift(k)).abs() / ad.rolling(k, min_periods=k // 2).sum().replace(0, np.nan)
+        for nm, k in (("7", 168), ("30", 720)):
+            dh = np.log(cl / hi.rolling(k, min_periods=k // 3).max()); dl = np.log(cl / lo.rolling(k, min_periods=k // 3).min())
+            out[f"w_dh{nm}"][ix] = dh; out[f"w_dl{nm}"][ix] = dl
+            if nm == "7":
+                sc = (np.sqrt(pk24) * np.sqrt(168)).replace(0, np.nan); out["w_dh7z"][ix] = dh / sc; out["w_dl7z"][ix] = dl / sc
+    return {k: np.where(np.isfinite(v), v, np.nan).astype("float32") for k, v in out.items()}
+
+def panel_extras(P, log=print, dvol=None):
     out = {}; ts = np.sort(P.t.unique()); tP = P.t.values
     def put(name, hourly):                        # market-wide (same value for every coin at an hour)
         out[name] = pd.Series(hourly, index=ts).reindex(tP).astype("float32").values
@@ -117,6 +184,10 @@ def panel_extras(P, log=print):
     try:
         from . import xoi; out.update(xoi.features(P, log))
     except Exception as e: log(f"   cross-exchange OI & funding features skipped: {e}")
+    try: out.update(coin_market_features(P))
+    except Exception as e: log(f"   coin-against-market features skipped: {e}")
+    try: out.update(vol_trend_features(P, dvol))
+    except Exception as e: log(f"   volatility / trend features skipped: {e}")
     try: out.update(LW.features(P, log))                       # recorder / whales / news, from our own recordings
     except Exception as e: log(f"   live witness features skipped: {e}")
     try:
@@ -148,13 +219,17 @@ def admit(m):
         else: why.append(f"{s}: {'validation' if not v_ok else 'final months'} worse ({e.get('valLL') if not v_ok else e.get('holdLL')} vs {e.get('champValLL') if not v_ok else e.get('champHoldLL')})")
     return (bool(good) or not m.get("exam"), "; ".join(why) if not good else f"helps {', '.join(good)}")
 
+def _recipe(name): return {k: WITNESSES[name][k] for k in ("recency_days", "dedupe_h", "horizons") if k in WITNESSES[name]}
+
 def model(name, B):
     m = _cached(name)
+    if m and not m.get("live") and (m.get("recipe") or {}) != _recipe(name): return None          # review Dec 23: a changed training recipe means a refit
     if m and not m.get("live") and m.get("exam") and not admit(m)[0]: return None          # failed its exams: not in the race
     return m if m and not m.get("failed") and B is not None and m.get("bundle") == B["trainedAt"] and m.get("want", m.get("cols")) == WITNESSES[name]["cols"] else None
 
 def _tried(name, B):
     m = _cached(name)
+    if m and not m.get("live") and (m.get("recipe") or {}) != _recipe(name): return False
     if m and m.get("live") and m.get("failed") and B is not None and m.get("bundle") == B["trainedAt"]:
         if "not in the panel" in (m.get("why") or ""): return False       # missing columns are a plumbing gap, not an exam result: retry on the next run
         try: return time.time() - time.mktime(time.strptime(m["fitAt"], "%Y-%m-%d %H:%M")) < LW.RETRY_DAYS * DAY   # a failed exam is retried with more data
@@ -200,6 +275,17 @@ def _days(n):
         return float((t.max() - t.min()) / DAY)
     except Exception: return 0.0
 
+def train_set(J, D, spec):
+    """idea 6: optional thinning of overlapping samples (one per coin per `dedupe_h` hours) and recency weights (half-life `recency_days`). Returns rows, weights (None = equal)."""
+    if spec.get("dedupe_h"):                                    # one row per coin per dedupe_h hours, the kept hour staggered over the day (a fixed midnight would never see the other sessions)
+        dh = int(spec["dedupe_h"]); step = 3; slots = max(1, dh // step)                  # rows live on a 3-hour grid
+        code = np.searchsorted(np.unique(J.coin), J.coin[D]); hr = (J.t[D] // H); day = hr // dh
+        D = D[(hr % dh) == step * ((day + code) % slots)]
+    w = None
+    if spec.get("recency_days") and len(D):
+        t = J.t[D].astype(float); w = 0.5 ** ((t.max() - t) / (float(spec["recency_days"]) * DAY))
+    return D, w
+
 def fit(name, J, B, Hd, log=print):
     """the witness as one extra family (trained on the discovery years like the others), then the combiner refit on the validation
     year with it included. Its final exam is recorded next to the champion's."""
@@ -208,16 +294,20 @@ def fit(name, J, B, Hd, log=print):
     from . import referee as RF
     cols = [c for c in WITNESSES[name]["cols"] if c in J.P.columns]
     if len(cols) < 2: return None
-    t0 = time.time(); P = J.P; D = RF._rows(J, int(J.t.min()), J.val0); out = {"bundle": B["trainedAt"], "cols": cols, "sides": {}, "fitAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime())}
+    t0 = time.time(); P = J.P; D = RF._rows(J, int(J.t.min()), J.val0); out = {"bundle": B["trainedAt"], "cols": cols, "recipe": _recipe(name), "sides": {}, "fitAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime())}
     D = D[np.isfinite(RF._X(P, D, cols)).mean(1) >= 0.5]                    # only the years where this evidence existed
-    if len(D) < 20000: log(f"   witness {name}: too little history ({len(D)} rows)"); return None
+    D, wD = train_set(J, D, WITNESSES[name])
+    if len(D) < WITNESSES[name].get("min_rows", 20000): log(f"   witness {name}: too little history ({len(D)} rows)"); return None
     fin = np.isfinite(RF._X(P, D, cols)).mean(0); cols = [c for c, f in zip(cols, fin) if f >= 0.05]     # a measurement that did not exist yet in the training years is left out
     if len(cols) < 2: return None
     out["cols"] = cols
     for name_s, sd in B["sides"].items():
         side = 1 if name_s == "long" else -1
-        y, _ = RF.barrier(J, D, side, RF.TARGET, RF.stop_pct(J.dvol[D]), RF.HORIZON)
-        m = HGB(max_iter=150, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=300, l2_regularization=1.0, early_stopping=False, random_state=0).fit(RF._X(P, D, cols), y)
+        XD = RF._X(P, D, cols); ms = []
+        for hz in (WITNESSES[name].get("horizons") or [RF.HORIZON]):          # idea 7: one model per horizon, averaged
+            y, _ = RF.barrier(J, D, side, RF.TARGET, RF.stop_pct(J.dvol[D]), hz)
+            ms.append(HGB(max_iter=150, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=300, l2_regularization=1.0, early_stopping=False, random_state=0).fit(XD, y, sample_weight=wD))
+        m = ms[0] if len(ms) == 1 else AvgModel(ms)
         hv = Hd["sides"][name_s]["V"]; Vr = _rows_of(J, hv["coin"], hv["t"]); ok = Vr >= 0
         wv = m.predict_proba(RF._X(P, Vr[ok], cols))[:, 1]
         Xc = np.column_stack([hv["lg"][ok], CH._lg(wv)])
@@ -266,7 +356,7 @@ def maybe_fit(J, mem, log=print, time_left=1e9):
         if not any(c in J.P.columns for c in WITNESSES[n]["cols"]): continue        # its measurements are not in the panel yet (history still arriving)
         if left < 8 * 60: log("witnesses: postponed (not enough time this run)"); break
         m = fit(n, J, B, Hd, log)
-        m = m or {"bundle": B["trainedAt"], "failed": True, "sides": {}}; m["want"] = list(WITNESSES[n]["cols"])
+        m = m or {"bundle": B["trainedAt"], "failed": True, "sides": {}}; m["want"] = list(WITNESSES[n]["cols"]); m["recipe"] = _recipe(n)
         save(n, m); done += 1
     return done > 0
 

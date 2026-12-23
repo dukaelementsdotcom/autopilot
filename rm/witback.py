@@ -185,6 +185,7 @@ def _part_hist(R, J, B, wb, t0, budget, log):
     tmin_led = min([x["t"] for x in led] or [int(J.t_end)]); lo = max(int(J.hold0), int(B["split"][1])); hi = min(int(tmin_led), int(J.t_end) - RF.HORIZON * H)
     if hi <= lo: h["done"] = h.get("done") or _now(); return 0
     wc = h.setdefault("wcur", {}); up = int(h.get("upTo", lo)); stored = 0; a = lo
+    if h.get("done") and any(int(wc.get(n, lo)) < hi for n in hn): h.pop("done", None); log("witness back-fill: a new family joined, historic rows re-opened until it is back-filled")   # review Dec 23: never judge on a half-built history
     liquid = set(RF.liquid_coins(J))                               # the live ledger scans only the liquid coins
     while a < hi and time.time() - t0 < budget:
         b = min(hi, a + CHUNK_DAYS * DAY); need_base = a >= up; need_w = [n for n in hn if int(wc.get(n, lo)) <= a]

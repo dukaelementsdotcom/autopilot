@@ -206,7 +206,7 @@ def build(coins=None, log=print, blocks=()):
     except Exception as e: log(f"extra features skipped: {e}")
     try:                                               # new witnesses (macro, on-chain, sectors, shocks): w_ columns, used only by their challengers
         from .witnesses import panel_extras
-        extra.update(panel_extras(P, log=log))
+        extra.update(panel_extras(P, log=log, dvol=extra.get("dvol")))
     except Exception as e: log(f"witness features skipped: {e}")
     P = pd.concat([P, pd.DataFrame(extra, index=P.index)], axis=1); del extra
     try:                                               # voters invented by the evolution engine and staged as Arbiter upgrades (e_ columns)

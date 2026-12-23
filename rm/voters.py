@@ -249,7 +249,7 @@ def apply_approvals(R, log=print):
 # --- witnesses as add-on layers by theme ---------------------------------------------------------------------------------------------------
 THEMES = ["Order book & liquidations", "On-chain & stablecoins", "Outside markets & macro", "News", "Events", "Whales & big traders", "Price-pattern signals", "Evolved formulas"]
 _THEME_OF = {"book": 0, "liq": 0, "recorder": 0, "cvd": 0, "xoi": 0, "flows": 1, "onchain": 1, "stables": 1, "macro": 2, "global": 2, "mood": 2, "sectors": 2,
-             "news": 3, "events": 4, "climate": 4, "shock": 4, "whales": 5, "cftc": 5}
+             "news": 3, "cmkt": 6, "volx": 6, "recent": 6, "horizons": 6, "events": 4, "climate": 4, "shock": 4, "whales": 5, "cftc": 5}
 _AUTO_KEYS = (("defi", 1), ("tvl", 1), ("stable", 1), ("chain", 1), ("macro", 2), ("yield", 2), ("rate", 2), ("dxy", 2), ("news", 3), ("whale", 5))
 VERDICT_PLAIN = {"racing": "still being tested", "passed": "passed the test (waiting for your decision)", "out": "did not earn a place", "unclear": "no clear result yet",
                  "earns its place": "earns its place", "adds nothing lately": "adds nothing lately", "decayed (adds nothing lately)": "adds nothing lately"}
