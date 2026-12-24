@@ -49,3 +49,12 @@ Result (calm.out.txt): passed the bar on 2024: C with the 0.3% strongest (129 tr
 Seat 1: Conductor, 90-day bar, 1% strongest, remedies R1 (8 h) + R3. Seat 2: the same learner with a 5-day bar, 0.3% strongest, same remedies. Seat 3: calm specialist A, +1%/-2%, 0.3% strongest of 14 days, R1. In the study seats 2 and 3 only traded on days without seat 1; live nobody knows that at breakfast, so here they trade whenever their bar is passed and no other seat holds the coin. One shared account, at most 3 open, 30% margin, 10x.
 Pass: the crew's average trade above 0 with one-sided p <= 5% by week, and 2026 above 0. The years were opened for the Conductor before, the remedies and seats 2 and 3 are new.
 Also counted: on how many days there is at least one trade, with and without the Jammed Door.
+
+# RESULT OF THE CREW (crew.out.txt, crew_why.out.txt, cover.out.txt), Jan 2025 - Dec 23 2026
+- 1,311 trades, 57% won, +0.156% a trade after costs (2025 +0.19%, 2026 +0.12%), p 0.044 by week: passes the written bar BY A HAIR. Read it as "near", because: these years had already been opened for seat 1; entered 5 minutes late it is +0.105% (t 1.15); the best 10 days carry 168 of the 205 points; November and December 2026 lost 62 points.
+- $500 at 30% margin and 10x, up to 3 open: $12,412 with a 92% fall on the way; entered 5 minutes late $1,743 with a 96% fall.
+- Days with a trade: seat 1 alone 176, crew 347, crew plus Jammed Door 529 of 722 (73%). NOT daily.
+- The remedies: worst day -21% -> -16%, but losing days 44% -> 47% and the average trade +0.24% -> +0.26%. The lesson of 2024 did NOT cure the losing days.
+- Why the 12 worst days lost: 6 of 12 had five or more shorts and no more than one long, sold into a rebound, with 4 to 7 stops. Up to 3 trades open together are hit together, so ONE STRIKE comes too late. Longs earn +0.05%, shorts +0.20%.
+- calm.py, seats 2 and 3 were each the best of several forms tried on 2024 (10 forms).
+- A script error after the first look (printing only) was repaired; no rule was changed.

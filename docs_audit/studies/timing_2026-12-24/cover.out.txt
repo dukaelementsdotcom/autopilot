@@ -1,0 +1,3 @@
+COVER last 100 days: crew 51 | crew + door 71 | empty days 29 of them weekdays 21
+COVER 2025 crew 169 crew+door 262 of 365
+COVER 2026 crew 178 crew+door 267 of 357

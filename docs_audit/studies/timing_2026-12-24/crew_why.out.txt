@@ -1,0 +1,31 @@
+==== WHY
+-- all
+  seat 1                            441 trades  won 55%  net +0.30%  sum +134%
+  seat 2                            559 trades  won 51%  net +0.10%  sum +56%
+  seat 3                            311 trades  won 68%  net +0.05%  sum +14%
+  long                              366 trades  won 53%  net +0.05%  sum +20%
+  short                             945 trades  won 58%  net +0.20%  sum +185%
+-- before Nov 2026
+  seat 1                            375 trades  won 58%  net +0.45%  sum +168%
+  seat 2                            530 trades  won 52%  net +0.17%  sum +88%
+  seat 3                            298 trades  won 68%  net +0.04%  sum +12%
+  long                              326 trades  won 55%  net +0.13%  sum +44%
+  short                             877 trades  won 59%  net +0.26%  sum +224%
+-- Nov-Dec 2026
+  seat 1                             66 trades  won 39%  net -0.52%  sum -34%
+  seat 2                             29 trades  won 31%  net -1.09%  sum -31%
+  seat 3                             13 trades  won 77%  net +0.17%  sum +2%
+  long                               40 trades  won 38%  net -0.60%  sum -24%
+  short                              68 trades  won 44%  net -0.58%  sum -39%
+2025-05-31 -15%  0 long 7 short, stops 5, bitcoin +0.6%, seats [6, 1, 0]
+2025-10-12 -14%  0 long 10 short, stops 7, bitcoin +4.1%, seats [6, 4, 0]
+2025-02-18 -13%  3 long 3 short, stops 4, bitcoin -0.2%, seats [0, 6, 0]
+2026-12-09 -13%  0 long 6 short, stops 4, bitcoin +6.4%, seats [6, 0, 0]
+2025-03-24 -12%  0 long 5 short, stops 4, bitcoin +1.8%, seats [0, 5, 0]
+2025-07-20 -11%  0 long 5 short, stops 4, bitcoin -0.5%, seats [1, 3, 1]
+2025-02-03 -11%  3 long 3 short, stops 4, bitcoin +4.1%, seats [6, 0, 0]
+2026-02-28 -10%  1 long 3 short, stops 3, bitcoin +1.6%, seats [0, 4, 0]
+2026-11-23 -10%  1 long 6 short, stops 4, bitcoin +0.1%, seats [4, 0, 3]
+2026-08-22 -10%  3 long 2 short, stops 3, bitcoin -1.4%, seats [5, 0, 0]
+2025-02-04 -10%  2 long 3 short, stops 4, bitcoin -3.6%, seats [5, 0, 0]
+2026-12-05 -9%  7 long 0 short, stops 4, bitcoin -4.7%, seats [4, 3, 0]

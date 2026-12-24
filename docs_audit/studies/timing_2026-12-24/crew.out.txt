@@ -1,0 +1,17 @@
+Conductor as it was                trades   780 on 178 days, long 38%, won 54%, net +0.237% a trade, wk-t +1.81, day-mean +0.32% (t +2.26), held 4.4 h, [(2025, 364, 0.38), (2026, 416, 0.11)]
+      worst day -21%, losing days 44%, sum 185% | $500 -> $12,219, fell 92%
+seat 1 with remedies               trades   596 on 176 days, long 30%, won 54%, net +0.257% a trade, wk-t +1.67, day-mean +0.20% (t +1.35), held 4.9 h, [(2025, 288, 0.42), (2026, 308, 0.11)]
+      worst day -16%, losing days 47%, sum 153% | $500 -> $8,968, fell 89%
+seat 2                             trades   824 on 240 days, long 27%, won 53%, net +0.184% a trade, wk-t +1.56, day-mean +0.15% (t +1.25), held 5.4 h, [(2025, 443, 0.3), (2026, 381, 0.05)]
+seat 3                             trades   447 on 133 days, long 21%, won 68%, net +0.049% a trade, wk-t +0.57, day-mean -0.00% (t -0.04), held 2.9 h, [(2025, 204, 0.01), (2026, 243, 0.09)]
+   seat 2 on days without seat 1   trades   324 on 115 days, long 27%, won 51%, net +0.146% a trade, wk-t +0.86, day-mean +0.24% (t +1.37), held 5.9 h, [(2025, 165, 0.18), (2026, 159, 0.11)]
+   seat 3 on days without 1 and 2  trades   183 on  59 days, long 25%, won 73%, net +0.200% a trade, wk-t +1.67, day-mean +0.16% (t +1.20), held 2.8 h, [(2025, 82, 0.06), (2026, 101, 0.32)]
+THE CREW                           trades  1311 on 347 days, long 28%, won 57%, net +0.156% a trade, wk-t +1.73, day-mean +0.16% (t +1.86), held 4.7 h, [(2025, 662, 0.19), (2026, 649, 0.12)]
+      worst day -15%, losing days 47%, sum 205% | $500 -> $12,412, fell 92% | 5x $500 -> $5,207, fell 71%
+      trades per seat [441, 559, 311]
+      p 0.0438
+days with a trade: seat 1 176 crew 347 crew + Jammed Door 529 of 722
+crew entered 5 min late            trades  1310 on 346 days, long 28%, won 55%, net +0.105% a trade, wk-t +1.15, day-mean +0.13% (t +1.40), held 4.9 h, [(2025, 662, 0.13), (2026, 648, 0.08)]
+      $500 -> $1,743, fell 96%
+sum % per month [10, 27, -18, 45, -5, 35, 8, -5, 13, 10, -7, 16, 14, 37, 5, 10, 24, 3, -5, 46, 5, 0, -13, -49]
+best 10 days carry 168 of 205
