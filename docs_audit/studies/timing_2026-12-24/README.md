@@ -75,3 +75,12 @@ RESULT of DAILY ONE on 2025-2026 (daily_judge.out.txt): 721 trades on 721 days, 
 The Jammed Door (concepts_2026-12-24) had its threshold and side chosen after both halves of its 51 coins were seen. 535 other Binance perpetuals had $20 million or more a day at some time in 2025-2026 (wide_pick.py, liquidity as known at the time). Nobody ever looked at the door on them: a truly unseen exam, and three times the chances per day.
 Rule UNCHANGED: longs only, enter when the score is 2 or more, leave when it is below 1, looked at every 8 h, at most 3 days, traded 5 minutes after the reading. Share, metal, oil, index and dollar contracts are left out (crypto only). Cost 0.25% a round trip (smaller coins), 0.14% beside it. January 2025 to November 2026.
 PASS: mean above 0 with one-sided weekly p <= 5% AND better than the average live new coin over the same hours AND both years above 0. Coins are loaded in random order (seed 1); if time runs out the coins loaded so far are the sample.
+
+RESULT of THE WIDE DOOR (wide_judge.out.txt; loader checked against the original scores, largest difference 0.000006): 2,122 trades on 445 unseen coins, -0.10% a trade after 0.25% (+0.01% after 0.14%), p 0.55, 2026 -0.59%. FAILED. The Jammed Door's record on the first 51 coins does not carry over. Its paper race goes on as registered, but nothing is built on it.
+
+# THE WIDE CONDUCTOR (written before it was run)
+Same learner, same 59 readings, same quarterly models trained ONLY on the original 51 coins; "the market" stays the middle of the original 51. New: it may also call the 488 unseen crypto coins while they trade $20 million a day. Entry 5 minutes after the call. Costs: as before plus 0.10% a trade on the new coins.
+W1: calls above the same bar (1% strongest of the original coins, last 90 days), at most 3 open, a coin once per 8 h, +3%/-3%/8 h, all 539 coins together.
+W2: DEADLINE one a day over all 539 coins, same trade.
+Also shown: W1 on the unseen coins alone (the clean exam of the learner itself).
+January 2025 to November 2026. PASS: mean above 0 with Holm-corrected one-sided weekly p <= 5% over W1 and W2, both years above 0.
