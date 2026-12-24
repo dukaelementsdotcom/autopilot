@@ -27,3 +27,9 @@ Trained on 2023 only, 2024 unseen: the more selective, the better, for all three
 59 readings (cond.table), LightGBM with the settings P, 300 trees, mean of 3 seeds, target = long result minus short result of a +3%/-3%/8 h trade after costs, a new model each quarter trained on everything before it. A call = |score| at or above a percentile of all scores of the last 90 days. One coin at most once per 8 h, strongest first, at most 3 open.
 - CONDUCTOR: the 1% strongest. - CONDUCTOR SHARP: the 0.1% strongest.
 Judge Jan 1 2025 to Dec 23 2026, once, Holm over 2, pass rule as above (weekly sums, one-sided 5%, 2026 above zero). Shown as well, not judged: 10 open, entries 5 minutes later with 0.05% worse prices, longs and shorts apart.
+
+## JUDGE (cond_judge.out.txt, once): CONDUCTOR +0.237% a trade, 780 trades, 2025 +0.38%, 2026 +0.11%, p 0.037, Holm 0.075: just misses. SHARP -0.46%: fails.
+Fills 5 minutes later and 0.05% worse: +0.11%. Nov and Dec 2026 negative.
+## LIVE VERSION (cond_live.out.txt, chosen on 2024 only): 44 readings from price, volume and aggressive buying (no open positions, no depth), the 2% strongest calls, at most 3 open. 2024: 989 trades, +0.34%. Its look at 2025-2026 (cond_b.out.txt) is information, not a judgement: the years were already opened for its big brother.
+
+Look at the live version on 2025-2026 (cond_b.out.txt): -0.05% (top 2%) and +0.01% (top 1%) a trade: NOTHING. The skill of the Conductor sits in open positions and order-book depth; without them it must not be built.

@@ -1,0 +1,23 @@
+rows (2917369, 59) 23 s
+  quarter from 2024-07 trained on 1016284
+  quarter from 2024-10 trained on 1219288
+  quarter from 2025-01 trained on 1431645
+  quarter from 2025-04 trained on 1638037
+  quarter from 2025-07 trained on 1841855
+  quarter from 2025-10 trained on 2050002
+  quarter from 2026-01 trained on 2252325
+  quarter from 2026-04 trained on 2429649
+  quarter from 2026-07 trained on 2606911
+  quarter from 2026-10 trained on 2765331
+CONDUCTOR (3 open)                 trades   780 on 178 days, long 38%, won 54%, net +0.237% a trade, wk-t +1.81, day-mean +0.32% (t +2.26), held 4.4 h, [(2025, 364, 0.38), (2026, 416, 0.11)]
+   longs                           trades   296 on  63 days, long 100%, won 53%, net +0.226% a trade, wk-t +0.85, day-mean +0.14% (t +0.52), held 3.2 h, [(2025, 144, 0.4), (2026, 152, 0.06)]
+   shorts                          trades   484 on 135 days, long 0%, won 55%, net +0.245% a trade, wk-t +1.91, day-mean +0.32% (t +1.90), held 5.2 h, [(2025, 220, 0.38), (2026, 264, 0.14)]
+   10 open                         trades  1952 on 178 days, long 38%, won 52%, net +0.132% a trade, wk-t +0.97, day-mean +0.32% (t +2.35), held 4.5 h, [(2025, 931, 0.28), (2026, 1021, 0.0)]
+   5 min late, worse price         trades   780 on 178 days, long 38%, won 53%, net +0.112% a trade, wk-t +0.93, day-mean +0.22% (t +1.54), held 4.4 h, [(2025, 364, 0.3), (2026, 416, -0.05)]
+CONDUCTOR SHARP (3 open)           trades   168 on  45 days, long 46%, won 44%, net -0.462% a trade, wk-t -1.44, day-mean -0.36% (t -1.28), held 4.6 h, [(2025, 61, 0.23), (2026, 107, -0.86)]
+   longs                           trades    78 on  17 days, long 100%, won 44%, net -0.519% a trade, wk-t -0.79, day-mean +0.08% (t +0.15), held 2.8 h, [(2025, 31, -0.02), (2026, 47, -0.85)]
+   shorts                          trades    90 on  29 days, long 0%, won 44%, net -0.413% a trade, wk-t -1.52, day-mean -0.56% (t -1.67), held 6.2 h, [(2025, 30, 0.5), (2026, 60, -0.87)]
+   10 open                         trades   447 on  45 days, long 47%, won 47%, net -0.180% a trade, wk-t -0.53, day-mean -0.14% (t -0.48), held 4.6 h, [(2025, 180, 0.29), (2026, 267, -0.5)]
+   5 min late, worse price         trades   168 on  45 days, long 46%, won 37%, net -0.679% a trade, wk-t -1.98, day-mean -0.59% (t -2.11), held 4.6 h, [(2025, 61, -0.03), (2026, 107, -1.05)]
+CONDUCTOR p 0.0372 Holm 0.0745 fail
+CONDUCTOR SHARP p 0.9202 Holm 0.9202 fail

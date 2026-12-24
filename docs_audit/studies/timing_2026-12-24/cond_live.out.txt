@@ -1,0 +1,6 @@
+A all readings, top 1%             trades   581 on 131 days, long 52%, won 58%, net +0.378% a trade, wk-t +2.75, day-mean +0.73% (t +4.21), held 3.5 h, [(2024, 581, 0.38)]
+B uses 44
+B price and volume only, top 1%    trades   593 on 123 days, long 56%, won 55%, net +0.247% a trade, wk-t +1.85, day-mean +0.59% (t +3.31), held 3.5 h, [(2024, 593, 0.25)]
+B price and volume only, top 0.5%  trades   388 on  86 days, long 58%, won 55%, net +0.228% a trade, wk-t +1.38, day-mean +0.52% (t +2.35), held 3.3 h, [(2024, 388, 0.23)]
+B price and volume only, top 2%    trades   989 on 183 days, long 56%, won 58%, net +0.343% a trade, wk-t +2.89, day-mean +0.60% (t +4.65), held 3.8 h, [(2024, 989, 0.34)]
+agreement of the two scores 0.9
