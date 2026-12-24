@@ -1,0 +1,21 @@
+# EIGHT CONCEPTS NO CHART SHOWS (Dec 24 2026, Opus 5.6). Written BEFORE any result was read
+Owner: "find trading patterns, new indicators, new correlations for the cryptos we trade ... your own ... also combinations ... traded daily ... no brute force".
+
+**What everybody misses.** RSI, MACD, Bollinger, moving averages and patterns are all the same input: ONE coin's past PRICE. They cannot see (1) whether the orders waiting in the book are honest, (2) who holds the positions and whether that crowd still behaves as it always did, (3) whether a coin's move had a reason at all. Each concept below compares what HAPPENED with what SHOULD have happened; the surprise is the signal.
+
+Data: the coins Volvox trades (config.COINS), 5-minute bars, Binance's order-book depth (30-second snapshots, 1% to 5% from the price) and its positioning file (open interest, long/short of all accounts and of the top traders), Jan 2023 to Dec 23 2026.
+
+1. **HEALING**. Like a wound: after a sharp 15-minute drop, do buyers put their orders back within half an hour? After a sharp rise, do the sellers? Coins whose buy side heals better than the sell side have a real owner underneath: buy; the opposite: short. (last 24 h, orders within 1%)
+2. **KEPT PROMISES**. An order 2% below the price is a promise. When price falls towards it, does it stay or run away? Compare the orders that are there with those that were promised one hour earlier at the same price. Buyers keep theirs and sellers run: buy; mirror: short. (last 48 h, hours that moved 0.4% to 3%)
+3. **HABIT BREAK**. The small crowd has a habit: it buys dips and sells rises. Measure each coin's own habit over 7 days, predict what the crowd should have done in the last 24 h, compare with what it did. Crowd buys far MORE than its habit: short; far less: buy.
+4. **WEIGHT PER HEAD**. Among the top traders compare how much an average long carries with how much an average short carries (positions ratio / head count ratio). Follow the side whose weight per head grew over 24 h.
+5. **NO REASON**. Each coin sings in a choir (its 6 most similar coins). When it leaves the tune over 8 h, ask for a reason: unusual volume, positions opened or closed. No reason: it comes back to the choir. Good reason: it goes on.
+6. **EXIT DOOR**. How many times the open positions fit through the orders within 2% = how narrow the door is. When the door is much narrower than usual for the coin, the side that is losing (price against the average entry of the positions opened in the last 3 days) cannot leave quietly: trade against the losers.
+7. **LOADED STANDOFF**. Many new positions in 12 h while the price stands still: both sides are loaded. The first hour that breaks out by more than 1.5 normal hours traps one side: follow it.
+8. **THE TRIBUNAL** (the combination). Three witnesses who cannot talk to each other: the BOOK (1, 2), the CROWD (3, 4), the CHOIR (5, 6). Trade a coin only when all three point the same way; strength = their sum.
+
+## Test
+- Decisions at 00:00, 08:00, 16:00 UTC on finished 5-minute bars; filled at the open 5 minutes later. Ideas 1-6: long the 5 strongest, short the 5 weakest coins, equal money. 8: at most 5 a side, only coins where all three agree. 7: event by event. Held 8 h or 24 h (the only setting tried).
+- Coins need $20m a day over the last 7 days. Costs 0.14% a round trip (0.05% fee twice, 0.04% spread and slippage), funding left out for holds of 8 to 24 h and stated.
+- EXPLORE Jan 2023 to Dec 2024. If the explore years say the direction is the opposite, it may be turned round ONCE, and that is written down. Then FREEZE, commit, and open Jan 2025 to Dec 23 2026 ONCE.
+- PASS = Holm over all judged concepts, one-sided p <= 5% on weekly results, and 2026 above zero. The judge years were used on Dec 24 for other ideas (hourly prices, funding, gaps); depth and positioning were not opened then.
