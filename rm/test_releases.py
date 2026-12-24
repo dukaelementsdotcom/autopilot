@@ -129,5 +129,6 @@ def test_expired_approval_is_needs_you_on_the_page_and_in_the_truth_check(monkey
     """Dec 24 review: an expired Approve is a Needs-you card again, and the page and the truth check agree"""
     old = time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() - 20 * 86400))
     R = {"promotionPending": {"x": {"since": "2020-01-01 00:00", "what": "w"}}}
+    monkeypatch.setattr(CH, "APPROVAL_DAYS", 14)                         # rm/test_sticky_approvals.py sets it to 10**6 for the whole run
     _decide(monkeypatch, {"x": old})
     assert sorted(k["key"] for k in RP.needs(R)) == TR.expected({"referee": R})["needs"] == ["promo:x"]
