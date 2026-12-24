@@ -32,11 +32,18 @@ def approved_waiting(R, key, since=""):
     a 'Needs you' item and shows no buttons"""
     from . import challengers as CH
     ok, no = CH._owner_decisions(); at = ok.get(key)
-    return bool(at and at >= since and at > no.get(key, "") and f"{key}|{at}" not in (R.get("approvalsUsed") or []))
+    if not (at and at >= since and at > no.get(key, "") and f"{key}|{at}" not in (R.get("approvalsUsed") or [])): return False
+    from . import releases as RL                                          # Dec 24 (Dec 21 review): an Approve older than the appliers' 14 days
+    try: age = (__import__("time").time() - __import__("calendar").timegm(__import__("time").strptime(str(at)[:16], "%Y-%m-%d %H:%M"))) / DAY
+    except Exception: age = 0.0
+    return age <= CH.APPROVAL_DAYS or RL.was_queued(R, key)               # expires there unless already queued, so it is not 'waiting' here either
 
 def unreversed(R):
     """names of promotions the owner declined but the code could not reverse by itself (receipt 'not reversed: ...'): a Needs-you notice each"""
-    return sorted({x["name"] for x in R.get("approvalLog") or [] if isinstance(x, dict) and str(x.get("outcome") or "").startswith("not reversed")})
+    last = {}                                                            # Dec 24 (Dec 21 review): only the NEWEST press of a name counts, so a later
+    for x in R.get("approvalLog") or []:                                 # Approve / Decline, or a receipt rewritten after a hand reversal, clears it
+        if isinstance(x, dict) and x.get("name") and str(x.get("at") or "") >= str((last.get(x["name"]) or {}).get("at") or ""): last[x["name"]] = x
+    return sorted(n for n, x in last.items() if str(x.get("outcome") or "").startswith("not reversed"))
 
 def expected(mem):
     """the claims as the executed state says they are"""

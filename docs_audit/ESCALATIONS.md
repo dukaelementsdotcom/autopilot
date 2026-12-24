@@ -299,3 +299,10 @@ LIVE TRADING (decides whether Blitz and the real copy may open a side). Review 1
 
 ## 2026-12-24 · The inventions: five own ideas on paper (rm/inventions.py, new job in fast.yml, card, health check)
 Why reviewed: the job sits in the workflow that also runs the real copy. Independent Opus 5.6, code + study. Verdict SAFE TO PUSH; nothing reaches real money or the hourly run (no secrets, own branch, contained errors). Seven points, all fixed before the first paper trade: stale fill price after a slow measurement, coin floor too high for Toll Tide, Fire Sale minimum 50 instead of 20 coins, a page label, one t-value, uncounted misses, a silent data gap. Known remainder: the job shares the `fast` concurrency group, so a hang (4-minute cap) can delay the next 5-minute run once.
+
+## Dec 24 2026: catch-up minor fixes (rm/truth.py unreversed / approved_waiting, rm/releases.py chain grouping) - independent Opus review (diff only)
+Verdict SAFE. Nothing that trades or applies an approval calls these functions (only truth.expected and report needs/queued; finish() only
+fills after / countRule / judgedWith). The 14-day rule matches the appliers (same parse, >14 vs <=14, was_queued keys). Applied: a test that
+the page's Needs-you list and the truth check agree for an expired approval. Left as is (noted): the age uses the clock, not check()'s `now`
+(a one-time red truth check is possible if an approval crosses 14 days between page build and check); a chain of changes landing under 7 days
+apart keeps waiting, as the rule says ('7 days after the LAST').
