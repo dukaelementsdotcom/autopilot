@@ -1,0 +1,14 @@
+coins 539 rows 4367503 of them new 2920415 | calls above the bar: old 14368 new 34089 | days 699
+W1 all coins, 3 open               trades  1381 on 289 days, long 29%, won 49%, net -0.100% a trade, wk-t -0.92, day-mean +0.01% (t +0.14), held 4.0 h, [(2025, 649, -0.04), (2026, 732, -0.15)]
+     p 0.8201 $500 -> $0, fell 100%
+W2 one a day, all coins            trades   668 on 668 days, long 31%, won 46%, net -0.277% a trade, wk-t -2.67, day-mean -0.28% (t -2.73), held 4.1 h, [(2025, 334, -0.3), (2026, 334, -0.25)]
+     p 0.9956 $500 -> $0, fell 100%
+Holm 1 1.6402
+unseen coins alone, 3 open         trades  1341 on 283 days, long 29%, won 49%, net -0.118% a trade, wk-t -1.08, day-mean +0.01% (t +0.08), held 3.8 h, [(2025, 629, -0.04), (2026, 712, -0.19)]
+     p 0.8582
+unseen coins alone, 50 open        trades  7226 on 284 days, long 36%, won 52%, net -0.012% a trade, wk-t -0.10, day-mean +0.02% (t +0.21), held 3.6 h, [(2025, 4477, 0.08), (2026, 2749, -0.16)]
+     p 0.538
+old coins alone, 5 min late        trades   704 on 171 days, long 35%, won 53%, net +0.233% a trade, wk-t +1.83, day-mean +0.33% (t +2.28), held 4.7 h, [(2025, 366, 0.4), (2026, 338, 0.06)]
+   unseen, 50 open, longs          trades  2570 on  82 days, long 100%, won 54%, net +0.056% a trade, wk-t +0.21, day-mean +0.03% (t +0.11), held 2.6 h, [(2025, 1809, -0.04), (2026, 761, 0.28)]
+   unseen, 50 open, shorts         trades  4656 on 233 days, long 0%, won 51%, net -0.050% a trade, wk-t -0.45, day-mean -0.03% (t -0.29), held 4.1 h, [(2025, 2668, 0.15), (2026, 1988, -0.32)]
+W1 sum % per month [-8, 9, -5, -5, -4, 42, -14, -5, 39, -90, 3, 12, 2, 20, -20, 2, -7, 12, -24, -15, 0, -58, -24]

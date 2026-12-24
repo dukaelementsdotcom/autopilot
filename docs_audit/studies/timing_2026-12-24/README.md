@@ -84,3 +84,6 @@ W1: calls above the same bar (1% strongest of the original coins, last 90 days),
 W2: DEADLINE one a day over all 539 coins, same trade.
 Also shown: W1 on the unseen coins alone (the clean exam of the learner itself).
 January 2025 to November 2026. PASS: mean above 0 with Holm-corrected one-sided weekly p <= 5% over W1 and W2, both years above 0.
+
+RESULT of THE WIDE CONDUCTOR (wide_cond_judge.out.txt; W2 starts Feb 1 2025 because the deadline needs 31 days of scores): FAILED. W1 -0.10% a trade (1,381 trades, 289 of 699 days, p 0.82); W2, one a day, -0.28% (668 of 668 days, t -2.7); the 488 unseen coins alone -0.12% with 3 open and -0.01% on all 7,226 calls (roughly +0.2% before costs, 2026 much less). The original 51 coins alone, 5 minutes late: +0.23% (171 days, 2026 only +0.06%). The learner's skill does not carry over to other coins, so its result on the 51 is weaker evidence than it looked, and the CREW built on it should not get a paper lane.
+What four daily attempts have in common (Daily One, W2, three a day, Wide Door): the more days are forced, the closer to minus the costs.
