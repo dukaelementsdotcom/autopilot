@@ -1,0 +1,31 @@
+Conductor days 125 silent rows share 0.65 calm rows share 0.65
+  quarter from 2023-10 trained on 301926
+  quarter from 2024-01 trained on 422616
+  quarter from 2024-04 trained on 553994
+  quarter from 2024-07 trained on 702285
+  quarter from 2024-10 trained on 827583
+A whole result +1.5/-1.5 top 1%    trades   291 on  86 days, long 38%, won 56%, net +0.107% a trade, wk-t +0.90, day-mean +0.04% (t +0.35), held 3.6 h, [(2024, 291, 0.11)]
+A whole result +1.5/-1.5 top 0.3%  trades   135 on  54 days, long 39%, won 57%, net +0.101% a trade, wk-t +0.61, day-mean -0.02% (t -0.13), held 3.4 h, [(2024, 135, 0.1)]
+  quarter from 2023-10 trained on 301926
+  quarter from 2024-01 trained on 422616
+  quarter from 2024-04 trained on 553994
+  quarter from 2024-07 trained on 702285
+  quarter from 2024-10 trained on 827583
+B choice of coin +1.5/-1.5 top 1%  trades   881 on 216 days, long 61%, won 50%, net -0.067% a trade, wk-t -1.17, day-mean -0.17% (t -2.67), held 2.6 h, [(2024, 881, -0.07)]
+B choice of coin +1.5/-1.5 top 0.3% trades   368 on 162 days, long 68%, won 52%, net +0.005% a trade, wk-t +0.05, day-mean -0.12% (t -1.31), held 2.5 h, [(2024, 368, 0.0)]
+  quarter from 2023-10 trained on 301926
+  quarter from 2024-01 trained on 422616
+  quarter from 2024-04 trained on 553994
+  quarter from 2024-07 trained on 702285
+  quarter from 2024-10 trained on 827583
+A whole result +1/-2 top 1%        trades   291 on  91 days, long 35%, won 66%, net +0.053% a trade, wk-t +0.65, day-mean -0.02% (t -0.19), held 3.5 h, [(2024, 291, 0.05)]
+A whole result +1/-2 top 0.3%      trades   140 on  48 days, long 39%, won 71%, net +0.233% a trade, wk-t +1.64, day-mean +0.12% (t +0.86), held 3.1 h, [(2024, 140, 0.23)]
+  quarter from 2023-10 trained on 301926
+  quarter from 2024-01 trained on 422616
+  quarter from 2024-04 trained on 553994
+  quarter from 2024-07 trained on 702285
+  quarter from 2024-10 trained on 827583
+B choice of coin +1/-2 top 1%      trades   923 on 209 days, long 61%, won 66%, net +0.010% a trade, wk-t +0.21, day-mean -0.17% (t -2.74), held 2.7 h, [(2024, 923, 0.01)]
+B choice of coin +1/-2 top 0.3%    trades   368 on 150 days, long 67%, won 65%, net -0.008% a trade, wk-t -0.11, day-mean -0.11% (t -1.30), held 2.5 h, [(2024, 368, -0.01)]
+C Conductor, 5-day bar, top 1%     trades   267 on  87 days, long 40%, won 58%, net +0.364% a trade, wk-t +1.48, day-mean +0.27% (t +1.28), held 4.8 h, [(2024, 267, 0.36)]
+C Conductor, 5-day bar, top 0.3%   trades   129 on  43 days, long 43%, won 66%, net +0.739% a trade, wk-t +2.04, day-mean +0.47% (t +1.48), held 5.1 h, [(2024, 129, 0.74)]

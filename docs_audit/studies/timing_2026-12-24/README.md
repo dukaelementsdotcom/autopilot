@@ -33,3 +33,19 @@ Fills 5 minutes later and 0.05% worse: +0.11%. Nov and Dec 2026 negative.
 ## LIVE VERSION (cond_live.out.txt, chosen on 2024 only): 44 readings from price, volume and aggressive buying (no open positions, no depth), the 2% strongest calls, at most 3 open. 2024: 989 trades, +0.34%. Its look at 2025-2026 (cond_b.out.txt) is information, not a judgement: the years were already opened for its big brother.
 
 Look at the live version on 2025-2026 (cond_b.out.txt): -0.05% (top 2%) and +0.01% (top 1%) a trade: NOTHING. The skill of the Conductor sits in open positions and order-book depth; without them it must not be built.
+
+# WHY IT LOSES (autopsy.out.txt, 2024 only)
+50 of 131 trading days lost. The worst days are one wrong opinion repeated: Aug 5 (32 longs into a 19% swing), Mar 19 (18 longs), Jul 5 (12), Apr 12 (9), Jul 15-16 and Nov 13 the same on the short side. Losers go against the trade from the first 15 minutes (median -0.16%, -0.38% after an hour; winners +0.14%, +0.53%). New York, Asia and late hours earn a quarter of what London earns; a coin in a frenzy (volume far above its habit) is worse.
+Remedies, all tried on 2024, then ONE set is frozen and looked at on Jul 2024 - Dec 2026 calls of the quarterly models from 2025 on:
+R1 ONE STRIKE: after a stop, no new trade in that direction for 8 h (or the rest of the day). R2 BAIL OUT: leave after 60 minutes if the trade is 1% or more against us. R3 NO FRENZY: skip a coin whose last half hour was more than e^1 = 2.7 times its habit. R4 at most 2 open in one direction.
+
+Remedies on 2024 (remedy.out.txt): R1 (8 h) + R3 together: +0.505% a trade (was +0.378%), 60% won, deepest fall 66% instead of 94%. FROZEN as the remedy set. R2, R4 and the 24 h version are not used.
+
+# THE SILENT DAYS (written before it was run)
+The Conductor's bar is only passed on wild days. For the other days a SPECIALIST: trained only on hours when the market is no wilder than usual (24 h movement of the middle coin at most its 7-day normal), a trade = +1.5%/-1.5% or +1%/-2% within 8 h, target = result, walked forward by quarters, bar = the strongest calls of the last 14 days so that it finds something nearly every day. Two forms: A learns the whole result; B learns only which coin does better than the average coin at that moment (choice of coin, not of market). Also C: the Conductor itself with a 5-day bar on the silent days. Judged on 2024 days WITHOUT a Conductor trade: at least +0.10% a trade and t above 1.5, or it is dropped.
+
+Result (calm.out.txt): passed the bar on 2024: C with the 0.3% strongest (129 trades on 43 silent days, +0.74%, t 2.0) and A with +1%/-2% and the 0.3% strongest (140 trades on 48 silent days, +0.23%, t 1.6). B (choice of coin) is worthless.
+## THE CREW, FROZEN (one look at Jan 2025 - Dec 23 2026)
+Seat 1: Conductor, 90-day bar, 1% strongest, remedies R1 (8 h) + R3. Seat 2: the same learner with a 5-day bar, 0.3% strongest, same remedies. Seat 3: calm specialist A, +1%/-2%, 0.3% strongest of 14 days, R1. In the study seats 2 and 3 only traded on days without seat 1; live nobody knows that at breakfast, so here they trade whenever their bar is passed and no other seat holds the coin. One shared account, at most 3 open, 30% margin, 10x.
+Pass: the crew's average trade above 0 with one-sided p <= 5% by week, and 2026 above 0. The years were opened for the Conductor before, the remedies and seats 2 and 3 are new.
+Also counted: on how many days there is at least one trade, with and without the Jammed Door.

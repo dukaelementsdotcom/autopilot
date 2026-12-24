@@ -1,0 +1,24 @@
+as it was                          trades   581 on 131 days, long 52%, won 58%, net +0.378% a trade, wk-t +2.75, day-mean +0.73% (t +4.21), held 3.5 h, [(2024, 581, 0.38)]
+         worst day -22%, losing days 38%, sum 220% | $500 -> $48,017, fell 94%
+R1 one strike 8 h                  trades   408 on 128 days, long 40%, won 58%, net +0.358% a trade, wk-t +2.29, day-mean +0.39% (t +2.02), held 4.0 h, [(2024, 408, 0.36)]
+         worst day -25%, losing days 45%, sum 146% | $500 -> $10,263, fell 77%
+R1 one strike 24 h                 trades   351 on 115 days, long 39%, won 59%, net +0.417% a trade, wk-t +2.48, day-mean +0.36% (t +1.72), held 4.0 h, [(2024, 351, 0.42)]
+         worst day -19%, losing days 46%, sum 146% | $500 -> $12,707, fell 63%
+R2 bail out 60 min -1%             trades   596 on 131 days, long 51%, won 57%, net +0.376% a trade, wk-t +2.81, day-mean +0.70% (t +4.23), held 3.3 h, [(2024, 596, 0.38)]
+         worst day -20%, losing days 40%, sum 224% | $500 -> $58,651, fell 94%
+R2 bail out 30 min -1%             trades   595 on 131 days, long 52%, won 57%, net +0.439% a trade, wk-t +3.05, day-mean +0.79% (t +4.80), held 3.3 h, [(2024, 595, 0.44)]
+         worst day -20%, losing days 35%, sum 261% | $500 -> $187,512, fell 94%
+R3 no frenzy                       trades   526 on 128 days, long 48%, won 59%, net +0.410% a trade, wk-t +2.99, day-mean +0.73% (t +4.28), held 3.7 h, [(2024, 526, 0.41)]
+         worst day -23%, losing days 39%, sum 216% | $500 -> $53,673, fell 87%
+R4 max 2 one way                   trades   411 on 131 days, long 52%, won 58%, net +0.332% a trade, wk-t +2.38, day-mean +0.69% (t +3.91), held 3.5 h, [(2024, 411, 0.33)]
+         worst day -20%, losing days 41%, sum 137% | $500 -> $7,355, fell 85%
+R4 max 1 one way                   trades   222 on 131 days, long 52%, won 59%, net +0.364% a trade, wk-t +2.34, day-mean +0.65% (t +3.36), held 3.5 h, [(2024, 222, 0.36)]
+         worst day -13%, losing days 41%, sum 81% | $500 -> $2,688, fell 68%
+R1 8h + R3                         trades   405 on 125 days, long 40%, won 60%, net +0.505% a trade, wk-t +3.18, day-mean +0.44% (t +2.29), held 4.1 h, [(2024, 405, 0.5)]
+         worst day -19%, losing days 45%, sum 204% | $500 -> $61,554, fell 66%
+R1 24h + R3                        trades   342 on 112 days, long 39%, won 59%, net +0.427% a trade, wk-t +2.44, day-mean +0.38% (t +1.84), held 4.1 h, [(2024, 342, 0.43)]
+         worst day -19%, losing days 46%, sum 146% | $500 -> $13,149, fell 63%
+R1 24h + R4 max 1                  trades   141 on 117 days, long 40%, won 59%, net +0.406% a trade, wk-t +2.04, day-mean +0.30% (t +1.27), held 4.0 h, [(2024, 141, 0.41)]
+         worst day -6%, losing days 46%, sum 57% | $500 -> $1,777, fell 40%
+R1 8h + R2 60                      trades   402 on 128 days, long 41%, won 55%, net +0.314% a trade, wk-t +2.23, day-mean +0.32% (t +1.70), held 3.8 h, [(2024, 402, 0.31)]
+         worst day -17%, losing days 48%, sum 126% | $500 -> $6,240, fell 76%
