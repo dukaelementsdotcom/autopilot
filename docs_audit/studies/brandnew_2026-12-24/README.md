@@ -11,3 +11,11 @@ Owner: completely new, not old ideas in a mask. So no sessions, no levels, no tr
 - Two exits only: +3% / -3% / 12 h and +5% / -5% / 24 h. Cost 0.25% a round trip (0.10% beside it).
 - EXPLORE January 2022 - December 2024. A handful of settings per idea, all printed. An idea with no setting at weekly t >= 1.5 and 2 of 3 years up is dead and is NOT looked at later.
 - The one best setting per surviving idea is frozen and JUDGED ONCE on January 2025 - November 2026. Pass: average above 0, both years above 0, Holm over the judged ideas at 5%.
+
+# RESULT (explore.out.txt): ALL FIVE DEAD on 2022-2024. 48 settings, none with weekly t above 0.7; before costs every one is about zero. 2025-2026 was not opened for them.
+(MIRROR and MIGRATION ran on the whole table to Nov 2024 signals; the last three in a smaller table after the memory ran out. Same rules.)
+
+# SIXTH IDEA, written before looking: THE TIMES TABLE (arithmetic)
+Tonight's pattern: a coin's own behaviour does not tell its direction, but a second market that holds the true price does. Some funds on Binance MUST move 2 or 3 times their parent: TQQQ = 3 x QQQ, SQQQ = -3 x QQQ, SOXL / SOXS = +3 / -3 x SOXX, MUU = 2 x MU, INTW = 2 x INTC, SNXX = 2 x SNDK, MVLL = 2 x MRVL, MSTU = 2 x MSTR, CSOPSKHYNIX2L = 2 x SKHYNIX. In New York a machine enforces it. At night and at weekends nobody does. (Only pairs that exist in the data are used.)
+Reference = mean price of the hours 17:00-20:00 UTC of the last New York day, for fund and parent. Gap = fund's move since then minus times x parent's move. Gap of 1% or more (also 2%): trade the FUND back towards the arithmetic, entry next hour's open, out when the gap is under a quarter of the entry level or after 12 h. Cost 0.14% (also 0.25%). Any hour outside 13:00-20:00 UTC.
+First half of the days = explore, second half = judged once with the better gap. Also shown: how much of the gap closes because the PARENT moves instead.
