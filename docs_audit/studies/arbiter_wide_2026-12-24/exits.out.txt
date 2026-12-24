@@ -1,0 +1,20 @@
+== core Blitz exit: average win 0.85%, average loss -2.27%, won 69%, needs 73%
+  +2%/48 h minus Blitz exit, same calls        n   3583  days  254  won 67%  net +0.201%  weekly t +2.19  p 0.0162
+     2025                                      n   1585  days  131  won 65%  net +0.078%  weekly t +0.50  p 0.3092
+     2025 +2%/48 h itself                      n   1585  days  131  won 65%  net -0.050%  weekly t -0.20  p 0.5787
+     2026                                      n   1998  days  123  won 69%  net +0.299%  weekly t +2.80  p 0.0044
+     2026 +2%/48 h itself                      n   1998  days  123  won 68%  net +0.222%  weekly t +1.21  p 0.1174
+  +2%/48 h, coin blocked for 48 h              n   1766  days  238  won 66%  net +0.110%  weekly t +0.69  p 0.2474
+     cost 0.25%: Blitz exit -0.099%, +2%/48 h +0.102%
+     cost 0.15%: Blitz exit +0.001%, +2%/48 h +0.202%
+     cost 0.10%: Blitz exit +0.051%, +2%/48 h +0.252%
+== wide Blitz exit: average win 0.87%, average loss -3.77%, won 76%, needs 81%
+  +2%/48 h minus Blitz exit, same calls        n  12885  days  328  won 68%  net +0.106%  weekly t +2.99  p 0.0020
+     2025                                      n   9689  days  178  won 68%  net +0.109%  weekly t +2.46  p 0.0093
+     2025 +2%/48 h itself                      n   9689  days  178  won 68%  net -0.149%  weekly t -1.69  p 0.9502
+     2026                                      n   3196  days  150  won 67%  net +0.096%  weekly t +2.13  p 0.0208
+     2026 +2%/48 h itself                      n   3196  days  150  won 67%  net -0.171%  weekly t -2.17  p 0.9813
+  +2%/48 h, coin blocked for 48 h              n   3584  days  320  won 69%  net -0.076%  weekly t -0.85  p 0.8020
+     cost 0.25%: Blitz exit -0.260%, +2%/48 h -0.154%
+     cost 0.15%: Blitz exit -0.160%, +2%/48 h -0.054%
+     cost 0.10%: Blitz exit -0.110%, +2%/48 h -0.004%

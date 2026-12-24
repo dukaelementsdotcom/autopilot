@@ -1,0 +1,22 @@
+
+==== core coins 51 with a call 51
+SHORT calls, Blitz exit                        n   3583  days  254  won 69%  net -0.099%  weekly t -1.48  p 0.9282
+   2025                                        n   1585  days  131  won 71%  net -0.128%  weekly t -1.23  p 0.8860
+   2026                                        n   1998  days  123  won 69%  net -0.077%  weekly t -0.86  p 0.8026
+   minus shorting every live coin that hour    n   3583  days  254  won 67%  net +0.029%  weekly t +2.01  p 0.0241
+   shorting every live coin, all hours         n  54465  days  329  won 70%  net -0.179%  weekly t -4.31  p 1.0000
+   grade A only                                n    506  days  111  won 67%  net -0.137%  weekly t -1.23  p 0.8873
+   +2% target, 48 h (info)                     n   3583  days  254  won 67%  net +0.102%  weekly t +0.67  p 0.2512
+   one trade at a time, the best call          n    622  days  248  won 73%  net -0.106%  weekly t -1.74  p 0.9564
+
+==== wide coins 486 with a call 453
+SHORT calls, Blitz exit                        n  12885  days  328  won 76%  net -0.260%  weekly t -5.93  p 1.0000
+   2025                                        n   9689  days  178  won 76%  net -0.258%  weekly t -4.88  p 1.0000
+   2026                                        n   3196  days  150  won 75%  net -0.267%  weekly t -4.62  p 1.0000
+   minus shorting every live coin that hour    n  12885  days  328  won 76%  net +0.001%  weekly t +0.07  p 0.4730
+   shorting every live coin, all hours         n 166787  days  329  won 73%  net -0.403%  weekly t -9.74  p 1.0000
+   grade A only                                n   1656  days  229  won 77%  net -0.187%  weekly t -3.13  p 0.9987
+   +2% target, 48 h (info)                     n  12885  days  328  won 68%  net -0.154%  weekly t -2.24  p 0.9858
+   one trade at a time, the best call          n   1929  days  323  won 75%  net -0.332%  weekly t -6.38  p 1.0000
+
+days with a call: core 256 wide 328 either 328 of 699
