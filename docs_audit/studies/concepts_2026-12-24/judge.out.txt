@@ -1,0 +1,18 @@
+EXIT DOOR                          a year: gross  +40.5% net   -1.2% | t gross +1.95 net -0.06 | turnover/8h 0.54 money used 1.00 | deepest fall 47.5% | net by year [-17.0, 15.2]
+      long leg / short leg a year, before costs 9.2 31.3
+WITNESSES IN THE DOORWAY           a year: gross  -26.3% net  -83.2% | t gross -1.92 net -5.92 | turnover/8h 0.74 money used 1.00 | deepest fall 168.0% | net by year [-96.7, -69.4]
+      long leg / short leg a year, before costs -29.1 2.8
+HALF AND HALF                      a year: gross   +7.1% net  -37.2% | t gross +0.61 net -3.15 | turnover/8h 0.58 money used 0.79 | deepest fall 80.6% | net by year [-51.8, -22.3]
+      long leg / short leg a year, before costs -8.8 15.8
+-- comparison only
+plain 3-day momentum               a year: gross  +31.1% net   +8.4% | t gross +1.37 net +0.36 | turnover/8h 0.30 money used 1.00 | deepest fall 50.2% | net by year [5.8, 11.0]
+gross check: door 24h              a year: gross  +25.1% net   -7.8% | t gross +1.48 net -0.46 | turnover/8h 0.43 money used 0.92 | deepest fall 54.6% | net by year [-26.4, 11.4]
+   heal 24h                        a year: gross   +3.3% net  -36.7% | t gross +0.28 net -3.09 | turnover/8h 0.52 money used 0.90 | deepest fall 76.0% | net by year [-35.2, -38.3]
+   promise 24h                     a year: gross  -12.8% net  -35.7% | t gross -0.76 net -2.12 | turnover/8h 0.30 money used 0.99 | deepest fall 97.2% | net by year [-17.4, -54.5]
+   habit 24h                       a year: gross   -6.1% net  -50.8% | t gross -0.55 net -4.55 | turnover/8h 0.58 money used 0.94 | deepest fall 110.4% | net by year [-38.0, -64.0]
+   weight 24h                      a year: gross   -5.3% net  -51.3% | t gross -0.54 net -5.24 | turnover/8h 0.60 money used 0.93 | deepest fall 109.3% | net by year [-36.7, -66.3]
+   reason 24h                      a year: gross   +3.5% net  -40.9% | t gross +0.34 net -3.89 | turnover/8h 0.58 money used 0.76 | deepest fall 90.4% | net by year [-44.0, -37.7]
+   door 24h                        a year: gross  +25.1% net   -7.8% | t gross +1.48 net -0.46 | turnover/8h 0.43 money used 0.92 | deepest fall 54.6% | net by year [-26.4, 11.4]
+EXIT DOOR p 0.5219 Holm 1 fail
+HALF AND HALF p 0.9989 Holm 1 fail
+WITNESSES IN THE DOORWAY p 1.0 Holm 1 fail

@@ -31,3 +31,11 @@ Data: the coins Volvox trades (config.COINS), 5-minute bars, Binance's order-boo
 2. WITNESSES IN THE DOORWAY: (HABIT + WEIGHT + NO REASON, each scaled over the coins) x how narrow the door is (0 when it is wider than usual), same holding.
 3. HALF AND HALF: half the money in each.
 Judge: Jan 1 2025 to Dec 22 2026.
+
+## VERDICT (judge.out.txt, opened once): all three FAIL after costs
+Exit Door +40.5% a year before costs (t 1.95), -1.2% after; 2026 +15%; most of it from the SHORT leg (+31%). Crowd witnesses and choir: gone in 2025-2026.
+
+## SECOND USE, written before looking: THE DOOR AS A FILTER ON THE ARBITER'S SHORTS (no extra fee)
+Calls: every resolved graded short in the Arbiter's own live record (shadow + ledger, the same list the side switch uses). Door score of the coin at the hour of the call (bars before it only).
+Rule: a short is "through the door" when the score is below 0 (the longs are losing AND the door is narrower than usual). Everything else (0 or above) is "no door".
+Question: do shorts through the door win more often against break-even than the rest? One number per market move (6 h blocks), difference of means, one-sided. Worth racing if the difference is above 0 with p <= 0.10; nothing goes live from this.
