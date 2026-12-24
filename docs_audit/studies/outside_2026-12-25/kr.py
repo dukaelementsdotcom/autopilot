@@ -1,4 +1,5 @@
 import sys; sys.path.insert(0,"/home/claude/autopilot/docs_audit/studies/brandnew_2026-12-24"); from base import *
+def shift(a,k): b=np.full(a.shape,np.nan); b[k:]=a[:-k]; return b
 def krw(X,D="/home/claude/kr/u60/"):
     """Upbit hourly close and volume (won) on the perp table; 1000X perps scaled"""
     nm=[str(x) for x in X["names"]]; C=np.full(X["c"].shape,np.nan,"float32"); V=np.zeros(X["c"].shape,"float32"); n=len(C)
