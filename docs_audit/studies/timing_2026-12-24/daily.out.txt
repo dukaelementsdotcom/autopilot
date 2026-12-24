@@ -1,0 +1,47 @@
+ruler [0.01   0.0137 0.0197 0.0277 0.047 ]
+old score +3/-3, shift 24h         trades   365 on 365 days, long 43%, won 57%, net +0.277% a trade, wk-t +2.09, day-mean +0.28% (t +2.16), held 5.1 h, [(2024, 365, 0.28)]
+      $500 -> $3,656, fell 66%
+old score +3/-3, shift 8h          trades  1097 on 366 days, long 45%, won 51%, net -0.017% a trade, wk-t -0.21, day-mean -0.02% (t -0.25), held 5.0 h, [(2024, 1097, -0.02)]
+      $500 -> $25, fell 99%
+  quarter from 2023-10 trained on 432789
+  quarter from 2024-01 trained on 609940
+  quarter from 2024-04 trained on 808316
+  quarter from 2024-07 trained on 1016284
+  quarter from 2024-10 trained on 1219288
+a stop 1 new, shift 24h            trades   365 on 365 days, long 39%, won 53%, net +0.233% a trade, wk-t +1.59, day-mean +0.23% (t +1.82), held 5.0 h, [(2024, 365, 0.23)]
+      $500 -> $2,345, fell 79% avg target 2.55
+a stop 1 new, shift 8h             trades  1097 on 366 days, long 43%, won 51%, net +0.074% a trade, wk-t +0.96, day-mean +0.07% (t +0.97), held 4.9 h, [(2024, 1097, 0.07)]
+      $500 -> $218, fell 90% avg target 2.56
+a stop 1 new x size, shift 24h     trades   365 on 365 days, long 44%, won 53%, net -0.021% a trade, wk-t -0.12, day-mean -0.02% (t -0.11), held 5.0 h, [(2024, 365, -0.02)]
+      $500 -> $39, fell 98% avg target 4.29
+a stop 1 new x size, shift 8h      trades  1097 on 366 days, long 47%, won 50%, net -0.058% a trade, wk-t -0.54, day-mean -0.06% (t -0.51), held 5.1 h, [(2024, 1097, -0.06)]
+      $500 -> $0, fell 100% avg target 4.21
+a stop 1 mix, shift 24h            trades   365 on 365 days, long 42%, won 57%, net +0.288% a trade, wk-t +2.09, day-mean +0.29% (t +2.13), held 4.7 h, [(2024, 365, 0.29)]
+      $500 -> $3,209, fell 66% avg target 2.77
+a stop 1 mix, shift 8h             trades  1097 on 366 days, long 45%, won 52%, net -0.012% a trade, wk-t -0.13, day-mean -0.01% (t -0.17), held 4.9 h, [(2024, 1097, -0.01)]
+      $500 -> $7, fell 99% avg target 2.78
+a stop 1 old score, shift 24h      trades   365 on 365 days, long 43%, won 58%, net +0.385% a trade, wk-t +2.21, day-mean +0.39% (t +2.69), held 4.7 h, [(2024, 365, 0.39)]
+      $500 -> $9,504, fell 73% avg target 2.97
+a stop 1 old score, shift 8h       trades  1097 on 366 days, long 45%, won 53%, net +0.046% a trade, wk-t +0.45, day-mean +0.04% (t +0.50), held 4.8 h, [(2024, 1097, 0.05)]
+      $500 -> $56, fell 98% avg target 2.95
+  quarter from 2023-10 trained on 432789
+  quarter from 2024-01 trained on 609940
+  quarter from 2024-04 trained on 808316
+  quarter from 2024-07 trained on 1016284
+  quarter from 2024-10 trained on 1219288
+b stop 2 new, shift 24h            trades   365 on 365 days, long 41%, won 59%, net +0.196% a trade, wk-t +1.38, day-mean +0.20% (t +1.35), held 5.9 h, [(2024, 365, 0.2)]
+      $500 -> $805, fell 91% avg target 2.52
+b stop 2 new, shift 8h             trades  1097 on 366 days, long 46%, won 55%, net +0.011% a trade, wk-t +0.11, day-mean +0.01% (t +0.12), held 5.9 h, [(2024, 1097, 0.01)]
+      $500 -> $4, fell 100% avg target 2.56
+b stop 2 new x size, shift 24h     trades   365 on 365 days, long 46%, won 58%, net +0.180% a trade, wk-t +0.87, day-mean +0.18% (t +0.81), held 6.1 h, [(2024, 365, 0.18)]
+      $500 -> $127, fell 98% avg target 4.31
+b stop 2 new x size, shift 8h      trades  1097 on 366 days, long 51%, won 53%, net -0.096% a trade, wk-t -0.68, day-mean -0.10% (t -0.71), held 6.1 h, [(2024, 1097, -0.1)]
+      $500 -> $0, fell 100% avg target 4.23
+b stop 2 mix, shift 24h            trades   365 on 365 days, long 43%, won 58%, net +0.067% a trade, wk-t +0.39, day-mean +0.07% (t +0.41), held 5.7 h, [(2024, 365, 0.07)]
+      $500 -> $139, fell 90% avg target 2.79
+b stop 2 mix, shift 8h             trades  1097 on 366 days, long 47%, won 55%, net -0.078% a trade, wk-t -0.69, day-mean -0.08% (t -0.76), held 5.8 h, [(2024, 1097, -0.08)]
+      $500 -> $0, fell 100% avg target 2.79
+b stop 2 old score, shift 24h      trades   365 on 365 days, long 43%, won 61%, net +0.293% a trade, wk-t +1.56, day-mean +0.29% (t +1.78), held 5.6 h, [(2024, 365, 0.29)]
+      $500 -> $1,880, fell 92% avg target 2.97
+b stop 2 old score, shift 8h       trades  1097 on 366 days, long 45%, won 57%, net +0.056% a trade, wk-t +0.50, day-mean +0.06% (t +0.54), held 5.9 h, [(2024, 1097, 0.06)]
+      $500 -> $10, fell 100% avg target 2.95
