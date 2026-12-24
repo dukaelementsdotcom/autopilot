@@ -39,3 +39,6 @@ Exit Door +40.5% a year before costs (t 1.95), -1.2% after; 2026 +15%; most of i
 Calls: every resolved graded short in the Arbiter's own live record (shadow + ledger, the same list the side switch uses). Door score of the coin at the hour of the call (bars before it only).
 Rule: a short is "through the door" when the score is below 0 (the longs are losing AND the door is narrower than usual). Everything else (0 or above) is "no door".
 Question: do shorts through the door win more often against break-even than the rest? One number per market move (6 h blocks), difference of means, one-sided. Worth racing if the difference is above 0 with p <= 0.10; nothing goes live from this.
+
+Result on the live record: through the door +0.34% a call (90 calls, 34 moves), the rest +0.16% (320 calls), difference p 0.26: too few moves.
+SAME QUESTION ON THE OLDER CALLS (written before looking): archive ledger_hist + ledger (Aug 21 to Dec 11 2026, odds the brain gave to hours it had not seen, 6-hour grid). Calls = shorts whose odds were at or above break-even, one per coin and 6 h. Same split, same test, same bar (p <= 0.10). Longs shown as well.
