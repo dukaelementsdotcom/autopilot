@@ -1,0 +1,15 @@
+DOOR-U                             n  98 won 65% net +3.09% median +9.75 hold 8 h t(week) +3.68 without best 3 +2.88
+   p 0.00025
+   2025-01-01                      n  15 won 80% net +5.74% median +9.75 hold 12 h t(week) +4.35 without best 3 +4.74
+   2025-07-01                      n  34 won 62% net +2.73% median +9.75 hold 5 h t(week) +1.69 without best 3 +2.05
+   2026-01-01                      n  26 won 62% net +1.77% median +3.94 hold 8 h t(week) +0.88 without best 3 +0.73
+   2026-07-01                      n  23 won 65% net +3.41% median +9.75 hold 8 h t(week) +2.82 without best 3 +2.46
+   upbit                           n  98 won 65% net +3.09% median +9.75 hold 8 h t(week) +3.68 without best 3 +2.88
+DOOR-ALL                           n 187 won 63% net +0.96% median +4.75 hold 4 h t(week) +2.94 without best 3 +0.90
+   p 0.00214
+   2025-01-01                      n  45 won 71% net +1.50% median +4.75 hold 6 h t(week) +2.47 without best 3 +1.27
+   2025-07-01                      n  60 won 62% net +0.98% median +4.75 hold 3 h t(week) +1.73 without best 3 +0.78
+   2026-01-01                      n  41 won 51% net +0.06% median +0.58 hold 4 h t(week) +0.06 without best 3 -0.31
+   2026-07-01                      n  41 won 66% net +1.26% median +4.75 hold 3 h t(week) +2.23 without best 3 +0.99
+   upbit                           n  83 won 64% net +1.18% median +4.75 hold 3 h t(week) +2.38 without best 3 +1.04
+   bithumb                         n 104 won 62% net +0.80% median +4.75 hold 5 h t(week) +1.82 without best 3 +0.68

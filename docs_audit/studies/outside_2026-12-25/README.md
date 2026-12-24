@@ -12,3 +12,9 @@ FROZEN, one look at January 2025 - November 2026 (perpetual at least 49 h old, $
 - DOOR-U: Upbit openings, +10% / -8% / 24 h.
 - DOOR-ALL: Upbit and Bithumb openings, +5% / -5% / 12 h; a second opening of the same coin within 48 h is skipped.
 Pass: mean above 0 with weekly p <= 5% after Holm over the ledger, 2025 and 2026 both above 0, still above 0 without the best 3.
+
+VERDICT (door_judge.out.txt, once): **DOOR-U PASSES** (98 trades, +3.09%, weekly p 0.0003, every half-year up). **DOOR-ALL PASSES** (187 trades, +0.96%, p 0.002, 2026 up, first half of 2026 flat).
+Attempts to break it (door_minutes.out.txt: 1-minute prices, funding as charged, 0.1% slippage each side): DOOR-U +2.29% (t 2.6; funding costs 0.73%), DOOR-ALL +1.29% (t 4.3, 65% won). Entry 1 minute to 4 hours after the door: always above zero. 1% slippage on each side: +0.97%. Smaller stop and target 3/3: +0.70%.
+
+## Round 2: THE OTHER DOORS (written before looking)
+Same force, other places where a new crowd suddenly gets access to a coin that already has a Binance perpetual: Coinbase, Binance spot, OKX, Bitget, KuCoin, Gate, Bitstamp. Same trade, unchanged: short at the next full hour, +5% / -5% / 12 h and +10% / -8% / 24 h. An exchange counts only if it is positive before 2025 with at least 10 openings; then it is opened once on 2025-2026.
