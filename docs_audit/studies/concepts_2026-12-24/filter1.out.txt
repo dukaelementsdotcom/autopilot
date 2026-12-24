@@ -1,0 +1,13 @@
+resolved calls 435 {'short': 410, 'long': 25} Nov07 Dec22
+with a door reading 435
+SHORT all                                    calls  410 moves  72 won 71% break-even 68% avg +0.20% a call
+SHORT through the door                       calls   90 moves  34 won 72% break-even 67% avg +0.34% a call
+SHORT no door                                calls  320 moves  67 won 71% break-even 68% avg +0.16% a call
+SHORT   losers but wide door                 calls  212 moves  52 won 73% break-even 67% avg +0.30% a call
+SHORT   narrow door but they are winning     calls   64 moves  23 won 69% break-even 70% avg +0.06% a call
+   difference per move 0.051 t 0.63 p 0.264
+LONG all                                     calls   25 moves  12 won 52% break-even 62% avg +0.11% a call
+LONG through the door 2
+LONG no door                                 calls   23 moves  10 won 57% break-even 63% avg +0.15% a call
+LONG   losers but wide door 0
+LONG   narrow door but they are winning      calls   18 moves   7 won 61% break-even 64% avg +0.35% a call

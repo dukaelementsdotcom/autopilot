@@ -199,6 +199,8 @@ def run(budget=None, log=print):
             led = R_.get("ledger") or []; impulse_auto.hand_over(R_, chairs.calls_now(R_, max(int(x["t"]) for x in led)) if led else [])
         def _impulse(): from . import impulse_auto; impulse_auto.hourly(mem["referee"], now_iso(), log=log)
         def _inventions(): from . import inventions; inventions.hourly(mem["referee"], log=log)
+        def _door(): from . import door; door.publish(log=log)
+        safe("jammed door reading (record only)", _door)                                      # Dec 24: writes docs/door.json for the paper lane, nothing that trades reads it
         safe("inventions (paper, reads only)", _inventions)                                   # Dec 24: five own ideas, traded on paper every 5 minutes on their own branch
         safe("chairs (shadow gate)", _chairs); safe("impulse referee (paper)", _impulse)     # Dec 23: the trades themselves run every 5 minutes in rm/impulse_live.py on their own branch; this only reads them
     from . import tradesnap                                # owner, Dec 17: RECORD ONLY (entry snapshot, first-hour price path, exit); after the trading pass and its checkpoint, <= 20 s, never touches a decision

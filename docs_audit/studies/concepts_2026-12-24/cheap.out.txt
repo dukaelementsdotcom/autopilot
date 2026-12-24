@@ -1,0 +1,20 @@
+2023-2024 (explore)
+   market orders                  net  +66.6% a year, t +2.93, by year [29.5, 101.8], limit filled 0%, cost a side 7.2 bp, deepest fall 21%
+   limit, then market after 1 h   net  +75.9% a year, t +3.32, by year [44.9, 105.4], limit filled 97%, cost a side 5.6 bp, deepest fall 19%
+   door strength 0-0.25: n 17386, 24 h move the right way   +3.4 bp (t +0.9) | shorts +8 longs -2
+   door strength 0.25-0.5: n  7817, 24 h move the right way   +8.5 bp (t +1.9) | shorts +14 longs +2
+   door strength 0.5-1: n  8143, 24 h move the right way   +4.8 bp (t +1.0) | shorts +2 longs +7
+   door strength 1-2: n  6243, 24 h move the right way  +18.6 bp (t +2.4) | shorts +17 longs +20
+   door strength 2-3: n  2373, 24 h move the right way  +40.3 bp (t +2.7) | shorts +18 longs +51
+   door strength 3-5: n  1626, 24 h move the right way  +16.2 bp (t +1.2) | shorts +23 longs +14
+   door strength 5-99: n   861, 24 h move the right way  +36.1 bp (t +1.4) | shorts +31 longs +38
+2025-2026 (already opened)
+   market orders                  net   -1.0% a year, t -0.05, by year [-17.0, 15.4], limit filled 0%, cost a side 8.0 bp, deepest fall 48%
+   limit, then market after 1 h   net  +10.4% a year, t +0.49, by year [-6.2, 27.5], limit filled 96%, cost a side 6.1 bp, deepest fall 37%
+   door strength 0-0.25: n 17606, 24 h move the right way   -2.1 bp (t -0.7) | shorts +1 longs -6
+   door strength 0.25-0.5: n  7668, 24 h move the right way   +1.1 bp (t +0.3) | shorts +5 longs -3
+   door strength 0.5-1: n  7751, 24 h move the right way   -4.0 bp (t -0.9) | shorts +3 longs -11
+   door strength 1-2: n  5999, 24 h move the right way   +2.8 bp (t +0.5) | shorts +1 longs +4
+   door strength 2-3: n  2206, 24 h move the right way  +25.2 bp (t +2.2) | shorts +8 longs +34
+   door strength 3-5: n  1591, 24 h move the right way  +21.6 bp (t +1.5) | shorts +5 longs +29
+   door strength 5-99: n   878, 24 h move the right way  +42.3 bp (t +2.1) | shorts +14 longs +55

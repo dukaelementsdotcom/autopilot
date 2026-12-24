@@ -1,0 +1,20 @@
+2023-2024 trades 2291 mean hold h 22 a day 3.3
+  all plain, after 0.14%           n  2291 mean +0.42% median -0.82% won 38% weekly t +1.64
+  all hedged with Bitcoin, 0.24%   n  2291 mean -0.03% median -0.88% won 36% weekly t -0.12
+  longs plain, after 0.14%         n  1489 mean +0.80% median -0.91% won 38% weekly t +2.46
+  longs hedged with Bitcoin, 0.24% n  1489 mean +0.22% median -1.17% won 34% weekly t +0.75
+  shorts plain, after 0.14%        n   802 mean -0.30% median -0.73% won 39% weekly t -0.76
+  shorts hedged with Bitcoin, 0.24% n   802 mean -0.48% median -0.60% won 39% weekly t -1.66
+2025-2026 trades 2203 mean hold h 22 a day 3.1
+  all plain, after 0.14%           n  2203 mean +0.36% median -1.01% won 38% weekly t +0.91
+  all hedged with Bitcoin, 0.24%   n  2203 mean +0.10% median -0.88% won 38% weekly t +0.36
+  longs plain, after 0.14%         n  1272 mean +0.75% median -1.22% won 35% weekly t +1.47
+  longs hedged with Bitcoin, 0.24% n  1272 mean +0.46% median -1.15% won 35% weekly t +1.23
+  shorts plain, after 0.14%        n   931 mean -0.19% median -0.70% won 41% weekly t -0.31
+  shorts hedged with Bitcoin, 0.24% n   931 mean -0.40% median -0.52% won 41% weekly t -1.05
+by year, hedged longs / plain shorts
+   2023 longs hedged -0.34 plain 0.13 n 682 | shorts plain -0.2 hedged -0.6 n 389
+   2024 longs hedged 0.69 plain 1.36 n 807 | shorts plain -0.39 hedged -0.37 n 413
+   2025 longs hedged 0.17 plain 0.26 n 695 | shorts plain -0.04 hedged 0.01 n 631
+   2026 longs hedged 0.81 plain 1.34 n 577 | shorts plain -0.49 hedged -1.25 n 300
+coins 50 dips against us worse than 4.5% at 8 h marks 13 %

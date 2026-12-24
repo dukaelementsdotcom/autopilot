@@ -1,4 +1,4 @@
-"""THE INVENTIONS (paper only, forward only). Five rules of our own, designed and tested on Dec 24 2026 (docs_audit/studies/inventions_2026-12-24), traded on paper every
+"""THE INVENTIONS (paper only, forward only). Rules of our own, designed and tested on Dec 24 2026 (docs_audit/studies/inventions_2026-12-24 and concepts_2026-12-24), traded on paper every
 5 minutes on their own branch ("inventions"). Needs nothing but public Bitget prices: no keys, no memory of the hourly run, no Blitz, no Arbiter, no real account.
 
 THE RULES (frozen Dec 24 2026, before the first paper trade; a changed rule = a new name, never an edit)
@@ -12,13 +12,17 @@ THE RULES (frozen Dec 24 2026, before the first paper trade; a changed rule = a 
              Out just before the toll gate 4 hours later. Coins trading $0.5m a day or more on Bitget (the study: $5m on Binance).
   FIRE       top of every hour. In the hour that just ended the futures of at least 20% of all coins were thrown 2% or more below their usual gap to spot (mean of the 24 hours
              before): buy every thrown coin, out after 4 hours, each coin at most once in 24 hours.
+  JAM        added Dec 24, 11:00 UTC. 00:00, 08:00, 16:00 UTC, on the hourly run's reading (rm/door.py, about 20 minutes later). Score = how much the shorts of the last 3 days are losing x
+             how much narrower than usual the exit is. 2 or more: buy. Left at the first of these readings below 1, or after 3 days. One contract = one event; at most 10 at a time.
 FILLS   entry at the price on the screen now: ask for a long, bid for a short; exit the same way; 0.06% fee each time (Bitget's). A contract whose spread is above 0.30% is left out.
-        A decision seen more than 10 minutes late is written down as missed, never filled from the past.
+        A decision seen more than 10 minutes late is written down as missed, never filled from the past (JAM: 75 minutes; the study was unchanged by a fill one hour late).
 SIZE    three books per idea from the same trades: 30% of the account as margin at 20x, 15x and 5x, spread evenly over the event's contracts, isolated. A contract that moves
         against us by the liquidation distance (1 / leverage - 0.5%, checked on 5-minute highs and lows) loses its whole margin.
+        JAM: each contract gets a fifth of that (6% of the account as margin), because several are open at once.
 EXAM    one number per event (the mean result of its contracts after costs, no leverage); events of one day count as one block. Judged at 20, 40, 60 ... events, never in between.
         p from a one-sided t-test over the days, the looks spend 6 / (pi^2 k^2), Holm over the five ideas. PASS = corrected p <= 5%, average above 0, at least 6 separate weeks
-        (FIRE: 4). LOSER = 40 or more events and 95% sure that it loses: it stops trading, its record stays. This 5% budget is its own and has nothing to do with the squeeze engine's."""
+        (FIRE: 4). LOSER = 40 or more events and 95% sure that it loses: it stops trading, its record stays. This 5% budget is its own and has nothing to do with the squeeze engine's.
+        JAM is a family of its own with its own 5%: looks at 60, 120, 180 ... closed trades, at least 8 weeks."""
 import gzip, json, math, os, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -30,13 +34,14 @@ KOREA = ("SAMSUNG", "SKHYNIX")
 CHIPS_US = ("MU", "SNDK", "SOXL", "WDC", "SMH", "DRAM", "MRVL", "AMD", "NVDA", "TSM", "AVGO", "INTC")
 SLEEPERS = CHIPS_US + ("KORU", "EWY", "SKHY")
 BITCOINLIKE = ("MSTR", "COIN", "CRCL", "HOOD", "MARA", "IREN", "BMNR", "HUT", "CYPH", "MSTU")
-IDEAS = {"BATON": "The Baton", "BATON_BACK": "The Baton comes back", "THERMO": "Two Thermometers", "TIDE8": "Toll Tide", "FIRE": "Fire Sale"}
+IDEAS = {"BATON": "The Baton", "BATON_BACK": "The Baton comes back", "THERMO": "Two Thermometers", "TIDE8": "Toll Tide", "FIRE": "Fire Sale", "JAM": "Jammed Door"}
 WHAT = {"BATON": "Seoul's chip shares move while America sleeps: trade the sleeping American chips towards Seoul (03:00 to 15:00 UTC)",
         "BATON_BACK": "New York's chips ran while Seoul slept: trade Samsung and SK Hynix towards New York (21:00 to 07:00 UTC)",
         "THERMO": "Bitcoin moved while New York slept: trade the Bitcoin-like shares that did not follow (08:00 to 15:00 UTC)",
         "TIDE8": "A crowd that must pay a high funding toll runs before the gate: go with the runners for the last 4 hours",
-        "FIRE": "Machines dump the futures of the whole market far below spot: buy the dumped coins for 4 hours"}
-PAST = {"BATON": [36, 0.93], "BATON_BACK": [17, 0.37], "THERMO": [40, 0.65], "TIDE8": [965, 0.37, "version picked afterwards"], "FIRE": [17, 1.61]}     # unseen history: events, mean % an event at measured costs (chip shares 0.14%, coins 0.25%)
+        "FIRE": "Machines dump the futures of the whole market far below spot: buy the dumped coins for 4 hours",
+        "JAM": "Shorts are losing and there are too few orders to let them out: buy the coin until the door clears (1 day on average)"}
+PAST = {"BATON": [36, 0.93], "BATON_BACK": [17, 0.37], "THERMO": [40, 0.65], "TIDE8": [965, 0.37, "version picked afterwards"], "FIRE": [17, 1.61], "JAM": [1272, 0.75, "version picked afterwards"]}     # unseen history: events, mean % an event at measured costs (chip shares 0.14%, coins 0.25%)
 NY_CLOSED = {"2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"}
 SEOUL_CLOSED = {"2026-12-25", "2026-12-31", "2027-01-01", "2027-02-08", "2027-02-09", "2027-03-01", "2027-05-05", "2027-05-13", "2027-08-16", "2027-09-14", "2027-09-15", "2027-09-16", "2027-10-04", "2027-10-11", "2027-12-31"}
 MINVOL = 5e5
@@ -199,6 +204,35 @@ def due(now):
     if hr % 8 == 4: out.append(("TIDE8", t, t + 4 * H - 6 * 60))                  # the last 5-minute run before the gate closes it: no toll paid or received
     out.append(("FIRE", t, t + 4 * H)); return out
 
+DOOR = "https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/state/docs/door.json"
+JAM_IN, JAM_OUT, JAM_MAX, JAM_SIZE, JAM_LATE = 2.0, 1.0, 10, 0.2, 75 * 60
+def door():
+    with urllib.request.urlopen(urllib.request.Request(DOOR + f"?{int(time.time()) // 60}", headers={"User-Agent": "research-machine/1.0"}), timeout=12) as r: return json.load(r)
+
+def jam(S, Q, now, read=door):
+    """every 8 hours: leave what has cleared, enter what has jammed. Leaving only sets the time; leave() books it in the same run"""
+    t = int(now) // (8 * H) * 8 * H; B = S["books"]["JAM"]; mine = [p for p in S["open"] if p["idea"] == "JAM"]
+    if t < B["born"] or S["done"].get("JAM") == t: return
+    if now - t > JAM_LATE:
+        S["done"]["JAM"] = t; B["missed"] += 1; note(S, now, "JAM", f"missed the reading of {time.strftime('%H:%M', time.gmtime(t))} UTC")
+        for p in mine:
+            if now - p["at"] >= 71 * H: p["out"] = int(now)
+        return
+    if now - t < 600: return                                                                    # the hourly run needs a few minutes
+    try: X = read()
+    except Exception as e: S["errors"]["JAM"] = type(e).__name__; return
+    if X.get("t") != t or len(X.get("scores") or {}) < 15: return                                # not written yet: the next run asks again
+    S["done"]["JAM"] = t; s = {c: v[0] for c, v in X["scores"].items()}; best = sorted(s, key=s.get, reverse=True)
+    S.setdefault("reading", {})["JAM"] = [int(now), f"{len(s)} coins read, {sum(v >= JAM_IN for v in s.values())} jammed; strongest: " + ", ".join(f"{c} {s[c]:.1f}" for c in best[:4])]
+    for p in mine:
+        if s.get(p["legs"][0]["c"], 0) < JAM_OUT or now - p["at"] >= 71 * H: p["out"] = int(now)
+    if B["status"] == "retired": return
+    held = {p["legs"][0]["c"] for p in mine}; room = JAM_MAX - sum(p["out"] > now for p in mine)
+    for c in best:
+        if s[c] < JAM_IN or room <= 0: break
+        if c in held or c not in Q or (Q[c][1] - Q[c][0]) / Q[c][0] > WIDE or Q[c][3] < MINVOL: continue
+        S["open"].append({"idea": "JAM", "t": t, "at": int(now), "out": int(now) + 90 * H, "size": JAM_SIZE, "why": f"score {s[c]:.1f}", "legs": [{"c": c, "sd": 1, "in": Q[c][1], "adv": 0.0, "fund": 0.0, "rate": Q[c][4]}]}); room -= 1; note(S, now, "JAM", f"bought {c}: score {s[c]:.1f}")
+
 def hours_back(idea, t):
     return {"BATON": (KOREA + SLEEPERS, t - 3 * H), "BATON_BACK": (CHIPS_US + KOREA, t - 8 * H), "THERMO": (("BTC",) + BITCOINLIKE, t - 11 * H - 241 * H)}.get(idea)
 
@@ -265,7 +299,7 @@ def book(S, p, now):
     if w not in B["weeks"]: B["weeks"].append(w)
     for L in LEVS:
         cap = 1 / L - .005; b = B["lev"][str(L)]; g = [(-1 / L) if x["adv"] >= cap else x["r"] for x in p["legs"]]       # isolated: a liquidated contract loses all of its own margin, never more
-        b["liq"] += sum(x["adv"] >= cap for x in p["legs"]); b["eq"] = round(max(b["eq"] * (1 + MARGIN * L * sum(g) / len(g)), 0.01), 4); b["peak"] = max(b["peak"], b["eq"]); b["dd"] = round(max(b["dd"], 1 - b["eq"] / b["peak"]), 4)
+        b["liq"] += sum(x["adv"] >= cap for x in p["legs"]); b["eq"] = round(max(b["eq"] * (1 + MARGIN * p.get("size", 1) * L * sum(g) / len(g)), 0.01), 4); b["peak"] = max(b["peak"], b["eq"]); b["dd"] = round(max(b["dd"], 1 - b["eq"] / b["peak"]), 4)
     S["closed"].append({"idea": p["idea"], "at": p["at"], "exit": int(now), "r": round(r, 6), "legs": [[x["c"], x["sd"], x["in"], x.get("px"), x["r"], x["adv"]] for x in p["legs"]], "why": p["why"], "late": int(now) - p["out"]}); S["closed"] = S["closed"][-3000:]
     note(S, now, p["idea"], f"closed {len(p['legs'])} contracts: {100 * r:+.2f}% each after costs"); judge(S)
 
@@ -292,24 +326,25 @@ def block_p(days):
     m = sum(s) / sum(n); u = [a - m * b for a, b in zip(s, n)]; se = math.sqrt(G / (G - 1) * sum(x * x for x in u)) / sum(n)
     return t_sf(m / se, G - 1) if se > 0 else 1.0
 
-EVERY = 20; WEEKS = {"FIRE": 4}
+EVERY = {"JAM": 60}; WEEKS = {"FIRE": 4, "JAM": 8}; every = lambda i: EVERY.get(i, 20); FAMILIES = (("BATON", "BATON_BACK", "THERMO", "TIDE8", "FIRE"), ("JAM",))
 def judge(S):
     for i, B in S["books"].items():
-        k = B["n"] // EVERY
+        k = B["n"] // every(i)
         if B["status"] == "running" and k and (not B["looks"] or B["looks"][-1]["k"] < k):
             p = block_p(B["days"]); B["looks"].append({"k": k, "n": B["n"], "mean": round(B["sum"] / B["n"], 6), "p": round(p, 6), "pLook": round(min(1.0, p * math.pi ** 2 * k * k / 6), 6), "weeks": len(B["weeks"])})
-    P = {i: min([x["pLook"] for x in B["looks"]], default=1.0) for i, B in S["books"].items()}; run = 0.0
-    for r, i in enumerate(sorted(P, key=P.get)):                                                # Holm over all five, retired ones included
-        run = max(run, min(1.0, P[i] * (len(P) - r))); S["books"][i]["pCorr"] = round(run, 5)
+    P = {i: min([x["pLook"] for x in B["looks"]], default=1.0) for i, B in S["books"].items()}
+    for fam in FAMILIES:                                                                        # Holm inside each family, retired ones included
+        run = 0.0
+        for r, i in enumerate(sorted(fam, key=P.get)): run = max(run, min(1.0, P[i] * (len(fam) - r))); S["books"][i]["pCorr"] = round(run, 5)
     for i, B in S["books"].items():
         if B["status"] != "running" or not B["looks"]: continue
         L = B["looks"][-1]
         if L["n"] != B["n"]: continue
         if B["pCorr"] <= .05 and L["mean"] > 0 and L["weeks"] >= WEEKS.get(i, 6) and L["pLook"] == P[i]: B["status"] = "passed"; note(S, time.time(), i, f"PASSED its exam: {100 * L['mean']:+.2f}% an event over {L['n']} events")
-        elif L["n"] >= 40 and L["mean"] < 0 and L["p"] >= .95: B["status"] = "retired"; note(S, time.time(), i, f"stopped: it loses ({100 * L['mean']:+.2f}% an event over {L['n']} events)")
+        elif L["n"] >= 2 * every(i) and L["mean"] < 0 and L["p"] >= .95: B["status"] = "retired"; note(S, time.time(), i, f"stopped: it loses ({100 * L['mean']:+.2f}% an event over {L['n']} events)")
 
 def view(S):
-    rows = [{"idea": i, "name": IDEAS[i], "what": WHAT[i], "past": PAST[i], "n": B["n"], "won": round(100 * B["wins"] / B["n"], 1) if B["n"] else None, "r": round(100 * B["sum"] / B["n"], 3) if B["n"] else None, "status": B["status"], "next": (B["n"] // EVERY + 1) * EVERY,
+    rows = [{"idea": i, "name": IDEAS[i], "what": WHAT[i], "past": PAST[i], "n": B["n"], "won": round(100 * B["wins"] / B["n"], 1) if B["n"] else None, "r": round(100 * B["sum"] / B["n"], 3) if B["n"] else None, "status": B["status"], "next": (B["n"] // every(i) + 1) * every(i),
              "p": B.get("pCorr") if B["looks"] else None, "missed": B["missed"], "open": sum(p["idea"] == i for p in S["open"]), "eq": {L: x["eq"] for L, x in B["lev"].items()}, "fall": {L: round(100 * x["dd"], 1) for L, x in B["lev"].items()}, "liq": {L: x["liq"] for L, x in B["lev"].items()},
              "reading": (S.get("reading") or {}).get(i)} for i, B in S["books"].items()]
     op = [{"idea": p["idea"], "at": p["at"], "out": p["out"], "n": len(p["legs"]), "now": round(100 * sum(x.get("now", 0) for x in p["legs"]) / len(p["legs"]), 2), "legs": [[x["c"], x["sd"], round(100 * x.get("now", 0), 2)] for x in p["legs"][:20]]} for p in S["open"]]
@@ -321,7 +356,7 @@ def run(S, now, fetch=get, stop=None):
         X = fetch("contracts"); S["info"] = {"at": int(now), "rwa": {x["symbol"][:-4]: int(x.get("isRwa") == "YES") for x in X}, "interval": {x["symbol"][:-4]: int(f_(x.get("fundInterval"))) for x in X}}
     Q = quotes(fetch("tickers"))
     if len(Q) < 200: raise RuntimeError(f"only {len(Q)} prices")
-    leave(S, Q, now, stop); enter(S, Q, now, stop, fresh=lambda: quotes(fetch("tickers"))); remember(S, Q, now)                          # the decision uses finished hours only; this run's reading is added afterwards
+    jam(S, Q, now); leave(S, Q, now, stop); enter(S, Q, now, stop, fresh=lambda: quotes(fetch("tickers"))); remember(S, Q, now)                          # the decision uses finished hours only; this run's reading is added afterwards
     S["ats"] = [t for t in S["ats"] if t > now - DAY] + [int(now)]; return S
 
 RAW = "https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/inventions/live.json"

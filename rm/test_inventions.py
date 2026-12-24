@@ -122,3 +122,31 @@ def test_it_can_touch_nothing_that_trades():
     for f in ("realcopy", "shorts", "blitz", "referee", "gatekeeper", "fast"): assert "inventions" not in open(os.path.join(os.path.dirname(I.__file__), f + ".py")).read()
 def test_health():
     assert not I.health({})[0]; V = I.view(S0(1000)); assert I.health({"inventions": V}, 1000 + 600)[0] and not I.health({"inventions": V}, 1000 + 7200)[0]
+
+# ── the jammed door ──
+def test_door_reading():
+    import numpy as np, pandas as pd; from rm import door as D
+    n = D.LOOK; px = np.full(n, 100.); px[1::2] = 100.4; oc = np.full(n, 1e6); de = 2e7 * (1 + .1 * np.sin(np.arange(n)))
+    assert D.score(oc * px, oc, de) is None                                                                                      # nobody opened anything
+    oc[-60:-30] = 1e6 * np.linspace(1, 1.3, 30); oc[-30:] = 1.3e6; px[-10:] = 104.; de[-2:] = 8e6; s, lose, nar = D.score(oc * px, oc, de); assert lose > 1 and nar > 2 and s == pytest.approx(lose * nar, abs=.01)
+    px2 = px.copy(); px2[-10:] = 96.; assert D.score(oc * px2, oc, de)[0] < -2                                                    # the longs are losing
+    de2 = de.copy(); de2[-2:] = 6e7; assert D.score(oc * px, oc, de2)[0] == 0                                                     # wide door: nothing, whoever loses
+    t = MON; g = np.arange(t - (n - 1) * H, t + H, H); ox = pd.DataFrame({"coin": "SOL", "t": g, "oi_usd": oc * px, "oi_ccy": oc}); dp = pd.DataFrame({"coin": "SOL", "t": g - H, "b2": de / 2, "a2": de / 2}); r = D.read(t, dp, ox); assert r["SOL"][0] == pytest.approx(s, abs=.05)
+    late = pd.concat([dp, pd.DataFrame({"coin": ["SOL"], "t": [t], "b2": [1.], "a2": [1.]})]); lox = pd.concat([ox, pd.DataFrame({"coin": ["SOL"], "t": [t + H], "oi_usd": [1.], "oi_ccy": [9e9]})]); assert D.read(t, late, lox) == r        # the running hour changes nothing
+def doc(t, **s): return lambda: {"t": t, "scores": {**{f"Z{i}": [0, 0, 0] for i in range(20)}, **{c: [v, 1, v] for c, v in s.items()}}}
+def test_jam_enters_holds_and_leaves():
+    t = MON + 8 * H; S = S0(MON, ["AAA", "BBB"]); Q = {"AAA": q(100.), "BBB": q(50.)}
+    I.jam(S, Q, t + 300, doc(t, AAA=3.)); assert not S["open"]                                                                   # too early
+    I.jam(S, Q, t + 1200, doc(t - 8 * H, AAA=3.)); assert not S["open"] and S["done"].get("JAM") != t                            # an old reading is never used
+    I.jam(S, Q, t + 1500, doc(t, AAA=3., BBB=1.9)); assert [p["legs"][0]["c"] for p in S["open"]] == ["AAA"]; I.jam(S, Q, t + 1800, doc(t, AAA=3.)); assert len(S["open"]) == 1
+    I.jam(S, Q, t + 8 * H + 1500, doc(t + 8 * H, AAA=1.2)); I.leave(S, Q, t + 8 * H + 1500, time.time() + 9, look=lambda *a: [0.0]); assert len(S["open"]) == 1       # still above 1: stays
+    Q["AAA"] = q(110.); I.jam(S, Q, t + 16 * H + 1500, doc(t + 16 * H, AAA=.8)); I.leave(S, Q, t + 16 * H + 1500, time.time() + 9, look=lambda *a: [0.0]); x = S["closed"][0]; assert not S["open"] and x["r"] == pytest.approx(.1 - .0012 - .0002, abs=5e-4)
+    assert S["books"]["JAM"]["lev"]["20"]["eq"] == pytest.approx(500 * (1 + .3 * .2 * 20 * x["r"]), abs=.01)
+def test_jam_leaves_after_three_days_and_writes_down_misses():
+    t = MON + 8 * H; S = S0(MON, ["AAA"]); Q = {"AAA": q(100.)}; I.jam(S, Q, t + 1500, doc(t, AAA=3.)); I.jam(S, Q, t + 72 * H + 1500, doc(t + 72 * H, AAA=9.)); I.leave(S, Q, t + 72 * H + 1500, time.time() + 9, look=lambda *a: [0.0]); assert not S["open"] and len(S["closed"]) == 1
+    S = S0(MON); I.jam(S, Q, t + 4600, doc(t, AAA=3.)); I.jam(S, Q, t + 4900, doc(t, AAA=3.)); assert S["books"]["JAM"]["missed"] == 1 and not S["open"]
+    S = S0(t + 60); I.jam(S, Q, t + 1500, doc(t, AAA=3.)); assert not S["open"]                                                  # a reading from before its birth is not traded
+def test_jam_has_its_own_exam():
+    S = S0(0); fill(S, "JAM", [.02, -.01, .015] * 19); assert not S["books"]["JAM"]["looks"]; fill(S, "JAM", [.02] * 3); assert S["books"]["JAM"]["looks"][0]["n"] == 60 and S["books"]["BATON"]["pCorr"] == 1.0
+def test_only_the_paper_lane_reads_the_door():
+    d = os.path.dirname(I.__file__); hit = {f for f in os.listdir(d) if f.endswith(".py") and "door.json" in open(os.path.join(d, f)).read()}; assert hit <= {"door.py", "inventions.py", "run.py", "test_inventions.py"}

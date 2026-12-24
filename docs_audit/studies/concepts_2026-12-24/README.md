@@ -42,3 +42,21 @@ Question: do shorts through the door win more often against break-even than the 
 
 Result on the live record: through the door +0.34% a call (90 calls, 34 moves), the rest +0.16% (320 calls), difference p 0.26: too few moves.
 SAME QUESTION ON THE OLDER CALLS (written before looking): archive ledger_hist + ledger (Aug 21 to Dec 11 2026, odds the brain gave to hours it had not seen, 6-hour grid). Calls = shorts whose odds were at or above break-even, one per coin and 6 h. Same split, same test, same bar (p <= 0.10). Longs shown as well.
+
+Second sample: 628 calls through the door won 75%, 2,368 others 72%, difference p 0.28. The door does NOT sharpen the Arbiter's shorts. Closed.
+
+## CHEAPER TRADING AND THE JAM (cheap.out.txt)
+Limit orders: 2025-2026 goes from -1% to +10% a year, not enough alone. By strength of the door: below 2 nothing in either half; 2 and above +16 to +40 bp over 24 h in 2023-2024 and +22 to +42 bp in 2025-2026 (against the average coin). CAUTION: the step at 2 was read off a table that showed both halves, so 2025-2026 is no longer a clean judge for it. Only a forward record can prove it.
+**JAMMED DOOR** (one version, written before it was run as trades): a coin is entered when |score| reaches 2 (score above 0 = buy, below 0 = short), left when |score| falls below 1 or the sign turns, checked every 8 h, held at most 3 days. Every trade is the same slice. Hedge = the same money in Bitcoin the other way. 0.14% a round trip, Bitcoin hedge 0.10%.
+
+## JAMMED DOOR, results (jam.out.txt, jam2.out.txt, live_check.out.txt)
+| | 2023-2024 | 2025-2026 |
+|---|---|---|
+| longs (shorts are trapped), after 0.14% | +0.80% a trade, 1,489 trades, 38% won, weekly t 2.46 | +0.75%, 1,272 trades, 35% won, t 1.47 |
+| the same against the average coin | +0.44% (t 2.3) | +0.36% (t 1.9) |
+| longs without the best 1% of trades | +0.21% | +0.19% |
+| shorts (longs are trapped) | -0.30% | -0.19% |
+Every year positive for the longs (2023 +0.13%, 2024 +1.36%, 2025 +0.26%, 2026 +1.34%). Hedged with Bitcoin: +0.22% / +0.46%, 2023 negative.
+Weak points: a third of the trades win and a few large winners carry it; reading it once a day and trading it 10 hours late kills it in 2025-2026; a 4.5% stop (20x) takes most of it away. The threshold 2 and "longs only" were chosen after both halves had been seen, so NOTHING here is proof.
+Live version: positions from OKX and depth from our own Binance recorder, both hourly (rm/door.py). Against the archive in December: correlation 0.79, 28 of 34 archive jams found, but 70 instead of 34 alarms, so the live rule is looser than the one tested.
+Races forward as idea JAM in rm/inventions.py from Dec 24 2026, own 5% error budget, looks at 60, 120, 180 trades.

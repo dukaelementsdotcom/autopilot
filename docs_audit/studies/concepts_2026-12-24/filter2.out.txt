@@ -1,0 +1,14 @@
+calls 3267 {'short': 3135, 'long': 132} Aug21 Dec11
+with a door reading 3128
+SHORT all                                    calls 2996 moves 316 won 73% break-even 65% avg +0.41% a call
+SHORT through the door                       calls  628 moves 200 won 75% break-even 66% avg +0.46% a call
+SHORT no door                                calls 2368 moves 301 won 72% break-even 65% avg +0.40% a call
+SHORT   losers but wide door                 calls 1762 moves 248 won 74% break-even 66% avg +0.45% a call
+SHORT   narrow door but they are winning     calls  276 moves 109 won 75% break-even 64% avg +0.62% a call
+   difference per move 0.021 t 0.6 p 0.276
+LONG all                                     calls  132 moves  68 won 33% break-even 58% avg -0.92% a call
+LONG through the door                        calls   46 moves  24 won 30% break-even 60% avg -1.14% a call
+LONG no door                                 calls   86 moves  48 won 34% break-even 57% avg -0.81% a call
+LONG   losers but wide door                  calls   17 moves  14 won 35% break-even 56% avg -0.73% a call
+LONG   narrow door but they are winning      calls   49 moves  25 won 35% break-even 59% avg -0.83% a call
+   difference per move -0.004 t -0.04 p 0.514

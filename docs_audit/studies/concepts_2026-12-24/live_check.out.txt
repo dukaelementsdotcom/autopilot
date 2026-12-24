@@ -1,0 +1,14 @@
+                t            b2            a2            b1            a1   n
+47202  1798088400  2.544660e+07  2.561331e+07  1.568042e+07  1.643333e+07  60
+47203  1798092000  2.779080e+07  2.631156e+07  1.657202e+07  1.639597e+07   9
+                t coin        fr        oi_usd      oi_ccy
+82035  1798088400  SOL  0.000089  1.616308e+08  2734406.60
+82036  1798092000  SOL  0.000090  1.651926e+08  2775414.13
+pairs 1265 live readable 403 correlation 0.79
+jams >=2 archive 34 live 70 both 28 | live jam where archive >=1: 47
+2023-2024 longs, filled 5 min after n  1489 mean +0.80% median -0.91% won 38% weekly t +2.46
+2023-2024 longs, filled 30 min after n  1489 mean +0.85% median -0.86% won 39% weekly t +2.54
+2023-2024 longs, filled 60 min after n  1489 mean +0.84% median -0.75% won 40% weekly t +2.45
+2025-2026 longs, filled 5 min after n  1272 mean +0.75% median -1.22% won 35% weekly t +1.47
+2025-2026 longs, filled 30 min after n  1272 mean +0.78% median -1.21% won 38% weekly t +1.45
+2025-2026 longs, filled 60 min after n  1272 mean +0.75% median -1.11% won 37% weekly t +1.42

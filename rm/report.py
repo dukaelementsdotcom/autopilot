@@ -107,7 +107,7 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <h2>Squeeze signals, live <span class="tag dead">paper only</span></h2>
 <div id="impNow"></div>
 <h2>Our own inventions, live <span class="tag dead">paper only</span></h2>
-<p class="help">Five trading ideas designed here (Dec 24) around people who are forced to act and markets that wake up before others. Each has its own $500 paper accounts and an exam after 20, 40, 60 ... trades. They never touch Blitz, the Arbiter or real money.</p>
+<p class="help">Trading ideas designed here (Dec 24) around people who are forced to act and markets that wake up before others. Each has its own $500 paper accounts and an exam after a fixed number of trades. They never touch Blitz, the Arbiter or real money.</p>
 <div id="invBox"></div>
 <h2>What decides right now</h2>
 <p class="help">The path every new trade goes through, in the order the code runs it. Each step can stop a trade. Everything in these steps is what actually executes.</p>
