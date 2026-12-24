@@ -19,3 +19,15 @@ Data: the coins Volvox trades (config.COINS), 5-minute bars, Binance's order-boo
 - Coins need $20m a day over the last 7 days. Costs 0.14% a round trip (0.05% fee twice, 0.04% spread and slippage), funding left out for holds of 8 to 24 h and stated.
 - EXPLORE Jan 2023 to Dec 2024. If the explore years say the direction is the opposite, it may be turned round ONCE, and that is written down. Then FREEZE, commit, and open Jan 2025 to Dec 23 2026 ONCE.
 - PASS = Holm over all judged concepts, one-sided p <= 5% on weekly results, and 2026 above zero. The judge years were used on Dec 24 for other ideas (hourly prices, funding, gaps); depth and positioning were not opened then. Correction, still before any result: the Arbiter's witness 'book' (rm/book.py) already uses the AMOUNT of depth on each side, and other witnesses use positioning; how the book REACTS (1, 2), the crowd against its own habit (3) and the combinations are new here.
+
+## What the explore years (2023-2024) said (explore.out.txt, door.out.txt, doorway.out.txt)
+- Before costs, four concepts point the predicted way beyond luck: EXIT DOOR (t 4.8), NO REASON (3.8), HABIT BREAK (2.9), WEIGHT PER HEAD (2.8). HEALING weak, KEPT PROMISES and LOADED STANDOFF nothing. Only the Exit Door earns more than its costs alone.
+- **The door is the point, not the trend**: the same loser measure earns 70% a year before costs when the door is narrow and 6% when it is wide. Plain 3-day momentum mixes both.
+- The Tribunal (all three bodies agree) does not beat its costs. "The door decides whether a deviation returns" is wrong for the wide half.
+- "Patient" holding (a coin enters with the 5 strongest and leaves when it is no longer among the 12 strongest) saves costs for the Exit Door; it was added on the explore years.
+
+## FROZEN (committed before 2025 was opened). Three are judged, Holm over 3; plain momentum and the wide door are shown for comparison only
+1. EXIT DOOR: score 6, 5 long and 5 short of the liquid coins, decided every 8 h, patient (in: top 5, out: below top 12).
+2. WITNESSES IN THE DOORWAY: (HABIT + WEIGHT + NO REASON, each scaled over the coins) x how narrow the door is (0 when it is wider than usual), same holding.
+3. HALF AND HALF: half the money in each.
+Judge: Jan 1 2025 to Dec 22 2026.
