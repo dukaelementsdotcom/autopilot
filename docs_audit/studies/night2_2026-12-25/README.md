@@ -1,0 +1,4 @@
+# NIGHT 2 (Dec 25 2026, Opus 5.6): doors, walls and deadlines. Goal: a trade on (nearly) every day that holds at 30% margin x 10
+House rules as in outside_2026-12-25: written before the result, learn before 2025, freeze one setting, open 2025 - Nov 2026 once, count every opening in the ledger, Holm. Cost first 0.25%, then real minutes, funding, slippage, late entry, placebo.
+1. **THE BIRTH** (written before looking). A coin gets its first futures contract. Until that minute nobody who holds it (team, funds, airdrop farmers) could sell it short, and the announcement has pulled buyers in. The birth is a door for sellers. What happens in the hours after it?
+2. **THE LAST DAY** (written before looking). A contract that will be delisted has a fixed, announced last minute. Everybody still inside must be out by then, whatever the price. What happens in the last 48 hours?
