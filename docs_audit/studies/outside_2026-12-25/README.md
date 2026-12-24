@@ -18,3 +18,4 @@ Attempts to break it (door_minutes.out.txt: 1-minute prices, funding as charged,
 
 ## Round 2: THE OTHER DOORS (written before looking)
 Same force, other places where a new crowd suddenly gets access to a coin that already has a Binance perpetual: Coinbase, Binance spot, OKX, Bitget, KuCoin, Gate, Bitstamp. Same trade, unchanged: short at the next full hour, +5% / -5% / 12 h and +10% / -8% / 24 h. An exchange counts only if it is positive before 2025 with at least 10 openings; then it is opened once on 2025-2026.
+Explore (doors2_explore.out.txt): positive before 2025 with at least 10 openings: Coinbase, Bitget, KuCoin. FROZEN with each one's better exit: Coinbase 10/8/24, Bitget 5/5/12, KuCoin 5/5/12. Binance spot, OKX, Gate dropped.

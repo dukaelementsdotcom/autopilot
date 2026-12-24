@@ -1,0 +1,18 @@
+coinbase 5/5/12h                   n  54 won 56% net +0.10% median +0.82 hold 7 h t(week) +0.15 without best 3 -0.17
+coinbase 10/8/24h                  n  54 won 59% net +1.80% median +1.31 hold 17 h t(week) +1.83 without best 3 +1.34
+     path -24 -12 -6 -3 -1 | 1 2 4 8 12 24 48 h: [-5.5 -3.6 -1.8 -0.8  0.6 -0.3 -0.2 -0.2  0.3  1.5  0.2  1.9]
+binance 5/5/12h                    n   7 won 29% net -1.65% median -5.25 hold 5 h t(week) -0.91 without best 3 -5.25
+binance 10/8/24h                   n   7 won 43% net -1.20% median -4.43 hold 10 h t(week) -0.39 without best 3 -7.29
+     path -24 -12 -6 -3 -1 | 1 2 4 8 12 24 48 h: [-18.7 -13.3  -8.9   3.1   3.8  -1.6  -0.6  -0.6   3.5   1.1   2.    0.2]
+okx 5/5/12h                        n  77 won 55% net +0.02% median +0.58 hold 7 h t(week) +0.04 without best 3 -0.17
+okx 10/8/24h                       n  77 won 57% net -0.18% median +1.40 hold 17 h t(week) -0.21 without best 3 -0.58
+     path -24 -12 -6 -3 -1 | 1 2 4 8 12 24 48 h: [-5.8 -3.1 -1.  -0.7 -0.6 -0.8 -0.1  0.9 -0.  -0.6  0.2  4. ]
+bitget 5/5/12h                     n  66 won 65% net +0.85% median +1.76 hold 8 h t(week) +1.68 without best 3 +0.66
+bitget 10/8/24h                    n  66 won 59% net +1.43% median +1.03 hold 19 h t(week) +1.37 without best 3 +1.04
+     path -24 -12 -6 -3 -1 | 1 2 4 8 12 24 48 h: [-2.1 -1.5 -1.  -0.3  0.1 -0.1 -0.1 -0.6 -0.3 -1.  -1.2 -2.3]
+gate 5/5/12h                       n   9 won 44% net -0.51% median -0.47 hold 6 h t(week) -0.37 without best 3 -3.14
+gate 10/8/24h                      n   9 won 44% net -0.12% median -1.99 hold 17 h t(week) -0.05 without best 3 -4.13
+     path -24 -12 -6 -3 -1 | 1 2 4 8 12 24 48 h: [-1.6 -3.6 -3.  -1.4 -1.  -0.1  1.3  0.6  0.1 -0.7 -0.3  0.9]
+kucoin 5/5/12h                     n  43 won 53% net +0.33% median +0.07 hold 7 h t(week) +0.55 without best 3 +0.00
+kucoin 10/8/24h                    n  43 won 51% net +0.40% median +0.03 hold 19 h t(week) +0.39 without best 3 -0.30
+     path -24 -12 -6 -3 -1 | 1 2 4 8 12 24 48 h: [-1.3 -0.9 -0.1  0.4  0.1 -0.2 -0.4 -0.5 -1.2 -2.1 -1.1 -1.9]
