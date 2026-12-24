@@ -19,3 +19,17 @@ Attempts to break it (door_minutes.out.txt: 1-minute prices, funding as charged,
 ## Round 2: THE OTHER DOORS (written before looking)
 Same force, other places where a new crowd suddenly gets access to a coin that already has a Binance perpetual: Coinbase, Binance spot, OKX, Bitget, KuCoin, Gate, Bitstamp. Same trade, unchanged: short at the next full hour, +5% / -5% / 12 h and +10% / -8% / 24 h. An exchange counts only if it is positive before 2025 with at least 10 openings; then it is opened once on 2025-2026.
 Explore (doors2_explore.out.txt): positive before 2025 with at least 10 openings: Coinbase, Bitget, KuCoin. FROZEN with each one's better exit: Coinbase 10/8/24, Bitget 5/5/12, KuCoin 5/5/12. Binance spot, OKX, Gate dropped.
+
+VERDICT ROUND 2 (doors2_judge.out.txt): Coinbase +0.55% (p 0.30), Bitget -2.0%, KuCoin -0.7%: all FAIL. The force is Korean, not "any new exchange".
+
+## Round 3: FEVER (fever_explore.out.txt, fever2.out.txt; 170 coins, 2022-2024): the higher the fever the better the short; waiting for it to break kills it
+FROZEN: FEVER = Korea's share of the coin's trading (last 3 h, Upbit over Binance perpetual) is 2.5 sd or more above its own 7 days, the share is at least 15%, at least $150,000 traded in Korea in those 3 h, first time in 12 h. Short at the next hour, +10% / -8% / 24 h, at most 3 new per hour. Before 2025: 1,874 trades on 711 of 1,082 days, +0.36%, t 2.1, no losing year. It will be opened when all Upbit coins are loaded.
+
+## Round 4: THE WINNER OF THE BELL (written before looking)
+At 00:00 UTC Upbit's day ends. Yesterday's winner there (largest rise of the Korean day among coins with a Korean share of 15% or more) has been bought by everybody who watches the winners' list. (a) Short him at the bell. (b) Or the crowd comes back for him: buy. (c) The runner-up set: ranks 1-3. One decision a day, every day.
+Explore (bell.out.txt, bell2.out.txt): shorting him AT the bell loses heavily in every year. The crowd comes back for him before the bell and leaves about three hours after it. So the idea has two halves:
+FROZEN, all with a Korean share (last 24 h, Upbit won volume over Binance perpetual volume) of at least 20% and $1 million a day on Upbit:
+- **BELL-BUY**: at 22:00 UTC buy the up to three coins that have risen most since the last bell, if the rise is 5% or more. +10% / -5%, out at 03:00. (Before 2025: 1,174 trades, 601 of 1,082 days, +0.63%, t 3.6, every year up.) The same with a rise of 10% or more (BELL-BUY-10: 494 trades, +1.22%, t 3.6) is counted as its own look.
+- **BELL-SELL**: at 03:00 UTC short the ONE coin with the largest rise of the last 24 h, +10% / -8% / 24 h. (Before 2025: 920 trades on 920 days, +0.61%, t 3.1, every year up.)
+- **FEVER** as frozen above.
+Opened together, once, on January 2025 - November 2026, when all Upbit coins are loaded. Ledger: 2 doors + 3 other doors + these 4 = 9 looks, Holm over 9. Pass also needs both years above 0.
