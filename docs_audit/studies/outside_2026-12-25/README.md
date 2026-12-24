@@ -33,3 +33,19 @@ FROZEN, all with a Korean share (last 24 h, Upbit won volume over Binance perpet
 - **BELL-SELL**: at 03:00 UTC short the ONE coin with the largest rise of the last 24 h, +10% / -8% / 24 h. (Before 2025: 920 trades on 920 days, +0.61%, t 3.1, every year up.)
 - **FEVER** as frozen above.
 Opened together, once, on January 2025 - November 2026, when all Upbit coins are loaded. Ledger: 2 doors + 3 other doors + these 4 = 9 looks, Holm over 9. Pass also needs both years above 0.
+
+VERDICT ROUNDS 3 AND 4 (korea_judge.out.txt, once; ledger of 9, Holm):
+| look | unseen 2025 - Nov 2026, hourly prices, 0.25% cost | verdict |
+|---|---|---|
+| DOOR-U | +3.09%, 98 trades, Holm 0.002 | PASS |
+| FEVER | +0.77%, 1,276 trades on 509 days, 57% won, every half-year up, Holm 0.003 | PASS |
+| DOOR-ALL | +0.96%, 187 trades, Holm 0.015 | PASS |
+| BELL-SELL | +0.56%, 657 trades, Holm 0.10 | near; funding takes 0.45% a trade, with minute prices +0.13%: dropped |
+| BELL-BUY, BELL-BUY-10 | -0.46%, -0.62% | fail: what worked in 2022-2024 is gone |
+Attempts to break FEVER (break_it.out.txt; the first run looked up the wrong coins and is kept as run1): minute prices, funding, 0.1% slippage: +0.58% (t 2.7), one hour late +0.67% (t 3.2), 0.52% better than shorting every other coin in the same hours (t 3.4); 0.3% slippage each side leaves +0.21%.
+THE OWNER'S ACCOUNT (30% margin, 10x; together.out.txt, door_account.out.txt): with stops of 8% the account is wiped out even though the average trade wins; FEVER does not survive that size with any exit tried. The door with +5% / -5% / 12 h does: $500 -> $48,254 on 2025-26 (deepest fall 58%), $6,804 before 2025; five minutes late $8,139 and $3,923. So the entry at the full hour matters.
+LIVE: rm/seoul.py, inside the inventions' 5-minute paper lane, own $500 at 30% x 10. lane_parity.out.txt: all 298 past openings through the live code: +1.20% against +1.24%, correlation 1.0.
+Daily or not: the door trades on 146 of 699 days (about twice a week). FEVER is a second real edge for the days between, but not yet at the owner's size.
+
+INDEPENDENT REVIEW (Opus 5.6, Dec 25): the finding is REAL, reproduced from the raw files (weekly t 4.3). Fair expectation about +0.7 to +0.9% a trade, because the exact full hour is the luckiest minute (1 to 10 minutes late: +0.69 to +0.98%). Excess over shorting other liquid coins in the same hours +1.27% (t 3.7). Without the best 10 trades +1.08%, the best 20 +0.85%. The $48,000 is fragile (one minute late about $8,000): do not headline it. Weak points: coins since delisted in Korea could not be studied; the coin table keeps only coins that at some time reached $20 million a day, which leaves out 3 poor openings (mean becomes about +1.2%); "before 2025" is the learning sample. About 200 paper trades are needed for a firm proof (about 8 a month).
+PLACEBO (placebo.out.txt, minute prices): the same coins 3, 7 and 14 days before their door, same rule: -1.25%, -0.65%, -0.90% in 2025-26.

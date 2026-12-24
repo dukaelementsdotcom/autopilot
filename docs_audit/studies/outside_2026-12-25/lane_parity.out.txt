@@ -1,0 +1,1 @@
+openings 298 live code 1.202 % study 1.239 % correlation 1.0 largest difference % 0.05 same sign 0.997
