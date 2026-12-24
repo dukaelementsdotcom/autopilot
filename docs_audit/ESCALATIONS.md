@@ -306,3 +306,7 @@ fills after / countRule / judgedWith). The 14-day rule matches the appliers (sam
 the page's Needs-you list and the truth check agree for an expired approval. Left as is (noted): the age uses the clock, not check()'s `now`
 (a one-time red truth check is possible if an approval crosses 14 days between page build and check); a chain of changes landing under 7 days
 apart keeps waiting, as the rule says ('7 days after the LAST').
+
+## 2026-12-25: paper exit `two48` in the Blitz Lab, and a fair race card
+- Task: owner's yes (Dec 24, chat) to race a +2% target / 48 h exit on paper. Files: rm/blitz.py (one arm), rm/risklab.py (graduation: % on the margin per day instead of dollars, falls over the same stretch), rm/test_blitz_two48.py.
+- Independent Opus 5.6 review, two passes: SAFE TO PUSH. Paper only: the real copy and Blitz never read these arms; a win only shows an Approve / Decline card. Fixed from the review: the dollar comparison that favoured late starters, the lifetime-fall comparison, one test that passed on the old code. Known and old: after an outage longer than 72 h lost bars could hide a stop or target; an arm that loses less than the control can still raise a card.

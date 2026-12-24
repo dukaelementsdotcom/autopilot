@@ -148,6 +148,12 @@ def _dd(acct):
     for e in eq: pk = max(pk, e); dd = max(dd, (1 - e / pk) * 100 if pk > 0 else 0)
     return dd
 
+def _fall(trades, share=0.30):
+    """deepest fall (%) of an account that puts `share` of itself as margin into each of these closed trades, one after the other"""
+    eq = pk = 1.0; dd = 0.0
+    for x in sorted(trades, key=lambda x: x.get("t_out") or x.get("t_in") or 0): eq *= max(0.0, 1 + share * x["ret_pct"] / 100); pk = max(pk, eq); dd = max(dd, 1 - eq / pk)
+    return 100 * dd
+
 def graduation(mem, R, log=print):
     """a lab arm with 20+ closed trades that beats Blitz per trade (mean result on the margin per trade, same period) without a deeper drawdown is
     queued for the owner's Approve in R['labPending']; one that falls behind leaves the queue"""
@@ -174,9 +180,9 @@ def graduation(mem, R, log=print):
         theirs_c = [x for x in (ctl.get("closed") or []) if (x.get("t_in") or 0) >= t0]
         if len(theirs_c) < 5: pend.pop(k, None); continue
         theirs = theirs_c; their = float(np.mean([x["ret_pct"] / 100 for x in theirs_c]))
-        dd_ok = (a.get("maxDD") or 0) <= (ctl.get("maxDD") or 0) + 10
+        dd_ok = _fall(cl) <= _fall(theirs_c) + 10                              # Dec 25 review: both falls over the SAME stretch (was: each arm's whole life)
         days_ = max(1.0, (max(x.get("t_out") or x["t_in"] for x in cl + theirs_c) - t0) / 86400)      # audit Dec 13: trade-count rule for exits:
-        day_ok = sum(x.get("pnl") or 0 for x in cl) / days_ >= sum(x.get("pnl") or 0 for x in theirs_c) / days_   # it must also earn at least as much a DAY
+        day_ok = sum(x["ret_pct"] for x in cl) / days_ >= sum(x["ret_pct"] for x in theirs_c) / days_   # it must also earn at least as much a DAY; Dec 25 review: in % of the margin, not dollars (a late starter stakes more dollars)
         if f"lab:{k}" in yes and k in pend: pend[k]["approved"] = yes[f"lab:{k}"]; continue      # approved: waits for the reviewed switch of Blitz's settings
         if mine > their and dd_ok and day_ok:
             if k not in pend: log(f"risk lab: {k} beats Blitz per trade ({mine * 100:+.1f}% vs {their * 100:+.1f}% on the margin a trade) -> waiting for the owner's approval")

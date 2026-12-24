@@ -1,0 +1,14 @@
+JUDGE gap 1%               n  235 days  61 won 57% net +0.40% (0.25%: +0.29) by day t +0.09 | gap 2.28% hold 8.1 h | parent's share -0.19%
+   CSOPSKHYNIX2L           n   31 days  29 won 42% net -1.34% (0.25%: -1.45) by day t -1.31 | gap 1.43% hold 7.4 h | parent's share +1.63%
+   INTW                    n    9 days   7 won 78% net +0.94% (0.25%: +0.83) by day t +1.29 | gap 1.72% hold 12.0 h | parent's share -1.10%
+   KORU                    n    8 days   7 won 88% net +2.07% (0.25%: +1.96) by day t +1.61 | gap 2.01% hold 9.8 h | parent's share -2.54%
+   MSTU 7
+   MUU 5
+   MVLL 5
+   SNXX 7
+   SOXL                    n   77 days  49 won 61% net +0.91% (0.25%: +0.80) by day t +1.41 | gap 1.67% hold 7.7 h | parent's share -0.63%
+   SOXS                    n   82 days  50 won 51% net -0.28% (0.25%: -0.39) by day t -1.24 | gap 1.55% hold 7.4 h | parent's share +0.61%
+   SQQQ 2
+   TQQQ 2
+info: exact twins, all days n  132 days  77 won 55% net +0.50% (0.25%: +0.39) by day t -0.01 | gap 2.68% hold 8.5 h | parent's share -0.28%
+info: exact twins, judge   n   68 days  36 won 54% net +0.45% (0.25%: +0.34) by day t -0.84 | gap 3.88% hold 9.0 h | parent's share -0.37%

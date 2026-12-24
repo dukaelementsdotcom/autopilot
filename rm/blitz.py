@@ -3,6 +3,7 @@
 hour as R['blitzStream']), trades Blitz's FIXED size (30% margin at 20x, owner rule Dec 11: size is never tested) and changes ONE exit rule:
 target, stop or hold. So the results say which exit works on identical entries.
   wide          +5% target, Blitz's stop, 48 h
+  two48         +2% target, Blitz's stop, 48 h (owner, Dec 24)
   flash_scalp   the owner's original: +5% target, fixed 1.5% stop, 24 h
   vol_target    target = one normal daily move of the coin (was the 'vol-target' contestant), Blitz's stop and session limit
   search_best   the risk search's pick (rm/risklab.py: exits only, at the fixed size), once it beat Blitz's settings on unseen months
@@ -23,6 +24,7 @@ STOP_K = 1.25                        # rm/referee.py: stop = 1.25 x the coin's n
 ARMS = {
     "blitz_control": {"label": "Control: Blitz's own exits (+1.125% target, its stop, session limit), simulated the same way as the arms", "kind": "lane", "tgt": 0.01125, "stopx": 1.0, "hold": "session"},
     "wide":        {"label": "Blitz with a +5% target (Blitz's stop, 48 h limit)", "kind": "lane", "tgt": 0.05, "stopx": 1.0, "hold": 48},
+    "two48":       {"label": "Blitz with a +2% target (Blitz's stop, 48 h limit)", "kind": "lane", "tgt": 0.02, "stopx": 1.0, "hold": 48},   # owner yes, Dec 24: same calls earned more with this exit in studies/arbiter_wide_2026-12-24 (seen after the exam, so only this forward race counts)
     "flash_scalp": {"label": "Flash scalp: +5% target, fixed 1.5% stop, 24 h limit (owner's original)", "kind": "lane", "tgt": 0.05, "sl": 0.015, "hold": 24},
     "vol_target":  {"label": "Volatility target: target = one normal daily move of the coin (stop / 1.25: about 1.2%-3.2%), Blitz's stop and session limit", "kind": "lane", "tgt": "vol", "stopx": 1.0, "hold": "session"},
 }
