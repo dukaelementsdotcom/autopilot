@@ -62,7 +62,11 @@ def finish(R, t=None, stale=False):
     t = _now() if t is None else t; S = state(R); B = S["batches"]
     for b in B:
         if "after" in b: continue
-        grp = [o for o in B if "after" not in o and (o is b or o["at"] in (b.get("together") or []) or b["at"] in (o.get("together") or []))]
+        grp, more = [b], True                                              # Dec 24 (Dec 21 review): the whole chain A-B-C, not only direct pairs
+        while more:
+            ats = {o["at"] for o in grp} | {a for o in grp for a in (o.get("together") or [])}
+            add = [o for o in B if "after" not in o and o not in grp and (o["at"] in ats or ats & set(o.get("together") or []))]
+            grp += add; more = bool(add)
         last = max(o["t"] for o in grp)
         if t < last + WINDOW: continue
         first = min(grp, key=lambda o: o["t"])

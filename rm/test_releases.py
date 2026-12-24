@@ -101,3 +101,34 @@ def test_reverse_survives_receipt_rotation_and_refusal_is_shown(monkeypatch):
     st = DC._state(R, {"kind": "approve", "name": "events-aware", "at": AT}, time.time(), "2026-12-17 08:00")
     assert st[0] == "not reversed" and "ask Claude" in st[1]
     assert "noreverse:events-aware" in [n["key"] for n in RP.needs(R)] and "noreverse:events-aware" in TR.expected({"referee": R})["needs"]
+
+def test_chain_of_three_changes_is_judged_as_one_group(monkeypatch):
+    """Dec 24 (Dec 21 review): A, B (5 days later) and C (5 days after B) are one chain: judged together 7 days after C, on A's record"""
+    R, t0, day = _seven_days(monkeypatch, (3.0, 0.5), together=True)          # A at t0, B at t0 + 2 days
+    RL.note(R, "layer:z", "stacked z", t0 + 8 * day); a, b, c = R["releases"]["batches"]   # C is within 7 days of B, not of A
+    assert a["at"] not in (c.get("together") or []) and b["at"] in c["together"]
+    RL.finish(R, t0 + 10 * day); assert "after" not in a and "after" not in b                 # B's pair alone would be due here: the chain waits for C
+    RL.finish(R, t0 + 15 * day + 3600); assert "countRule" in a and b["judgedWith"] == a["at"] and c["judgedWith"] == a["at"]
+
+def test_unreversed_notice_clears_after_a_newer_press(monkeypatch):
+    """Dec 24 (Dec 21 review): only the newest press of a name decides; a later receipt for it clears the 'not reversed' notice"""
+    R = {"approvalLog": [{"name": "x", "at": "2026-12-20 10:00", "outcome": "not reversed: your later Decline could not reverse it by itself"}]}
+    assert TR.unreversed(R) == ["x"]
+    R["approvalLog"].append({"name": "x", "at": "2026-12-22 10:00", "outcome": "applied 2026-12-22 11:00"}); assert TR.unreversed(R) == []
+    R["approvalLog"][0]["outcome"] = "reversed by hand 2026-12-21"; R["approvalLog"].pop(); assert TR.unreversed(R) == []
+
+def test_approval_older_than_fourteen_days_is_not_waiting(monkeypatch):
+    """Dec 24 (Dec 21 review): an Approve the appliers would let expire is not shown as 'goes live at the next hourly run'"""
+    old = time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() - 20 * 86400)); new = time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() - 86400))
+    monkeypatch.setattr(CH, "APPROVAL_DAYS", 14)
+    _decide(monkeypatch, {"x": old}); assert TR.approved_waiting({}, "x") is False
+    R = {}; RL.state(R)["queued"]["x"] = {"since": old, "what": "w"}; assert TR.approved_waiting(R, "x") is True     # already queued: it does not expire
+    _decide(monkeypatch, {"x": new}); assert TR.approved_waiting({}, "x") is True
+
+def test_expired_approval_is_needs_you_on_the_page_and_in_the_truth_check(monkeypatch):
+    """Dec 24 review: an expired Approve is a Needs-you card again, and the page and the truth check agree"""
+    old = time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() - 20 * 86400))
+    R = {"promotionPending": {"x": {"since": "2020-01-01 00:00", "what": "w"}}}
+    monkeypatch.setattr(CH, "APPROVAL_DAYS", 14)                         # rm/test_sticky_approvals.py sets it to 10**6 for the whole run
+    _decide(monkeypatch, {"x": old})
+    assert sorted(k["key"] for k in RP.needs(R)) == TR.expected({"referee": R})["needs"] == ["promo:x"]
