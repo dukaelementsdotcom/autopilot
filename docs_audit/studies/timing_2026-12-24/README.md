@@ -58,3 +58,10 @@ Also counted: on how many days there is at least one trade, with and without the
 - Why the 12 worst days lost: 6 of 12 had five or more shorts and no more than one long, sold into a rebound, with 4 to 7 stops. Up to 3 trades open together are hit together, so ONE STRIKE comes too late. Longs earn +0.05%, shorts +0.20%.
 - calm.py, seats 2 and 3 were each the best of several forms tried on 2024 (10 forms).
 - A script error after the first look (printing only) was repaired; no rule was changed.
+
+# DAILY BY CONSTRUCTION (written before it was run)
+Why the Conductor is silent on most days: its ruler is fixed. A coin that moves 2% a day cannot reach 3%, so all calls fall on wild days.
+- THE RUBBER RULER: target = 0.8 x what this coin has moved in a typical 8 h over the last 24 h, never below 1%, never above 6%. The learner learns the result measured in targets, so a quiet day and a wild day speak the same language. Stop = 1 target (form a) or 2 targets (form b).
+- THE DEADLINE (the marriage problem of mathematics: when to stop looking): each half hour the best call of the 51 coins is compared with the best call that usually still comes before the deadline (median of the last 30 days, same clock time). As good or better: take it. The bar falls by itself towards the end, so there is always one trade. One a day (deadline midnight UTC) or one per 8-hour shift (three a day).
+- EVERY result here enters 5 minutes AFTER the call, so nothing depends on a perfect fill.
+Also tried with the deadline: the old Conductor score, and the mean rank of old and new. Explore 2024. The best form (by weekly t, at least 330 days traded) is frozen and looked at once on 2025-2026.
