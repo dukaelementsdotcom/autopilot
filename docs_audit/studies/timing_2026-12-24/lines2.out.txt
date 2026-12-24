@@ -1,0 +1,43 @@
+== BUY at 2 breaths, by share of all coins already past 1.5 breaths the same way
+   0-6% of coins                             n  1084 net -0.07% won  60% wk-t -0.75 | days  496 day-mean -0.02% day-median +0.34% day-t -0.23 | held 2.8h | years [-0.01, -0.13]
+   6-20% of coins                            n  1224 net +0.04% won  62% wk-t +0.37 | days  319 day-mean -0.05% day-median +0.34% day-t -0.61 | held 2.7h | years [0.04, 0.04]
+   20-50% of coins                           n  2095 net -0.05% won  64% wk-t -0.38 | days  268 day-mean -0.05% day-median +0.36% day-t -0.53 | held 2.5h | years [0.04, -0.12]
+   50-80% of coins                           n  1984 net +0.01% won  68% wk-t +0.05 | days  141 day-mean +0.11% day-median +0.75% day-t +0.78 | held 2.3h | years [0.27, -0.24]
+   80-101% of coins                          n  1351 net +0.04% won  72% wk-t +0.16 | days   80 day-mean +0.32% day-median +0.96% day-t +1.64 | held 1.4h | years [-0.03, 0.09]
+== SHORT at 2 breaths, by share of all coins already past 1.5 breaths the same way
+   0-6% of coins                             n  2590 net -0.18% won  65% wk-t -3.07 | days  678 day-mean -0.10% day-median +0.13% day-t -1.86 | held 2.1h | years [-0.15, -0.2]
+   6-20% of coins                            n  2332 net -0.16% won  64% wk-t -3.21 | days  473 day-mean -0.02% day-median +0.23% day-t -0.25 | held 2.3h | years [-0.18, -0.15]
+   20-50% of coins                           n  1761 net -0.28% won  55% wk-t -3.13 | days  246 day-mean -0.10% day-median +0.15% day-t -1.14 | held 2.8h | years [-0.25, -0.3]
+   50-80% of coins                           n  1021 net -0.25% won  57% wk-t -1.53 | days  101 day-mean -0.07% day-median +0.11% day-t -0.55 | held 2.7h | years [-0.36, -0.18]
+   80-101% of coins                          n   417 net -0.52% won  52% wk-t -1.47 | days   33 day-mean -0.03% day-median +0.11% day-t -0.12 | held 2.8h | years [-0.68, -0.38]
+== BUY at 3 breaths, by share of all coins already past 1.5 breaths the same way
+   0-6% of coins                             n   136 net +0.15% won  63% wk-t +0.89 | days  121 day-mean +0.09% day-median +0.80% day-t +0.56 | held 2.4h | years [0.06, 0.25]
+   6-20% of coins                            n   164 net +0.09% won  65% wk-t +0.38 | days   92 day-mean -0.21% day-median +0.38% day-t -1.02 | held 2.4h | years [-0.05, 0.21]
+   20-50% of coins                           n   374 net +0.28% won  69% wk-t +1.99 | days  134 day-mean +0.01% day-median +0.45% day-t +0.09 | held 2.4h | years [0.36, 0.18]
+   50-80% of coins                           n   716 net -0.13% won  64% wk-t -0.59 | days  126 day-mean +0.09% day-median +0.77% day-t +0.58 | held 2.4h | years [0.02, -0.29]
+   80-101% of coins                          n  1421 net +0.03% won  73% wk-t +0.11 | days   82 day-mean +0.43% day-median +1.06% day-t +2.66 | held 1.3h | years [0.07, 0.0]
+== SHORT at 3 breaths, by share of all coins already past 1.5 breaths the same way
+   0-6% of coins                             n   743 net +0.04% won  72% wk-t +0.39 | days  423 day-mean +0.07% day-median +1.41% day-t +0.66 | held 1.6h | years [-0.06, 0.17]
+   6-20% of coins                            n   731 net -0.05% won  69% wk-t -0.48 | days  324 day-mean -0.00% day-median +0.85% day-t -0.02 | held 1.8h | years [-0.03, -0.06]
+   20-50% of coins                           n   500 net -0.09% won  63% wk-t -0.67 | days  177 day-mean -0.06% day-median +0.41% day-t -0.49 | held 2.4h | years [-0.12, -0.06]
+   50-80% of coins                           n   452 net -0.20% won  61% wk-t -1.18 | days   89 day-mean +0.02% day-median +0.36% day-t +0.10 | held 2.5h | years [-0.3, -0.13]
+   80-101% of coins                          n   415 net -0.46% won  54% wk-t -1.48 | days   30 day-mean -0.11% day-median +0.24% day-t -0.43 | held 2.6h | years [-0.64, -0.32]
+== BUY at 4 breaths, by share of all coins already past 1.5 breaths the same way
+   20-50% of coins                           n    97 net +0.47% won  74% wk-t +1.89 | days   52 day-mean +0.14% day-median +0.59% day-t +0.65 | held 2.3h | years [0.5, 0.42]
+   50-80% of coins                           n   181 net +0.16% won  70% wk-t +0.45 | days   65 day-mean +0.10% day-median +0.54% day-t +0.44 | held 2.1h | years [-0.0, 0.42]
+   80-101% of coins                          n   946 net -0.17% won  72% wk-t -0.53 | days   62 day-mean +0.37% day-median +1.04% day-t +1.98 | held 1.1h | years [0.17, -0.38]
+== SHORT at 4 breaths, by share of all coins already past 1.5 breaths the same way
+   0-6% of coins                             n   285 net -0.20% won  69% wk-t -1.28 | days  218 day-mean -0.21% day-median +1.41% day-t -1.23 | held 1.5h | years [-0.36, 0.02]
+   6-20% of coins                            n   286 net +0.12% won  77% wk-t +0.79 | days  185 day-mean +0.12% day-median +1.41% day-t +0.73 | held 1.4h | years [0.14, 0.1]
+   20-50% of coins                           n   186 net -0.24% won  65% wk-t -1.21 | days  105 day-mean -0.24% day-median +0.54% day-t -1.21 | held 2.0h | years [-0.17, -0.31]
+   50-80% of coins                           n   176 net -0.40% won  61% wk-t -1.59 | days   62 day-mean +0.01% day-median +0.24% day-t +0.03 | held 2.3h | years [-0.01, -0.66]
+   80-101% of coins                          n   252 net -0.29% won  60% wk-t -0.91 | days   29 day-mean -0.24% day-median +0.27% day-t -0.66 | held 2.2h | years [-0.6, -0.05]
+== tradeable: first n a day, any crowd
+   BUY 2 breaths, first 1 a day              n   576 net -0.04% won  59% wk-t -0.48 | days  576 day-mean -0.04% day-median +0.39% day-t -0.48 | held 2.9h | years [0.07, -0.14]
+   BUY 2 breaths, first 3 a day              n  1453 net -0.08% won  59% wk-t -1.13 | days  576 day-mean -0.03% day-median +0.35% day-t -0.43 | held 2.9h | years [0.0, -0.16]
+   SHORT 2 breaths, first 1 a day            n   691 net -0.16% won  61% wk-t -1.85 | days  691 day-mean -0.16% day-median +1.41% day-t -1.90 | held 2.3h | years [-0.26, -0.07]
+   SHORT 2 breaths, first 3 a day            n  1931 net -0.20% won  62% wk-t -3.19 | days  691 day-mean -0.15% day-median +0.16% day-t -2.76 | held 2.4h | years [-0.3, -0.1]
+   BUY 3 breaths, first 1 a day              n   319 net -0.06% won  60% wk-t -0.51 | days  319 day-mean -0.06% day-median +0.55% day-t -0.56 | held 2.6h | years [0.1, -0.22]
+   BUY 3 breaths, first 3 a day              n   723 net +0.03% won  64% wk-t +0.30 | days  319 day-mean +0.12% day-median +0.55% day-t +1.38 | held 2.4h | years [0.09, -0.02]
+   SHORT 3 breaths, first 1 a day            n   565 net -0.01% won  67% wk-t -0.11 | days  565 day-mean -0.01% day-median +1.41% day-t -0.10 | held 2.0h | years [-0.34, 0.32]
+   SHORT 3 breaths, first 3 a day            n  1299 net -0.07% won  67% wk-t -1.19 | days  565 day-mean +0.01% day-median +0.56% day-t +0.11 | held 2.0h | years [-0.15, 0.0]

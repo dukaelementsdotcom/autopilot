@@ -1,0 +1,20 @@
+rows (1432429, 59) seconds 13
+train 609940 check 821801
+exits +1.5/-1.5: average trade -0.124%  correlation of forecast +0.027
+    top 5%: trades 12984 (35.5 a day, 319 days) long 54% net +0.046% won 55% wk-t +1.14 day-mean +0.09%
+    top 1%: trades  3679 (10.1 a day, 167 days) long 59% net +0.103% won 57% wk-t +1.07 day-mean +0.10%
+    top 0.2%: trades   970 (2.7 a day, 69 days) long 60% net +0.175% won 59% wk-t +0.81 day-mean +0.07%
+    top 0.05%: trades   251 (0.7 a day, 26 days) long 43% net +0.221% won 60% wk-t +1.01 day-mean -0.00%
+   uses most: mvolup, btc_24h, mnarrow, mkt_24h, tod, moi_4h, dow, btc_4h, mkt_4h, crowddn, crowdup, mbusy
+exits +1/-2: average trade -0.118%  correlation of forecast +0.032
+    top 5%: trades 12860 (35.1 a day, 312 days) long 53% net +0.021% won 68% wk-t +0.55 day-mean +0.04%
+    top 1%: trades  3540 (9.7 a day, 178 days) long 55% net +0.141% won 73% wk-t +1.82 day-mean +0.14%
+    top 0.2%: trades  1008 (2.8 a day, 69 days) long 57% net +0.149% won 73% wk-t +1.06 day-mean +0.10%
+    top 0.05%: trades   264 (0.7 a day, 24 days) long 48% net +0.424% won 80% wk-t +2.61 day-mean +0.41%
+   uses most: mvolup, btc_24h, mnarrow, tod, mkt_24h, dow, moi_4h, btc_4h, mkt_4h, crowddn, crowdup, mbusy
+exits +3/-3: average trade -0.130%  correlation of forecast +0.037
+    top 5%: trades 11193 (30.6 a day, 292 days) long 64% net +0.118% won 54% wk-t +1.36 day-mean +0.25%
+    top 1%: trades  3276 (9.0 a day, 160 days) long 65% net +0.284% won 57% wk-t +1.75 day-mean +0.32%
+    top 0.2%: trades   891 (2.4 a day, 70 days) long 58% net +0.851% won 65% wk-t +2.23 day-mean +0.61%
+    top 0.05%: trades   304 (0.8 a day, 32 days) long 65% net +1.374% won 74% wk-t +2.06 day-mean +0.87%
+   uses most: mvolup, btc_24h, mnarrow, mkt_24h, tod, dow, moi_4h, mkt_4h, btc_4h, vol, crowddn, crowdup

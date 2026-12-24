@@ -16,3 +16,14 @@ Data: 51 coins of config.COINS, 5-minute bars with aggressive buying, open posit
 - First look per concept: average move the right way after 1, 4 and 8 h before costs. Less than 0.15% = dropped. The rest gets three exits only: +1.5/-1.0, +1/-2, +3/-1.5 (%), 8 h limit.
 - EXPLORE 2023-2024. Freeze, commit, open 2025 to Dec 23 2026 ONCE. The Conductor trains on 2023, is tuned on 2024, frozen, judged on 2025-2026 (retrained every 3 months on the past only).
 - PASS = Holm over all judged, one-sided p <= 5% on weekly sums, 2026 above zero.
+
+## Explore results of concepts 1-6 (2023-2024)
+Regret walls, overruled session, inheritance: no usable move. Breath lines: a coin beyond its line returns within the hour, more the further it went (2 breaths +12 bp, 3 +34, 4 +66, 6 +154, first hour, next-open entry), gone 15 minutes later; but as trades with a target it loses its edge (net about 0), because the losses sit in the days when the whole market falls. A first table with "limit on the line" was wrong (it could count prices of the touch bar from before the touch) and is withdrawn. Jam with intraday timing: +22 bp after 4 h, a fixed 1-3% exit earns nothing after costs.
+None of 1-6 is frozen as a trade. They go into the Conductor as readings.
+
+## THE CONDUCTOR, explore (cond_explore.out.txt, cond_wf.out.txt)
+Trained on 2023 only, 2024 unseen: the more selective, the better, for all three exits; +3%/-3% within 8 h is the best. Walked forward by quarters with a bar made of past scores only, 2024: see cond_wf.out.txt.
+## FROZEN (committed before 2025 was opened by this learner)
+59 readings (cond.table), LightGBM with the settings P, 300 trees, mean of 3 seeds, target = long result minus short result of a +3%/-3%/8 h trade after costs, a new model each quarter trained on everything before it. A call = |score| at or above a percentile of all scores of the last 90 days. One coin at most once per 8 h, strongest first, at most 3 open.
+- CONDUCTOR: the 1% strongest. - CONDUCTOR SHARP: the 0.1% strongest.
+Judge Jan 1 2025 to Dec 23 2026, once, Holm over 2, pass rule as above (weekly sums, one-sided 5%, 2026 above zero). Shown as well, not judged: 10 open, entries 5 minutes later with 0.05% worse prices, longs and shorts apart.

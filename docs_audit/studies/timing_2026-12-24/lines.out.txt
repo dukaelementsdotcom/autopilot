@@ -1,0 +1,32 @@
+== line at 2 breaths; next open against the line, in our favour: -0.01%
+next open, +1.5/-6%, 4 h                     n 15859 net -0.12% won  63% wk-t -2.32 | days  711 day-mean +0.02% day-median +0.17% day-t +0.62 | held 2.4h | years [np.float64(-0.07), np.float64(-0.15)]
+next open, +3/-6%, 4 h                       n 15859 net -0.11% won  55% wk-t -1.66 | days  711 day-mean +0.04% day-median +0.14% day-t +0.85 | held 3.2h | years [np.float64(-0.06), np.float64(-0.16)]
+limit ON the line, +1.5/-6%, 4 h             n 15859 net +0.13% won  68% wk-t +2.61 | days  711 day-mean +0.28% day-median +0.42% day-t +8.77 | held 2.1h | years [np.float64(0.2), np.float64(0.07)]
+  buys only, next open +1.5/-6%              n  7738 net -0.01% won  65% wk-t -0.07 | days  576 day-mean +0.27% day-median +0.56% day-t +5.40 | held 2.3h | years [np.float64(0.08), np.float64(-0.09)]
+  shorts only, next open +1.5/-6%            n  8121 net -0.22% won  61% wk-t -3.97 | days  691 day-mean +0.06% day-median +0.18% day-t +1.57 | held 2.4h | years [np.float64(-0.23), np.float64(-0.21)]
+== line at 3 breaths; next open against the line, in our favour: +0.02%
+next open, +1.5/-6%, 4 h                     n  5652 net -0.04% won  67% wk-t -0.51 | days  644 day-mean +0.14% day-median +0.41% day-t +2.67 | held 2.0h | years [np.float64(-0.04), np.float64(-0.04)]
+next open, +3/-6%, 4 h                       n  5652 net -0.04% won  57% wk-t -0.33 | days  644 day-mean +0.19% day-median +0.29% day-t +2.88 | held 2.9h | years [np.float64(0.0), np.float64(-0.07)]
+limit ON the line, +1.5/-6%, 4 h             n  5652 net +0.22% won  74% wk-t +2.83 | days  643 day-mean +0.49% day-median +0.82% day-t +11.07 | held 1.5h | years [np.float64(0.19), np.float64(0.24)]
+  buys only, next open +1.5/-6%              n  2811 net +0.03% won  69% wk-t +0.19 | days  319 day-mean +0.38% day-median +0.77% day-t +5.59 | held 1.8h | years [np.float64(0.09), np.float64(-0.02)]
+  shorts only, next open +1.5/-6%            n  2841 net -0.12% won  65% wk-t -1.55 | days  565 day-mean +0.13% day-median +0.49% day-t +2.07 | held 2.1h | years [np.float64(-0.18), np.float64(-0.06)]
+== line at 4 breaths; next open against the line, in our favour: +0.13%
+next open, +1.5/-6%, 4 h                     n  2487 net -0.13% won  69% wk-t -1.01 | days  476 day-mean +0.08% day-median +0.67% day-t +0.99 | held 1.6h | years [np.float64(-0.04), np.float64(-0.2)]
+next open, +3/-6%, 4 h                       n  2487 net -0.07% won  59% wk-t -0.37 | days  476 day-mean +0.14% day-median +0.42% day-t +1.38 | held 2.5h | years [np.float64(0.09), np.float64(-0.2)]
+limit ON the line, +1.5/-6%, 4 h             n  2487 net +0.19% won  77% wk-t +1.70 | days  476 day-mean +0.58% day-median +1.26% day-t +9.60 | held 1.1h | years [np.float64(0.14), np.float64(0.23)]
+  buys only, next open +1.5/-6%              n  1302 net -0.08% won  71% wk-t -0.32 | days  174 day-mean +0.28% day-median +0.75% day-t +2.66 | held 1.4h | years [np.float64(0.15), np.float64(-0.25)]
+  shorts only, next open +1.5/-6%            n  1185 net -0.18% won  67% wk-t -1.66 | days  384 day-mean +0.04% day-median +0.94% day-t +0.40 | held 1.8h | years [np.float64(-0.23), np.float64(-0.14)]
+== line at 5 breaths; next open against the line, in our favour: +0.05%
+next open, +1.5/-6%, 4 h                     n  1335 net -0.12% won  72% wk-t -0.58 | days  307 day-mean +0.03% day-median +1.24% day-t +0.28 | held 1.2h | years [np.float64(0.11), np.float64(-0.32)]
+next open, +3/-6%, 4 h                       n  1335 net +0.07% won  64% wk-t +0.25 | days  307 day-mean +0.11% day-median +0.37% day-t +0.77 | held 2.1h | years [np.float64(0.32), np.float64(-0.15)]
+limit ON the line, +1.5/-6%, 4 h             n  1335 net +0.24% won  79% wk-t +1.17 | days  306 day-mean +0.67% day-median +1.46% day-t +7.94 | held 0.7h | years [np.float64(0.2), np.float64(0.27)]
+  buys only, next open +1.5/-6%              n   761 net -0.03% won  75% wk-t -0.09 | days   92 day-mean +0.30% day-median +1.09% day-t +1.72 | held 1.0h | years [np.float64(0.31), np.float64(-0.3)]
+  shorts only, next open +1.5/-6%            n   574 net -0.23% won  68% wk-t -1.64 | days  248 day-mean -0.01% day-median +1.41% day-t -0.11 | held 1.5h | years [np.float64(-0.11), np.float64(-0.36)]
+== line at 6 breaths; next open against the line, in our favour: -0.01%
+next open, +1.5/-6%, 4 h                     n   817 net -0.06% won  75% wk-t -0.23 | days  204 day-mean +0.10% day-median +1.41% day-t +0.69 | held 1.0h | years [np.float64(0.26), np.float64(-0.33)]
+next open, +3/-6%, 4 h                       n   817 net +0.29% won  68% wk-t +0.97 | days  204 day-mean +0.31% day-median +0.84% day-t +1.58 | held 1.7h | years [np.float64(0.63), np.float64(0.0)]
+limit ON the line, +1.5/-6%, 4 h             n   817 net +0.01% won  78% wk-t +0.04 | days  203 day-mean +0.54% day-median +1.46% day-t +4.08 | held 0.5h | years [np.float64(-0.15), np.float64(0.15)]
+  buys only, next open +1.5/-6%              n   506 net -0.02% won  77% wk-t -0.04 | days   59 day-mean +0.35% day-median +1.26% day-t +1.47 | held 0.8h | years [np.float64(0.4), np.float64(-0.34)]
+  shorts only, next open +1.5/-6%            n   311 net -0.13% won  72% wk-t -0.67 | days  164 day-mean +0.08% day-median +1.41% day-t +0.47 | held 1.3h | years [np.float64(0.07), np.float64(-0.32)]
+
+(Rows 'limit ON the line' above are WRONG: the touch bar's earlier prices could count as the target. Replaced by lines2.)

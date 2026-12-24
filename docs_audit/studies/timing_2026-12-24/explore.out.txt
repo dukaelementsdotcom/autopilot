@@ -1,0 +1,40 @@
+1 regret wall, first touch: fade         n  29480 (41.4 a day) long 55% | 1h   -0.2bp t-0.2 | 4h   -1.4bp t-0.7 | 8h   -1.3bp t-0.5
+     +1.5/-1%: net -0.144% a trade, won 40%, t -14.50, held 2.6 h
+     +1/-2%: net -0.169% a trade, won 60%, t -14.83, held 3.1 h
+     +3/-1.5%: net -0.152% a trade, won 40%, t -11.95, held 4.6 h
+1 wall eaten: go with it                 n  18005 (25.3 a day) long 46% | 1h   +1.0bp t+0.5 | 4h   +2.6bp t+0.9 | 8h   +5.2bp t+1.2
+     +1.5/-1%: net -0.075% a trade, won 42%, t -5.47, held 2.5 h
+     +1/-2%: net -0.070% a trade, won 63%, t -4.81, held 3.0 h
+     +3/-1.5%: net -0.055% a trade, won 40%, t -2.18, held 4.6 h
+2 breath line 1.5: fade                  n  29715 (41.7 a day) long 50% | 1h   +9.4bp t+2.6 | 4h  +10.4bp t+1.5 | 8h  +15.1bp t+2.3
+     +1.5/-1%: net -0.110% a trade, won 41%, t -6.74, held 1.9 h
+     +1/-2%: net -0.103% a trade, won 64%, t -5.52, held 2.1 h
+     +3/-1.5%: net -0.109% a trade, won 40%, t -4.29, held 3.7 h
+2 breath line 2.5: go with               n   9187 (12.9 a day) long 50% | 1h  -21.8bp t-2.6 | 4h  -20.1bp t-1.3 | 8h  -24.5bp t-1.4
+     +1.5/-1%: net -0.221% a trade, won 36%, t -8.05, held 1.3 h
+     +1/-2%: net -0.223% a trade, won 60%, t -6.76, held 1.8 h
+     +3/-1.5%: net -0.207% a trade, won 34%, t -4.63, held 2.8 h
+3 inheritance: defended                  n  33209 (46.6 a day) long 52% | 1h   +3.5bp t+1.4 | 4h   +7.3bp t+1.4 | 8h  +10.3bp t+1.6
+     +1.5/-1%: net -0.112% a trade, won 41%, t -6.93, held 1.9 h
+     +1/-2%: net -0.107% a trade, won 64%, t -5.70, held 2.3 h
+     +3/-1.5%: net -0.082% a trade, won 39%, t -3.28, held 3.8 h
+4 overruled session: follow the later    n  12177 (17.7 a day) long 50% | 1h   +2.2bp t+0.7 | 4h   +0.2bp t+0.0 | 8h   +2.0bp t+0.2
+     +1.5/-1%: net -0.108% a trade, won 41%, t -3.38, held 2.6 h
+     +1/-2%: net -0.090% a trade, won 63%, t -2.60, held 3.0 h
+     +3/-1.5%: net -0.068% a trade, won 40%, t -1.31, held 4.4 h
+5 the chosen one: follow                 n   1644 (2.3 a day) long 61% | 1h   +2.1bp t+0.4 | 4h   +9.5bp t+1.1 | 8h  +17.9bp t+1.5
+     +1.5/-1%: net -0.088% a trade, won 41%, t -2.80, held 1.2 h
+     +1/-2%: net -0.121% a trade, won 64%, t -3.38, held 1.4 h
+     +3/-1.5%: net +0.022% a trade, won 38%, t +0.42, held 2.4 h
+6 jam: at once                           n   3463 (5.0 a day) long 100% | 1h  +11.6bp t+1.3 | 4h  +22.4bp t+2.3 | 8h  +30.0bp t+2.4
+     +1.5/-1%: net -0.119% a trade, won 40%, t -3.12, held 1.7 h
+     +1/-2%: net -0.097% a trade, won 63%, t -2.15, held 2.1 h
+     +3/-1.5%: net -0.109% a trade, won 37%, t -1.87, held 3.3 h
+6 jam: on a 1% dip                       n   3364 (4.8 a day) long 100% | 1h  +11.1bp t+1.3 | 4h  +22.5bp t+2.4 | 8h  +31.0bp t+2.5
+     +1.5/-1%: net -0.144% a trade, won 40%, t -4.21, held 1.6 h
+     +1/-2%: net -0.114% a trade, won 64%, t -2.70, held 2.0 h
+     +3/-1.5%: net -0.132% a trade, won 37%, t -2.35, held 3.1 h
+6 jam: on a new 4 h high                 n   2259 (3.3 a day) long 100% | 1h   +6.4bp t+0.9 | 4h   +7.5bp t+0.9 | 8h  +23.2bp t+1.8
+     +1.5/-1%: net -0.165% a trade, won 38%, t -3.84, held 1.4 h
+     +1/-2%: net -0.163% a trade, won 62%, t -3.83, held 1.9 h
+     +3/-1.5%: net -0.206% a trade, won 34%, t -3.83, held 2.8 h

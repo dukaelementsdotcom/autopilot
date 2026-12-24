@@ -1,0 +1,17 @@
+  quarter from 2023-10 trained on 432789
+  quarter from 2024-01 trained on 609940
+  quarter from 2024-04 trained on 808316
+  quarter from 2024-07 trained on 1016284
+  quarter from 2024-10 trained on 1219288
+top 1%, at most 3 open             trades   581 on 131 days, long 52%, won 58%, net +0.378% a trade, wk-t +2.75, day-mean +0.73% (t +4.21), held 3.5 h, [(2024, 581, 0.38)]
+top 1%, at most 10 open            trades  1457 on 131 days, long 51%, won 59%, net +0.462% a trade, wk-t +2.98, day-mean +0.76% (t +4.50), held 3.6 h, [(2024, 1457, 0.46)]
+top 1%, at most 99 open            trades  2915 on 130 days, long 47%, won 60%, net +0.479% a trade, wk-t +2.72, day-mean +0.70% (t +4.24), held 3.9 h, [(2024, 2915, 0.48)]
+top 0.5%, at most 3 open           trades   331 on  78 days, long 49%, won 58%, net +0.375% a trade, wk-t +2.10, day-mean +0.84% (t +3.60), held 3.4 h, [(2024, 331, 0.37)]
+top 0.5%, at most 10 open          trades   833 on  78 days, long 51%, won 58%, net +0.364% a trade, wk-t +2.05, day-mean +0.82% (t +3.68), held 3.6 h, [(2024, 833, 0.36)]
+top 0.5%, at most 99 open          trades  1565 on  78 days, long 50%, won 59%, net +0.386% a trade, wk-t +1.67, day-mean +0.86% (t +3.89), held 3.9 h, [(2024, 1565, 0.39)]
+top 0.2%, at most 3 open           trades   163 on  45 days, long 48%, won 61%, net +0.505% a trade, wk-t +1.53, day-mean +0.59% (t +1.72), held 3.4 h, [(2024, 163, 0.5)]
+top 0.2%, at most 10 open          trades   405 on  45 days, long 49%, won 65%, net +0.741% a trade, wk-t +2.33, day-mean +0.70% (t +2.07), held 3.2 h, [(2024, 405, 0.74)]
+top 0.2%, at most 99 open          trades   767 on  45 days, long 55%, won 63%, net +0.633% a trade, wk-t +2.22, day-mean +0.74% (t +2.20), held 3.3 h, [(2024, 767, 0.63)]
+top 0.1%, at most 3 open           trades   106 on  30 days, long 49%, won 71%, net +1.045% a trade, wk-t +2.99, day-mean +1.17% (t +2.89), held 3.1 h, [(2024, 106, 1.04)]
+top 0.1%, at most 10 open          trades   245 on  30 days, long 54%, won 67%, net +0.881% a trade, wk-t +2.56, day-mean +1.10% (t +2.86), held 2.8 h, [(2024, 245, 0.88)]
+top 0.1%, at most 99 open          trades   520 on  30 days, long 65%, won 61%, net +0.494% a trade, wk-t +1.17, day-mean +1.11% (t +2.89), held 2.7 h, [(2024, 520, 0.49)]
