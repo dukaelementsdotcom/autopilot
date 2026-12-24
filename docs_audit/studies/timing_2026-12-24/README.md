@@ -68,3 +68,10 @@ Also tried with the deadline: the old Conductor score, and the mean rank of old 
 
 2024 (daily.out.txt): the deadline gives a trade on 365 of 365 days. Best of 18 forms: OLD Conductor score picks the coin and side, deadline once a day, elastic target with an equal stop (form a): 365 trades, 58% won, +0.385% a trade after costs entered 5 minutes late, weekly t 2.2, $500 -> $9,504 at 30% x 10 with a 73% fall. Three a day earns nothing.
 FROZEN as DAILY ONE. One look at Jan 2025 - Dec 23 2026. Pass: average above 0 with one-sided weekly p <= 5%, both years above 0. (These years were opened before for the same score; the deadline and the ruler are new.) Printed beside it for information only: the same with the fixed 3%/3%.
+
+RESULT of DAILY ONE on 2025-2026 (daily_judge.out.txt): 721 trades on 721 days, 49% won, -0.011% a trade: NOTHING. Forcing a trade on every day from the same 51 coins removes the edge. Dropped.
+
+# MORE COINS INSTEAD OF WEAKER TRADES: THE WIDE DOOR (written before any of these coins was loaded)
+The Jammed Door (concepts_2026-12-24) had its threshold and side chosen after both halves of its 51 coins were seen. 535 other Binance perpetuals had $20 million or more a day at some time in 2025-2026 (wide_pick.py, liquidity as known at the time). Nobody ever looked at the door on them: a truly unseen exam, and three times the chances per day.
+Rule UNCHANGED: longs only, enter when the score is 2 or more, leave when it is below 1, looked at every 8 h, at most 3 days, traded 5 minutes after the reading. Share, metal, oil, index and dollar contracts are left out (crypto only). Cost 0.25% a round trip (smaller coins), 0.14% beside it. January 2025 to November 2026.
+PASS: mean above 0 with one-sided weekly p <= 5% AND better than the average live new coin over the same hours AND both years above 0. Coins are loaded in random order (seed 1); if time runs out the coins loaded so far are the sample.
