@@ -1,0 +1,14 @@
+== FEVER: trade +1.022% before costs | shorting all other coins in the same hours +0.504% | better by +0.519% weekly t +3.35 | 2025 +0.50 2026 +0.55
+   next hour's open, 0.1% slippage    10/8 n 1276 won 55% net +0.581% (funding -0.179) weekly t +2.66 | 2025 +0.76 2026 +0.27
+   next hour's open, 0.1% slippage    5/4.5 n 1276 won 53% net +0.323% (funding -0.070) weekly t +2.14 | 2025 +0.57 2026 -0.12
+   5 minutes later                    10/8 n 1276 won 55% net +0.628% (funding -0.190) weekly t +2.79 | 2025 +0.81 2026 +0.30
+   15 minutes later                   10/8 n 1276 won 55% net +0.619% (funding -0.202) weekly t +2.85 | 2025 +0.68 2026 +0.50
+   1 hour later                       10/8 n 1276 won 56% net +0.666% (funding -0.197) weekly t +3.17 | 2025 +0.73 2026 +0.55
+   0.3% slippage                      10/8 n 1276 won 52% net +0.208% (funding -0.178) weekly t +0.95 | 2025 +0.37 2026 -0.09
+== BELL-SELL: trade +0.805% before costs | shorting all other coins in the same hours +0.240% | better by +0.564% weekly t +2.11 | 2025 +0.96 2026 +0.14
+   next hour's open, 0.1% slippage    10/8 n 657 won 54% net +0.134% (funding -0.454) weekly t +0.54 | 2025 +0.59 2026 -0.36
+   next hour's open, 0.1% slippage    5/4.5 n 657 won 51% net -0.007% (funding -0.214) weekly t -0.04 | 2025 +0.30 2026 -0.34
+   5 minutes later                    10/8 n 657 won 54% net +0.182% (funding -0.442) weekly t +0.75 | 2025 +0.60 2026 -0.26
+   15 minutes later                   10/8 n 657 won 54% net +0.048% (funding -0.465) weekly t +0.19 | 2025 +0.57 2026 -0.51
+   1 hour later                       10/8 n 657 won 54% net +0.411% (funding -0.348) weekly t +1.54 | 2025 +0.77 2026 +0.03
+   0.3% slippage                      10/8 n 657 won 51% net -0.353% (funding -0.466) weekly t -1.36 | 2025 +0.06 2026 -0.80

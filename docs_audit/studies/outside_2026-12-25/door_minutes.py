@@ -8,7 +8,7 @@ def day(sym,d):
     if r.ok:
         z=zipfile.ZipFile(io.BytesIO(r.content)); L=z.read(z.namelist()[0]).decode().split("\n"); a=np.array([[float(x) for x in l.split(",")[:5]]+[float(l.split(",")[7])] for l in L if l[:1].isdigit()]); a[:,0]//=1000
     elif r.status_code!=404: raise IOError(r.status_code)
-    np.save(f,a); return a
+    import threading; g=f"{f}.{threading.get_ident()}.npy"; np.save(g,a); os.replace(g,f); return a
 def events():
     E=[e for e in EV if ts("2021-06-01")<=e[0]<ts("2026-12-01") and usable(e[0],e[1])]; return sorted(E)
 def bars(t,j):

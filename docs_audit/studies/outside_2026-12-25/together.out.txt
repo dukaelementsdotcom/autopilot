@@ -1,0 +1,26 @@
+== before 2025
+ 10/8/24: door n 100 +1.30% | fever n 1880 +0.23% | both won 53% +0.29% weekly t +1.77 | days door 86 fever 706 either 720 of 1082
+      30% x 10, at most 1 open: $500 -> $20, deepest fall 97%, 118 trades on 104 days
+      30% x 10, at most 3 open: $500 -> $17, deepest fall 98%, 86 trades on 43 days
+ 10/7/24: door n 100 +1.35% | fever n 1880 +0.23% | both won 53% +0.29% weekly t +1.80 | days door 86 fever 706 either 720 of 1082
+      30% x 10, at most 1 open: $500 -> $18, deepest fall 98%, 188 trades on 167 days
+      30% x 10, at most 3 open: $500 -> $20, deepest fall 98%, 87 trades on 42 days
+ 10/4.5/24: door n 100 +1.17% | fever n 1880 +0.16% | both won 48% +0.21% weekly t +1.47 | days door 86 fever 706 either 720 of 1082
+      30% x 10, at most 1 open: $500 -> $18, deepest fall 98%, 462 trades on 399 days
+      30% x 10, at most 3 open: $500 -> $17, deepest fall 98%, 98 trades on 45 days
+ 5/4.5/12: door n 100 +0.81% | fever n 1880 +0.09% | both won 53% +0.13% weekly t +1.40 | days door 86 fever 706 either 720 of 1082
+      30% x 10, at most 1 open: $500 -> $19, deepest fall 97%, 245 trades on 189 days
+      30% x 10, at most 3 open: $500 -> $19, deepest fall 97%, 130 trades on 57 days
+== 2025-2026 (unseen)
+ 10/8/24: door n 216 +1.07% | fever n 1276 +0.63% | both won 55% +0.69% weekly t +3.12 | days door 147 fever 507 either 535 of 699
+      30% x 10, at most 1 open: $500 -> $20, deepest fall 100%, 485 trades on 420 days
+      30% x 10, at most 3 open: $500 -> $15, deepest fall 100%, 435 trades on 189 days
+ 10/7/24: door n 216 +1.05% | fever n 1276 +0.59% | both won 54% +0.66% weekly t +3.13 | days door 147 fever 507 either 535 of 699
+      30% x 10, at most 1 open: $500 -> $16, deepest fall 100%, 490 trades on 414 days
+      30% x 10, at most 3 open: $500 -> $7, deepest fall 100%, 409 trades on 178 days
+ 10/4.5/24: door n 216 +1.22% | fever n 1276 +0.42% | both won 47% +0.54% weekly t +2.76 | days door 147 fever 507 either 535 of 699
+      30% x 10, at most 1 open: $500 -> $19, deepest fall 100%, 443 trades on 338 days
+      30% x 10, at most 3 open: $500 -> $18, deepest fall 100%, 474 trades on 194 days
+ 5/4.5/12: door n 216 +0.50% | fever n 1276 +0.22% | both won 54% +0.26% weekly t +1.96 | days door 147 fever 507 either 535 of 699
+      30% x 10, at most 1 open: $500 -> $199, deepest fall 100%, 789 trades on 527 days
+      30% x 10, at most 3 open: $500 -> $18, deepest fall 100%, 1039 trades on 387 days
