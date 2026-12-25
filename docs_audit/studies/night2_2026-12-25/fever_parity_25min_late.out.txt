@@ -1,0 +1,4 @@
+   signals 1855, nobody came 243, trades 1612; per dollar live code +0.148% | study +0.217% correlation 0.9992, difference explained by dearer fees 0.069%
+   account under the live rules: 1311 trades = 8.5 a week on 4.2 days a week, won 54%, on its margin +1.79% a trade, weekly t +1.56 | $500 -> $1,455, a month +3.1%, fall (closed trades) 44% | half-years [0.0, -0.02, 0.22, 0.05, 0.77, -0.16]
+   signals 1253, nobody came 165, trades 1088; per dollar live code +0.339% | study +0.407% correlation 0.9997, difference explained by dearer fees 0.067%
+   account under the live rules: 927 trades = 9.3 a week on 4.7 days a week, won 54%, on its margin +3.19% a trade, weekly t +2.58 | $500 -> $2,139, a month +6.5%, fall (closed trades) 35% | half-years [0.57, 0.12, 0.23, 0.59]

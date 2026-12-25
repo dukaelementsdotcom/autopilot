@@ -1,0 +1,6 @@
+== 2022 on: readings of 260 hours: same fevers 161, only study 0, only live code 0, middle difference in z 0.0003
+   signals 1855, nobody came 240, trades 1615; per dollar live code +0.193% | study +0.257% correlation 0.9993, difference explained by dearer fees 0.064%
+   account under the live rules: 1312 trades = 8.5 a week on 4.2 days a week, won 55%, on its margin +2.66% a trade, weekly t +2.10 | $500 -> $2,849, a month +5.0%, fall (closed trades) 37% | half-years [0.04, -0.01, 0.16, 0.07, 0.91, -0.04]
+== 2025 on: readings of 260 hours: same fevers 181, only study 0, only live code 0, middle difference in z 0.0003
+   signals 1253, nobody came 157, trades 1096; per dollar live code +0.327% | study +0.392% correlation 0.9998, difference explained by dearer fees 0.065%
+   account under the live rules: 940 trades = 9.4 a week on 4.7 days a week, won 54%, on its margin +2.86% a trade, weekly t +2.54 | $500 -> $1,795, a month +5.7%, fall (closed trades) 46% | half-years [0.72, 0.09, 0.11, 0.46]
