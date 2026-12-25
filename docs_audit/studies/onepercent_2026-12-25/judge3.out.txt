@@ -1,0 +1,11 @@
+SHERIFF-2                      n   907 on 5.8 days a week, won 51%, a trade +0.59% (t +2.2), mean of days +0.57%, half-years [0.4, 0.3, 0.4, 1.9], long +0.08% (258) short +0.80%
+   p 0.0136 {2025: np.float64(0.33), 2026: np.float64(1.0)}
+SHERIFF-LONG                   n   480 on 3.0 days a week, won 42%, a trade -0.50% (t -1.1), mean of days -0.54%, half-years [-0.7, -0.4, -0.6, 1.0], long -0.50% (480) short +0.00%
+   p 0.866 {2025: np.float64(-0.61), 2026: np.float64(-0.23)}
+Holm 0.0272 0.866
+all calls, bar 0%              n 13101 on 7.0 days a week, won 48%, a trade -0.15% (t -0.6), mean of days +0.19%, half-years [-0.5, -0.1, 0.0, 0.0], long -0.78% (4425) short +0.18%
+all calls, bar 0.5%            n  6566 on 6.9 days a week, won 48%, a trade -0.12% (t -0.3), mean of days +0.40%, half-years [-0.8, 0.1, 0.2, 0.7], long -1.25% (2243) short +0.46%
+all calls, bar 1%              n  2696 on 6.2 days a week, won 46%, a trade -0.31% (t -0.5), mean of days +0.55%, half-years [-1.2, -0.0, 0.4, 1.8], long -1.46% (1115) short +0.50%
+all calls, bar 1.5%            n  1027 on 3.5 days a week, won 44%, a trade -0.46% (t -0.4), mean of days +0.73%, half-years [-1.5, 0.7, 1.6, 1.2], long -1.88% (580) short +1.38%
+all calls, bar 2%              n   479 on 1.5 days a week, won 36%, a trade -1.68% (t -0.8), mean of days +0.26%, half-years [-2.6, 0.2, 3.3, 3.7], long -2.52% (360) short +0.87%
+all calls, bar 3%              n   136 on 0.2 days a week, won 29%, a trade -2.58% (t -0.7), mean of days +1.22%, half-years [-3.5, 5.5, 7.4], long -2.76% (134) short +9.57%
