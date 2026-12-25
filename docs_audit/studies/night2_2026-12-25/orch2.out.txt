@@ -1,0 +1,58 @@
+  quarter 9528 23 s
+  quarter 11688 46 s
+  quarter 13872 75 s
+  quarter 16080 110 s
+  quarter 18288 152 s
+  quarter 20472 195 s
+  quarter 22656 246 s
+  quarter 24864 304 s
+== target 24 h: rank correlation with the next day +0.0728
+target 24h, memory 0d, stay 0.4              cost 0.07% days 731 up-days 55% up-months 60% a day on the basket +0.073% (gross +0.129 toll -0.006 turn 0.71) long +0.146 short -0.017 coins 52 t(week) +2.60 Sharpe 1.77 | at x3: $500 -> $2,034 fall 39% worst day -9% | [(2023, np.float64(0.072)), (2024, np.float64(0.075))]
+target 24h, memory 0d, stay 0.4              cost 0.12% days 731 up-days 53% up-months 56% a day on the basket +0.038% (gross +0.129 toll -0.006 turn 0.71) long +0.146 short -0.017 coins 52 t(week) +1.35 Sharpe 0.92 | at x3: $500 -> $939 fall 42% worst day -9% | [(2023, np.float64(0.037)), (2024, np.float64(0.039))]
+target 24h, memory 0d, stay 0.6              cost 0.07% days 731 up-days 55% up-months 68% a day on the basket +0.054% (gross +0.089 toll -0.004 turn 0.45) long +0.139 short -0.050 coins 68 t(week) +2.12 Sharpe 1.47 | at x3: $500 -> $1,379 fall 32% worst day -8% | [(2023, np.float64(0.056)), (2024, np.float64(0.051))]
+target 24h, memory 0d, stay 0.6              cost 0.12% days 731 up-days 53% up-months 60% a day on the basket +0.031% (gross +0.089 toll -0.004 turn 0.45) long +0.139 short -0.050 coins 68 t(week) +1.23 Sharpe 0.85 | at x3: $500 -> $842 fall 34% worst day -8% | [(2023, np.float64(0.033)), (2024, np.float64(0.029))]
+target 24h, memory 2d, stay 0.4              cost 0.07% days 731 up-days 51% up-months 60% a day on the basket +0.033% (gross +0.056 toll -0.004 turn 0.26) long +0.125 short -0.069 coins 55 t(week) +1.14 Sharpe 0.77 | at x3: $500 -> $829 fall 39% worst day -9% | [(2023, np.float64(0.03)), (2024, np.float64(0.036))]
+target 24h, memory 2d, stay 0.4              cost 0.12% days 731 up-days 50% up-months 60% a day on the basket +0.020% (gross +0.056 toll -0.004 turn 0.26) long +0.125 short -0.069 coins 55 t(week) +0.69 Sharpe 0.47 | at x3: $500 -> $624 fall 40% worst day -9% | [(2023, np.float64(0.017)), (2024, np.float64(0.024))]
+target 24h, memory 2d, stay 0.6              cost 0.07% days 731 up-days 51% up-months 64% a day on the basket +0.014% (gross +0.029 toll -0.003 turn 0.18) long +0.112 short -0.084 coins 71 t(week) +0.52 Sharpe 0.36 | at x3: $500 -> $566 fall 42% worst day -8% | [(2023, np.float64(0.002)), (2024, np.float64(0.025))]
+target 24h, memory 2d, stay 0.6              cost 0.12% days 731 up-days 50% up-months 60% a day on the basket +0.005% (gross +0.029 toll -0.003 turn 0.18) long +0.112 short -0.084 coins 71 t(week) +0.19 Sharpe 0.13 | at x3: $500 -> $467 fall 42% worst day -8% | [(2023, np.float64(-0.007)), (2024, np.float64(0.016))]
+  quarter 9528 330 s
+  quarter 11688 355 s
+  quarter 13872 384 s
+  quarter 16080 416 s
+  quarter 18288 452 s
+  quarter 20472 498 s
+  quarter 22656 549 s
+  quarter 24864 608 s
+== target 48 h: rank correlation with the next day +0.0684
+target 48h, memory 0d, stay 0.4              cost 0.07% days 731 up-days 53% up-months 64% a day on the basket +0.029% (gross +0.074 toll -0.007 turn 0.55) long +0.132 short -0.058 coins 53 t(week) +0.98 Sharpe 0.69 | at x3: $500 -> $764 fall 44% worst day -10% | [(2023, np.float64(0.037)), (2024, np.float64(0.021))]
+target 48h, memory 0d, stay 0.4              cost 0.12% days 731 up-days 51% up-months 52% a day on the basket +0.002% (gross +0.074 toll -0.007 turn 0.55) long +0.132 short -0.058 coins 53 t(week) +0.06 Sharpe 0.04 | at x3: $500 -> $420 fall 54% worst day -10% | [(2023, np.float64(0.008)), (2024, np.float64(-0.005))]
+target 48h, memory 0d, stay 0.6              cost 0.07% days 731 up-days 51% up-months 72% a day on the basket +0.026% (gross +0.055 toll -0.005 turn 0.34) long +0.126 short -0.071 coins 69 t(week) +0.99 Sharpe 0.70 | at x3: $500 -> $750 fall 36% worst day -8% | [(2023, np.float64(0.029)), (2024, np.float64(0.024))]
+target 48h, memory 0d, stay 0.6              cost 0.12% days 731 up-days 50% up-months 60% a day on the basket +0.009% (gross +0.055 toll -0.005 turn 0.34) long +0.126 short -0.071 coins 69 t(week) +0.34 Sharpe 0.24 | at x3: $500 -> $516 fall 40% worst day -8% | [(2023, np.float64(0.01)), (2024, np.float64(0.008))]
+target 48h, memory 2d, stay 0.4              cost 0.07% days 731 up-days 51% up-months 64% a day on the basket +0.004% (gross +0.025 toll -0.005 turn 0.22) long +0.114 short -0.090 coins 54 t(week) +0.13 Sharpe 0.09 | at x3: $500 -> $430 fall 50% worst day -9% | [(2023, np.float64(0.002)), (2024, np.float64(0.006))]
+target 48h, memory 2d, stay 0.4              cost 0.12% days 731 up-days 50% up-months 64% a day on the basket -0.007% (gross +0.025 toll -0.005 turn 0.22) long +0.114 short -0.090 coins 54 t(week) -0.23 Sharpe -0.16 | at x3: $500 -> $339 fall 56% worst day -9% | [(2023, np.float64(-0.01)), (2024, np.float64(-0.004))]
+target 48h, memory 2d, stay 0.6              cost 0.07% days 731 up-days 51% up-months 60% a day on the basket -0.003% (gross +0.012 toll -0.004 turn 0.16) long +0.108 short -0.096 coins 69 t(week) -0.09 Sharpe -0.06 | at x3: $500 -> $391 fall 47% worst day -9% | [(2023, np.float64(-0.015)), (2024, np.float64(0.01))]
+target 48h, memory 2d, stay 0.6              cost 0.12% days 731 up-days 51% up-months 48% a day on the basket -0.010% (gross +0.012 toll -0.004 turn 0.16) long +0.108 short -0.096 coins 69 t(week) -0.37 Sharpe -0.26 | at x3: $500 -> $329 fall 52% worst day -9% | [(2023, np.float64(-0.023)), (2024, np.float64(0.003))]
+  quarter 9528 634 s
+  quarter 11688 659 s
+  quarter 13872 689 s
+  quarter 16080 724 s
+  quarter 18288 761 s
+  quarter 20472 806 s
+  quarter 22656 856 s
+  quarter 24864 913 s
+== target 72 h: rank correlation with the next day +0.0671
+target 72h, memory 0d, stay 0.4              cost 0.07% days 731 up-days 53% up-months 72% a day on the basket +0.028% (gross +0.071 toll -0.007 turn 0.51) long +0.121 short -0.050 coins 54 t(week) +0.89 Sharpe 0.65 | at x3: $500 -> $738 fall 47% worst day -11% | [(2023, np.float64(0.024)), (2024, np.float64(0.031))]
+target 72h, memory 0d, stay 0.4              cost 0.12% days 731 up-days 51% up-months 56% a day on the basket +0.002% (gross +0.071 toll -0.007 turn 0.51) long +0.121 short -0.050 coins 54 t(week) +0.08 Sharpe 0.06 | at x3: $500 -> $422 fall 49% worst day -11% | [(2023, np.float64(-0.003)), (2024, np.float64(0.008))]
+target 72h, memory 0d, stay 0.6              cost 0.07% days 731 up-days 53% up-months 72% a day on the basket +0.024% (gross +0.052 toll -0.005 turn 0.32) long +0.124 short -0.073 coins 69 t(week) +0.89 Sharpe 0.64 | at x3: $500 -> $713 fall 40% worst day -9% | [(2023, np.float64(0.023)), (2024, np.float64(0.025))]
+target 72h, memory 0d, stay 0.6              cost 0.12% days 731 up-days 51% up-months 64% a day on the basket +0.008% (gross +0.052 toll -0.005 turn 0.32) long +0.124 short -0.073 coins 69 t(week) +0.29 Sharpe 0.21 | at x3: $500 -> $501 fall 42% worst day -10% | [(2023, np.float64(0.005)), (2024, np.float64(0.01))]
+target 72h, memory 2d, stay 0.4              cost 0.07% days 731 up-days 51% up-months 60% a day on the basket +0.008% (gross +0.028 toll -0.005 turn 0.21) long +0.112 short -0.084 coins 54 t(week) +0.26 Sharpe 0.18 | at x3: $500 -> $475 fall 45% worst day -10% | [(2023, np.float64(0.002)), (2024, np.float64(0.014))]
+target 72h, memory 2d, stay 0.4              cost 0.12% days 731 up-days 50% up-months 56% a day on the basket -0.003% (gross +0.028 toll -0.005 turn 0.21) long +0.112 short -0.084 coins 54 t(week) -0.09 Sharpe -0.06 | at x3: $500 -> $376 fall 50% worst day -11% | [(2023, np.float64(-0.01)), (2024, np.float64(0.004))]
+target 72h, memory 2d, stay 0.6              cost 0.07% days 731 up-days 52% up-months 44% a day on the basket +0.002% (gross +0.016 toll -0.003 turn 0.15) long +0.110 short -0.094 coins 69 t(week) +0.06 Sharpe 0.04 | at x3: $500 -> $432 fall 43% worst day -10% | [(2023, np.float64(-0.009)), (2024, np.float64(0.012))]
+target 72h, memory 2d, stay 0.6              cost 0.12% days 731 up-days 51% up-months 40% a day on the basket -0.006% (gross +0.016 toll -0.003 turn 0.15) long +0.110 short -0.094 coins 69 t(week) -0.22 Sharpe -0.16 | at x3: $500 -> $365 fall 44% worst day -10% | [(2023, np.float64(-0.017)), (2024, np.float64(0.005))]
+  quarter 9528 937 s
+  quarter 11688 962 s
+  quarter 13872 990 s
+  quarter 16080 1023 s
+  quarter 18288 1060 s
+  quarter 20472 1104 s
+  quarter 22656 1154 s

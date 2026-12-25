@@ -1,0 +1,19 @@
+rank correlation with each stretch after the decision (every 8 h):
+   0- 1 h +0.0343 t +9.7
+   1- 2 h +0.0225 t +6.4
+   2- 4 h +0.0273 t +7.9
+   4- 8 h +0.0434 t +12.4
+   8-12 h +0.0272 t +7.6
+  12-24 h +0.0546 t +15.0
+  24-48 h +0.0502 t +13.6
+  48-72 h +0.0470 t +12.6
+daily basket 0:00, traded 0 h later          cost 0.07% days 731 up-days 55% up-months 60% a day on the basket +0.073% (gross +0.129 toll -0.006 turn 0.71) long +0.146 short -0.017 coins 52 t(week) +2.60 Sharpe 1.77 | at x3: $500 -> $2,034 fall 39% worst day -9% | [(2023, 0.072), (2024, 0.075)]
+daily basket 0:00, traded 0 h later          cost 0.12% days 731 up-days 53% up-months 56% a day on the basket +0.038% (gross +0.129 toll -0.006 turn 0.71) long +0.146 short -0.017 coins 52 t(week) +1.35 Sharpe 0.92 | at x3: $500 -> $939 fall 42% worst day -9% | [(2023, 0.037), (2024, 0.039)]
+daily basket 0:00, traded 1 h later          cost 0.07% days 731 up-days 55% up-months 60% a day on the basket +0.070% (gross +0.125 toll -0.006 turn 0.71) long +0.147 short -0.022 coins 52 t(week) +2.52 Sharpe 1.70 | at x3: $500 -> $1,888 fall 39% worst day -8% | [(2023, 0.057), (2024, 0.083)]
+daily basket 0:00, traded 1 h later          cost 0.12% days 731 up-days 53% up-months 56% a day on the basket +0.035% (gross +0.125 toll -0.006 turn 0.71) long +0.147 short -0.022 coins 52 t(week) +1.25 Sharpe 0.84 | at x3: $500 -> $872 fall 42% worst day -8% | [(2023, 0.022), (2024, 0.047)]
+daily basket 0:00, traded 2 h later          cost 0.07% days 731 up-days 55% up-months 60% a day on the basket +0.062% (gross +0.118 toll -0.006 turn 0.71) long +0.143 short -0.026 coins 52 t(week) +2.21 Sharpe 1.51 | at x3: $500 -> $1,603 fall 39% worst day -8% | [(2023, 0.05), (2024, 0.074)]
+daily basket 0:00, traded 2 h later          cost 0.12% days 731 up-days 52% up-months 56% a day on the basket +0.027% (gross +0.118 toll -0.006 turn 0.71) long +0.143 short -0.026 coins 52 t(week) +0.96 Sharpe 0.66 | at x3: $500 -> $740 fall 43% worst day -8% | [(2023, 0.015), (2024, 0.039)]
+daily basket 0:00, traded 4 h later          cost 0.07% days 731 up-days 53% up-months 64% a day on the basket +0.052% (gross +0.107 toll -0.006 turn 0.71) long +0.136 short -0.028 coins 52 t(week) +1.86 Sharpe 1.29 | at x3: $500 -> $1,288 fall 34% worst day -9% | [(2023, 0.053), (2024, 0.051)]
+daily basket 0:00, traded 4 h later          cost 0.12% days 731 up-days 50% up-months 56% a day on the basket +0.017% (gross +0.107 toll -0.006 turn 0.71) long +0.136 short -0.028 coins 52 t(week) +0.60 Sharpe 0.42 | at x3: $500 -> $594 fall 42% worst day -9% | [(2023, 0.018), (2024, 0.016)]
+what it listens to: [('own_vol', 8.3), ('own_btc168', 5.3), ('bi_all_share', 4.9), ('own_toll72', 4.8), ('own_r168', 4.4), ('up_all_share', 4.3), ('us_all_share', 4.0), ('up_share24', 3.9), ('up_all_shareup', 3.8), ('own_volup', 3.5), ('us_all_shareup', 3.5), ('own_size', 3.4), ('bi_all_shareup', 3.4), ('own_age', 3.0), ('bi_share24', 2.9), ('own_btc24', 2.4), ('own_r72', 2.3), ('us_share24', 2.2), ('own_rel24', 2.2), ('own_toll', 1.8), ('own_mkt24', 1.7), ('us_all_prem3', 1.4)]
+own 48 Upbit 20 Bithumb 16 Coinbase 16
