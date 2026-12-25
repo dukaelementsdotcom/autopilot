@@ -1,0 +1,6 @@
+LIVE TWIN 2023 bar 0.75%           n 2365 on 6.4 d/wk won 51% +0.61% (sd 7.1, t +4.2) halves [0.2, 0.7, 0.5, 1.1] long +0.58(883) short +0.62 | x5: $5,774 fall 28% x10: $41,082 fall 50%
+LIVE TWIN 2023 bar 1%              n 1586 on 5.7 d/wk won 54% +1.02% (sd 7.4, t +5.3) halves [0.5, 0.9, 1.1, 1.7] long +1.04(558) short +1.00 | x5: $8,566 fall 22% x10: $102,953 fall 40%
+LIVE TWIN 2023 bar 1.25%           n  970 on 4.4 d/wk won 56% +1.56% (sd 7.6, t +6.3) halves [0.4, 1.8, 2.3, 1.7] long +1.25(344) short +1.72 | x5: $7,561 fall 15% x10: $91,131 fall 29%
+LIVE TWIN 2025 bar 0.75%           n 2261 on 6.2 d/wk won 51% +0.35% (sd 8.1, t +2.0) halves [0.4, 0.2, 0.5, 0.3] long +0.34(454) short +0.35 | x5: $1,664 fall 35% x10: $3,236 fall 61%
+LIVE TWIN 2025 bar 1%              n 1345 on 5.0 d/wk won 53% +0.74% (sd 8.2, t +3.6) halves [0.9, 0.6, 0.2, 1.2] long +0.59(255) short +0.78 | x5: $2,736 fall 23% x10: $10,725 fall 42%
+LIVE TWIN 2025 bar 1.25%           n  776 on 3.5 d/wk won 52% +0.78% (sd 8.2, t +2.6) halves [0.7, 1.0, 0.6, 0.8] long +0.11(139) short +0.93 | x5: $1,425 fall 22% x10: $3,376 fall 40%

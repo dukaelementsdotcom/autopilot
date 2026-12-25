@@ -1,0 +1,12 @@
+2023 hours   bar 1% leverage 10: 1851 trades, 17.7 a week on 6.0 days, +1.19% real = +5.9% on the margin of both legs; $500 -> $24,451, deepest fall 17%, weeks up 72%, a month +17.6%
+2023 hours   bar 1% leverage 15: 1851 trades, 17.7 a week on 6.0 days, +1.19% real = +8.9% on the margin of both legs; $500 -> $145,285, deepest fall 25%, weeks up 71%, a month +26.6%
+2023 hours   bar 1% leverage 20: 1851 trades, 17.7 a week on 6.0 days, +1.19% real = +11.9% on the margin of both legs; $500 -> $777,411, deepest fall 32%, weeks up 70%, a month +35.8%
+2023 hours   bar 1.25% leverage 10: 1283 trades, 12.3 a week on 5.4 days, +1.42% real = +7.1% on the margin of both legs; $500 -> $13,034, deepest fall 21%, weeks up 78%, a month +14.5%
+2023 hours   bar 1.25% leverage 15: 1283 trades, 12.3 a week on 5.4 days, +1.42% real = +10.7% on the margin of both legs; $500 -> $59,074, deepest fall 30%, weeks up 77%, a month +22.0%
+2023 hours   bar 1.25% leverage 20: 1283 trades, 12.3 a week on 5.4 days, +1.42% real = +14.2% on the margin of both legs; $500 -> $247,992, deepest fall 38%, weeks up 77%, a month +29.5%
+2025 minutes bar 1% leverage 10: 1835 trades, 18.4 a week on 5.7 days, +0.83% real = +4.2% on the margin of both legs; $500 -> $6,744, deepest fall 30%, weeks up 69%, a month +12.0%
+2025 minutes bar 1% leverage 15: 1835 trades, 18.4 a week on 5.7 days, +0.83% real = +6.2% on the margin of both legs; $500 -> $20,485, deepest fall 42%, weeks up 69%, a month +17.5%
+2025 minutes bar 1% leverage 20: 1835 trades, 18.4 a week on 5.7 days, +0.83% real = +8.3% on the margin of both legs; $500 -> $55,087, deepest fall 52%, weeks up 68%, a month +22.7%
+2025 minutes bar 1.25% leverage 10: 1258 trades, 12.6 a week on 4.9 days, +1.03% real = +5.2% on the margin of both legs; $500 -> $4,712, deepest fall 34%, weeks up 63%, a month +10.3%
+2025 minutes bar 1.25% leverage 15: 1258 trades, 12.6 a week on 4.9 days, +1.03% real = +7.7% on the margin of both legs; $500 -> $12,594, deepest fall 48%, weeks up 63%, a month +15.1%
+2025 minutes bar 1.25% leverage 20: 1258 trades, 12.6 a week on 4.9 days, +1.03% real = +10.3% on the margin of both legs; $500 -> $30,803, deepest fall 58%, weeks up 63%, a month +19.7%
