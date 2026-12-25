@@ -1,0 +1,26 @@
+birth      last  5 closed: after a good spell +0.66% (147), after a bad one +2.27% (99); rank correlation -0.099
+birth      last 10 closed: after a good spell +0.61% (169), after a bad one +3.25% (72); rank correlation -0.076
+birth      last 20 closed: after a good spell +1.19% (195), after a bad one +2.88% (36); rank correlation -0.077
+birth      last 40 closed: after a good spell +1.21% (201), after a bad one +7.32% (10); rank correlation -0.109
+conductor  last  5 closed: after a good spell -0.15% (215), after a bad one -0.45% (361); rank correlation +0.061
+conductor  last 10 closed: after a good spell -0.21% (212), after a bad one -0.43% (357); rank correlation +0.096
+conductor  last 20 closed: after a good spell -0.22% (167), after a bad one -0.40% (393); rank correlation +0.064
+conductor  last 40 closed: after a good spell -0.29% (122), after a bad one -0.39% (419); rank correlation +0.044
+fever      last  5 closed: after a good spell +0.21% (973), after a bad one +0.20% (900); rank correlation -0.018
+fever      last 10 closed: after a good spell +0.17% (1035), after a bad one +0.24% (835); rank correlation -0.051
+fever      last 20 closed: after a good spell +0.11% (1060), after a bad one +0.39% (799); rank correlation -0.046
+fever      last 40 closed: after a good spell +0.42% (1147), after a bad one -0.04% (691); rank correlation +0.014
+sheriff    last  5 closed: after a good spell +0.52% (4912), after a bad one +0.32% (3651); rank correlation +0.004
+sheriff    last 10 closed: after a good spell +0.52% (5021), after a bad one +0.31% (3542); rank correlation +0.008
+sheriff    last 20 closed: after a good spell +0.50% (5079), after a bad one +0.32% (3472); rank correlation +0.008
+sheriff    last 40 closed: after a good spell +0.50% (5216), after a bad one +0.32% (3305); rank correlation +0.007
+do their days move together?
+ strat      arbiter  birth  conductor  door  fever  sheriff
+strat                                                     
+arbiter        NaN    NaN        NaN   NaN    NaN      NaN
+birth          NaN   1.00        NaN   NaN   0.07    -0.02
+conductor      NaN    NaN       1.00   NaN   0.13     0.04
+door           NaN    NaN        NaN  1.00   0.10    -0.22
+fever          NaN   0.07       0.13  0.10   1.00     0.07
+sheriff        NaN  -0.02       0.04 -0.22   0.07     1.00
+yesterday -> today: {'arbiter': nan, 'birth': np.float64(0.23), 'conductor': np.float64(0.21), 'door': np.float64(0.2), 'fever': np.float64(0.0), 'sheriff': np.float64(0.08)}
