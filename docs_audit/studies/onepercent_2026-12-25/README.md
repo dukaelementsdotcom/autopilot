@@ -14,3 +14,13 @@ FROZEN Dec 25 2026, before 2025-26 was opened (only the number of signals there 
 - **DISBELIEF-STEPS (main)**: a coin's 24-hour rise crosses 15%, 20%, 30% or 45% (each step first time in 48 hours, hourly closes, at least $20 million traded in 24 h, contract older than 72 h) while Binance's all-accounts long/short ratio (five minutes old) is below 0.7. Buy at the next hour's open. +20% / -5% / 72 h. One trade a coin at a time.
 - **DISBELIEF-20**: the same with the 20% step only.
 PASS: mean after 0.25% costs and the real toll 1% or more, weekly one-sided p <= 5% after Holm over both, 2025 and 2026 both above 0; the main one on 5 or more days a week. Shown beside it: the same moves with ratio above 0.9 (must be clearly worse), and 0.5% costs.
+
+VERDICT OF THE DISBELIEF (judge.out.txt, opened once): NOT PASSED. Unseen +0.16% (steps) and +0.42% (20% step) a trade; p 0.27 / 0.16. The reading itself is right again (the same moves with a long crowd: -0.85% and -1.00%, so the ratio is worth 1.0 to 1.4%), but since 2025 violent rises fade much more than before and eat the long side. DROPPED as a long.
+3. **THE FULL BOAT** (written before looking). The other end of the same reading: a coin has jumped and nearly everybody is already in it: nobody is left to buy. Short. Learn on 2022-2024 which form gives 1%, then once 2025-26. (Seen so far of 2025-26 for this end: only that LONGS with ratio above 0.9 lose 1%.)
+4. **THE CROWDED CRADLE** (written before looking). THE BIRTH earned +0.94% unseen. Does the same reading (who holds the newborn at hour 24) separate the good births from the bad ones? Learn before 2025 only.
+
+LOOKS (boat, cradle.out.txt, 2022-2024 only): jumps with a full boat fall within a day: ratio above 2: +1.42% (10/8/24), above 2.5: +1.74%, above 3: +1.89%; weekly t only 1.5 because they come in bunches. Newborns: where the crowd is long and pays the toll they fall most (crowd thirds +0.50 / +1.89 / +2.40; toll thirds -0.15 / +2.19 / +2.58).
+FROZEN before 2025-26 is opened for them (both shorts, 0.25% / 0.20% costs, real toll):
+- **FULL BOAT**: first +20% day in 48 h, all-accounts ratio above 2: short at the next hour, +10% / -8% / 24 h.
+- **CROWDED CRADLE**: 24 h after a contract's birth: its tolls so far add up to more than 0 and the ratio is above 1: short, +15% / -5% / 72 h.
+PASS: 1% or more a trade, weekly one-sided p <= 5% after Holm over both, 2025 and 2026 both above 0. Then the calendar of all doors together (these two and Seoul Opens the Door, already judged): days a week and mean a trade.
