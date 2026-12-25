@@ -12,6 +12,7 @@ PAST    2025 to November 2026 on hourly prices with 0.45% costs a trade: +0.87% 
 FILL    Bitget's screen at the moment of the decision: bid for a short, ask for a long, 0.05% worse; the shield at the middle price. Stops on 1-minute prices, before the target, a jump is filled at the jump, 0.1% worse.
         Fees 0.06% each time on both legs, both tolls as really charged. A reading more than 25 minutes after the hour is missed, never filled from the past.
 SIZE    30% of the paper account as margin at 10x on both legs, four places of 7.5%: 37.5% of the account in the coin and the same in the shield. Both legs share their margin.
+TWIN    the same trades in a second account of $500 at Blitz's size: 30% margin at 20x on both legs (owner, Dec 25: better gains). It decides nothing; past 2025 - November 2026: +34% a month, deepest fall 80%.
 EXAM    its own 5%: judged at 60, 120, 180 ... trades, a week counts once, the looks spend 6 / (pi^2 k^2), at least 8 weeks. PASS = 5% and above 0. LOSER = 120 or more trades and 95% sure it loses."""
 import gzip, json, math, os, re, statistics as st, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -106,7 +107,7 @@ def feed(names, stop, clock=time.time, ask=web, tag=0):
 def binance_name(c): return {"PEPE": "1000PEPE", "SHIB": "1000SHIB", "BONK": "1000BONK", "FLOKI": "1000FLOKI", "LUNC": "1000LUNC", "SATS": "1000SATS", "RATS": "1000RATS", "CAT": "1000CAT", "XEC": "1000XEC", "WHY": "1000WHY", "CHEEMS": "1000CHEEMS", "MOG": "1000000MOG", "BOB": "1000000BOB"}.get(c, c)
 
 # ── the record ───────────────────────────────────────────────────────────────────────────────────────
-def fresh(now): return {"born": int(now), "hour": 0, "on": {}, "cold": {}, "log": [], "crowds": [], "names": [], "births": {}, "asked": {}, "doors": [], "open": [], "closed": [], "eq": START, "peak": START, "dd": 0.0, "n": 0, "wins": 0, "sum": 0.0, "by": {}, "days": [], "weeks": {}, "wishes": 0, "full": 0, "missed": 0, "fails": 0, "looks": [], "status": "running", "read": None, "notes": [], "errors": {}, "ats": []}
+def fresh(now): return {"born": int(now), "hour": 0, "on": {}, "cold": {}, "log": [], "crowds": [], "names": [], "births": {}, "asked": {}, "doors": [], "open": [], "closed": [], "eq": START, "peak": START, "dd": 0.0, "eq20": START, "peak20": START, "dd20": 0.0, "n": 0, "wins": 0, "sum": 0.0, "by": {}, "days": [], "weeks": {}, "wishes": 0, "full": 0, "missed": 0, "fails": 0, "looks": [], "status": "running", "read": None, "notes": [], "errors": {}, "ats": []}
 def say(S, now, text): S["notes"] = ([{"t": int(now), "text": text}] + S["notes"])[:40]
 
 def boot(P, hour, Q, rwa, stop, bars=I.candles, clock=time.time):
@@ -234,7 +235,7 @@ def enter(S, Q, now, W):
         elif len(S["open"]) >= PLACES: no = "four trades are running"
         elif sum(p["s"] == s for p in S["open"]) >= SIDE: no = f"three {'longs' if s > 0 else 'shorts'} are running"
         if no: S["full"] += "running" in no; say(S, now, f"{c}: {w['kind']} wanted to {'buy' if s > 0 else 'short'} ({100 * w['sure']:.1f}% sure), but {no}"); continue
-        S["open"].append({"c": c, "s": s, "x": w["x"], "kind": w["kind"], "sure": w["sure"], "at": int(now), "out": int(now // H * H + w["x"][2] * H), "in": round((q[1] * (1 + SLIP)) if s > 0 else (q[0] * (1 - SLIP)), 12), "ten": ten(Q), "stake": round(S["eq"] * PART, 2), "seen": int(now) // MIN * MIN + MIN, "now": 0.0})
+        S["open"].append({"c": c, "s": s, "x": w["x"], "kind": w["kind"], "sure": w["sure"], "at": int(now), "out": int(now // H * H + w["x"][2] * H), "in": round((q[1] * (1 + SLIP)) if s > 0 else (q[0] * (1 - SLIP)), 12), "ten": ten(Q), "stake": round(S["eq"] * PART, 2), "stake20": round(S.get("eq20", S["eq"]) * PART, 2), "seen": int(now) // MIN * MIN + MIN, "now": 0.0})
         say(S, now, f"{'bought' if s > 0 else 'shorted'} {c} with its shield ({w['kind']}, {100 * w['sure']:.1f}%): {w['why']}")
 
 def toll(name, a, b): return sum(I.f_(x.get("fundingRate")) for x in I.get("history-fund-rate", symbol=name + "USDT", pageSize=100) or [] if a < int(x["fundingTime"]) // 1000 <= b)
@@ -269,12 +270,14 @@ def follow(S, Q, now, bars=I.candles, fund=toll):
             f = g = 0.0; say(S, now, f"{p['c']}: its tolls could not be read, booked without them")
         coin = s * (out[0] / p["in"] - 1) + f - 2 * FEE; guard = sh + g - 2 * FEE - .0002; book(S, p, coin, guard, out, now)
     S["open"] = keep; m = S["eq"] + sum(p["stake"] * max(LEV / 2 * p["now"], -1.0) for p in keep); S["peak"] = max(S["peak"], m); S["dd"] = round(max(S["dd"], 1 - m / S["peak"]), 4)
+    m = S.setdefault("eq20", S["eq"]) + sum(p.get("stake20", p["stake"]) * max(LEV * p["now"], -1.0) for p in keep); S["peak20"] = max(S.setdefault("peak20", m), m); S["dd20"] = round(max(S.setdefault("dd20", 0.0), 1 - m / S["peak20"]), 4)
 
 def book(S, p, coin, guard, out, now):
     """r = per dollar of the coin; a place's margin carries two legs at 10x, so it earns five times r"""
     r = coin + guard; S["n"] += 1; S["wins"] += r > 0; S["sum"] = round(S["sum"] + r, 8); w = S["weeks"].setdefault(str(p["at"] // (7 * DAY)), [0.0, 0]); w[0] += r; w[1] += 1; b = S["by"].setdefault(p["kind"], [0, 0.0]); b[0] += 1; b[1] = round(b[1] + r, 8)
     if p["at"] // DAY not in S["days"]: S["days"] = (S["days"] + [p["at"] // DAY])[-2000:]
     S["eq"] = round(max(S["eq"] + p["stake"] * max(LEV / 2 * r, -1.0), .01), 2)
+    S["eq20"] = round(max(S.get("eq20", START) + p.get("stake20", p["stake"]) * max(LEV * r, -1.0), .01), 2)                    # twice the leverage: ten times r on the margin of both legs
     S["closed"] = (S["closed"] + [{"c": p["c"], "s": p["s"], "kind": p["kind"], "sure": p["sure"], "at": p["at"], "exit": out[1], "in": p["in"], "out": out[0], "how": out[2], "coin": round(coin, 6), "shield": round(guard, 6), "r": round(r, 6), "eq": S["eq"]}])[-1500:]
     say(S, now, f"closed {p['c']} ({out[2]}): {100 * r:+.2f}% after costs, {100 * LEV / 2 * r:+.1f}% on its margin"); judge(S, now)
 
@@ -322,7 +325,7 @@ def run(S, P, now, fetch=I.get, get=feed, bars=I.candles, fund=toll, ask=web, da
 def view(S):
     wk = max(1.0, (S["ats"][-1] - S["born"]) / (7 * DAY)) if S["ats"] else 1.0; m = S["sum"] / S["n"] if S["n"] else None
     return {"at": S["ats"][-1] if S["ats"] else S["born"], "born": S["born"], "runs24": len(S["ats"]), "errors": S["errors"], "name": NAME, "what": WHAT, "past": PAST, "expect": EXPECT, "n": S["n"], "won": round(100 * S["wins"] / S["n"], 1) if S["n"] else None, "r": round(100 * m, 2) if S["n"] else None, "onMargin": round(100 * LEV / 2 * m, 1) if S["n"] else None,
-            "eq": S["eq"], "fall": round(100 * S["dd"], 1), "status": S["status"], "next": (S["n"] // EVERY + 1) * EVERY, "days": round(len(S["days"]) / wk, 1) if S["n"] else None, "by": {k: [v[0], round(100 * v[1] / v[0], 2)] for k, v in S["by"].items()}, "missed": S["missed"], "full": S["full"], "read": S["read"],
+            "eq": S["eq"], "fall": round(100 * S["dd"], 1), "eq20": S.get("eq20"), "fall20": round(100 * S.get("dd20", 0), 1), "status": S["status"], "next": (S["n"] // EVERY + 1) * EVERY, "days": round(len(S["days"]) / wk, 1) if S["n"] else None, "by": {k: [v[0], round(100 * v[1] / v[0], 2)] for k, v in S["by"].items()}, "missed": S["missed"], "full": S["full"], "read": S["read"],
             "open": [{"c": p["c"], "s": p["s"], "kind": p["kind"], "at": p["at"], "out": p["out"], "now": round(100 * p["now"], 2)} for p in S["open"]], "closed": [[x["c"], x["s"], x["kind"], x["at"], round(100 * x["r"], 2), x["how"]] for x in S["closed"][-12:]][::-1], "notes": S["notes"][:15]}
 
 RAW = "https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/sheriff/live.json"

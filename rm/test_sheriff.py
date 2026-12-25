@@ -83,6 +83,14 @@ def test_a_silent_feed_is_reported_the_third_time_and_nothing_is_lost():
         SF.keep_prices = lambda *a: None
         for i in range(3): w.now = T + 130 + 300 * i; S, _ = w.run(S, P); assert bool(S["errors"]) == (i == 2) and S["hour"] == 0
     finally: SF.keep_prices = orig
+def test_the_twin_at_20x_takes_the_same_trades():
+    q = Q(C1=(1., 1., 0., 5e6, 0.)); S = start(); SF.follow(S, q, T + 2 * H + 300, bars(lambda t: 1. if t < T + 2 * H else .85), nofund); r = S["closed"][0]["r"]; assert S["eq20"] == round(500 + 37.5 * 10 * r, 2) and S["eq"] == round(500 + 37.5 * 5 * r, 2)
+    S = start(); SF.follow(S, q, T + 2 * H + 300, bars(lambda t: 1. if t < T + 2 * H else 1.2), nofund); assert S["eq20"] == 462.5
+    S = start(); [S.pop(k) for k in ("eq20", "peak20", "dd20")]; [p.pop("stake20") for p in S["open"]]; SF.follow(S, q, T + 2 * H, bars(lambda t: 1.), nofund); assert S["eq20"] == 500 and SF.view(S)["eq20"] == 500          # a record from before the twin
+def test_blitz_pulse_only_reports():
+    from rm import health as HL
+    D = 86400; R = {"chal": {"blitz": {"acct": {"equity": 700, "curve": [[T - 40 * D, 500], [T - 16 * D, 2900], [T - 1, 700]], "closed": [{"t": T - 8 * D}], "open": []}}}}; ok, d = HL.blitz_pulse(R, T); assert not ok and "76% below" in d and "no new trade for 8 days" in d and "+40%" in d
+    R["chal"]["blitz"]["acct"].update(equity=2900, open=[{"t": T - D}]); assert HL.blitz_pulse(R, T)[0] and HL.blitz_pulse({}, T)[0]
 def test_exam():
     def rec(r, n, per=9):
         S = SF.fresh(T)

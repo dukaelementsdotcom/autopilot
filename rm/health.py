@@ -10,6 +10,15 @@ H = 3600
 CRITICAL = ("REAL account in control", "referee kill switch", "no live-data outages", "live data fresh", "live relay answers", "server guard",
             "fast lane runs", "run finishes in time")      # owner, Dec 10: only these can send an e-mail (money and trading); everything else is shown on the dashboard
 
+def blitz_pulse(R, now=None):
+    """Blitz's paper account over the last 30 days (its own record, also since the real copy began) and how long ago it last traded"""
+    now = now or time.time(); a = ((R.get("chal") or {}).get("blitz") or {}).get("acct") or {}; cv = [x for x in a.get("curve") or [] if x and x[1]]; eq = a.get("equity") or a.get("cash")
+    if not eq or not cv: return True, "no record yet"
+    at = lambda t: ([x[1] for x in cv if x[0] <= t] or [cv[0][1]])[-1]; m30 = eq / at(now - 30 * 86400) - 1; top = max(x[1] for x in cv if x[0] > now - 30 * 86400) if any(x[0] > now - 30 * 86400 for x in cv) else eq; fall = 1 - eq / max(top, eq)
+    ts = [x.get("ft") or x.get("t") or 0 for x in (a.get("closed") or []) + (a.get("open") or [])]; quiet = (now - max(ts)) / 86400 if ts else None
+    bad = ([f"it is {100 * fall:.0f}% below its best of the last 30 days"] if fall > .4 else []) + ([f"no new trade for {quiet:.0f} days"] if quiet is not None and quiet > 3 else [])
+    return not bad, ("; ".join(bad) + "; " if bad else "") + f"account ${eq:,.0f}, {100 * m30:+.0f}% in 30 days" + (f", last trade {quiet:.1f} days ago" if quiet is not None else "")
+
 def _born_ts(at):
     from .calmtrend import _epoch
     return _epoch(at)
@@ -206,6 +215,9 @@ def write(mem, J, timings, problems, live, t0, log=print):
         from . import sheriff as SF
         ok_, d_ = SF.health(R); chk("surest first (5-minute paper lane)", ok_, warn=True, detail=d_)
     except Exception as e: chk("surest first (5-minute paper lane)", False, warn=True, detail=str(e)[:150])
+    try:                                                   # Dec 25 audit: every light was green while Blitz lost 75% in 16 days and stopped trading; this only reports, it changes nothing
+        ok_, d_ = blitz_pulse(R); chk("Blitz is trading and not losing badly", ok_, warn=True, detail=d_)
+    except Exception as e: chk("Blitz is trading and not losing badly", False, warn=True, detail=str(e)[:150])
     wx_ = (mem.get("referee") or {}).get("weather") or {}; w365 = ((wx_.get("score") or {}).get("24") or {}).get("365")           # Dec 23: the weather forecast must stay fresh and keep beating "the last week repeats"
     chk("weather forecast fresh and still useful", bool(wx_.get("at")) and time.time() - wx_["at"] < 6 * 3600 and (w365 or 0) > 5, warn=True, detail=f"made for {time.strftime('%Y-%m-%d %H:%M', time.gmtime(wx_['at']))} UTC; error {w365}% lower than 'last week repeats' over 12 months" if wx_.get("at") else "no forecast yet")
     chk("no broken parts", not problems, warn=len(problems) <= 2, detail="; ".join(problems[:6]) or "none")
