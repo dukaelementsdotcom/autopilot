@@ -106,6 +106,8 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <div id="nowNeeds"></div>
 <h2>Squeeze signals, live <span class="tag dead">paper only</span></h2>
 <div id="impNow"></div>
+<h2>Surest First, live <span class="tag dead">paper only</span></h2>
+<div id="sureBox"></div>
 <h2>Our own inventions, live <span class="tag dead">paper only</span></h2>
 <p class="help">Trading ideas designed here (Dec 24) around people who are forced to act and markets that wake up before others. Each has its own $500 paper accounts and an exam after a fixed number of trades. They never touch Blitz, the Arbiter or real money.</p>
 <div id="invBox"></div>
@@ -617,6 +619,15 @@ let impHTML=null;(()=>{const I0=RF.impulse||{};let V=I0.view||null,src="the page
  // Dec 23: GitHub's API answers one internet address only 60 times an hour (shared by everybody behind it), so the open file address comes first and the API is the spare
  const SRC=[["https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/impulse/live.json",{cache:"no-store"}],["https://api.github.com/repos/dukaelementsdotcom/autopilot/contents/live.json?ref=impulse",{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-store"}]];
  const pull=async()=>{let got=0;for(const [u,o] of SRC){try{const r=await fetch(u,o);if(!r.ok)continue;const x=await r.json();if(!x||!x.at)continue;got=1;if(!V||x.at>=V.at){V=x;src="the live lane"}break}catch(e){}}off=got?0:1;impHTML()};pull();setInterval(pull,300000);setInterval(impHTML,60000)})();
+// Dec 25: "Surest First": the page's copy, then refreshed from its own branch by YOUR browser
+(()=>{let V=RF.sheriff||null;const hm=t=>t?new Date(t*1000).toISOString().slice(5,16).replace("T"," "):"–",pc=(v,d=2)=>v==null?"–":`${v>=0?"+":"−"}${Math.abs(v).toFixed(d)}%`,cl=v=>v==null?"":`style="color:var(--${v>=0?"good":"bad"})"`,kn={sheriff:"violent move",birth:"newborn contract",door:"Seoul's door"},sd=s=>s>0?"Bought":"Shorted";
+ const draw=()=>sec("sureBox",()=>{if(!V||!V.at)return card("",`<span class="mute">Starts with its first 5-minute run.</span>`);const age=Math.round((Date.now()/1000-V.at)/60),er=Object.entries(V.errors||{}),bad=age>20||er.length;
+  return card("",`<div><b style="color:var(--${bad?"warn":"good"})">${bad?"⚠":"●"} last checked ${age<1?"just now":age+" min ago"}</b>${er.length?` <span class="mute">${er.map(e=>`${esc(e[0])}: ${esc(e[1])}`).join("; ")}</span>`:""}</div><p class="help">${esc(V.what)}. $500 of its own, 30% margin at 10x, four trades at most. Past: ${pc(V.past[1])} real move a trade over ${V.past[0]} trades; live, expect about ${esc(V.expect)}.</p>
+  <p class="nums">Account <b ${cl(V.eq-500)}>${usd(V.eq)}</b>${V.n?` · ${V.n} closed on ${V.days} days a week · won ${V.won}% · <span ${cl(V.r)}>${pc(V.r)}</span> real move a trade = <span ${cl(V.onMargin)}>${pc(V.onMargin,1)}</span> on margin · fell ${V.fall}% at most`:" · no trade closed yet"}${V.missed?` · ${V.missed} hours missed`:""} · ${V.status=="passed"?"<b>passed: tell Claude</b>":V.status=="retired"?"stopped, it loses":`judged at ${V.next} trades`}</p>
+  ${Object.keys(V.by||{}).length?`<p class="nums mute">${Object.entries(V.by).map(b=>`${esc(kn[b[0]]||b[0])}: ${b[1][0]} trades, ${pc(b[1][1])}`).join(" · ")}</p>`:""}${V.read?`<p class="nums mute">Last reading ${hm(V.read[0])} UTC: ${V.read[1]} coins looked at, ${V.read[2]} violent moves, ${V.read[3]} sure enough</p>`:""}
+  ${(V.open||[]).map(o=>`<p class="nums">${sd(o.s)} <b>${esc(o.c)}</b> with its shield (${esc(kn[o.kind]||o.kind)}) <span ${cl(o.now)}>${pc(o.now)}</span>, out by ${hm(o.out)} UTC</p>`).join("")}${(V.closed||[]).slice(0,6).map(x=>`<p class="nums mute">${hm(x[3])} ${sd(x[1])} ${esc(x[0])} ${pc(x[4])}, ${esc(x[5])}</p>`).join("")}
+  <details><summary>Latest decisions</summary>${(V.notes||[]).map(n=>`<p class="nums">${hm(n.t)} UTC · ${esc(n.text)}</p>`).join("")||'<p class="mute">Nothing yet.</p>'}</details>`)});
+ draw();const pull=async()=>{try{const r=await fetch("https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/sheriff/live.json",{cache:"no-store"});if(r.ok){const x=await r.json();if(x&&x.at&&(!V||x.at>=V.at))V=x}}catch(e){}draw()};pull();setInterval(pull,300000);setInterval(draw,60000)})();
 // Dec 24: the inventions' 5-minute paper lane, drawn from the page's copy, then refreshed from its own branch by YOUR browser
 (()=>{let V=RF.inventions||null;const hm=t=>t?new Date(t*1000).toISOString().slice(5,16).replace("T"," "):"–",pc=(v,d=2)=>v==null?"–":`${v>=0?"+":"−"}${Math.abs(v).toFixed(d)}%`,cl=v=>v==null?"":`style="color:var(--${v>=0?"good":"bad"})"`,
  ac=(r,L)=>`<td ${cl(r.eq[L]-500)}>${usd(r.eq[L])} <span class="mute">fell ${r.fall[L]}%</span></td>`,nm=i=>esc(((V.rows||[]).find(r=>r.idea==i)||{}).name||i);
@@ -1130,7 +1141,7 @@ def referee_view(R, mem):
             "squeeze": R.get("squeeze"), "arbiterTests": R.get("arbiterTests"), "v2Note": _v2_note(),
             "champ": {**{k: (R.get("champ") or {}).get(k) for k in ("cfg", "since")}, "history": [{**h, "what": NOW_MEANS[h["promoted"]]} if h.get("promoted") in NOW_MEANS else h for h in (R.get("champ") or {}).get("history") or []]}, "judge": (R.get("obs") or {}).get("judge"),
             "lane": arbiter_lane(R), "witnesses": R.get("witnesses"), "chalRejected": {k: v for k, v in (R.get("chalRejected") or {}).items()},
-            "riskLab": R.get("riskLab"), "events": R.get("events"), "brief": R.get("brief"), "arbiterRecord": _arbiter_paused(R), "layers": layers_view(R), "releases": _releases(R), "voters": R.get("voters") or {}, "impulse": _impulse_view(R), "inventions": R.get("inventions"), "weather": R.get("weather"), "calm": _calm_view(R), "fluid": _fluid_view(R), "voterMap": R.get("voterMap") or {}}
+            "riskLab": R.get("riskLab"), "events": R.get("events"), "brief": R.get("brief"), "arbiterRecord": _arbiter_paused(R), "layers": layers_view(R), "releases": _releases(R), "voters": R.get("voters") or {}, "impulse": _impulse_view(R), "inventions": R.get("inventions"), "sheriff": R.get("sheriff"), "weather": R.get("weather"), "calm": _calm_view(R), "fluid": _fluid_view(R), "voterMap": R.get("voterMap") or {}}
 
 def _fluid_view(R):
     from . import fluid as FL
