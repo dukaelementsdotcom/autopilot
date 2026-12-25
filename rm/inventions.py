@@ -347,16 +347,12 @@ def _seoul(S):
     try: import rm.seoul as SE; return SE.view(S["seoul"]) if S.get("seoul") else None
     except Exception: return None
 
-def _fever(S):
-    try: import rm.fever as FV; return FV.view(S["fever"]) if S.get("fever") else None
-    except Exception: return None
-
 def view(S):
     rows = [{"idea": i, "name": IDEAS[i], "what": WHAT[i], "past": PAST[i], "n": B["n"], "won": round(100 * B["wins"] / B["n"], 1) if B["n"] else None, "r": round(100 * B["sum"] / B["n"], 3) if B["n"] else None, "status": B["status"], "next": (B["n"] // every(i) + 1) * every(i),
              "p": B.get("pCorr") if B["looks"] else None, "missed": B["missed"], "open": sum(p["idea"] == i for p in S["open"]), "eq": {L: x["eq"] for L, x in B["lev"].items()}, "fall": {L: round(100 * x["dd"], 1) for L, x in B["lev"].items()}, "liq": {L: x["liq"] for L, x in B["lev"].items()},
              "reading": (S.get("reading") or {}).get(i)} for i, B in S["books"].items()]
     op = [{"idea": p["idea"], "at": p["at"], "out": p["out"], "n": len(p["legs"]), "now": round(100 * sum(x.get("now", 0) for x in p["legs"]) / len(p["legs"]), 2), "legs": [[x["c"], x["sd"], round(100 * x.get("now", 0), 2)] for x in p["legs"][:20]]} for p in S["open"]]
-    A = S["ats"]; return {"at": A[-1] if A else S["born"], "born": S["born"], "runs24": len(A), "gap": max([b - a for a, b in zip(A, A[1:])], default=0), "errors": S["errors"], "rows": rows, "open": op, "notes": S["notes"][:25], "seoul": _seoul(S), "fever": _fever(S)}
+    A = S["ats"]; return {"at": A[-1] if A else S["born"], "born": S["born"], "runs24": len(A), "gap": max([b - a for a, b in zip(A, A[1:])], default=0), "errors": S["errors"], "rows": rows, "open": op, "notes": S["notes"][:25], "seoul": _seoul(S)}
 
 def run(S, now, fetch=get, stop=None):
     S = prepare(S, now); stop = stop or time.time() + 100; S["errors"] = {}
@@ -368,9 +364,7 @@ def run(S, now, fetch=get, stop=None):
     try:                                                                                        # Dec 25: Korea's opening days, a separate record with its own account and exam (rm/seoul.py); a fault there never touches the ideas above
         import rm.seoul as SE; S["seoul"] = SE.step(S.get("seoul"), Q, now, shares=S["info"].get("rwa"), stop=min(stop, time.time() + SE.BUDGET) if stop > time.time() else time.time() + 10); S["errors"].update(S["seoul"]["errors"])
     except Exception as e: S["errors"]["SEOUL"] = f"{type(e).__name__}: {str(e)[:80]}"
-    try:                                                                                        # Dec 25: Patient Fever, again its own record, account and exam (rm/fever.py); a fault there never touches anything above
-        import rm.fever as FV; S["fever"] = FV.step(S.get("fever"), Q, now, shares=S["info"].get("rwa"), stop=min(stop + 30, time.time() + FV.BUDGET)); S["errors"].update(S["fever"]["errors"])
-    except Exception as e: S["errors"]["FEVER"] = f"{type(e).__name__}: {str(e)[:80]}"
+    S.pop("fever", None)                                                                        # Dec 25: Patient Fever switched off by the owner the same day (it earns far below 1% a trade); rm/fever.py stays as a record, nothing calls it
     S["ats"] = [t for t in S["ats"] if t > now - DAY] + [int(now)]; return S
 
 RAW = "https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/inventions/live.json"

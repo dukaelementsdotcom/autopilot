@@ -102,10 +102,8 @@ def test_exam():
         for i in range(n): FV.book(S, {"c": "X", "u": "X", "at": T + i * 7 * 86400 // per, "in": 1., "btc": 1., "stake": 1.}, r + (.02 if i % 2 else -.02), 0., 1., (1., T, "target"), T)
         return S
     assert rec(.01, 120)["status"] == "passed" and rec(-.01, 120)["status"] == "retired" and rec(.01, 59)["status"] == "running" and rec(.01, 60, 30)["status"] == "running"
-def test_a_fault_never_touches_the_others(monkeypatch):
-    from rm import seoul as SE
-    monkeypatch.setattr(SE, "step", lambda S, *a, **k: {**(S or {}), "errors": {}}); monkeypatch.setattr(FV, "step", lambda *a, **k: 1 / 0); tick = [{"symbol": f"C{i}USDT", "bidPr": "1", "askPr": "1", "indexPrice": "1", "usdtVolume": "1", "fundingRate": "0"} for i in range(250)]
-    S = I.run({"fever": {"keep": 1}, "seoul": {"k": 2}}, T + 1800, lambda p, **q: tick if p == "tickers" else []); assert S["fever"] == {"keep": 1} and S["seoul"]["k"] == 2 and "FEVER" in S["errors"] and S["ats"]
+def test_it_is_switched_off():
+    src = inspect.getsource(I); assert "rm.fever as" not in src and "FV." not in src
 def test_it_can_touch_nothing_that_trades():
     src = inspect.getsource(FV); assert not any(x in src for x in ("BINANCE", "RM_RELAY", "realcopy", "api_key", "X-MBX", "from .", "place_order", "/api/live"))
 def test_view(): json.dumps(FV.view(opened())); json.dumps(FV.view(FV.fresh(T))); assert FV.view(ordered())["orders"][0]["c"] == "C1"
@@ -143,7 +141,3 @@ def test_two_fills_seen_together_are_booked_by_their_minute():
     now = T + H + 30; S["hour"] = T; S = FV.step(S, Q, now, None, Two(flat, now), none, None, lambda: now); assert len(S["open"]) == 5 and S["open"][-1]["c"] == b and S["full"] == 1
 def test_a_stop_in_the_minute_of_the_fill_counts():
     S = go(ordered(), T + H, lambda t: 1. if t < T + 1200 else (1., 1.2, .5, 1.)); S = go(S, T + H + 30, lambda t: 1. if t < T + 1200 else (1., 1.2, .5, 1.)); assert S["closed"][0]["how"] == "stop" and S["closed"][0]["exit"] == T + 1200
-def test_the_volume_feed():
-    import os, shutil, subprocess
-    if not shutil.which("node"): pytest.skip("no node here")
-    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_volumes.js"); r = subprocess.run(["node", f], capture_output=True, text=True, timeout=60); assert r.returncode == 0, r.stderr
