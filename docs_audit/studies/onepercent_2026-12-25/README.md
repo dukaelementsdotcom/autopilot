@@ -65,3 +65,6 @@ LOOK OF THE CAPTAIN (captain0, captain, captain2.out.txt; 2022-2024, coin cost 0
 - What does work is choosing TRADE BY TRADE, the surest first, whichever strategy it comes from. The learned captain picks better trades (1% bar: +2.3% a trade) but takes too few; the plain order "surest first" earns more with the same fall.
 - The 30% margin must be busy: eight places leave most of it idle. Four places: 2024 +1.49% a trade, 14.9 trades a week on 5.8 days, +39% a month at 10x, fall 27%.
 FROZEN before the look at 2025 - Nov 2026 (third look for these years, information): **SUREST FIRST** = Sheriff calls of 1% or more, births and doors (counted as 2% sure), four places, at most three a side, 30% margin, 10x on both legs. Beside it: the learned captain, bar 0.75%, four places.
+
+RESULT OF SUREST FIRST (captain26.out.txt, coin cost 0.35%): 2025 - Nov 2026 +0.87% a trade, t 4.2, 15 trades a week on 5.5 days, +19.6% a month at 10x, deepest fall 51% (eight places: +10.5%, 32%). 2025 +31.6% a month, 2026 +7.4% (8.3 trades a week, last two months negative). The learned captain is weaker (+0.64%; 2026 +0.12%): NOT used. The gain is the busy margin, not better trades.
+BUILD (paper, owner's yes Dec 25 12:00): Sheriff live twin + births + Seoul's door, surest first, four places, at most three a side.
