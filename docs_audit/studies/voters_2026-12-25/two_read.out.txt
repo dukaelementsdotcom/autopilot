@@ -1,0 +1,44 @@
+
+LONG 2024 (counting year): 107775 votes, usual result -0.41%, hit 60%
+  positioning  which coin -0.010 (t -2.0) | which day -0.02 (p 0.638) | its surest 5%: said 69% hit 65% each -0.25% (day t -2.8)
+  flow         which coin -0.014 (t -3.5) | which day +0.08 (p 0.142) | its surest 5%: said 65% hit 65% each -0.20% (day t -5.5)
+  trend        which coin -0.016 (t -2.4) | which day +0.09 (p 0.073) | its surest 5%: said 70% hit 69% each -0.08% (day t -0.2)
+  volatility   which coin -0.034 (t -5.1) | which day +0.06 (p 0.227) | its surest 5%: said 68% hit 65% each -0.26% (day t -3.4)
+  leverage     which coin +0.003 (t +0.7) | which day +0.07 (p 0.202) | its surest 5%: said 65% hit 63% each -0.27% (day t -4.3)
+  realmoney    which coin +0.004 (t +1.1) | which day +0.17 (p 0.001) | its surest 5%: said 65% hit 63% each -0.32% (day t -4.8)
+  mood         which coin -0.016 (t -1.8) | which day +0.01 (p 0.891) | its surest 5%: said 75% hit 64% each -0.22% (day t -1.3)
+  similar      which coin -0.006 (t -1.4) | which day +0.05 (p 0.307) | its surest 5%: said 77% hit 65% each -0.22% (day t -3.0)
+  ARBITER      which coin -0.028 (t -3.9) | which day +0.09 (p 0.090) | its surest 5%: said 70% hit 69% each -0.07% (day t -1.2)
+
+LONG 2025 - Nov 2026: 211128 votes, usual result -0.37%, hit 59%
+  positioning  which coin -0.016 (t -4.5) | which day -0.17 (p 0.000) | its surest 5%: said 69% hit 62% each -0.28% (day t -3.1)
+  flow         which coin -0.006 (t -2.2) | which day +0.11 (p 0.004) | its surest 5%: said 65% hit 64% each -0.24% (day t -7.9)
+  trend        which coin -0.023 (t -4.6) | which day +0.05 (p 0.174) | its surest 5%: said 70% hit 67% each -0.17% (day t -4.5)
+  volatility   which coin -0.048 (t -8.5) | which day +0.01 (p 0.883) | its surest 5%: said 68% hit 62% each -0.34% (day t -6.9)
+  leverage     which coin -0.000 (t -0.0) | which day -0.02 (p 0.671) | its surest 5%: said 64% hit 61% each -0.32% (day t -5.7)
+  realmoney    which coin -0.002 (t -0.7) | which day +0.14 (p 0.000) | its surest 5%: said 64% hit 60% each -0.35% (day t -6.3)
+  mood         which coin +0.017 (t +1.3) | which day -0.04 (p 0.315) | its surest 5%: said 74% hit 60% each -0.40% (day t -2.3)
+  similar      which coin -0.017 (t -5.3) | which day -0.03 (p 0.497) | its surest 5%: said 77% hit 62% each -0.37% (day t -5.8)
+  ARBITER      which coin -0.040 (t -7.1) | which day +0.03 (p 0.453) | its surest 5%: said 69% hit 69% each -0.08% (day t -3.5)
+
+SHORT 2024 (counting year): 107775 votes, usual result -0.12%, hit 65%
+  positioning  which coin +0.001 (t +0.1) | which day -0.04 (p 0.474) | its surest 5%: said 70% hit 68% each -0.10% (day t +0.0)
+  flow         which coin -0.002 (t -0.6) | which day +0.04 (p 0.441) | its surest 5%: said 66% hit 67% each -0.07% (day t -2.9)
+  trend        which coin -0.006 (t -0.9) | which day +0.01 (p 0.791) | its surest 5%: said 71% hit 69% each -0.04% (day t -0.1)
+  volatility   which coin -0.027 (t -3.7) | which day +0.20 (p 0.000) | its surest 5%: said 70% hit 69% each -0.07% (day t -1.9)
+  leverage     which coin -0.003 (t -0.9) | which day -0.08 (p 0.135) | its surest 5%: said 68% hit 66% each -0.15% (day t -1.8)
+  realmoney    which coin -0.003 (t -0.8) | which day -0.09 (p 0.098) | its surest 5%: said 69% hit 66% each -0.16% (day t -1.8)
+  mood         which coin +0.003 (t +0.4) | which day -0.02 (p 0.684) | its surest 5%: said 75% hit 61% each -0.28% (day t -0.7)
+  similar      which coin +0.002 (t +0.6) | which day -0.02 (p 0.676) | its surest 5%: said 78% hit 68% each -0.03% (day t -1.6)
+  ARBITER      which coin -0.020 (t -2.7) | which day +0.14 (p 0.009) | its surest 5%: said 73% hit 71% each +0.03% (day t -0.3)
+
+SHORT 2025 - Nov 2026: 211128 votes, usual result -0.15%, hit 63%
+  positioning  which coin -0.013 (t -3.6) | which day -0.13 (p 0.001) | its surest 5%: said 67% hit 63% each -0.31% (day t -1.2)
+  flow         which coin +0.002 (t +0.7) | which day +0.06 (p 0.114) | its surest 5%: said 65% hit 65% each -0.10% (day t -1.9)
+  trend        which coin -0.003 (t -0.6) | which day +0.08 (p 0.043) | its surest 5%: said 70% hit 69% each -0.03% (day t -0.5)
+  volatility   which coin -0.040 (t -5.9) | which day +0.16 (p 0.000) | its surest 5%: said 70% hit 67% each -0.15% (day t -4.4)
+  leverage     which coin -0.002 (t -0.8) | which day -0.13 (p 0.000) | its surest 5%: said 68% hit 64% each -0.20% (day t -2.6)
+  realmoney    which coin -0.001 (t -0.5) | which day -0.05 (p 0.162) | its surest 5%: said 69% hit 64% each -0.17% (day t -2.6)
+  mood         which coin -0.005 (t -0.3) | which day -0.07 (p 0.066) | its surest 5%: said 75% hit 64% each -0.01% (day t -0.5)
+  similar      which coin -0.007 (t -2.3) | which day +0.01 (p 0.753) | its surest 5%: said 78% hit 63% each -0.22% (day t -3.7)
+  ARBITER      which coin -0.033 (t -5.0) | which day +0.16 (p 0.000) | its surest 5%: said 72% hit 68% each -0.12% (day t -4.3)

@@ -1,0 +1,9 @@
+coins 51 shield 10
+2020-24 +0.05 -0.03                            trades 1680 days 166 won 40% each -0.07% day t +3.6 week t -0.4 | 2020: -0.10 2021: -0.20 2022: -0.97 2023: +0.31 2024: +0.34
+2020-24 +0.1 -0.05                             trades  962 days 162 won 39% each +0.29% day t +2.9 week t +0.8 | 2020: -0.08 2021: +0.06 2022: -1.61 2023: +1.04 2024: +1.26
+2020-24 +0.08 -0.08                            trades  770 days 153 won 53% each +0.32% day t +2.4 week t +0.7 | 2020: -0.56 2021: +0.12 2022: -1.57 2023: +1.39 2024: +1.16
+2020-24 +9 -0.99                               trades  348 days  87 won 49% each +2.54% day t +1.9 week t +1.9 | 2020: +1.56 2021: +1.27 2022: -6.46 2023: +2.43 2024: +6.35
+CHOSEN (np.float64(1.8629734728854506), 9, 0.99)
+EXAM 2025 - Nov 2026                           trades  132 days  33 won 45% each +0.81% day t +0.6 week t +0.7 | 2025: -0.02 2026: +2.07
+placebo: dips without fresh cash 2020-24       trades 1024 days 256 won 52% each +1.70% day t +2.7 week t +2.7 | 2020: +3.14 2021: +3.92 2022: -0.89 2023: +3.14 2024: +0.59
+placebo: dips without fresh cash 2025-26       trades  492 days 123 won 43% each -1.26% day t -1.7 week t -1.8 | 2025: -1.33 2026: -1.19

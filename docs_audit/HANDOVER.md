@@ -128,6 +128,13 @@ NEXT - owner: "make sure you do them ALL, don't forget them" (scheduled session 
   5. Owner decision card: the v2 B bar does not really rise when calls hit less than predicted; fix only after his Approve.
   Also verify the voters board filled after the first hourly run on commit 62ffb58 (05:17 UTC Dec 13).
 
+## Dec 25 2026, 16:00-17:10: the owner's correction, and THE VOTERS analysed (studies/voters_2026-12-25)
+- OWNER, keep the words straight: the ARBITER offers the trades; BLITZ is only size, risk and frequency, "just an executer". Focus: the Arbiter and the testing labs.
+- Arbiter live since Nov 9 (+2% / 48 h, after costs): shorts 928 calls +0.01%, grade A 49 calls +1.22% on 9 days, longs 27 calls -0.78%.
+- He asked whether the voters had been analysed. Done, live and two years of the copy: none picks coins or days well enough to earn; the Arbiter's ranking inside an hour is slightly backwards, mostly through the volatility voter. New questions, jump moments only, and a fresh-cash rule taken from rules #232/#439 were tried once each: none passed.
+- The two paper accounts proposed at 16:00 (long rules, grade A shorts) were NOT built: neither holds over the longer history.
+- Next: Surest First is the candidate to become the Arbiter's source of trades; its Sheriff trades start Dec 28 ~13:20 Addis time, checkup Dec 29 14:07. Nothing live was changed.
+
 ## What Volvox is
 An autonomous PAPER-trading crypto research system. Hourly GitHub Actions run (`rm/run.py`, :17 each hour, dispatched by cron-job.org),
 a 5-minute fast lane, a GitHub Pages dashboard (`rm/report.py`), state in the `state` branch (`memory.json`, `collect/*.parquet`),

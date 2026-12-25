@@ -1,0 +1,7 @@
+teach 295821 count 142568 exam 281504 fee added 0
+OLD 1 usual answer 0.596 weights {'positioning': np.float64(-0.04), 'flow': np.float64(0.08), 'trend': np.float64(0.64), 'volatility': np.float64(0.44), 'leverage': np.float64(0.14), 'realmoney': np.float64(0.18), 'mood': np.float64(0.22)} 1798205696
+OLD -1 usual answer 0.624 weights {'positioning': np.float64(-0.03), 'flow': np.float64(0.2), 'trend': np.float64(0.45), 'volatility': np.float64(0.72), 'leverage': np.float64(0.01), 'realmoney': np.float64(-0.06), 'mood': np.float64(-0.11)} 1798205715
+BIG 1 usual answer 0.245 weights {'positioning': np.float64(-0.04), 'flow': np.float64(0.26), 'trend': np.float64(0.76), 'volatility': np.float64(0.43), 'leverage': np.float64(0.36), 'realmoney': np.float64(0.18), 'mood': np.float64(0.07)} 1798205733
+BIG -1 usual answer 0.254 weights {'positioning': np.float64(0.1), 'flow': np.float64(0.1), 'trend': np.float64(0.48), 'volatility': np.float64(0.66), 'leverage': np.float64(-0.18), 'realmoney': np.float64(0.07), 'mood': np.float64(0.01)} 1798205752
+BEST 1 usual answer 0.211 weights {'positioning': np.float64(0.45), 'flow': np.float64(-0.07), 'trend': np.float64(0.62), 'volatility': np.float64(0.59), 'leverage': np.float64(0.36), 'realmoney': np.float64(0.18), 'mood': np.float64(-0.64)} 1798205770
+BEST -1 usual answer 0.211 weights {'positioning': np.float64(0.11), 'flow': np.float64(-0.14), 'trend': np.float64(0.54), 'volatility': np.float64(0.65), 'leverage': np.float64(0.2), 'realmoney': np.float64(-0.15), 'mood': np.float64(-0.01)} 1798205787

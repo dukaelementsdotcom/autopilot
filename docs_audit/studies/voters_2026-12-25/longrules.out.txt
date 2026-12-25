@@ -1,0 +1,27 @@
+invented measurements in the panel: []
+232 needs a measurement that is not in this panel ['p_u_crowd_vs_smart_div_f3f0']
+   shown without it
+
+rule 232: 8820 trades
+  2020: trades  306 days  21 in 7 weeks | won 82% each -0.10% (day t +0.9) | better than buying any coin those days +0.76% | fell 4.5%+ on the way 65%, 9%+ 45%
+  2021: trades 1207 days  86 in 23 weeks | won 86% each +0.46% (day t +2.4) | better than buying any coin those days +0.59% | fell 4.5%+ on the way 70%, 9%+ 44%
+  2022: trades  454 days  24 in 11 weeks | won 79% each -0.53% (day t +0.0) | better than buying any coin those days +2.01% | fell 4.5%+ on the way 70%, 9%+ 45%
+  2023: trades 1761 days  94 in 28 weeks | won 81% each +0.80% (day t +5.3) | better than buying any coin those days +0.74% | fell 4.5%+ on the way 48%, 9%+ 16%
+  2024: trades 2237 days  98 in 22 weeks | won 83% each +0.50% (day t +2.1) | better than buying any coin those days +0.74% | fell 4.5%+ on the way 63%, 9%+ 32%
+  2025: trades 1468 days  59 in 18 weeks | won 79% each +0.37% (day t +1.8) | better than buying any coin those days +1.33% | fell 4.5%+ on the way 47%, 9%+ 23%
+  2026: trades 1387 days  67 in 17 weeks | won 76% each +0.24% (day t +2.1) | better than buying any coin those days +0.86% | fell 4.5%+ on the way 45%, 9%+ 14%
+  all: trades 8820 days 449 in 125 weeks | won 81% each +0.42% (day t +5.7) | better than buying any coin those days +0.90% | fell 4.5%+ on the way 56%, 9%+ 27%
+  live window: trades    0 days   0 in 0 weeks | won nan% each +nan% (day t +nan) | better than buying any coin those days +nan% | fell 4.5%+ on the way nan%, 9%+ nan%
+  best three weeks bring 952 of 3696 points in total
+
+rule 439: 3434 trades
+  2020: trades   10 days  10 in 5 weeks | won 80% each +0.84% (day t +1.2) | better than buying any coin those days +1.94% | fell 4.5%+ on the way 20%, 9%+ 10%
+  2021: trades   36 days  36 in 18 weeks | won 78% each +0.40% (day t +0.8) | better than buying any coin those days +1.00% | fell 4.5%+ on the way 56%, 9%+ 22%
+  2022: trades  252 days  18 in 10 weeks | won 78% each -0.42% (day t -0.2) | better than buying any coin those days +2.73% | fell 4.5%+ on the way 67%, 9%+ 40%
+  2023: trades  961 days  91 in 28 weeks | won 79% each +0.47% (day t +5.6) | better than buying any coin those days +1.06% | fell 4.5%+ on the way 43%, 9%+ 13%
+  2024: trades  884 days  72 in 18 weeks | won 80% each +0.19% (day t +0.6) | better than buying any coin those days +0.74% | fell 4.5%+ on the way 56%, 9%+ 24%
+  2025: trades  802 days  53 in 18 weeks | won 82% each +0.45% (day t +1.2) | better than buying any coin those days +1.28% | fell 4.5%+ on the way 42%, 9%+ 19%
+  2026: trades  489 days  58 in 17 weeks | won 78% each +0.48% (day t +3.2) | better than buying any coin those days +1.44% | fell 4.5%+ on the way 34%, 9%+ 8%
+  all: trades 3434 days 338 in 114 weeks | won 80% each +0.33% (day t +4.2) | better than buying any coin those days +1.21% | fell 4.5%+ on the way 47%, 9%+ 19%
+  live window: trades    0 days   0 in 0 weeks | won nan% each +nan% (day t +nan) | better than buying any coin those days +nan% | fell 4.5%+ on the way nan%, 9%+ nan%
+  best three weeks bring 376 of 1135 points in total

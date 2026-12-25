@@ -1,0 +1,31 @@
+# THE VOTERS (Dec 25 2026, Opus 5.6; owner: "the Arbiter bases its signals on the voters, have you analysed them?")
+Written before the numbers. The Arbiter's nine base voters each give their own odds for "+2% before the stop within 48 hours". Questions, each on (a) the live ledger since Nov 9 and (b) two unseen years of the frozen replica (2025 - Nov 2026):
+1. Does the voter know WHEN (are its good hours good) and WHICH COIN (inside the same hour, do its favourites do better)? 2. Does its weight in the brain match what it is worth? 3. Do voters repeat each other? 4. Is there a better way to count the votes? Learned on one part of the time, checked on the other; days count, not rows.
+
+## Part 2: A BETTER QUESTION (rule written 16:35, before any result)
+Suspicion from the live numbers: every voter is taught ONE question, "does +2% come before the stop (about 4%) within 48 hours?". The usual answer is yes 60-63% of the time whatever happens, a win is small and a loss is double, so a voter can answer well and still find no gain. Same voters, same measurements, same teaching years (before 2025: teach before 2024, count the votes on 2024), new questions:
+- **OLD**: today's question (the yardstick).
+- **BIG**: does +6% come before -3% within 48 hours? (a win is twice a loss)
+- **BEST**: will this coin be among the best fifth (long) / worst fifth (short) of all coins over the next 24 hours? Traded 24 hours with an 8% stop.
+Vote counter: the same logistic counter, learned on 2024. Bar: the odds level that gives two trades a day in 2024 (frequency, NOT profit, sets it); looked at every 3 hours, one open trade a coin, six at a time, surest first. Cost 0.2% a trade in and out (if the engine's own fee is lower, the difference is added). 2025 - Nov 2026 opened once, after everything is frozen. Passes if: after costs at least +0.5% a trade, day-by-day t above 2.4 (three questions x two sides, Holm), both years positive. Those years were already used for the Arbiter copy's own exam and the exits study, so even a pass only earns a paper account.
+Second reading, fixed now: PAIR = the surest long and the surest short of the same moment together (market taken out), for BEST only.
+
+## Part 2 result: no new question passed (question_read.out.txt). The voters' measurements do not pick winners on ordinary hours whichever way they are asked. Grade A shorts over two years of the copy: 1,683 calls, +0.10%, day t -0.3 (the live +1.22% on 49 looks like a lucky patch): no account for them.
+## Part 3: FRESH CASH REBOUND (rule written before its result; the reason: longrules.out.txt)
+Both long rules of the research lab share one core: stablecoin supply grew unusually fast over 7 days (own-history rank p_stab7 >= 0.8) AND the coin fell unusually hard in 24 h (own-history rank p_r24 <= 0.2). In every year such coins beat "any coin the same days". The lab's exit wastes it (+2% wins, no stop, half the trades fall 4.5% first).
+Rule: at such an hour go long the coin AND short an equal amount of the ten large coins (Shield), so only "the fallen coin beats the market" is left. Choices, made on 2020-2024 only: hold 24, 48 or 72 h; extra condition none, or open interest rank p_oiz <= 0.5 (rule 439's); stop on the pair none or -8%. Deepest fall first (lowest r24 against the hour's average), four places, one a coin. Chosen by the day-by-day t. Cost 0.45% for the pair. Then 2025 - Nov 2026 once. Placebos: the same with stablecoins NOT growing (p_stab7 < 0.8), and random coins at the same hours. NOTE: the lab searched these conditions on data up to autumn 2026, so 2025-26 is not clean for this family; a pass earns forward paper only. Bar: +1% real move a trade after costs, or +0.5% with falls under 35% at 20x.
+
+## Part 3 result: FRESH CASH REBOUND did not hold (rebound.out.txt): with the market taken out nothing is left, so the lab's two long rules pick the MOMENT, not the coin.
+## Part 4: FRESH CASH MOMENT (written before its result)
+Plain long, no shield: at an hour with p_stab7 >= 0.8 when at least half of all coins are in their own bottom fifth of 24 h moves (the whole market dipped), buy the four coins with the deepest fall against the market. Exits: +5/-3, +10/-5, +8/-8 or none, for 72 h. Chosen on 2020-2024 by week t, 2025 - Nov 2026 once. Cost 0.25%. Placebo: same dips without fresh cash. Same warning about 2025-26 and the same bar.
+
+## Part 4 result: FRESH CASH MOMENT not proven (moment.out.txt). No account for the lab's two long rules in their present form: +0.3 to +0.4% a trade over six years, no stop, 47-56% of trades fall 4.5% or more within the 72 h (a 20x position is gone).
+## Part 5: ASK THEM ONLY WHEN SOMETHING HAPPENED (written before its result)
+The same seven voters (+ counter), taught and asked ONLY at moments when the coin has moved 10% or more in 24 h (every 3 hours), question BIG widened to such moments: +10% before -5% within 48 h, long and short. Teach before 2024, count on 2024, bar = one trade a day in 2024 (frequency only), four places a side, cost 0.25%. Then 2025 - Nov 2026 once. Compared with: (a) the ordinary-hours voters of today at the same moments, (b) every such moment without voters. Same bar as part 2.
+
+## Part 5 result: not good enough (jumps.out.txt): longs +0.16% a trade (t 0.2), shorts -0.12%.
+## WHAT THE FIVE PARTS SAY (Dec 25 2026; not independently reviewed; nothing live changed)
+- 422,256 votes on 2025 - Nov 2026 in the copy, 13,790 in the live ledger. Every voter's surest 5% of calls lost money after costs over the two years, long and short.
+- Inside one hour the Arbiter ranks the coins slightly BACKWARDS (long -0.040, t -7.1; short -0.033, t -5.0; the same sign in 2024). Main culprit: the volatility voter (-0.048 / -0.040), which has one of the biggest say in the counter. Reason: it is right that wild coins touch +2% more often, but they also have the wider stop and lose more.
+- Turning the order round, or asking another question (+6/-3; best fifth of coins; only after a 10% jump), does not make a tradable gain: the measurements themselves carry too little about direction on ordinary hours in 51 large coins.
+- Two accounts proposed at 16:00 were NOT built: grade A shorts +0.10% over two years (day t -0.3); rules #232 (without its invented measurement, which the copy lacks) / #439 +0.42% / +0.33% over six years with no stop.

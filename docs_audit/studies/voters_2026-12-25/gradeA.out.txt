@@ -1,0 +1,4 @@
+['row', 't', 'coin', 'side', 'g', 'p', 'be', 'reg', 'blitz', 'blitz_y', 'arb', 'arb_y', 'hb']
+copy, shorts in calm falling markets, grade A 1683 on 137 days: won 64 each 0.1 %, day t -0.3 by year {2025: np.float64(-0.05), 2026: np.float64(0.22)}
+copy, shorts in calm falling markets, grade B 6405 on 254 days: won 68 each 0.17 %, day t -1.1 by year {2025: np.float64(-0.12), 2026: np.float64(0.4)}
+copy, shorts in calm falling markets, grade none 254979 on 329 days: won 66 each -0.05 %, day t -1.2 by year {2025: np.float64(-0.13), 2026: np.float64(0.04)}
