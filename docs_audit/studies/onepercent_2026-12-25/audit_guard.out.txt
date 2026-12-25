@@ -1,0 +1,5 @@
+hours covered 12-22 23h to 12-25 10h | wave hours since 6 of 60
+LONG  during a squeeze wave  n  123 in  2 separate 3-hour blocks, -1.15% a trade, blocks -1.18%
+LONG  otherwise              n  330 in 19 separate 3-hour blocks, +0.46% a trade, blocks +0.22%
+SHORT during a squeeze wave  n   89 in  4 separate 3-hour blocks, +0.78% a trade, blocks +0.84%
+SHORT otherwise              n  396 in 18 separate 3-hour blocks, -0.61% a trade, blocks -0.81%
