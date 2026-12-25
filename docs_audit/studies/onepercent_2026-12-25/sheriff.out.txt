@@ -1,0 +1,25 @@
+0.1 1 25909
+0.15 1 15670
+0.2 1 9669
+0.3 1 4640
+0.45 1 2114
+0.2 -1 5515
+51832
+ALL bar 0%                     n 10742 on 6.8 days a week, won 50%, a trade +0.02% (t +0.1), mean of days +0.27%, half-years [0.2, 0.2, -0.3, 0.2], long +0.95% (3250) short -0.38%
+ALL bar 0.25%                  n  9214 on 6.7 days a week, won 50%, a trade +0.07% (t +0.3), mean of days +0.28%, half-years [0.1, 0.2, -0.3, 0.4], long +1.07% (2802) short -0.37%
+ALL bar 0.5%                   n  7553 on 6.5 days a week, won 51%, a trade +0.19% (t +0.8), mean of days +0.51%, half-years [0.1, 0.3, -0.3, 0.6], long +1.30% (2342) short -0.31%
+ALL bar 0.75%                  n  6010 on 6.3 days a week, won 52%, a trade +0.41% (t +1.5), mean of days +0.62%, half-years [0.3, 0.3, -0.2, 1.2], long +1.62% (1964) short -0.18%
+ALL bar 1%                     n  4633 on 6.1 days a week, won 53%, a trade +0.63% (t +1.9), mean of days +0.84%, half-years [0.3, 0.3, 0.0, 1.9], long +1.97% (1634) short -0.10%
+ALL bar 1.25%                  n  3465 on 5.6 days a week, won 54%, a trade +0.83% (t +1.9), mean of days +0.86%, half-years [0.3, 0.2, 0.2, 2.6], long +2.06% (1348) short +0.04%
+ALL bar 1.5%                   n  2586 on 5.0 days a week, won 56%, a trade +1.14% (t +2.0), mean of days +0.83%, half-years [0.5, 0.1, 0.8, 3.1], long +2.36% (1124) short +0.20%
+ALL bar 2%                     n  1399 on 3.3 days a week, won 59%, a trade +1.74% (t +1.9), mean of days +0.90%, half-years [0.6, 0.6, 2.0, 3.6], long +2.92% (743) short +0.41%
+ALL bar 3%                     n   328 on 0.9 days a week, won 64%, a trade +2.78% (t +1.8), mean of days +1.20%, half-years [1.6, 0.7, 6.3, 3.7], long +3.55% (245) short +0.51%
+own only bar 0%                n 10648 on 6.8 days a week, won 49%, a trade -0.12% (t -0.6), mean of days +0.37%, half-years [-0.4, 0.2, -0.4, 0.1], long +0.93% (2588) short -0.46%
+own only bar 0.25%             n  9173 on 6.8 days a week, won 49%, a trade -0.09% (t -0.4), mean of days +0.41%, half-years [-0.3, 0.1, -0.5, 0.2], long +1.07% (2180) short -0.45%
+own only bar 0.5%              n  7621 on 6.6 days a week, won 50%, a trade +0.04% (t +0.2), mean of days +0.50%, half-years [-0.2, 0.1, -0.3, 0.5], long +1.44% (1797) short -0.39%
+own only bar 0.75%             n  6126 on 6.4 days a week, won 51%, a trade +0.12% (t +0.4), mean of days +0.42%, half-years [-0.3, 0.1, -0.4, 0.9], long +1.89% (1517) short -0.46%
+own only bar 1%                n  4736 on 6.2 days a week, won 52%, a trade +0.31% (t +0.9), mean of days +0.63%, half-years [-0.3, 0.3, -0.3, 1.3], long +2.28% (1278) short -0.41%
+own only bar 1.25%             n  3553 on 5.7 days a week, won 53%, a trade +0.47% (t +1.0), mean of days +0.64%, half-years [-0.3, 0.4, -0.1, 1.7], long +2.51% (1041) short -0.38%
+own only bar 1.5%              n  2616 on 5.1 days a week, won 54%, a trade +0.69% (t +1.2), mean of days +0.79%, half-years [-0.2, 0.4, 0.0, 2.2], long +2.80% (853) short -0.34%
+own only bar 2%                n  1297 on 3.4 days a week, won 57%, a trade +1.13% (t +1.2), mean of days +0.93%, half-years [-0.3, 0.8, -0.3, 3.4], long +3.23% (538) short -0.36%
+own only bar 3%                n   260 on 0.9 days a week, won 57%, a trade +1.52% (t +0.8), mean of days +1.53%, half-years [-0.0, 1.8, -1.7, 3.3], long +2.96% (144) short -0.26%

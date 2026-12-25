@@ -1,0 +1,7 @@
+FULL BOAT                  (0.1, 0.08, 24) n 937 on 1.5 days a week, won 58%, a trade +1.42% (t +1.5) half-years [-0.1, 5.3, -1.4, 2.5, 0.5, 2.1] | 30%x10 in 1/2/3 places: $15(99%) $2,528(86%) $5,458(77%)
+FULL BOAT              2022: n 937 on 1.5 days a week, won 58%, a trade +1.42% (t +1.5, p 0.0680) half-years [-0.1, 5.3, -1.4, 2.5, 0.5, 2.1]
+CROWDED CRADLE         2022: n 118 on 0.6 days a week, won 47%, a trade +3.08% (t +3.2, p 0.0013) half-years [1.5, 11.7, 4.0, 2.6, 4.2, 2.1]
+FULL BOAT                  (0.1, 0.08, 24) n 856 on 3.6 days a week, won 52%, a trade +0.71% (t +1.1) half-years [1.8, -0.1, 0.6, 0.6] | 30%x10 in 1/2/3 places: $5(100%) $5(100%) $131(98%)
+FULL BOAT              2025: n 856 on 3.6 days a week, won 52%, a trade +0.71% (t +1.1, p 0.1331) half-years [1.8, -0.1, 0.6, 0.6]
+CROWDED CRADLE         2025: n 166 on 1.1 days a week, won 41%, a trade +0.97% (t +1.5, p 0.0652) half-years [3.6, 0.7, 0.7, 0.2]
+Holm 0.1305 0.1331

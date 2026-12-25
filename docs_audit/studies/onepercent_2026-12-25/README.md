@@ -24,3 +24,13 @@ FROZEN before 2025-26 is opened for them (both shorts, 0.25% / 0.20% costs, real
 - **FULL BOAT**: first +20% day in 48 h, all-accounts ratio above 2: short at the next hour, +10% / -8% / 24 h.
 - **CROWDED CRADLE**: 24 h after a contract's birth: its tolls so far add up to more than 0 and the ratio is above 1: short, +15% / -5% / 72 h.
 PASS: 1% or more a trade, weekly one-sided p <= 5% after Holm over both, 2025 and 2026 both above 0. Then the calendar of all doors together (these two and Seoul Opens the Door, already judged): days a week and mean a trade.
+
+VERDICT (judge2.out.txt, opened once): FULL BOAT +0.71% (p 0.13), CROWDED CRADLE +0.97% (p 0.07): right direction, NOT PASSED. The extra reading does not improve the plain BIRTH (+0.94%).
+THE CALENDAR (calendar_all.out.txt), rules exactly as frozen, 2025 - Nov 2026: SEOUL'S DOOR + every BIRTH together: 650 trades, +1.04% a trade after costs, weekly t 3.3, all four half-years up, but only 3.4 days a week.
+5. **THE CUSTOMS OF VIOLENCE: THE SHERIFF** (written before it was run). Every hour some coin of the whole market has just risen 10, 15, 20, 30 or 45% (or fallen 20%) for the first time in two days. One learner reads 31 numbers at that moment (the move, volume, buyers, toll, age, and who holds it: accounts, largest accounts, open contracts) and predicts the net result of four possible trades: long or short, 10/8/24 or 15/8/48. It is taught by quarters on the past only (5 days left out in between). Look at its calls of 2023-2024; there choose how sure it must be, so that it earns 1% and trades about 5 days a week; then 2025 - Nov 2026 once. Twin without the holders' readings beside it.
+
+LOOK (sheriff.out.txt, sheriff2.out.txt, calls of 2023-2024): the surer the learner, the better the trade, in an unbroken line (+0.0 / 0.2 / 0.6 / 1.1 / 1.7 / 2.8%); with the holders' readings far better than its twin without them. As one account: 2 at a time, bar 1%: +0.85%, t 3.2, 5.5 days a week, all half-years up. Longs only, 3 at a time, bar 1%: +1.45%, t 4.3, 3.1 days a week.
+FROZEN before 2025-26 is opened for the Sheriff (learner, readings, settings as in sheriff.py; taught again every quarter on everything before it):
+- **SHERIFF-2**: any of the four trades, predicted 1% or more, at most 2 at a time, strongest of the hour first.
+- **SHERIFF-LONG**: only the longs, predicted 1% or more, at most 3 at a time.
+PASS: 1% or more a trade after 0.25% costs and tolls, weekly one-sided p <= 5% after Holm over both, 2025 and 2026 both above 0. Shown beside it: together with SEOUL'S DOOR and the BIRTHS.

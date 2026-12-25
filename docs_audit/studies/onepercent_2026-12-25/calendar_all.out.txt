@@ -1,0 +1,5 @@
+door                     n  187 = 1.9 a week on 1.5 days, won 65%, a trade +1.29% (t +4.3) half-years [1.4, 1.3, 0.8, 1.6] | $500 at 30%x10 in 1/2/3/5 places $33,874(58%) $11,600(33%) $4,472(22%) $1,962(14%)
+birth                    n  463 = 4.6 a week on 2.4 days, won 39%, a trade +0.94% (t +2.3) half-years [1.9, 1.5, -0.1, 0.4] | $500 at 30%x10 in 1/2/3/5 places $57(100%) $1,255(96%) $1,444(88%) $2,189(66%)
+full boat                n  856 = 8.6 a week on 3.6 days, won 52%, a trade +0.71% (t +1.1) half-years [1.8, -0.1, 0.6, 0.6] | $500 at 30%x10 in 1/2/3/5 places $5(100%) $5(100%) $68(98%) $200(93%)
+door + birth             n  650 = 6.5 a week on 3.4 days, won 46%, a trade +1.04% (t +3.3) half-years [1.8, 1.4, 0.2, 0.7] | $500 at 30%x10 in 1/2/3/5 places $1,397(99%) $20,618(94%) $11,910(84%) $8,329(64%)
+all three                n 1506 = 15.1 a week on 5.2 days, won 50%, a trade +0.85% (t +2.2) half-years [1.8, 0.5, 0.4, 0.6] | $500 at 30%x10 in 1/2/3/5 places $5(100%) $185(99%) $1,568(93%) $3,134(81%)
