@@ -6,6 +6,9 @@
   "functions": {
     "api/live.js": {
       "maxDuration": 60
+    },
+    "api/volumes.js": {
+      "maxDuration": 60
     }
   },
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- ."
