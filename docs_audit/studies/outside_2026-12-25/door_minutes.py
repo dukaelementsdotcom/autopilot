@@ -4,7 +4,11 @@ D="/home/claude/kr/m1/"; os.makedirs(D,exist_ok=True); S=requests.Session(); CUT
 def day(sym,d):
     f=f"{D}{sym}_{d}.npy"
     if os.path.exists(f): return np.load(f)
-    r=S.get(f"https://data.binance.vision/data/futures/um/daily/klines/{sym}/1m/{sym}-1m-{d}.zip",timeout=60); a=np.zeros((0,6))
+    import time as _t
+    for k in range(6):
+        try: r=S.get(f"https://data.binance.vision/data/futures/um/daily/klines/{sym}/1m/{sym}-1m-{d}.zip",timeout=60); break
+        except Exception: _t.sleep(1+2*k)
+    a=np.zeros((0,6))
     if r.ok:
         z=zipfile.ZipFile(io.BytesIO(r.content)); L=z.read(z.namelist()[0]).decode().split("\n"); a=np.array([[float(x) for x in l.split(",")[:5]]+[float(l.split(",")[7])] for l in L if l[:1].isdigit()]); a[:,0]//=1000
     elif r.status_code!=404: raise IOError(r.status_code)

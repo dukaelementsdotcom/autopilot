@@ -27,3 +27,38 @@ INDEPENDENT REVIEW: DOUBTFUL at this size; no look-ahead, arithmetic exact (own 
 
 2023-2024 (score2_24.out.txt), three thirds a day, 0.07% cost: taught after toll with borders +0.057% (fifth) / +0.076% (tenth) a day, t 3.5 / 3.4, deepest fall 18% / 19% at 30% x 10; taught price only +0.040 / +0.058; own readings only +0.027 / +0.037. The order is the same in every pair.
 FROZEN as ORCHESTRA II: taught after toll, all readings, top and bottom TENTH of the 120 most traded Bitget coins, stay in the best (worst) 30%, weights by rank and calm, equal market sensitivity, three thirds at 00:00 / 08:00 / 16:00 closed hour, each re-made after 24 h. Beside it the fifth, and own readings only.
+
+RESULT OF ORCHESTRA II on 2025 - Dec 2026 (score2_26.out.txt; second look): +0.022% (fifth) / +0.032% (tenth) a day, t 0.9 / 0.8, about zero one hour late. NOT good enough: dropped. The borders again beat own readings (-0.010 / -0.003), but not by enough to live on.
+
+7. **FEVER ON SEVERAL COINS** (written before it was run). FEVER (outside_2026-12-25) is the second edge that passed: 509 of 699 days = 5 days a week, +0.6% a trade with minutes, funding and slippage, one hour late costs nothing. It died at 30% x 10 because all 30% sat on one coin. The same 30% x 10 split over the fevers of the day (three places of 10%) is the same size with a third of the luck. Rule unchanged. Also asked, before 2025 only: do Bithumb and Coinbase have fevers (same rule, own crowd)?
+
+Look (split.out.txt; minutes, funding, 0.1% slippage each side, 5 minutes late): with 30% x 10 split over five places the pair FEVER + DOOR grows in both periods with exits 5/4.5/24, 10/8/24 and 15/8/48; best before 2025: 15/8/48 ($500 -> $3,286, fall 77%; with an equal long in Bitcoin $3,059, fall 48%). 534 of 699 days have a trade.
+8. **FEVER AGAINST THE FIELD** (written before it was run, chosen before 2025 only): every fever short gets an equal long in something calm that carries the market, so that only the fever is left: (a) Bitcoin, (b) equal parts of ten large coins (ETH SOL XRP DOGE ADA AVAX LINK LTC DOT BCH). Exits 10/8/24 and 15/8/48 on the short leg; the long leg leaves with it. Five places, 30% margin x 10 for both legs together. The best before 2025 (by growth) is frozen; 2025-26 is then a second look for this pair of ideas.
+CHOSEN before 2025 (field.out.txt): **FEVER AGAINST BITCOIN**, short leg +15% / -8% / 48 h, equal long in Bitcoin, five places of 6% margin (both legs together) x 10: $500 -> $3,059, deepest fall 47%, 61% of months up. The field of ten coins is no better. (Its 2025-26 account result had already been seen in split.out.txt: $3,370, fall 46%. So 2025-26 is information; FEVER itself was judged once and passed.)
+
+RESULT (field2.out.txt; minutes, funding, 0.1% slippage each side, 5 minutes late): against Bitcoin +0.20% per dollar before 2025 (weekly t 2.1) and +0.35% in 2025-26 (t 2.7), 535 of 699 days. CONTROL, the decisive one: at the same moments the fever coin beats other Korean coins by +0.337% per dollar before 2025 (weekly t 5.1) and +0.354% in 2025-26 (t 3.6). At 0.3% slippage each side nothing is left before 2025. The account numbers depend on which of several simultaneous trades gets a place: $2,000 to $3,400 in each period (the lines "$500 ->" of field2 order same-hour trades by their length, which is not knowable: use field.out.txt).
+9. **FEVER ON BITGET** (written before it was run): the live lane cannot read Binance's volumes. Same rule with Bitget's volume as the world's: 3-hour share 2.5 sd above its own 7 days; the 15% level is translated by the middle ratio of Binance to Bitget volume of the same coin and month (before 2025 only). It must show the same advantage over other Korean coins in both periods, else it is not built this way.
+
+FEVER ON BITGET (fever_bg.out.txt): the advantage over other Korean coins is there in both periods (+0.21% / +0.23% per dollar, t 4.2 / 3.3) but smaller, only 21% of the fevers are the same ones. Not built this way.
+10. **FEVER ON BINANCE SPOT** (written before it was run): the world's volume = Binance's public SPOT volume of the coin plus Bitget's contract volume. The 15% level is translated by the middle ratio before 2025. Same demand.
+
+RESULT (fever_spot.out.txt, fever_final.out.txt): on public spot volumes the advantage over other coins is +0.32% / +0.20% per dollar, but as an account with toll: before 2025 $2,612 (fall 34%), 2025-26 only +0.05% per dollar, $577, both halves of 2026 below zero. Not built this way. The original reading (Binance contract volumes) stays the only good one.
+11. **FEVER ON THE 73 COINS THE HOURLY RUN ALREADY SEES** (written before it was run): original reading (Binance contract volumes), rule unchanged, only the coins of rm/config.py COINS + WIDE. No new load on the relay.
+
+THE 73 COINS (fever73.out.txt): only 293 days in 2025-26 and 2026 below zero: not enough.
+INDEPENDENT REVIEW of the fever pair: signal REAL (excess over matched twins +0.22% / +0.19% per dollar, t 4.0 / 2.0; coins that rose 8% or whose Binance volume jumped without a fever: zero), but the account claim is TOO HIGH: Bitcoin's toll and slippage were missing, falls were measured on closed trades only; corrected +0.157% / +0.326% per dollar, fever alone +0.114% / +0.248%; costs of 0.22% eat the excess; two half-years of ten carry it. Fair: +0.10% per dollar.
+12. **PATIENT HANDS** (written before it was run). The fever does not need speed, so do not pay for it. Sell with a limit order d% above the price of the moment, wait up to W minutes; if nobody comes, (a) sell at the market or (b) let the trade go. The excited crowd that makes the fever pays us instead. A fill counts only when a later minute trades at least 0.02% THROUGH the order. Fees: limit 0.02%, market 0.05% + 0.05% slippage. The target is a limit order as before, stop at the market, time exit by a limit order at the price of the moment for up to 60 minutes, then the market. Bitcoin: 0.02% fee and 0.01% slippage at both ends, its toll charged. d in 0, 0.2, 0.5, 1.0%, W in 60, 180 minutes, chosen before 2025. 2025-26 is information.
+
+RESULT OF PATIENT HANDS (patient.out.txt, patient2.out.txt; every cost included: Bitcoin's toll and fees, coin's toll, limit and market fees): the plain market version +0.22% / +0.35% per dollar; every version that waits up to three hours with a small limit is as good or better.
+CHOSEN before 2025 by growth: **PATIENT FEVER**: limit order 0.2% above the price, three hours, else skip the trade; +15% / -8% / 48 h; equal long in Bitcoin; five places of 6% margin x 10.
+| | before 2025 (chosen here) | 2025 - Nov 2026 (information, not opened fresh) |
+|---|---|---|
+| trades | 1,636 | 1,117 |
+| per dollar of both legs | +0.262%, weekly t 2.9 | +0.364%, t 2.8 |
+| half-years above zero | 6 of 6 | 4 of 4 |
+| $500 becomes (30% x 10) | $4,104 | $2,217 |
+| deepest fall, marked every hour | 35% | 50% |
+| days with a trade, door trades included | 4.4 a week | 5.1 a week |
+| without the best 20 trades | +0.166% | +0.222% |
+Honest limits: the exit, hedge and order form were picked from many versions before 2025; 2025-26 had been seen for the market version; most of it is one force (Upbit's crowd); in 2025-26 part of the profit is small coins falling against Bitcoin. Real proof = the forward paper record.
+TO RUN IT LIVE: the hourly Binance CONTRACT volume of about 110 to 170 Korean coins. The versions on public volumes are not good enough. Needed: one small extra read-only function on the Vercel relay (relay/api/volumes.js: hourly candles only, once an hour), which the live system does not use. Waits for the owner's yes.

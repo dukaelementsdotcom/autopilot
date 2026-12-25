@@ -1,0 +1,16 @@
+
+== spot only: Binance contracts trade 4.8 times this before 2025 (5.3 after); share >= 72%, coins >= $4.2m: 3002 fevers, 45% also in the original, 41% of the original found
+  before 2025  n  1567 on  693 days | fever against Bitcoin +0.217% (t +2.02) | others -0.035% | adds +0.252% (t +3.87)
+  2025-26      n  1309 on  533 days | fever against Bitcoin +0.146% (t +1.24) | others +0.081% | adds +0.066% (t +0.76)
+
+== spot only: Binance contracts trade 4.8 times this before 2025 (5.3 after); share >= 72%, coins >= $5.0m: 2725 fevers, 47% also in the original, 38% of the original found
+  before 2025  n  1459 on  662 days | fever against Bitcoin +0.202% (t +1.81) | others -0.014% | adds +0.215% (t +3.17)
+  2025-26      n  1151 on  506 days | fever against Bitcoin +0.147% (t +1.17) | others +0.071% | adds +0.076% (t +0.84)
+
+== spot + Bitget: Binance contracts trade 3.8 times this before 2025 (3.1 after); share >= 57%, coins >= $5.2m: 3126 fevers, 49% also in the original, 46% of the original found
+  before 2025  n  1635 on  702 days | fever against Bitcoin +0.214% (t +2.04) | others -0.094% | adds +0.307% (t +4.58)
+  2025-26      n  1337 on  545 days | fever against Bitcoin +0.229% (t +1.77) | others +0.073% | adds +0.156% (t +1.84)
+
+== spot + Bitget: Binance contracts trade 3.8 times this before 2025 (3.1 after); share >= 57%, coins >= $5.0m: 3204 fevers, 48% also in the original, 46% of the original found
+  before 2025  n  1665 on  708 days | fever against Bitcoin +0.216% (t +2.05) | others -0.101% | adds +0.317% (t +4.61)
+  2025-26      n  1385 on  552 days | fever against Bitcoin +0.240% (t +1.86) | others +0.045% | adds +0.195% (t +2.23)

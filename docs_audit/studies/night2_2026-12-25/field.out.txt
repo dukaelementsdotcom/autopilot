@@ -1,0 +1,8 @@
+== before 2025
+ 10/8/24 alone              per dollar +0.29% sd 5.4 won 53% weekly t +1.77 | 5 places $500 -> $704 fall 73% Sharpe 0.12 months up 44% | 3 places $76 fall 97%
+ 10/8/24 against Bitcoin    per dollar +0.11% sd 2.3 won 54% weekly t +1.83 | 5 places $500 -> $963 fall 53% Sharpe 0.55 months up 47% | 3 places $676 fall 73%
+ 10/8/24 against the field  per dollar +0.05% sd 2.0 won 55% weekly t +0.97 | 5 places $500 -> $713 fall 53% Sharpe 0.36 months up 53% | 3 places $563 fall 72%
+ 15/8/48 alone              per dollar +0.36% sd 6.8 won 52% weekly t +1.39 | 5 places $500 -> $3,286 fall 77% Sharpe 0.52 months up 53% | 3 places $1,156 fall 91%
+ 15/8/48 against Bitcoin    per dollar +0.20% sd 2.9 won 54% weekly t +2.08 | 5 places $500 -> $3,059 fall 47% Sharpe 1.25 months up 61% | 3 places $3,597 fall 55%
+ 15/8/48 against the field  per dollar +0.14% sd 2.5 won 56% weekly t +1.83 | 5 places $500 -> $2,196 fall 54% Sharpe 1.30 months up 64% | 3 places $2,656 fall 57%
+== 2025-26

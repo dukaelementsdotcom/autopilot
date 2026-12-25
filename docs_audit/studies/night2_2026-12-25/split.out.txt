@@ -1,0 +1,38 @@
+== before 2025 1980
+ 10/8/24: fever +0.23% (sd 5.3) door +1.30% | hedged with bitcoin, per dollar of both legs +0.11% (sd 2.3)
+     3 places of 10% margin: $500 -> $76, fall 97%, 1428 trades on 712 of 1082 days | hedged: $676, fall 73%
+     5 places of 6% margin: $500 -> $704, fall 74%, 1771 trades on 718 of 1082 days | hedged: $963, fall 54%
+ 10/4.5/24: fever +0.16% (sd 4.6) door +1.17% | hedged with bitcoin, per dollar of both legs +0.06% (sd 2.0)
+     3 places of 10% margin: $500 -> $274, fall 89%, 1514 trades on 715 of 1082 days | hedged: $609, fall 76%
+     5 places of 6% margin: $500 -> $963, fall 69%, 1834 trades on 720 of 1082 days | hedged: $790, fall 53%
+ 5/5/12: fever +0.08% (sd 3.5) door +0.95% | hedged with bitcoin, per dollar of both legs +0.03% (sd 1.5)
+     3 places of 10% margin: $500 -> $563, fall 91%, 1691 trades on 720 of 1082 days | hedged: $597, fall 70%
+     5 places of 6% margin: $500 -> $1,103, fall 66%, 1912 trades on 720 of 1082 days | hedged: $659, fall 48%
+ 5/4.5/24: fever +0.20% (sd 4.0) door +0.72% | hedged with bitcoin, per dollar of both legs +0.10% (sd 1.7)
+     3 places of 10% margin: $500 -> $754, fall 88%, 1583 trades on 717 of 1082 days | hedged: $1,216, fall 66%
+     5 places of 6% margin: $500 -> $2,021, fall 66%, 1867 trades on 720 of 1082 days | hedged: $1,383, fall 43%
+ 15/8/48: fever +0.28% (sd 6.7) door +1.77% | hedged with bitcoin, per dollar of both legs +0.20% (sd 2.9)
+     3 places of 10% margin: $500 -> $1,156, fall 91%, 1109 trades on 650 of 1082 days | hedged: $3,597, fall 56%
+     5 places of 6% margin: $500 -> $3,286, fall 77%, 1510 trades on 689 of 1082 days | hedged: $3,059, fall 48%
+ 900/8/24: fever +0.08% (sd 5.3) door +1.36% | hedged with bitcoin, per dollar of both legs +0.04% (sd 2.3)
+     3 places of 10% margin: $500 -> $20, fall 97%, 682 trades on 347 of 1082 days | hedged: $296, fall 87%
+     5 places of 6% margin: $500 -> $206, fall 90%, 1765 trades on 718 of 1082 days | hedged: $521, fall 69%
+== 2025-26 1492
+ 10/8/24: fever +0.63% (sd 6.1) door +1.07% | hedged with bitcoin, per dollar of both legs +0.21% (sd 2.9)
+     3 places of 10% margin: $500 -> $28,457, fall 84%, 1145 trades on 530 of 699 days | hedged: $3,099, fall 66%
+     5 places of 6% margin: $500 -> $22,356, fall 67%, 1376 trades on 534 of 699 days | hedged: $1,904, fall 42%
+ 10/4.5/24: fever +0.42% (sd 5.2) door +1.22% | hedged with bitcoin, per dollar of both legs +0.13% (sd 2.5)
+     3 places of 10% margin: $500 -> $17,860, fall 83%, 1208 trades on 531 of 699 days | hedged: $1,609, fall 60%
+     5 places of 6% margin: $500 -> $8,359, fall 69%, 1418 trades on 534 of 699 days | hedged: $981, fall 49%
+ 5/5/12: fever +0.21% (sd 3.9) door +0.50% | hedged with bitcoin, per dollar of both legs +0.02% (sd 1.9)
+     3 places of 10% margin: $500 -> $1,870, fall 90%, 1331 trades on 535 of 699 days | hedged: $382, fall 76%
+     5 places of 6% margin: $500 -> $1,752, fall 76%, 1457 trades on 535 of 699 days | hedged: $448, fall 62%
+ 5/4.5/24: fever +0.27% (sd 4.3) door +0.60% | hedged with bitcoin, per dollar of both legs +0.04% (sd 2.0)
+     3 places of 10% margin: $500 -> $2,537, fall 85%, 1285 trades on 534 of 699 days | hedged: $461, fall 71%
+     5 places of 6% margin: $500 -> $2,215, fall 71%, 1443 trades on 535 of 699 days | hedged: $497, fall 57%
+ 15/8/48: fever +0.80% (sd 7.7) door +1.86% | hedged with bitcoin, per dollar of both legs +0.35% (sd 3.7)
+     3 places of 10% margin: $500 -> $13,222, fall 90%, 871 trades on 484 of 699 days | hedged: $3,354, fall 62%
+     5 places of 6% margin: $500 -> $24,958, fall 78%, 1188 trades on 523 of 699 days | hedged: $3,370, fall 46%
+ 900/8/24: fever +0.66% (sd 6.7) door +1.50% | hedged with bitcoin, per dollar of both legs +0.25% (sd 3.4)
+     3 places of 10% margin: $500 -> $22,103, fall 86%, 1080 trades on 525 of 699 days | hedged: $3,153, fall 61%
+     5 places of 6% margin: $500 -> $34,591, fall 75%, 1336 trades on 533 of 699 days | hedged: $2,683, fall 43%

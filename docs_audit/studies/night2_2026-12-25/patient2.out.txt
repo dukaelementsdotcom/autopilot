@@ -1,0 +1,4 @@
+== 2022-01-15 to 2025-01-01: fever days 661, with door trades 679 of 1082 = 4.4 days a week
+   $500 -> $4,104, deepest fall marked every hour 35% | per dollar +0.262% | without the best 20: +0.166% | 0.05% worse at every step: +0.162%
+== 2025-01-01 to 2026-12-01: fever days 478, with door trades 510 of 699 = 5.1 days a week
+   $500 -> $2,217, deepest fall marked every hour 50% | per dollar +0.364% | without the best 20: +0.222% | 0.05% worse at every step: +0.264%

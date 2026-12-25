@@ -1,0 +1,16 @@
+as it would run                    2022-2025-01 n 1329 days 662 of 1077 per dollar +0.229% won 57% weekly t +2.48 | $500 -> $2,612 fall 34% months up 65%
+as it would run                    2025-2026-12 n 1039 days 527 of 720 per dollar +0.052% won 50% weekly t +0.52 | $500 -> $577 fall 57% months up 56%
+one hour late                      2022-2025-01 n 1333 days 668 of 1077 per dollar +0.227% won 56% weekly t +2.40 | $500 -> $2,577 fall 41% months up 65%
+one hour late                      2025-2026-12 n 1041 days 523 of 720 per dollar +0.173% won 52% weekly t +1.54 | $500 -> $1,220 fall 49% months up 56%
+two hours late                     2022-2025-01 n 1327 days 665 of 1077 per dollar +0.230% won 55% weekly t +2.55 | $500 -> $2,624 fall 29% months up 62%
+two hours late                     2025-2026-12 n 1034 days 522 of 720 per dollar +0.100% won 51% weekly t +0.91 | $500 -> $772 fall 49% months up 52%
+double costs                       2022-2025-01 n 1329 days 662 of 1077 per dollar +0.069% won 53% weekly t +0.75 | $500 -> $730 fall 46% months up 49%
+double costs                       2025-2026-12 n 1039 days 527 of 720 per dollar -0.108% won 48% weekly t -1.05 | $500 -> $213 fall 74% months up 36%
+10/8/24                            2022-2025-01 n 1525 days 689 of 1077 per dollar +0.060% won 54% weekly t +0.98 | $500 -> $769 fall 46% months up 49%
+10/8/24                            2025-2026-12 n 1209 days 546 of 720 per dollar +0.063% won 54% weekly t +0.87 | $500 -> $694 fall 40% months up 40%
+three places of 10%                2022-2025-01 n 1006 days 618 of 1077 per dollar +0.261% won 58% weekly t +2.91 | $500 -> $2,130 fall 25% months up 76%
+three places of 10%                2025-2026-12 n  782 days 495 of 720 per dollar -0.063% won 48% weekly t -0.52 | $500 -> $324 fall 64% months up 48%
+by year per dollar % {2021: np.float64(-0.525), 2022: np.float64(0.024), 2023: np.float64(0.183), 2024: np.float64(0.443), 2025: np.float64(0.239), 2026: np.float64(-0.205)}
+halves 2025-26 [np.float64(0.462), np.float64(0.049), np.float64(-0.198), np.float64(-0.212)]
+2025-26 without the best 10 / 30 trades % -0.025 -0.162 legs: short 0.85 bitcoin -0.14 toll -0.28
+20 times random coins at the same hours: before 2025 mean -0.088 best 0.034 | 2025-26 mean -0.035 best 0.132

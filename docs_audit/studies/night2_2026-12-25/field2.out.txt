@@ -1,0 +1,16 @@
+== before 2025
+fever + door against Bitcoin                   n 1980 days 720 per dollar +0.197% won 54% weekly t +2.08 | $500 -> $2,021, fall 53%, months up 58%
+  only fever                                   n 1880 days 706 per dollar +0.155% won 54% weekly t +1.73 | $500 -> $1,204, fall 58%, months up 53%
+  only door                                    n 100 days 86 per dollar +0.995% won 60% weekly t +2.20 | $500 -> $880, fall 9%, months up 51%
+  0.3% slippage each side instead of 0.1%      n 1980 days 720 per dollar -0.003% won 52% weekly t -0.03 | $500 -> $331, fall 78%, months up 42%
+  control (hourly bars): fever coin +0.167% | other Korean coins, same hours -0.170% | the fever adds +0.337% per dollar, weekly t +5.10
+== 2025-26
+fever + door against Bitcoin                   n 1492 days 535 per dollar +0.354% won 54% weekly t +2.74 | $500 -> $2,268, fall 46%, months up 74%
+  only fever                                   n 1276 days 507 per dollar +0.277% won 55% weekly t +2.13 | $500 -> $1,215, fall 52%, months up 57%
+  only door                                    n 216 days 147 per dollar +0.812% won 52% weekly t +2.24 | $500 -> $1,261, fall 19%, months up 78%
+  0.3% slippage each side instead of 0.1%      n 1492 days 535 per dollar +0.154% won 52% weekly t +1.20 | $500 -> $550, fall 69%, months up 43%
+  2025-01                                      n 405 days 138 per dollar +0.833% won 63% weekly t +2.66 | $500 -> $1,400, fall 21%, months up 100%
+  2025-07                                      n 533 days 145 per dollar +0.140% won 50% weekly t +0.78 | $500 -> $537, fall 46%, months up 50%
+  2026-01                                      n 319 days 142 per dollar -0.032% won 51% weekly t -0.14 | $500 -> $413, fall 46%, months up 67%
+  2026-07                                      n 235 days 110 per dollar +0.539% won 54% weekly t +1.81 | $500 -> $892, fall 32%, months up 80%
+  control (hourly bars): fever coin +0.381% | other Korean coins, same hours +0.027% | the fever adds +0.354% per dollar, weekly t +3.61

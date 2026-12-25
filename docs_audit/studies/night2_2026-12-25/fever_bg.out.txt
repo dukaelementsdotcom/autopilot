@@ -1,0 +1,17 @@
+Binance trades 21.3 times Bitget (middle, before 2025); 2025-26 8.5
+
+== share >= 320% of Bitget, coins >= $0.9m a day on Bitget: 4785 fevers; 21% also seen on Binance's volumes
+  before 2025  n  2429 on  795 days | fever against Bitcoin +0.059% (t +0.60) | others -0.147% | adds +0.205% (t +4.23)
+  2025-26      n  2066 on  611 days | fever against Bitcoin +0.218% (t +1.91) | others -0.013% | adds +0.231% (t +3.25)
+
+== share >= 320% of Bitget, coins >= $1.0m a day on Bitget: 4661 fevers; 22% also seen on Binance's volumes
+  before 2025  n  2388 on  788 days | fever against Bitcoin +0.059% (t +0.61) | others -0.123% | adds +0.182% (t +3.95)
+  2025-26      n  1985 on  609 days | fever against Bitcoin +0.207% (t +1.79) | others +0.018% | adds +0.189% (t +2.59)
+
+== share >= 30% of Bitget, coins >= $3.0m a day on Bitget: 4378 fevers; 23% also seen on Binance's volumes
+  before 2025  n  1813 on  713 days | fever against Bitcoin +0.016% (t +0.17) | others -0.123% | adds +0.139% (t +2.83)
+  2025-26      n  2278 on  620 days | fever against Bitcoin +0.038% (t +0.41) | others -0.018% | adds +0.056% (t +1.02)
+
+== share >= 320% of Bitget, coins >= $3.0m a day on Bitget: 2529 fevers; 27% also seen on Binance's volumes
+  before 2025  n  1486 on  650 days | fever against Bitcoin +0.020% (t +0.19) | others -0.166% | adds +0.187% (t +3.03)
+  2025-26      n   865 on  430 days | fever against Bitcoin +0.227% (t +1.39) | others +0.016% | adds +0.211% (t +1.87)

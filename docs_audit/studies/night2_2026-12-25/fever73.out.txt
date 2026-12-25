@@ -1,0 +1,7 @@
+coins of the hourly run on Upbit's list: 55
+== before 2025 of 1082 days
+  the 73 coins     n 1238 days 575 per dollar +0.159% won 54% weekly t +1.66 | $500 -> $1,270 fall 43% | [(2022, np.float64(-0.03)), (2023, np.float64(0.08)), (2024, np.float64(0.41))]
+  all other coins  n 642 days 412 per dollar +0.147% won 54% weekly t +1.03 | $500 -> $730 fall 47% | [(2022, np.float64(0.09)), (2023, np.float64(0.01)), (2024, np.float64(0.31))]
+== 2025-26 of 699 days
+  the 73 coins     n 479 days 293 per dollar +0.211% won 54% weekly t +1.05 | $500 -> $627 fall 54% | [(2025, np.float64(0.61)), (2026, np.float64(-0.53))]
+  all other coins  n 797 days 419 per dollar +0.316% won 55% weekly t +2.18 | $500 -> $1,795 fall 45% | [(2025, np.float64(0.19)), (2026, np.float64(0.55))]
