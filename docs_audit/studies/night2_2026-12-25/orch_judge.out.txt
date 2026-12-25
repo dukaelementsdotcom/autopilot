@@ -1,0 +1,50 @@
+  quarter 27072 67 s
+  quarter 29232 134 s
+  quarter 31416 207 s
+  quarter 33624 286 s
+  quarter 35832 371 s
+  quarter 37992 457 s
+  quarter 40176 549 s
+  quarter 42384 642 s
+  quarter 27072 706 s
+  quarter 29232 774 s
+  quarter 31416 848 s
+  quarter 33624 927 s
+  quarter 35832 1007 s
+  quarter 37992 1094 s
+  quarter 40176 1188 s
+  quarter 42384 1282 s
+  quarter 27072 1319 s
+  quarter 29232 1359 s
+  quarter 31416 1403 s
+  quarter 33624 1450 s
+  quarter 35832 1499 s
+  quarter 37992 1548 s
+  quarter 40176 1601 s
+  quarter 42384 1656 s
+  quarter 27072 1694 s
+  quarter 29232 1732 s
+  quarter 31416 1777 s
+  quarter 33624 1824 s
+  quarter 35832 1875 s
+  quarter 37992 1927 s
+  quarter 40176 1982 s
+  quarter 42384 2039 s
+ORCHESTRA-27                                 cost 0.07% days 698 up-days 56% up-months 79% a day on the basket +0.136% (gross +0.409 toll -0.229 turn 0.64) long -0.022 short +0.431 coins 31 t(week) +2.34 Sharpe 1.60 | at x3: $500 -> $3,690 fall 62% worst day -26% | [(2025, np.float64(0.139)), (2026, np.float64(0.132))]
+ORCHESTRA-27                                 cost 0.12% days 698 up-days 55% up-months 75% a day on the basket +0.104% (gross +0.409 toll -0.229 turn 0.64) long -0.022 short +0.431 coins 31 t(week) +1.79 Sharpe 1.22 | at x3: $500 -> $1,893 fall 64% worst day -26% | [(2025, np.float64(0.103)), (2026, np.float64(0.104))]
+    p 0.01064
+    half-years % a day [('2025-01', np.float64(0.11)), ('2025-07', np.float64(0.167)), ('2026-01', np.float64(0.012)), ('2026-07', np.float64(0.275))]
+   one hour late                             cost 0.07% days 698 up-days 56% up-months 67% a day on the basket +0.114% (gross +0.387 toll -0.227 turn 0.64) long -0.021 short +0.407 coins 31 t(week) +1.93 Sharpe 1.32 | at x3: $500 -> $2,251 fall 63% worst day -37% | [(2025, np.float64(0.128)), (2026, np.float64(0.1))]
+   one hour late                             cost 0.12% days 698 up-days 55% up-months 62% a day on the basket +0.083% (gross +0.387 toll -0.227 turn 0.64) long -0.021 short +0.407 coins 31 t(week) +1.39 Sharpe 0.95 | at x3: $500 -> $1,154 fall 67% worst day -37% | [(2025, np.float64(0.093)), (2026, np.float64(0.071))]
+ORCHESTRA-52                                 cost 0.07% days 698 up-days 55% up-months 71% a day on the basket +0.094% (gross +0.252 toll -0.122 turn 0.52) long -0.053 short +0.305 coins 53 t(week) +2.52 Sharpe 1.70 | at x3: $500 -> $2,513 fall 35% worst day -12% | [(2025, np.float64(0.078)), (2026, np.float64(0.111))]
+ORCHESTRA-52                                 cost 0.12% days 698 up-days 53% up-months 62% a day on the basket +0.068% (gross +0.252 toll -0.122 turn 0.52) long -0.053 short +0.305 coins 53 t(week) +1.82 Sharpe 1.23 | at x3: $500 -> $1,461 fall 40% worst day -12% | [(2025, np.float64(0.05)), (2026, np.float64(0.087))]
+    p 0.00667
+    half-years % a day [('2025-01', np.float64(0.097)), ('2025-07', np.float64(0.059)), ('2026-01', np.float64(0.035)), ('2026-07', np.float64(0.203))]
+   one hour late                             cost 0.07% days 698 up-days 53% up-months 71% a day on the basket +0.083% (gross +0.241 toll -0.122 turn 0.52) long -0.049 short +0.290 coins 53 t(week) +2.22 Sharpe 1.48 | at x3: $500 -> $1,974 fall 36% worst day -17% | [(2025, np.float64(0.073)), (2026, np.float64(0.094))]
+   one hour late                             cost 0.12% days 698 up-days 52% up-months 62% a day on the basket +0.057% (gross +0.241 toll -0.122 turn 0.52) long -0.049 short +0.290 coins 53 t(week) +1.52 Sharpe 1.02 | at x3: $500 -> $1,147 fall 44% worst day -17% | [(2025, np.float64(0.045)), (2026, np.float64(0.07))]
+Holm 0.01334 0.01334
+info: without borders, 27                    cost 0.07% days 698 up-days 54% up-months 54% a day on the basket +0.057% (gross +0.338 toll -0.228 turn 0.76) long -0.019 short +0.358 coins 29 t(week) +0.90 Sharpe 0.69 | at x3: $500 -> $742 fall 71% worst day -24% | [(2025, np.float64(0.095)), (2026, np.float64(0.016))]
+info: without borders, 27                    cost 0.12% days 698 up-days 52% up-months 54% a day on the basket +0.020% (gross +0.338 toll -0.228 turn 0.76) long -0.019 short +0.358 coins 29 t(week) +0.31 Sharpe 0.24 | at x3: $500 -> $336 fall 77% worst day -25% | [(2025, np.float64(0.051)), (2026, np.float64(-0.015))]
+info: without borders, 52                    cost 0.07% days 698 up-days 53% up-months 75% a day on the basket +0.064% (gross +0.228 toll -0.119 turn 0.64) long -0.043 short +0.271 coins 52 t(week) +1.79 Sharpe 1.20 | at x3: $500 -> $1,376 fall 49% worst day -13% | [(2025, np.float64(0.093)), (2026, np.float64(0.032))]
+info: without borders, 52                    cost 0.12% days 698 up-days 52% up-months 46% a day on the basket +0.032% (gross +0.228 toll -0.119 turn 0.64) long -0.043 short +0.271 coins 52 t(week) +0.89 Sharpe 0.60 | at x3: $500 -> $702 fall 56% worst day -13% | [(2025, np.float64(0.057)), (2026, np.float64(0.004))]
+rank correlation 2025-26 0.1313

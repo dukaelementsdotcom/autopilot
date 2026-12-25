@@ -1,0 +1,16 @@
+1. random rankings (should lose the fees):
+   a day % [-0.067 -0.118 -0.088 -0.087 -0.11  -0.073 -0.063 -0.085 -0.103 -0.124
+ -0.07  -0.099 -0.09  -0.136 -0.11  -0.095 -0.12  -0.069 -0.087 -0.12 ] best -0.063
+2. only coins already trading on one of the three outside exchanges at that hour: 0.921
+   27, listed then                           cost 0.07% days 698 up-days 57% up-months 75% a day on the basket +0.131% (gross +0.411 toll -0.236 turn 0.63) long -0.026 short +0.437 coins 29 t(week) +2.21 Sharpe 1.53 | at x3: $500 -> $3,274 fall 67% worst day -26% | [(2025, 0.159), (2026, 0.1)]
+   52, listed then                           cost 0.07% days 698 up-days 55% up-months 71% a day on the basket +0.100% (gross +0.263 toll -0.127 turn 0.52) long -0.054 short +0.317 coins 48 t(week) +2.59 Sharpe 1.78 | at x3: $500 -> $2,802 fall 35% worst day -15% | [(2025, 0.096), (2026, 0.104)]
+   27, listed in Korea then                  cost 0.07% days 698 up-days 56% up-months 75% a day on the basket +0.138% (gross +0.413 toll -0.232 turn 0.61) long -0.019 short +0.432 coins 25 t(week) +2.25 Sharpe 1.63 | at x3: $500 -> $3,873 fall 68% worst day -25% | [(2025, 0.166), (2026, 0.108)]
+   52, listed in Korea then                  cost 0.07% days 698 up-days 55% up-months 75% a day on the basket +0.108% (gross +0.275 toll -0.132 turn 0.50) long -0.054 short +0.329 coins 43 t(week) +2.52 Sharpe 1.84 | at x3: $500 -> $3,223 fall 42% worst day -16% | [(2025, 0.11), (2026, 0.105)]
+3. other clock hours, 52 coins:
+   decided 6:00                              cost 0.07% days 698 up-days 50% up-months 58% a day on the basket +0.052% (gross +0.219 toll -0.131 turn 0.51) long -0.061 short +0.281 coins 52 t(week) +1.27 Sharpe 0.86 | at x3: $500 -> $967 fall 41% worst day -29% | [(2025, 0.033), (2026, 0.074)]
+   decided 12:00                             cost 0.07% days 698 up-days 54% up-months 62% a day on the basket +0.091% (gross +0.257 toll -0.131 turn 0.51) long -0.057 short +0.315 coins 53 t(week) +2.26 Sharpe 1.60 | at x3: $500 -> $2,325 fall 36% worst day -16% | [(2025, 0.074), (2026, 0.11)]
+   decided 18:00                             cost 0.07% days 698 up-days 54% up-months 58% a day on the basket +0.073% (gross +0.238 toll -0.128 turn 0.53) long -0.048 short +0.286 coins 53 t(week) +1.73 Sharpe 1.26 | at x3: $500 -> $1,558 fall 37% worst day -16% | [(2025, 0.068), (2026, 0.079)]
+4. the 5 best days and coins removed
+   a day % 0.094 without the 5 best days 0.065 without the 10 best 0.044
+   five day-in-a-row sign: worst 5 days [-4.1 -3.5 -3.4 -3.3 -3. ] best [3.  3.1 3.8 4.7 6.1]
+   sensitivity to the market 0.037 left over a day % 0.107 | up-market days 0.178 down-market days 0.012

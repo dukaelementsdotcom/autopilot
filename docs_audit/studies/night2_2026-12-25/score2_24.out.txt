@@ -1,0 +1,43 @@
+== taught net, readings all
+net_all fifth, three thirds                  cost 0.07% days 731 up-days 55% up-months 80% a day on the basket +0.057% (gross +0.103 toll +0.005 turn 0.72) long +0.147 short -0.044 coins 59 t(week) +3.52 Sharpe 2.57 | at x3: $500 -> $1,652 fall 18% worst day -5% | [(2023, np.float64(0.069)), (2024, np.float64(0.045))]
+net_all fifth, three thirds                  cost 0.12% days 731 up-days 49% up-months 56% a day on the basket +0.021% (gross +0.103 toll +0.005 turn 0.72) long +0.147 short -0.044 coins 59 t(week) +1.31 Sharpe 0.96 | at x3: $500 -> $751 fall 27% worst day -5% | [(2023, np.float64(0.035)), (2024, np.float64(0.008))]
+net_all fifth, one hour late                 cost 0.07% days 731 up-days 54% up-months 76% a day on the basket +0.048% (gross +0.093 toll +0.005 turn 0.72) long +0.140 short -0.047 coins 59 t(week) +3.04 Sharpe 2.18 | at x3: $500 -> $1,351 fall 18% worst day -4% | [(2023, np.float64(0.059)), (2024, np.float64(0.037))]
+net_all fifth, one hour late                 cost 0.12% days 731 up-days 49% up-months 52% a day on the basket +0.012% (gross +0.093 toll +0.005 turn 0.72) long +0.140 short -0.047 coins 59 t(week) +0.76 Sharpe 0.55 | at x3: $500 -> $615 fall 29% worst day -4% | [(2023, np.float64(0.025)), (2024, np.float64(-0.001))]
+net_all tenth, three thirds                  cost 0.07% days 731 up-days 55% up-months 84% a day on the basket +0.076% (gross +0.135 toll +0.007 turn 0.94) long +0.165 short -0.030 coins 33 t(week) +3.44 Sharpe 2.56 | at x3: $500 -> $2,385 fall 19% worst day -6% | [(2023, np.float64(0.081)), (2024, np.float64(0.072))]
+net_all tenth, three thirds                  cost 0.12% days 731 up-days 50% up-months 64% a day on the basket +0.029% (gross +0.135 toll +0.007 turn 0.94) long +0.165 short -0.030 coins 33 t(week) +1.31 Sharpe 0.98 | at x3: $500 -> $851 fall 27% worst day -7% | [(2023, np.float64(0.035)), (2024, np.float64(0.023))]
+net_all tenth, one hour late                 cost 0.07% days 731 up-days 55% up-months 76% a day on the basket +0.066% (gross +0.125 toll +0.007 turn 0.94) long +0.157 short -0.033 coins 33 t(week) +2.88 Sharpe 2.21 | at x3: $500 -> $1,903 fall 17% worst day -6% | [(2023, np.float64(0.07)), (2024, np.float64(0.061))]
+net_all tenth, one hour late                 cost 0.12% days 731 up-days 50% up-months 48% a day on the basket +0.019% (gross +0.125 toll +0.007 turn 0.94) long +0.157 short -0.033 coins 33 t(week) +0.82 Sharpe 0.63 | at x3: $500 -> $679 fall 31% worst day -6% | [(2023, np.float64(0.025)), (2024, np.float64(0.013))]
+  quarter 9504 22 s
+  quarter 11664 41 s
+  quarter 13848 66 s
+  quarter 16056 95 s
+  quarter 18264 130 s
+  quarter 20448 169 s
+  quarter 22632 215 s
+  quarter 24840 265 s
+== taught price, readings all
+price_all fifth, three thirds                cost 0.07% days 731 up-days 54% up-months 76% a day on the basket +0.040% (gross +0.091 toll -0.001 turn 0.72) long +0.143 short -0.052 coins 59 t(week) +2.35 Sharpe 1.85 | at x3: $500 -> $1,133 fall 25% worst day -5% | [(2023, np.float64(0.06)), (2024, np.float64(0.02))]
+price_all fifth, three thirds                cost 0.12% days 731 up-days 50% up-months 56% a day on the basket +0.004% (gross +0.091 toll -0.001 turn 0.72) long +0.143 short -0.052 coins 59 t(week) +0.22 Sharpe 0.18 | at x3: $500 -> $514 fall 32% worst day -5% | [(2023, np.float64(0.025)), (2024, np.float64(-0.018))]
+price_all fifth, one hour late               cost 0.07% days 731 up-days 53% up-months 68% a day on the basket +0.029% (gross +0.080 toll -0.001 turn 0.72) long +0.136 short -0.056 coins 59 t(week) +1.75 Sharpe 1.38 | at x3: $500 -> $903 fall 25% worst day -4% | [(2023, np.float64(0.049)), (2024, np.float64(0.01))]
+price_all fifth, one hour late               cost 0.12% days 731 up-days 48% up-months 52% a day on the basket -0.007% (gross +0.080 toll -0.001 turn 0.72) long +0.136 short -0.056 coins 59 t(week) -0.40 Sharpe -0.31 | at x3: $500 -> $410 fall 35% worst day -4% | [(2023, np.float64(0.014)), (2024, np.float64(-0.028))]
+price_all tenth, three thirds                cost 0.07% days 731 up-days 55% up-months 68% a day on the basket +0.058% (gross +0.126 toll -0.002 turn 0.94) long +0.166 short -0.040 coins 33 t(week) +2.58 Sharpe 1.92 | at x3: $500 -> $1,607 fall 22% worst day -7% | [(2023, np.float64(0.065)), (2024, np.float64(0.052))]
+price_all tenth, three thirds                cost 0.12% days 731 up-days 50% up-months 52% a day on the basket +0.011% (gross +0.126 toll -0.002 turn 0.94) long +0.166 short -0.040 coins 33 t(week) +0.50 Sharpe 0.37 | at x3: $500 -> $575 fall 33% worst day -7% | [(2023, np.float64(0.019)), (2024, np.float64(0.003))]
+price_all tenth, one hour late               cost 0.07% days 731 up-days 53% up-months 68% a day on the basket +0.048% (gross +0.116 toll -0.002 turn 0.94) long +0.159 short -0.043 coins 33 t(week) +2.09 Sharpe 1.59 | at x3: $500 -> $1,289 fall 21% worst day -6% | [(2023, np.float64(0.055)), (2024, np.float64(0.042))]
+price_all tenth, one hour late               cost 0.12% days 731 up-days 48% up-months 48% a day on the basket +0.001% (gross +0.116 toll -0.002 turn 0.94) long +0.159 short -0.043 coins 33 t(week) +0.06 Sharpe 0.04 | at x3: $500 -> $461 fall 36% worst day -6% | [(2023, np.float64(0.009)), (2024, np.float64(-0.007))]
+  quarter 9504 279 s
+  quarter 11664 293 s
+  quarter 13848 312 s
+  quarter 16056 331 s
+  quarter 18264 353 s
+  quarter 20448 378 s
+  quarter 22632 409 s
+  quarter 24840 443 s
+== taught net, readings own
+net_own fifth, three thirds                  cost 0.07% days 731 up-days 50% up-months 48% a day on the basket +0.027% (gross +0.077 toll +0.004 turn 0.78) long +0.136 short -0.059 coins 59 t(week) +1.57 Sharpe 1.22 | at x3: $500 -> $854 fall 30% worst day -5% | [(2023, np.float64(0.015)), (2024, np.float64(0.039))]
+net_own fifth, three thirds                  cost 0.12% days 731 up-days 47% up-months 36% a day on the basket -0.012% (gross +0.077 toll +0.004 turn 0.78) long +0.136 short -0.059 coins 59 t(week) -0.68 Sharpe -0.53 | at x3: $500 -> $364 fall 45% worst day -5% | [(2023, np.float64(-0.023)), (2024, np.float64(-0.001))]
+net_own fifth, one hour late                 cost 0.07% days 731 up-days 51% up-months 40% a day on the basket +0.025% (gross +0.075 toll +0.004 turn 0.78) long +0.135 short -0.060 coins 59 t(week) +1.45 Sharpe 1.14 | at x3: $500 -> $818 fall 31% worst day -5% | [(2023, np.float64(0.013)), (2024, np.float64(0.037))]
+net_own fifth, one hour late                 cost 0.12% days 731 up-days 46% up-months 36% a day on the basket -0.014% (gross +0.075 toll +0.004 turn 0.78) long +0.135 short -0.060 coins 59 t(week) -0.80 Sharpe -0.63 | at x3: $500 -> $348 fall 45% worst day -5% | [(2023, np.float64(-0.024)), (2024, np.float64(-0.003))]
+net_own tenth, three thirds                  cost 0.07% days 731 up-days 53% up-months 56% a day on the basket +0.037% (gross +0.100 toll +0.006 turn 0.99) long +0.148 short -0.048 coins 32 t(week) +1.57 Sharpe 1.15 | at x3: $500 -> $990 fall 33% worst day -8% | [(2023, np.float64(0.018)), (2024, np.float64(0.055))]
+net_own tenth, three thirds                  cost 0.12% days 731 up-days 47% up-months 36% a day on the basket -0.013% (gross +0.100 toll +0.006 turn 0.99) long +0.148 short -0.048 coins 32 t(week) -0.56 Sharpe -0.41 | at x3: $500 -> $333 fall 52% worst day -8% | [(2023, np.float64(-0.03)), (2024, np.float64(0.004))]
+net_own tenth, one hour late                 cost 0.07% days 731 up-days 51% up-months 48% a day on the basket +0.034% (gross +0.097 toll +0.006 turn 0.99) long +0.145 short -0.048 coins 32 t(week) +1.38 Sharpe 1.06 | at x3: $500 -> $927 fall 35% worst day -7% | [(2023, np.float64(0.016)), (2024, np.float64(0.051))]
+net_own tenth, one hour late                 cost 0.12% days 731 up-days 48% up-months 32% a day on the basket -0.016% (gross +0.097 toll +0.006 turn 0.99) long +0.145 short -0.048 coins 32 t(week) -0.66 Sharpe -0.51 | at x3: $500 -> $312 fall 52% worst day -7% | [(2023, np.float64(-0.032)), (2024, np.float64(0.0))]
