@@ -1,0 +1,2 @@
+newborns 2025 - Nov 2026 463 on 244 days
+FROZEN: hour 24, 15/5/72                             n  463 days  244 won 39% net +0.94% t +2.31 growth a trade at 30%x10 +0.3% | [(2025, np.float64(1.68)), (2026, np.float64(0.18))]
