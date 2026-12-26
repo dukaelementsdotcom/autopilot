@@ -1,0 +1,18 @@
+today's exit: against the old minute study 0.71 now 0.66 correlation 1.0
+today's exit 2025                            trades  828 won 54% each +0.68% worst -20.0% week t +2.2 
+best ten on 2025 (clock k, min fall g, ladder a, target, stop)
+(0, 0.01, 0, 0, 0.12)                        trades  828 won 57% each +1.51% worst -24.1% week t +2.9 | filled 1.00 hours 21.8
+(0, 0.01, 0, 0.1, 0.12)                      trades  828 won 63% each +0.87% worst -24.1% week t +2.7 | filled 1.00 hours 13.8
+(0, 0.01, 0.02, 0, 0.12)                     trades  828 won 60% each +0.99% worst -19.1% week t +2.4 | filled 0.83 hours 21.8
+(0, 0.01, 0.04, 0, 0.12)                     trades  828 won 60% each +0.75% worst -14.5% week t +2.4 | filled 0.72 hours 21.8
+(0, 0.01, 0, 0, 0.08)                        trades  828 won 48% each +1.00% worst -20.0% week t +2.2 | filled 1.00 hours 18.2
+(0, 0.01, 0, 0.1, 0.08)                      trades  828 won 54% each +0.63% worst -20.0% week t +2.1 | filled 1.00 hours 11.4
+(4, 0.01, 0, 0, 0.12)                        trades  828 won 49% each +0.68% worst -17.0% week t +2.0 | filled 1.00 hours 11.0
+(4, 0.025, 0, 0, 0.12)                       trades  828 won 56% each +0.79% worst -18.0% week t +2.0 | filled 1.00 hours 14.7
+(0, 0.01, 0.02, 0.1, 0.12)                   trades  828 won 67% each +0.52% worst -15.8% week t +1.9 | filled 0.80 hours 12.9
+(0, 0.01, 0, 0.05, 0.12)                     trades  828 won 74% each +0.34% worst -18.0% week t +1.7 | filled 1.00 hours 6.7
+what each idea does on average on 2025:
+   clock {0: np.float64(0.36), 0.5: np.float64(-0.0), 1: np.float64(0.02), 2: np.float64(0.01), 4: np.float64(0.09)}
+   ladder {0: np.float64(0.18), 0.02: np.float64(0.02), 0.04: np.float64(-0.01)}
+   target {0.025: np.float64(-0.03), 0.05: np.float64(0.01), 0.1: np.float64(0.09), 0: np.float64(0.18)}
+   stop {0.08: np.float64(0.02), 0.12: np.float64(0.1)}

@@ -1,0 +1,18 @@
+frozen (0, 0.01, 0, 0, 0.12)
+today's exit 2025                  trades  828 won 54% each +0.68% middle +1.84% worst -20.0% week t +2.2
+new exit 2025                      trades  828 won 57% each +1.51% middle +2.29% worst -24.1% week t +2.9
+     difference +0.84% a trade, week t +2.25, hours held 22
+today's exit 2026 (judge)          trades  219 won 52% each +0.60% middle +3.18% worst -11.0% week t +1.0
+new exit 2026 (judge)              trades  219 won 49% each +0.99% middle -0.80% worst -28.0% week t +0.9
+     difference +0.39% a trade, week t +0.44, hours held 17
+2026 p (sign flips by week) 0.336
+
+THE SIX (net on the full trade; DYM and unfinished ones at the last price)
+today [('JTO', np.float64(0.1), 0), ('AT', np.float64(7.4), 2), ('ME', np.float64(-8.5), 1), ('ME', np.float64(7.4), 2), ('FOGO', np.float64(10.0), 2), ('DYM', np.float64(0.8), 0)] average 2.85
+new [('JTO', np.float64(0.1), 0), ('AT', np.float64(6.6), 0), ('ME', np.float64(4.3), 0), ('ME', np.float64(6.8), 0), ('FOGO', np.float64(12.6), 0), ('DYM', np.float64(0.8), 0)] average 5.19
+
+settings where all six win: 318
+(0, 0.025, 0.02, 0, 0.15) six average 6.07 [np.float64(0.0), np.float64(8.4), np.float64(6.1), np.float64(5.1), np.float64(14.3), np.float64(2.4)]  past: 2025 1.09 won 64 | 2026 0.03 won 56
+(0, 0.025, 0.02, 0, 0.12) six average 6.07 [np.float64(0.0), np.float64(8.4), np.float64(6.1), np.float64(5.1), np.float64(14.3), np.float64(2.4)]  past: 2025 0.99 won 60 | 2026 0.2 won 51
+(0, 0.025, 0.02, 0, 0.1) six average 6.07 [np.float64(0.0), np.float64(8.4), np.float64(6.1), np.float64(5.1), np.float64(14.3), np.float64(2.4)]  past: 2025 0.88 won 56 | 2026 0.4 won 48
+(4, 0.025, 0, 0.01, 0.15) six average 0.64 [np.float64(0.6), np.float64(0.6), np.float64(0.6), np.float64(0.7), np.float64(0.7), np.float64(0.7)]  past: 2025 -0.05 won 88 | 2026 -0.43 won 90

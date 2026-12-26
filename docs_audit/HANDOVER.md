@@ -128,6 +128,10 @@ NEXT - owner: "make sure you do them ALL, don't forget them" (scheduled session 
   5. Owner decision card: the v2 B bar does not really rise when calls hit less than predicted; fix only after his Approve.
   Also verify the voters board filled after the first hourly run on commit 62ffb58 (05:17 UTC Dec 13).
 
+## Dec 26 2026, 23:15-23:45: Surest First's six watched signals, and exit math (studies/exitmath_2026-12-26)
+- While warming up it noted six shorts (JTO, AT, ME twice, FOGO, DYM). Replayed on minute prices with its own exit: five finished trades +3.3% on average, AT within a hair of its stop. They do not count for its record.
+- Owner asked for a sweet spot / a fluid exit. Best on 2025: no target, stop 12%, held to the time limit. 2026: +0.99% against +0.60% a trade, not proven (p 0.34). The lane's frozen rule is unchanged; replay this setting on its own paper trades at the 60-trade exam.
+
 ## Dec 25 2026, 16:00-17:10: the owner's correction, and THE VOTERS analysed (studies/voters_2026-12-25)
 - OWNER, keep the words straight: the ARBITER offers the trades; BLITZ is only size, risk and frequency, "just an executer". Focus: the Arbiter and the testing labs.
 - Arbiter live since Nov 9 (+2% / 48 h, after costs): shorts 928 calls +0.01%, grade A 49 calls +1.22% on 9 days, longs 27 calls -0.78%.
