@@ -128,12 +128,13 @@ NEXT - owner: "make sure you do them ALL, don't forget them" (scheduled session 
   5. Owner decision card: the v2 B bar does not really rise when calls hit less than predicted; fix only after his Approve.
   Also verify the voters board filled after the first hourly run on commit 62ffb58 (05:17 UTC Dec 13).
 
-## Dec 27 2026, 13:27-14:30: THE LEARNING RECORD is built (rm/situations.py; record only, nothing that trades reads it)
+## Dec 27 2026, 13:27-14:10: THE LEARNING RECORD is built (rm/situations.py; record only, nothing that trades reads it)
 - Owner said yes at 13:27: save every condition at every signal, all coins; and slowly bring all of Volvox (data and tests) to all coins if room allows.
 - Own job `situations` in fast.yml, own branches `situations` (last 5 days, state, live.json) and `situations-archive` (finished days, one commit a day). Signals: every squeeze-lab signal (49 coins), liquidation bursts and Surest First's jumps on ALL coins, ten coins an hour by lot. 119 conditions as of the signal's time, null when missing or old; price, highest, lowest and a basket of ten after 5 min to 72 h.
 - Once a day it compares every condition (474 questions): watching -> suspect (15 days, p < 0.0025) -> REAL (10/20/30 NEW days, p < 0.005). Card "Learning record, live" on the Testing tab, health check "learning record". Rules frozen in the file's head before the first row.
 - Independent review (Opus 5.6): live trading safe; found and fixed before the push: open interest 1000 times off for 1000PEPE/1000SHIB, taker reading 5 minutes from the future, learning could block the job after months, coarse order book, found conditions vanishing from the page, yes/no conditions never tested. 130 of 130 saved price moves equal an independent calculation.
 - ROOM (his question): own server 3.6 GB disk free, 224 MB used for 73 coins; 514 of 953 MB memory free; hourly run 14 min and 8.1 of 16 GB memory for 73 coins. The learning record costs about 0.3 MB a day. The order book for all ~440 coins on the server would need about 3.3 GB for 120 days: too tight. The Arbiter's hourly run for all coins would need about six times its memory: not possible as it is built. So all coins come lane by lane, in the light 5-minute lanes first.
+- Live since 14:00: first two runs clean (43 s and 40 s, as long as the neighbouring jobs), first daily learning done, nothing missed. 389 already traded squeeze signals of Dec 24-26 were rebuilt into `situations-archive` (marked back = 1; order book, exchange ticker and market mood are null there; older ones are beyond the 83 h of position data).
 - Next for all coins: the squeeze lab's four liquidation triggers on every coin (paper), once BURST rows show whether the other coins behave differently.
 
 ## Dec 27 2026, 13:00-13:45: the learning record for the squeeze lab, agreed list and coin question (studies/universe_2026-12-27)
