@@ -1,0 +1,19 @@
+trades 4964 mean 0.66 sd 6.7 | K 1.24 | month's edge in swings 1.09
+cap 0.5 mult 0.5                                     reached 5x:   0% of 349 runs | gone (under 0.2x)   0% | middle 1.77x | average 1.94x | days to the goal 30 | trades 158
+cap 0.5 mult 0.75                                    reached 5x:   5% of 349 runs | gone (under 0.2x)   1% | middle 1.94x | average 2.13x | days to the goal 29 | trades 134
+cap 0.5 mult 1.0                                     reached 5x:  11% of 349 runs | gone (under 0.2x)   2% | middle 1.91x | average 2.23x | days to the goal 28 | trades 119
+cap 0.5 mult 1.5                                     reached 5x:  18% of 349 runs | gone (under 0.2x)   5% | middle 1.79x | average 2.33x | days to the goal 26 | trades 98
+cap 0.7 mult 0.5                                     reached 5x:   2% of 349 runs | gone (under 0.2x)   1% | middle 1.84x | average 2.10x | days to the goal 30 | trades 174
+cap 0.7 mult 0.75                                    reached 5x:  11% of 349 runs | gone (under 0.2x)   2% | middle 1.95x | average 2.32x | days to the goal 28 | trades 154
+cap 0.7 mult 1.0                                     reached 5x:  19% of 349 runs | gone (under 0.2x)   3% | middle 1.98x | average 2.44x | days to the goal 28 | trades 137
+cap 0.7 mult 1.5                                     reached 5x:  30% of 349 runs | gone (under 0.2x)   7% | middle 1.95x | average 2.58x | days to the goal 25 | trades 111
+cap 0.9 mult 0.5                                     reached 5x:   3% of 349 runs | gone (under 0.2x)   4% | middle 1.77x | average 2.17x | days to the goal 30 | trades 180
+cap 0.9 mult 0.75                                    reached 5x:  17% of 349 runs | gone (under 0.2x)   6% | middle 2.16x | average 2.46x | days to the goal 28 | trades 166
+cap 0.9 mult 1.0                                     reached 5x:  26% of 349 runs | gone (under 0.2x)  10% | middle 2.08x | average 2.51x | days to the goal 27 | trades 146
+cap 0.9 mult 1.5                                     reached 5x:  34% of 349 runs | gone (under 0.2x)  14% | middle 1.74x | average 2.47x | days to the goal 24 | trades 118
+fixed share 0.25 of the pot a trade                  reached 5x:   0% of 349 runs | gone (under 0.2x)   0% | middle 1.29x | average 1.33x | days to the goal 0 | trades 189
+fixed share 0.5 of the pot a trade                   reached 5x:   0% of 349 runs | gone (under 0.2x)   0% | middle 1.51x | average 1.74x | days to the goal 0 | trades 189
+fixed share 1.0 of the pot a trade                   reached 5x:  24% of 349 runs | gone (under 0.2x)   5% | middle 1.65x | average 2.39x | days to the goal 22 | trades 163
+fixed share 1.5 of the pot a trade                   reached 5x:  25% of 349 runs | gone (under 0.2x)   3% | middle 1.55x | average 2.35x | days to the goal 19 | trades 136
+fixed share 2.0 of the pot a trade                   reached 5x:  31% of 349 runs | gone (under 0.2x)   5% | middle 1.69x | average 2.52x | days to the goal 17 | trades 114
+no edge at all, cap .9 mult 1                        reached 5x:   4% of 349 runs | gone (under 0.2x)  35% | middle 0.48x | average 0.95x | days to the goal 28 | trades 133

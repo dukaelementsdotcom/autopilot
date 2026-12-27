@@ -219,6 +219,10 @@ def write(mem, J, timings, problems, live, t0, log=print):
         from . import draft as DR
         ok_, d_ = DR.health(R); chk("the draft (5-minute paper lane)", ok_, warn=True, detail=d_)
     except Exception as e: chk("the draft (5-minute paper lane)", False, warn=True, detail=str(e)[:150])
+    try:                                                   # Dec 28: the 5x run, its own 5-minute paper lane
+        from . import fivex as FX
+        ok_, d_ = FX.health(R); chk("the 5x run (5-minute paper lane)", ok_, warn=True, detail=d_)
+    except Exception as e: chk("the 5x run (5-minute paper lane)", False, warn=True, detail=str(e)[:150])
     try:                                                   # Dec 27: the team, its own 5-minute paper lane
         from . import team as TM
         ok_, d_ = TM.health(R); chk("the team (5-minute paper lane)", ok_, warn=True, detail=d_)

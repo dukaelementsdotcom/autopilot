@@ -128,6 +128,10 @@ NEXT - owner: "make sure you do them ALL, don't forget them" (scheduled session 
   5. Owner decision card: the v2 B bar does not really rise when calls hit less than predicted; fix only after his Approve.
   Also verify the voters board filled after the first hourly run on commit 62ffb58 (05:17 UTC Dec 13).
 
+## Dec 28 2026 (night): THE 5X RUN live on paper; the search for a third strategy
+- OWNER (01:32): "Our goal is to 5x". rm/fivex.py, own job and branch "fivex": one pot of $500, goal $2,500 in 30 days, trades of Surest First (violent moves only) and the Draft, sized by the rule that makes reaching a goal before a deadline most likely. Study docs_audit/studies/fivex_2026-12-28: 45% of 333 past runs reached 5x, 32% lost nearly the pot; with half the edge 28% / 52%. FROZEN, not independently reviewed yet; needs that and his yes before any real money.
+- What raises the 45%: more strategies as good as these two that win at other times. Tried and out (studies/neighbours_2026-12-28): Shockwave, Echo (neighbouring coins), the Draft at 06:00/18:00 UTC (second shift). Do not repeat.
+
 ## Dec 27 2026 (evening): THE DRAFT, the second strategy of the factory, live on paper
 - rm/draft.py, own job and branch "draft": at 00:00 and 12:00 UTC a learner reads every coin with $20M+ a day on Binance and takes the surest (0.5% bar, eight places, shield, 30% margin at 10x in all). Study and independent review: docs_audit/studies/factory_2026-12-27. Past +0.62% a trade, 25 a week, week t 3.6; reviewer expects +0.3% (0 to +0.5) after real fills. Its weeks do not move with Surest First's (correlation about 0).
 - FROZEN. It takes prices and jump counts from the branch "sheriff" and only looks until Surest First's three days are over: first possible trades Dec 28 12:00 UTC. Judged at 60, 120 ... trades.

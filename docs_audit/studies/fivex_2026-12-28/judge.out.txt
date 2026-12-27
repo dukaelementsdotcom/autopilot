@@ -1,0 +1,18 @@
+trades 3696 mean 0.71 | swing now 1.09
+THE 5X RUN, frozen                                   reached 5x:  45% of 333 runs | gone (under 0.2x)  32% | middle 2.82x | average 2.67x | days to the goal 24 | trades 104
+  2025                                               reached 5x:  47% of 182 runs | gone (under 0.2x)  35% | middle 3.28x | average 2.71x | days to the goal 22 | trades 121
+  2026                                               reached 5x:  42% of 151 runs | gone (under 0.2x)  29% | middle 2.36x | average 2.61x | days to the goal 27 | trades 84
+  started Aug 2026 or later                          reached 5x:  20% of 45 runs | gone (under 0.2x)  42% | middle 0.40x | average 1.72x | days to the goal 28 | trades 80
+  half the edge (what the reviewers expect live)     reached 5x:  28% of 333 runs | gone (under 0.2x)  52% | middle 0.13x | average 1.76x | days to the goal 26 | trades 102
+  no edge                                            reached 5x:  11% of 333 runs | gone (under 0.2x)  68% | middle 0.00x | average 0.88x | days to the goal 25 | trades 95
+  spread of the ends: 10%: 0.00x, 25%: 0.00x, 50%: 2.82x, 75%: 5.02x, 90%: 5.09x
+
+run after run, the bank a month (middle of 15 starting days | worst), deepest fall of the bank
+  full edge, 25% of the bank in each run: 1.29x | 1.24x, 24 runs, fall 44%
+  full edge, 50% of the bank in each run: 1.40x | 1.28x, 24 runs, fall 75%
+  full edge, 75% of the bank in each run: 1.31x | 1.13x, 24 runs, fall 95%
+  full edge, 100% of the bank in each run: 0.00x | 0.00x, 24 runs, fall 100%
+  half edge, 25% of the bank in each run: 1.04x | 0.98x, 24 runs, fall 87%
+  half edge, 50% of the bank in each run: 0.94x | 0.84x, 24 runs, fall 99%
+  half edge, 75% of the bank in each run: 0.72x | 0.60x, 24 runs, fall 100%
+  half edge, 100% of the bank in each run: 0.00x | 0.00x, 24 runs, fall 100%

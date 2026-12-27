@@ -1,0 +1,27 @@
+readings 380777 judge years 166768
+SECOND SHIFT, 0.5% bar             trades  1992, 19.9 a week on 5.6 days, won 49% each +0.30% week t +1.7 | 2025: +0.09 2026: +0.80 | long +0.58 (1064) short -0.02
+  1% bar                           trades   490, 4.9 a week on 1.9 days, won 48% each +0.25% week t +0.7 | 2025: +0.14 2026: +0.53 | long +1.15 (212) short -0.45
+  October and November alone: 93 trades -0.07
+  with 0.6% costs 0.05
+  coins shuffled 0                 trades  2162, 21.7 a week on 5.8 days, won 43% each -0.37% week t -2.7 | 2025: -0.36 2026: -0.38 | long -0.32 (1212) short -0.42
+  coins shuffled 1                 trades  2151, 21.5 a week on 5.7 days, won 42% each -0.29% week t -2.1 | 2025: -0.25 2026: -0.39 | long -0.45 (1227) short -0.09
+  coins shuffled 2                 trades  2166, 21.7 a week on 5.7 days, won 47% each -0.09% week t -0.7 | 2025: +0.07 2026: -0.48 | long -0.19 (1224) short +0.03
+the Draft as it runs               trades  2455, 24.6 a week on 6.1 days, won 52% each +0.62% week t +3.6 | 2025: +0.42 2026: +0.95 | long +0.80 (777) short +0.53
+the Sheriff, four places           trades  1241, 12.4 a week on 4.8 days, won 54% each +0.89% week t +3.8 | 2025: +0.91 2026: +0.83 | long +0.35 (214) short +1.01
+  weeks with the Draft: 0.39, same coin same day 38%
+  weeks with the Sheriff: 0.17, same coin same day 6%
+Draft alone                                    30% margin in all, 5x: a month +6.0%, deepest fall 22%
+second shift alone                             30% margin in all, 5x: a month +2.2%, deepest fall 36%
+Draft + second shift, 16 places                30% margin in all, 5x: a month +4.2%, deepest fall 23%
+Draft + second shift + Sheriff, 20 places      30% margin in all, 5x: a month +5.2%, deepest fall 15%
+Draft alone                                    30% margin in all, 10x: a month +11.8%, deepest fall 41%
+second shift alone                             30% margin in all, 10x: a month +3.9%, deepest fall 61%
+Draft + second shift, 16 places                30% margin in all, 10x: a month +8.2%, deepest fall 42%
+Draft + second shift + Sheriff, 20 places      30% margin in all, 10x: a month +10.4%, deepest fall 29%
+Draft alone                                    30% margin in all, 20x: a month +22.0%, deepest fall 68%
+second shift alone                             30% margin in all, 20x: a month +5.9%, deepest fall 87%
+Draft + second shift, 16 places                30% margin in all, 20x: a month +15.4%, deepest fall 70%
+Draft + second shift + Sheriff, 20 places      30% margin in all, 20x: a month +20.3%, deepest fall 50%
+all three                                      60% margin in all, 10x: a month +20.3%, deepest fall 50%
+all three                                      60% margin in all, 20x: a month +37.6%, deepest fall 80%
+FINISHED

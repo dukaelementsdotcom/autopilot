@@ -106,6 +106,8 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <div id="nowNeeds"></div>
 <h2>Squeeze signals, live <span class="tag dead">paper only</span></h2>
 <div id="impNow"></div>
+<h2>The 5x Run, live <span class="tag dead">paper only</span></h2>
+<div id="fivexBox"></div>
 <h2>The Team, live <span class="tag dead">paper only</span></h2>
 <div id="teamBox"></div>
 <h2>Surest First, live <span class="tag dead">paper only</span></h2>
@@ -643,6 +645,14 @@ let impHTML=null;(()=>{const I0=RF.impulse||{};let V=I0.view||null,src="the page
   ${(V.open||[]).map(o=>`<p class="nums">${sd(o.s)} <b>${esc(o.c)}</b> with its shield (${esc(kn[o.kind]||o.kind)}) <span ${cl(o.now)}>${pc(o.now)}</span>, out by ${hm(o.out)} UTC</p>`).join("")}${(V.closed||[]).slice(0,6).map(x=>`<p class="nums mute">${hm(x[3])} ${sd(x[1])} ${esc(x[0])} ${pc(x[4])}, ${esc(x[5])}</p>`).join("")}
   <details><summary>Latest decisions</summary>${(V.notes||[]).map(n=>`<p class="nums">${hm(n.t)} UTC · ${esc(n.text)}</p>`).join("")||'<p class="mute">Nothing yet.</p>'}</details>`)});
  draw();const pull=async()=>{try{const r=await fetch("https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/draft/live.json",{cache:"no-store"});if(r.ok){const x=await r.json();if(x&&x.at&&(!V||x.at>=V.at))V=x}}catch(e){}draw()};pull();setInterval(pull,300000);setInterval(draw,60000)})();
+// Dec 28: "The 5x Run": the page's copy first, then its own branch by YOUR browser
+(()=>{let V=RF.fivex||null;const hm=t=>t?new Date(t*1000).toISOString().slice(5,16).replace("T"," "):"–",pc=v=>v==null?"–":`${v>=0?"+":"−"}${Math.abs(v).toFixed(2)}%`,cl=v=>`style="color:var(--${v>=0?"good":"bad"})"`,hw={goal:"5x reached",time:"30 days over",gone:"pot gone"};
+ const draw=()=>sec("fivexBox",()=>{if(!V||!V.at)return card("",`<span class="mute">Starts with its first 5-minute run.</span>`);const age=Math.round((Date.now()/1000-V.at)/60),er=Object.entries(V.errors||{}),bad=age>20||er.length,p=Math.max(0,Math.min(100,100*V.pot/V.goal));
+  return card("",`<div><b style="color:var(--${bad?"warn":"good"})">${bad?"⚠":"●"} last checked ${age<1?"just now":age+" min ago"}</b>${er.length?` <span class="mute">${er.map(e=>`${esc(e[0])}: ${esc(e[1])}`).join("; ")}</span>`:""}</div><p class="help">One pot of ${usd(V.start)} tries to become ${usd(V.goal)} within 30 days, with the trades of Surest First and the Draft at up to 20x. Each trade is sized by how far the goal is and how much time is left. In ${V.past.runs} past runs ${V.past.hit}% reached 5x and ${V.past.gone}% lost nearly the whole pot.</p>
+  <p class="nums">Pot <b ${cl(V.pot-V.start)}>${usd(V.pot)}</b> = <b>${V.x}x</b> · ${V.t0?`run ${V.all+1}, until ${hm(V.until)} UTC · ${V.n} trades closed, ${V.won} won · lowest ${usd(V.low)} · margin in use ${V.margin}%`:"waiting for the first trade of the run"}</p><div style="height:8px;border-radius:4px;background:var(--line)"><div style="height:8px;border-radius:4px;width:${p}%;background:var(--good)"></div></div>
+  ${(V.open||[]).map(o=>`<p class="nums">${o.s>0?"Bought":"Shorted"} ${usd(o.usd)} of <b>${esc(o.c)}</b> (${esc(o.l)}) <span ${cl(o.r)}>${pc(o.r)}</span></p>`).join("")}${V.all?`<p class="nums"><b>${V.hit} of ${V.all}</b> runs reached 5x</p>`:""}${(V.runs||[]).map(r=>`<p class="nums mute">${hm(r.from)} to ${hm(r.to)}: ${r.x}x, ${esc(hw[r.how]||r.how)}, ${r.n} trades</p>`).join("")}
+  <details><summary>Latest decisions</summary>${(V.log||[]).map(n=>`<p class="nums">${hm(n.t)} UTC · ${esc(n.text)}</p>`).join("")||'<p class="mute">Nothing yet.</p>'}</details>`)});
+ draw();const pull=async()=>{try{const r=await fetch("https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/fivex/live.json",{cache:"no-store"});if(r.ok){const x=await r.json();if(x&&x.at&&(!V||x.at>=V.at))V=x}}catch(e){}draw()};pull();setInterval(pull,300000);setInterval(draw,60000)})();
 // Dec 27: the team: its strategies in one account; the page's copy first, then its own branch by YOUR browser
 (()=>{let V=RF.team||null;const hm=t=>t?new Date(t*1000).toISOString().slice(5,16).replace("T"," "):"–",pc=v=>v==null?"–":`${v>=0?"+":"−"}${Math.abs(v).toFixed(2)}%`,cl=v=>v==null?"":`style="color:var(--${v>=0?"good":"bad"})"`,sd=s=>s>0?"long":"short",
  ac=(n,a,w)=>`<p class="nums"><b>${n}</b>: <b ${cl(a.eq-500)}>${usd(a.eq)}</b>${a.n?` · ${a.n} trades closed · won ${a.won}% · fell ${a.fall}% at most`:` · ${w}`}${a.perDay!=null?` · ${a.perDay} trades a day`:""}${a.month!=null?` · pace <b>${a.month}x a month</b>`:""}</p>`;
@@ -1176,7 +1186,7 @@ def referee_view(R, mem):
             "squeeze": R.get("squeeze"), "arbiterTests": R.get("arbiterTests"), "v2Note": _v2_note(),
             "champ": {**{k: (R.get("champ") or {}).get(k) for k in ("cfg", "since")}, "history": [{**h, "what": NOW_MEANS[h["promoted"]]} if h.get("promoted") in NOW_MEANS else h for h in (R.get("champ") or {}).get("history") or []]}, "judge": (R.get("obs") or {}).get("judge"),
             "lane": arbiter_lane(R), "witnesses": R.get("witnesses"), "chalRejected": {k: v for k, v in (R.get("chalRejected") or {}).items()},
-            "riskLab": R.get("riskLab"), "events": R.get("events"), "brief": R.get("brief"), "arbiterRecord": _arbiter_paused(R), "layers": layers_view(R), "releases": _releases(R), "voters": R.get("voters") or {}, "impulse": _impulse_view(R), "inventions": R.get("inventions"), "sheriff": R.get("sheriff"), "draft": R.get("draft"), "situations": R.get("situations"), "team": R.get("team"), "weather": R.get("weather"), "calm": _calm_view(R), "fluid": _fluid_view(R), "voterMap": R.get("voterMap") or {}}
+            "riskLab": R.get("riskLab"), "events": R.get("events"), "brief": R.get("brief"), "arbiterRecord": _arbiter_paused(R), "layers": layers_view(R), "releases": _releases(R), "voters": R.get("voters") or {}, "impulse": _impulse_view(R), "inventions": R.get("inventions"), "sheriff": R.get("sheriff"), "draft": R.get("draft"), "fivex": R.get("fivex"), "situations": R.get("situations"), "team": R.get("team"), "weather": R.get("weather"), "calm": _calm_view(R), "fluid": _fluid_view(R), "voterMap": R.get("voterMap") or {}}
 
 def _fluid_view(R):
     from . import fluid as FL
