@@ -128,7 +128,11 @@ NEXT - owner: "make sure you do them ALL, don't forget them" (scheduled session 
   5. Owner decision card: the v2 B bar does not really rise when calls hit less than predicted; fix only after his Approve.
   Also verify the voters board filled after the first hourly run on commit 62ffb58 (05:17 UTC Dec 13).
 
-## Dec 27 2026, 12:35-13:30: learning from wins and losses (studies/livingmap_2026-12-27)
+## Dec 27 2026, 13:00-13:45: the learning record for the squeeze lab, agreed list and coin question (studies/universe_2026-12-27)
+- Owner wants EVERY condition saved at every squeeze signal, traded or not, shown on the lab page, watched as watching / suspect / real. List of about 80 given to him at 13:06; all sources checked live at 13:10-13:18: no gaps. Read the fast ones directly at the signal (relay for ratios and open interest: all coins in 20 s; recorder for liquidations and book), the slow ones with their age. ETF flows are PARKED by the owner (Dec 8), not broken. Dollar closed at weekends; big trades only BTC/ETH a day late; far order book mostly empty. About 700 traded signals sit in archive/impulse_trades and can be rebuilt from collect/.
+- Are 49 coins hurting us? For jump trades yes, by number (1.5 against 14.3 trades a week), not by quality; Surest First already watches all. For liquidation bursts 71% are on the 49 and nothing is proven on the others. Proposal: the learning record covers all coins, the 136 accounts stay on the 49. NOT BUILT YET, waits for his yes.
+
+## Dec 27 2026, 12:35-13:00: learning from wins and losses (studies/livingmap_2026-12-27)
 - Owner: the testing labs should always learn from winning AND losing trades and find recurring patterns; refused setups must stay watched because losers can start to win. Finding: the squeeze lab does not learn, and it keeps a signal's trigger readings for the last 400 signals only (less than a day).
 - THE LIVING MAP (dots that fade and earn credit) was replayed on the Sheriff's 82,409 jumps: +0.16% a trade on 2025-26 against +0.84% for today's learner. Not passed, dropped, not built.
 - PROPOSED, waits for the owner's yes: save every squeeze signal's full conditions and its result (also when no account trades it); after three to four weeks teach the Sheriff's kind of learner on them, paper only, one account with it beside one without.

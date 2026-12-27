@@ -1,0 +1,25 @@
+crypto coins with liquidations and a Bitget price 444 lab 49
+444 of 444
+prices (1140, 444) filled 1.0
+
+LAB: bursts 756, 15.9 a day on 46 coins; middle spread 0.016%, cost used 0.25%
+   longs flushed    go with it      4 h:  524 on 40 days, each -0.39% middle -0.35% day t -2.0
+   longs flushed    go against it   4 h:  524 on 40 days, each -0.11% middle -0.15% day t +0.3
+   longs flushed    go with it     24 h:  523 on 39 days, each -1.10% middle -0.85% day t -2.8
+   longs flushed    go against it  24 h:  523 on 39 days, each +0.60% middle +0.35% day t +1.4
+   shorts squeezed  go with it      4 h:  232 on 39 days, each -0.15% middle -0.19% day t -0.9
+   shorts squeezed  go against it   4 h:  232 on 39 days, each -0.35% middle -0.31% day t -1.4
+   shorts squeezed  go with it     24 h:  231 on 38 days, each -0.23% middle -0.54% day t +0.1
+   shorts squeezed  go against it  24 h:  231 on 38 days, each -0.27% middle +0.04% day t -1.5
+
+REST: bursts 311, 6.6 a day on 135 coins; middle spread 0.062%, cost used 0.30%
+   longs flushed    go with it      4 h:  234 on 31 days, each -0.72% middle -0.15% day t -1.0
+   longs flushed    go against it   4 h:  234 on 31 days, each +0.14% middle -0.45% day t +0.7
+   longs flushed    go with it     24 h:  233 on 30 days, each -0.77% middle -0.47% day t -0.6
+   longs flushed    go against it  24 h:  233 on 30 days, each +0.21% middle -0.12% day t +0.3
+   shorts squeezed  go with it      4 h:   74 on 38 days, each +0.35% middle +0.14% day t -0.2
+   shorts squeezed  go against it   4 h:   74 on 38 days, each -0.88% middle -0.73% day t -0.0
+   shorts squeezed  go with it     24 h:   73 on 38 days, each +0.44% middle -2.57% day t -0.6
+   shorts squeezed  go against it  24 h:   73 on 38 days, each -0.91% middle +1.98% day t +0.5
+
+size of the move after a burst (24 h, middle, without sign): LAB 1.6 % REST 4.4 %

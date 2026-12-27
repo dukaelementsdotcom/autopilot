@@ -1,0 +1,26 @@
+coins in the table 677 lab 49
+
+2023-24: jumps 28830, on lab coins 5263 (18%), coins that jumped 366
+  all picks, lab coins                         trades   367 on 1.9 days/week, 3.5 a week | won 58% each +0.86% week t +2.5 | sum per month +13%
+  all picks, other coins                       trades  2037 on 5.4 days/week, 19.5 a week | won 57% each +1.01% week t +4.3 | sum per month +84%
+  ONE ACCOUNT, lab coins only                  trades   327 on 1.9 days/week, 3.1 a week | won 55% each +0.89% week t +2.6 | sum per month +12%
+  ONE ACCOUNT, every coin                      trades  1926 on 5.6 days/week, 18.4 a week | won 53% each +0.97% week t +5.4 | sum per month +77%
+  ONE ACCOUNT, all but the lab coins           trades  1699 on 5.4 days/week, 16.3 a week | won 54% each +0.94% week t +4.8 | sum per month +65%
+  24 h volume $20m - 50m                       trades   626 on 2.5 days/week, 6.0 a week | won 60% each +0.68% week t +1.8 | sum per month +18%
+  24 h volume $50m - 150m                      trades   748 on 3.4 days/week, 7.2 a week | won 54% each +0.61% week t +2.1 | sum per month +19%
+  24 h volume $150m - 500m                     trades   713 on 3.6 days/week, 6.8 a week | won 58% each +1.47% week t +4.6 | sum per month +43%
+  24 h volume $500m - 10000000m                trades   317 on 2.0 days/week, 3.0 a week | won 56% each +1.37% week t +3.2 | sum per month +18%
+
+2025 - Nov 2026: jumps 42947, on lab coins 4979 (12%), coins that jumped 631
+  all picks, lab coins                         trades   211 on 0.6 days/week, 2.1 a week | won 63% each +1.34% week t +1.5 | sum per month +12%
+  all picks, other coins                       trades  1745 on 4.7 days/week, 17.5 a week | won 55% each +0.88% week t +2.8 | sum per month +66%
+  ONE ACCOUNT, lab coins only                  trades   145 on 0.6 days/week, 1.5 a week | won 54% each +0.38% week t +0.8 | sum per month +2%
+  ONE ACCOUNT, every coin                      trades  1426 on 4.8 days/week, 14.3 a week | won 53% each +0.84% week t +3.7 | sum per month +52%
+  ONE ACCOUNT, all but the lab coins           trades  1359 on 4.7 days/week, 13.6 a week | won 53% each +0.91% week t +3.8 | sum per month +53%
+  24 h volume $20m - 50m                       trades   892 on 3.4 days/week, 8.9 a week | won 53% each +0.71% week t +2.3 | sum per month +27%
+  24 h volume $50m - 150m                      trades   523 on 2.4 days/week, 5.2 a week | won 56% each +0.95% week t +2.0 | sum per month +21%
+  24 h volume $150m - 500m                     trades   366 on 1.7 days/week, 3.7 a week | won 58% each +1.22% week t +2.2 | sum per month +19%
+  24 h volume $500m - 10000000m                trades   175 on 0.9 days/week, 1.8 a week | won 62% each +1.40% week t +2.0 | sum per month +10%
+spread now lab 49 coins, middle 0.024 %, worst tenth 0.128 %
+spread now other, $20m+ a day 4 coins, middle 0.051 %, worst tenth 0.059 %
+spread now other, $5-20m 9 coins, middle 0.1 %, worst tenth 0.137 %
