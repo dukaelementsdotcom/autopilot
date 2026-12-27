@@ -1,0 +1,22 @@
+frozen 600 8 1 1 0 2.156
+map 2023-24                              trades  1926 on 4.8 days/week won 55% each +0.57% week t +3.3 | 2023: +0.98 2024: +0.30 | long +0.50 (263) short +0.58
+MAP 2025 - Nov 2026 (judge)              trades  2125 on 5.7 days/week won 52% each +0.16% week t +0.8 | 2025: -0.15 2026: +0.57 | long +0.15 (74) short +0.16
+today's learner, 1% bar                  trades  1426 on 4.8 days/week won 53% each +0.84% week t +3.7 | 2025: +0.85 2026: +0.83 | long +0.40 (234) short +0.93
+learner at the map's number of trades    trades  2124 on 5.7 days/week won 51% each +0.44% week t +2.3 | 2025: +0.43 2026: +0.46 | long +0.10 (347) short +0.50
+order of all jumps 2025-26 (rank correlation): map 0.09 learner 0.081
+half-life by half-year {'2023-0': 400, '2023-1': 784, '2024-0': 495, '2024-1': 503, '2025-0': 230, '2025-1': 362, '2026-0': 315, '2026-1': 534}
+learner's picks the map agrees with 2023-24 trades  1539 on 4.6 days/week won 58% each +0.98% week t +4.0 | 2023: +0.60 2024: +1.31 | long +0.47 (299) short +1.10
+learner's picks the map refuses 2023-24  trades   865 on 3.6 days/week won 55% each +1.00% week t +3.3 | 2023: +0.49 2024: +1.55 | long +0.99 (356) short +1.01
+   difference -0.03% p 0.524
+TOGETHER, eight places 2023-24           trades  1364 on 4.7 days/week won 55% each +0.85% week t +3.8 | 2023: +0.57 2024: +1.18 | long +0.64 (287) short +0.91
+learner alone, eight places 2023-24      trades  1926 on 5.6 days/week won 53% each +0.97% week t +5.4 | 2023: +0.67 2024: +1.33 | long +1.08 (572) short +0.93
+learner's picks the map agrees with 2025-26 trades  1410 on 4.1 days/week won 55% each +0.98% week t +2.3 | 2025: +1.08 2026: +0.35 | long +0.31 (122) short +1.04
+learner's picks the map refuses 2025-26  trades   546 on 2.6 days/week won 56% each +0.80% week t +2.0 | 2025: +0.60 2026: +2.11 | long +0.22 (131) short +0.98
+   difference +0.18% p 0.363
+TOGETHER, eight places 2025-26           trades  1032 on 4.1 days/week won 53% each +0.76% week t +2.9 | 2025: +0.85 2026: +0.35 | long +0.43 (114) short +0.80
+learner alone, eight places 2025-26      trades  1426 on 4.8 days/week won 53% each +0.84% week t +3.7 | 2025: +0.85 2026: +0.83 | long +0.40 (234) short +0.93
+placebo 0, 2025-26, same number          trades  2123 on 5.6 days/week won 52% each +0.06% week t +0.3 | 2025: +0.15 2026: -0.13 | long -1.14 (6) short +0.07
+placebo 1, 2025-26, same number          trades  2125 on 5.3 days/week won 49% each -0.29% week t -1.7 | 2025: -0.28 2026: -0.31 | long +0.00 (0) short -0.29
+placebo 2, 2025-26, same number          trades  2123 on 5.0 days/week won 50% each +0.08% week t +0.4 | 2025: +0.17 2026: -0.19 | long -5.85 (1) short +0.08
+placebo 3, 2025-26, same number          trades  2125 on 4.8 days/week won 53% each +0.24% week t +1.4 | 2025: +0.19 2026: +0.41 | long +10.50 (2) short +0.23
+placebo 4, 2025-26, same number          trades  2124 on 5.5 days/week won 50% each -0.06% week t -0.3 | 2025: -0.47 2026: +0.69 | long +0.22 (30) short -0.07

@@ -1,0 +1,36 @@
+neighbours 0 s 71777
+today's learner, 1% bar:
+  learner 2023-24                        trades  1926 on 5.6 days/week won 53% each +0.97% week t +5.4 | 2023: +0.67 2024: +1.33 | long +1.08 (572) short +0.93
+N 200 K 8 fade 0 credit 0                trades  3454 on 6.7 days/week won 47% each +0.25% week t +1.8 | 2023: +0.46 2024: +0.12 | long -0.01 (1406) short +0.43
+        days D middle 63, half-life middle 613, order right: +0.058
+N 200 K 8 fade 0 credit 1                trades  4535 on 6.6 days/week won 52% each +0.17% week t +1.4 | 2023: +0.14 2024: +0.19 | long -0.19 (874) short +0.26
+        days D middle 59, half-life middle 578, order right: +0.080
+N 200 K 8 fade 1 credit 0                trades  3521 on 6.7 days/week won 48% each +0.28% week t +2.1 | 2023: +0.35 2024: +0.24 | long +0.03 (1430) short +0.46
+        days D middle 61, half-life middle 612, order right: +0.057
+N 200 K 8 fade 1 credit 1                trades  4509 on 6.7 days/week won 51% each +0.17% week t +1.5 | 2023: +0.14 2024: +0.19 | long -0.34 (881) short +0.29
+        days D middle 57, half-life middle 571, order right: +0.079
+N 200 K 25 fade 0 credit 0               trades  2997 on 6.5 days/week won 48% each +0.38% week t +2.4 | 2023: +0.55 2024: +0.26 | long +0.17 (1214) short +0.51
+        days D middle 63, half-life middle 612, order right: +0.061
+N 200 K 25 fade 0 credit 1               trades  4329 on 6.5 days/week won 52% each +0.20% week t +1.7 | 2023: +0.17 2024: +0.22 | long -0.39 (799) short +0.34
+        days D middle 59, half-life middle 575, order right: +0.083
+N 200 K 25 fade 1 credit 0               trades  3055 on 6.6 days/week won 48% each +0.37% week t +2.5 | 2023: +0.77 2024: +0.12 | long +0.03 (1239) short +0.60
+        days D middle 61, half-life middle 617, order right: +0.060
+N 200 K 25 fade 1 credit 1               trades  4325 on 6.6 days/week won 52% each +0.21% week t +1.8 | 2023: +0.17 2024: +0.23 | long -0.29 (808) short +0.33
+        days D middle 57, half-life middle 568, order right: +0.082
+N 600 K 8 fade 0 credit 0                trades  1931 on 5.5 days/week won 50% each +0.75% week t +3.1 | 2023: +1.55 2024: +0.41 | long +0.49 (608) short +0.87
+        days D middle 117, half-life middle 618, order right: +0.058
+N 600 K 8 fade 0 credit 1                trades  4579 on 6.6 days/week won 51% each +0.09% week t +0.8 | 2023: +0.34 2024: -0.07 | long -0.28 (753) short +0.16
+        days D middle 109, half-life middle 512, order right: +0.074
+N 600 K 8 fade 1 credit 0                trades  2094 on 5.7 days/week won 50% each +0.63% week t +2.8 | 2023: +1.22 2024: +0.36 | long +0.20 (677) short +0.83
+        days D middle 113, half-life middle 607, order right: +0.057
+N 600 K 8 fade 1 credit 1                trades  4590 on 6.7 days/week won 51% each +0.12% week t +1.0 | 2023: +0.32 2024: -0.00 | long -0.27 (756) short +0.20
+        days D middle 106, half-life middle 508, order right: +0.073
+N 600 K 25 fade 0 credit 0               trades  1576 on 5.1 days/week won 50% each +0.76% week t +2.7 | 2023: +1.63 2024: +0.42 | long +0.46 (484) short +0.89
+        days D middle 117, half-life middle 614, order right: +0.062
+N 600 K 25 fade 0 credit 1               trades  4518 on 6.6 days/week won 52% each +0.14% week t +1.3 | 2023: +0.31 2024: +0.04 | long -0.19 (729) short +0.21
+        days D middle 109, half-life middle 515, order right: +0.077
+N 600 K 25 fade 1 credit 0               trades  1723 on 5.3 days/week won 50% each +0.67% week t +2.3 | 2023: +1.21 2024: +0.44 | long +0.37 (527) short +0.80
+        days D middle 113, half-life middle 603, order right: +0.061
+N 600 K 25 fade 1 credit 1               trades  4518 on 6.6 days/week won 51% each +0.11% week t +1.0 | 2023: +0.30 2024: -0.00 | long -0.32 (733) short +0.20
+        days D middle 106, half-life middle 510, order right: +0.076
+CHOSEN (np.float64(3.1302282286574696), (600, 8, 0, 0))

@@ -1,0 +1,52 @@
+neighbours 0 s 71777
+today's learner, 1% bar:
+  learner 2023-24                        trades  1926 on 5.6 days/week won 53% each +0.97% week t +5.4 | 2023: +0.67 2024: +1.33 | long +1.08 (572) short +0.93
+N 200 K 8 fade 0 credit 0 scale 0 bar 0.84 trades  1926 on 5.8 days/week won 48% each +0.49% week t +2.4 | 2023: +0.62 2024: +0.41 | long +0.25 (728) short +0.63
+N 200 K 8 fade 0 credit 0 scale 1 bar 0.44 trades  1925 on 4.9 days/week won 44% each +0.29% week t +1.4 | 2023: +0.07 2024: +0.55 | long +0.01 (1017) short +0.61
+        at the +0.5% bar: 1658 trades
+N 200 K 8 fade 0 credit 1 scale 0 bar 1.87 trades  1925 on 4.9 days/week won 53% each +0.50% week t +2.6 | 2023: +0.67 2024: +0.41 | long -0.19 (236) short +0.60
+N 200 K 8 fade 0 credit 1 scale 1 bar 0.33 trades  1926 on 4.5 days/week won 46% each +0.01% week t +0.0 | 2023: +0.06 2024: -0.05 | long -0.61 (712) short +0.37
+        at the +0.5% bar: 1269 trades
+N 200 K 8 fade 1 credit 0 scale 0 bar 0.87 trades  1925 on 5.8 days/week won 48% each +0.38% week t +1.9 | 2023: +0.59 2024: +0.26 | long +0.20 (721) short +0.50
+N 200 K 8 fade 1 credit 0 scale 1 bar 0.43 trades  1926 on 4.8 days/week won 44% each +0.36% week t +1.8 | 2023: +0.21 2024: +0.54 | long +0.15 (1009) short +0.59
+        at the +0.5% bar: 1606 trades
+N 200 K 8 fade 1 credit 1 scale 0 bar 1.87 trades  1926 on 5.0 days/week won 53% each +0.45% week t +2.4 | 2023: +0.58 2024: +0.38 | long -0.32 (253) short +0.57
+N 200 K 8 fade 1 credit 1 scale 1 bar 0.33 trades  1921 on 4.4 days/week won 45% each -0.02% week t -0.1 | 2023: -0.01 2024: -0.03 | long -0.64 (730) short +0.36
+        at the +0.5% bar: 1240 trades
+N 200 K 25 fade 0 credit 0 scale 0 bar 0.69 trades  1926 on 5.8 days/week won 48% each +0.54% week t +2.8 | 2023: +0.61 2024: +0.51 | long +0.19 (723) short +0.76
+N 200 K 25 fade 0 credit 0 scale 1 bar 0.44 trades  1926 on 5.0 days/week won 45% each +0.35% week t +1.6 | 2023: +0.15 2024: +0.58 | long +0.06 (1041) short +0.69
+        at the +0.5% bar: 1665 trades
+N 200 K 25 fade 0 credit 1 scale 0 bar 1.52 trades  1926 on 5.0 days/week won 53% each +0.49% week t +2.5 | 2023: +0.74 2024: +0.35 | long -0.18 (224) short +0.58
+N 200 K 25 fade 0 credit 1 scale 1 bar 0.32 trades  1926 on 4.4 days/week won 46% each +0.12% week t +0.6 | 2023: +0.22 2024: +0.01 | long -0.47 (716) short +0.47
+        at the +0.5% bar: 1231 trades
+N 200 K 25 fade 1 credit 0 scale 0 bar 0.71 trades  1925 on 5.8 days/week won 48% each +0.49% week t +2.6 | 2023: +0.73 2024: +0.36 | long +0.23 (724) short +0.65
+N 200 K 25 fade 1 credit 0 scale 1 bar 0.43 trades  1925 on 4.9 days/week won 43% each +0.29% week t +1.4 | 2023: +0.22 2024: +0.37 | long +0.10 (1024) short +0.50
+        at the +0.5% bar: 1629 trades
+N 200 K 25 fade 1 credit 1 scale 0 bar 1.52 trades  1926 on 5.0 days/week won 54% each +0.49% week t +2.4 | 2023: +0.65 2024: +0.40 | long -0.25 (239) short +0.60
+N 200 K 25 fade 1 credit 1 scale 1 bar 0.32 trades  1926 on 4.3 days/week won 46% each +0.12% week t +0.6 | 2023: +0.08 2024: +0.17 | long -0.59 (744) short +0.57
+        at the +0.5% bar: 1218 trades
+N 600 K 8 fade 0 credit 0 scale 0 bar 0.50 trades  1923 on 5.5 days/week won 50% each +0.75% week t +3.1 | 2023: +1.52 2024: +0.42 | long +0.48 (606) short +0.87
+N 600 K 8 fade 0 credit 0 scale 1 bar 0.52 trades  1924 on 4.8 days/week won 45% each +0.41% week t +2.0 | 2023: +0.67 2024: +0.10 | long +0.20 (1065) short +0.67
+        at the +0.5% bar: 2025 trades
+N 600 K 8 fade 0 credit 1 scale 0 bar 2.13 trades  1926 on 4.9 days/week won 54% each +0.51% week t +2.9 | 2023: +0.92 2024: +0.23 | long +0.35 (264) short +0.54
+N 600 K 8 fade 0 credit 1 scale 1 bar 0.28 trades  1925 on 4.0 days/week won 45% each -0.03% week t -0.1 | 2023: +0.12 2024: -0.23 | long -0.68 (814) short +0.45
+        at the +0.5% bar: 1124 trades
+N 600 K 8 fade 1 credit 0 scale 0 bar 0.53 trades  1924 on 5.5 days/week won 50% each +0.71% week t +2.7 | 2023: +1.20 2024: +0.50 | long +0.33 (587) short +0.88
+N 600 K 8 fade 1 credit 0 scale 1 bar 0.49 trades  1924 on 4.6 days/week won 44% each +0.32% week t +1.4 | 2023: +0.60 2024: -0.01 | long +0.02 (1040) short +0.69
+        at the +0.5% bar: 1887 trades
+N 600 K 8 fade 1 credit 1 scale 0 bar 2.16 trades  1926 on 4.8 days/week won 55% each +0.57% week t +3.3 | 2023: +0.98 2024: +0.30 | long +0.50 (263) short +0.58
+N 600 K 8 fade 1 credit 1 scale 1 bar 0.27 trades  1926 on 3.9 days/week won 45% each -0.08% week t -0.4 | 2023: +0.10 2024: -0.32 | long -0.60 (835) short +0.33
+        at the +0.5% bar: 1120 trades
+N 600 K 25 fade 0 credit 0 scale 0 bar 0.44 trades  1925 on 5.5 days/week won 50% each +0.73% week t +3.0 | 2023: +1.44 2024: +0.43 | long +0.39 (622) short +0.90
+N 600 K 25 fade 0 credit 0 scale 1 bar 0.52 trades  1925 on 4.8 days/week won 45% each +0.38% week t +1.8 | 2023: +0.63 2024: +0.07 | long +0.18 (1076) short +0.63
+        at the +0.5% bar: 2010 trades
+N 600 K 25 fade 0 credit 1 scale 0 bar 1.90 trades  1925 on 4.8 days/week won 54% each +0.52% week t +2.9 | 2023: +1.00 2024: +0.18 | long +0.49 (257) short +0.52
+N 600 K 25 fade 0 credit 1 scale 1 bar 0.27 trades  1925 on 3.9 days/week won 45% each -0.02% week t -0.1 | 2023: +0.13 2024: -0.22 | long -0.61 (822) short +0.42
+        at the +0.5% bar: 1118 trades
+N 600 K 25 fade 1 credit 0 scale 0 bar 0.47 trades  1925 on 5.5 days/week won 50% each +0.65% week t +2.5 | 2023: +1.29 2024: +0.38 | long +0.31 (609) short +0.81
+N 600 K 25 fade 1 credit 0 scale 1 bar 0.49 trades  1925 on 4.7 days/week won 45% each +0.41% week t +1.8 | 2023: +0.68 2024: +0.09 | long +0.13 (1051) short +0.75
+        at the +0.5% bar: 1891 trades
+N 600 K 25 fade 1 credit 1 scale 0 bar 1.91 trades  1926 on 4.8 days/week won 54% each +0.54% week t +3.1 | 2023: +0.98 2024: +0.24 | long +0.39 (259) short +0.56
+N 600 K 25 fade 1 credit 1 scale 1 bar 0.27 trades  1924 on 3.9 days/week won 45% each -0.05% week t -0.2 | 2023: +0.05 2024: -0.19 | long -0.63 (838) short +0.40
+        at the +0.5% bar: 1119 trades
+CHOSEN (np.float64(3.322923246249678), (600, 8, 1, 1, 0), 0.021563720703125)

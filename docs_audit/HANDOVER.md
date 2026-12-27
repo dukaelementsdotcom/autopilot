@@ -128,6 +128,12 @@ NEXT - owner: "make sure you do them ALL, don't forget them" (scheduled session 
   5. Owner decision card: the v2 B bar does not really rise when calls hit less than predicted; fix only after his Approve.
   Also verify the voters board filled after the first hourly run on commit 62ffb58 (05:17 UTC Dec 13).
 
+## Dec 27 2026, 12:35-13:30: learning from wins and losses (studies/livingmap_2026-12-27)
+- Owner: the testing labs should always learn from winning AND losing trades and find recurring patterns; refused setups must stay watched because losers can start to win. Finding: the squeeze lab does not learn, and it keeps a signal's trigger readings for the last 400 signals only (less than a day).
+- THE LIVING MAP (dots that fade and earn credit) was replayed on the Sheriff's 82,409 jumps: +0.16% a trade on 2025-26 against +0.84% for today's learner. Not passed, dropped, not built.
+- PROPOSED, waits for the owner's yes: save every squeeze signal's full conditions and its result (also when no account trades it); after three to four weeks teach the Sheriff's kind of learner on them, paper only, one account with it beside one without.
+- The real account skipped ETC on Dec 27 07:13 UTC: $18.09 order, Binance minimum $20. Copying works.
+
 ## Dec 26 2026, 23:15-23:45: Surest First's six watched signals, and exit math (studies/exitmath_2026-12-26)
 - While warming up it noted six shorts (JTO, AT, ME twice, FOGO, DYM). Replayed on minute prices with its own exit: five finished trades +3.3% on average, AT within a hair of its stop. They do not count for its record.
 - Owner asked for a sweet spot / a fluid exit. Best on 2025: no target, stop 12%, held to the time limit. 2026: +0.99% against +0.60% a trade, not proven (p 0.34). The lane's frozen rule is unchanged; replay this setting on its own paper trades at the 60-trade exam.
