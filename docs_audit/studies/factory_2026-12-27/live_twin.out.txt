@@ -1,0 +1,9 @@
+37 ['move', 'last1', 'last3', 'surge', 'late', 'vol24', 'take24', 'take3', 'move7d', 'place', 'btc24', 'jump', 'fromhigh', 'step', 'oi24', 'oi3', 'oi_vol', 'crowd', 'crowd24', 'big', 'big24', 'topacc', 'big_crowd', 'big_crowd24', 'crowd3', 'big3', 'taker3', 'ups24', 'ups72', 'downs24', 'downs72', 'mid24', 'mid7', 'btc7', 'rel24', 'midcrowd', 'relcrowd']
+live twin, bar 0.5%                trades  2455, 24.6 a week on 6.1 days, won 52% each +0.62% week t +3.6 | 2025: +0.42 2026: +0.95 | long +0.80 (777) short +0.53
+   October and November alone: 157 trades 0.07
+   account 5x, 30% margin in all: a month +6.0%, deepest fall 22%
+   account 10x, 30% margin in all: a month +11.8%, deepest fall 41%
+live twin, bar 1%                  trades   375, 3.8 a week on 1.6 days, won 55% each +1.12% week t +2.5 | 2025: +0.57 2026: +1.88 | long -0.14 (87) short +1.49
+   October and November alone: 42 trades 0.2
+   account 5x, 30% margin in all: a month +1.7%, deepest fall 11%
+   account 10x, 30% margin in all: a month +3.2%, deepest fall 21%

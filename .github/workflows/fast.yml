@@ -274,3 +274,28 @@ jobs:
           git config user.name "research-machine" && git config user.email "research-machine@users.noreply.github.com"
           git add -A && git commit -qm "the team (paper) $(date -u +%FT%H:%MZ)"
           git push -q --force-with-lease=refs/heads/team:${{ steps.own.outputs.sha }} "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/team
+
+  # Dec 27: "The Draft", PAPER ONLY (rm/draft.py): twice a day the whole market is read. Its own job, its own branch ("draft"); it only reads the branch "sheriff". Public prices and positions: no keys of any kind.
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    continue-on-error: true            # its failure shows on the Health tab, it never turns the fast lane red
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: read its own saved record
+        id: own
+        run: |
+          mkdir -p draft_state
+          sha=$(git ls-remote origin refs/heads/draft | cut -f1)         # fails the job when GitHub does not answer: a record is never restarted by accident
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ -n "$sha" ]; then git fetch -q --depth 1 origin draft; git --work-tree=draft_state checkout FETCH_HEAD -- .; git reset -q; fi
+      - run: python3 -m rm.draft
+      - name: save its record
+        run: |
+          cd draft_state && [ -f state.json.gz ]
+          rm -rf .git && git init -q -b draft
+          git config user.name "research-machine" && git config user.email "research-machine@users.noreply.github.com"
+          git add -A && git commit -qm "the draft (paper) $(date -u +%FT%H:%MZ)"
+          git push -q --force-with-lease=refs/heads/draft:${{ steps.own.outputs.sha }} "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/draft

@@ -1,0 +1,6 @@
+"""the version that can run live: only readings the lane can have (no size, age, tolls; the volume surge against the three days before, as the Sheriff's lane reads it), five seeds averaged, all quarters to the end of November 2026"""
+import sys; from factory import *; import gc; D=pd.read_pickle("/home/claude/op/fac_DRAFT26.pkl"); CT=[c for c in COLS if c not in("size","age","toll24","toll8")]; b="2026-12-01"; X=load(); cv=np.cumsum(np.nan_to_num(X["v"]).astype(float),0); del X; i,j=D.i.values,D.j.values; D["surge"]=(cv[i,j]-cv[i-24,j])/np.maximum((cv[i-24,j]-cv[i-96,j])/3,1); del cv; gc.collect(); print(len(CT),CT,flush=True)
+D[CT]=D[CT].astype("float64"); W=walk2(D,"ten","2025-01-01","2027-01-01",seeds=5,cols=CT); np.save("/home/claude/op/fac_DRAFTlive.npy",W)
+for bar in(.005,.01):
+    R=pick(D,W,"ten",bar,"2025-01-01",b,8); tell(f"live twin, bar {100*bar:g}%",R,"2025-01-01",b); q=[x for x in R if x[0]*H+T0>=ts("2026-10-01")]; print("   October and November alone:",len(q),"trades",round(100*np.mean([x[4] for x in q]),2) if q else "")
+    for L in(5,10): e,dd,_=account(R,"ten",8,L/2); print(f"   account {L}x, 30% margin in all: a month {100*((e/500)**(1/23)-1):+.1f}%, deepest fall {100*dd:.0f}%")

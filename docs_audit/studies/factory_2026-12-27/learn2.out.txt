@@ -1,0 +1,18 @@
+
+SECOND DAY: moments 13460, in 2023-24 12229; without any learner: long 10/8 -0.51 short 10/8 -0.16 long 15/8 -0.60 short 15/8 -0.14 long 8/4 -0.46 short 8/4 -0.20
+  learner bar 0.5%                 trades  2247, 21.5 a week on 5.4 days, won 49% each +0.32% week t +2.4 | 2023: +0.29 2024: +0.34 | long -0.35 (973) short +0.83
+  learner bar 1%                   trades  1196, 11.5 a week on 4.4 days, won 50% each +0.36% week t +1.9 | 2023: +0.32 2024: +0.38 | long -0.02 (479) short +0.61
+  learner bar 1.5%                 trades   529, 5.1 a week on 2.8 days, won 51% each +0.72% week t +2.4 | 2023: +0.96 2024: +0.55 | long +0.58 (213) short +0.82
+  weeks against the Sheriff's: correlation 0.29 | trades in a coin the Sheriff traded that day 9 % | 34 s
+
+TOLL SHOCK: moments 1414, in 2023-24 1203; without any learner: long 10/8 -0.73 short 10/8 -0.04 long 15/8 -0.94 short 15/8 +0.67 long 8/4 -0.44 short 8/4 -0.09
+  learner bar 0.5%                 trades   130, 1.2 a week on 0.6 days, won 52% each -0.21% week t -0.3 | 2024: -0.21 | long +0.00 (0) short -0.21
+  learner bar 1%                   trades 0
+  learner bar 1.5%                 trades 0
+
+THE DRAFT: moments 213773, in 2023-24 184333; without any learner: long 10/8 -0.55 short 10/8 -0.16 long 15/8 -0.69 short 15/8 -0.07 long 8/4 -0.55 short 8/4 -0.18
+  learner bar 0.5%                 trades  3462, 33.2 a week on 6.6 days, won 51% each +0.46% week t +3.5 | 2023: +0.53 2024: +0.38 | long +0.24 (1182) short +0.58
+  learner bar 1%                   trades  1191, 11.4 a week on 3.9 days, won 53% each +0.68% week t +2.8 | 2023: +0.84 2024: +0.40 | long +0.41 (364) short +0.80
+  learner bar 1.5%                 trades   209, 2.0 a week on 0.8 days, won 52% each +0.44% week t +0.7 | 2023: +1.15 2024: -0.94 | long -0.81 (35) short +0.69
+  weeks against the Sheriff's: correlation 0.06 | trades in a coin the Sheriff traded that day 14 % | 85 s
+FINISHED

@@ -1,0 +1,18 @@
+drafts 380598 judge years 166825
+
+JUDGE 2025 - Nov 2026
+THE DRAFT, 1% bar                  trades   425, 4.3 a week on 1.7 days, won 56% each +1.05% week t +2.6 | 2025: +0.72 2026: +1.60 | long +0.09 (107) short +1.37
+  0.5% bar                         trades  2480, 24.8 a week on 5.9 days, won 53% each +0.70% week t +4.2 | 2025: +0.54 2026: +0.97 | long +0.60 (845) short +0.75
+  1.5% bar                         trades    50, 0.5 a week on 0.1 days, won 68% each +2.47% week t +1.8 | 2025: +2.80 2026: -1.36 | long -8.53 (2) short +2.93
+p (sign flips by week) 0.0061
+the Sheriff, same years            trades  1426, 14.3 a week on 4.8 days, won 53% each +0.84% week t +3.7 | 2025: +0.85 2026: +0.83 | long +0.40 (234) short +0.93
+weeks: correlation 0.0 | same coin on the same day 15 %
+placebo 0: choice of the coin shuffled trades   438, 4.4 a week on 1.7 days, won 52% each +0.04% week t +0.1 | 2025: +0.16 2026: -0.15 | long -0.02 (115) short +0.06
+placebo 1: choice of the coin shuffled trades   452, 4.5 a week on 1.8 days, won 44% each -0.48% week t -2.0 | 2025: -0.23 2026: -0.88 | long -0.87 (117) short -0.35
+placebo 2: choice of the coin shuffled trades   441, 4.4 a week on 1.8 days, won 49% each -0.05% week t -0.2 | 2025: +0.13 2026: -0.32 | long -0.64 (116) short +0.16
+draft alone 5x, eight places: $748 from $500, a month +1.8%, deepest fall 7%
+draft alone 10x, eight places: $1,090 from $500, a month +3.4%, deepest fall 13%
+Sheriff alone 5x, eight places: $1,469 from $500, a month +4.8%, deepest fall 15%
+Sheriff alone 10x, eight places: $3,920 from $500, a month +9.4%, deepest fall 29%
+BOTH in one account, each its own eight places, 5x: $2,193, a month +6.6%, deepest fall 16%
+BOTH in one account, each its own eight places, 10x: $8,467, a month +13.1%, deepest fall 31%

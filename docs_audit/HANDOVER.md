@@ -128,6 +128,14 @@ NEXT - owner: "make sure you do them ALL, don't forget them" (scheduled session 
   5. Owner decision card: the v2 B bar does not really rise when calls hit less than predicted; fix only after his Approve.
   Also verify the voters board filled after the first hourly run on commit 62ffb58 (05:17 UTC Dec 13).
 
+## Dec 27 2026 (evening): THE DRAFT, the second strategy of the factory, live on paper
+- rm/draft.py, own job and branch "draft": at 00:00 and 12:00 UTC a learner reads every coin with $20M+ a day on Binance and takes the surest (0.5% bar, eight places, shield, 30% margin at 10x in all). Study and independent review: docs_audit/studies/factory_2026-12-27. Past +0.62% a trade, 25 a week, week t 3.6; reviewer expects +0.3% (0 to +0.5) after real fills. Its weeks do not move with Surest First's (correlation about 0).
+- FROZEN. It takes prices and jump counts from the branch "sheriff" and only looks until Surest First's three days are over: first possible trades Dec 28 12:00 UTC. Judged at 60, 120 ... trades.
+- The Team has it as seventh member (added before the Team's first closed trade); new Team rule: one member holds three places at most.
+- Six other moments of the factory (loaded, emptied, crowd turn, split, second day, toll shock) did not pass; do not repeat them.
+- Trap: walk2(a, b) drops the last unfinished quarter; give b = the next quarter's first day.
+- Idea noted, not a rule: only coins above $80M a day.
+
 ## Dec 27 2026, 15:08-: income goal, THE TEAM (rm/team.py, paper) and THE FACTORY (studies/factory_2026-12-27)
 - Owner: wants to live from Volvox, 3x-5x a month; idea: 5 or 6 proven strategies together, many trades a day; no "impossible" answers. Told him the arithmetic: 3x a month with falls he can survive needs about 16 strategies as good as Surest First's past test; the way is more strategies, not more leverage.
 - THE TEAM: six strategies (Surest First, SNAP_SHORT|W15|RUNNER, FLUSH_SHORT|X6|MICRO, COOL_LONG|BASE|RUNNER, BOUNCE_LONG|W15|MID, SQZ_LONG|W15|RUNNER) in one $500 paper account, 20x, 15% a trade, six at most; a second account plays only those that pass an entry check (30 trades, 8 days, chance of luck under 3%, again every 10 trades). Own job and branch "team", card on the Testing tab, health check. Reviewed (Opus 5.6): safe; findings fixed.
