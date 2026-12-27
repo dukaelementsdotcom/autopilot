@@ -215,6 +215,10 @@ def write(mem, J, timings, problems, live, t0, log=print):
         from . import sheriff as SF
         ok_, d_ = SF.health(R); chk("surest first (5-minute paper lane)", ok_, warn=True, detail=d_)
     except Exception as e: chk("surest first (5-minute paper lane)", False, warn=True, detail=str(e)[:150])
+    try:                                                   # Dec 27: the learning record, its own 5-minute lane (record only)
+        from . import situations as SR
+        ok_, d_ = SR.health(R); chk("learning record (every signal's conditions)", ok_, warn=True, detail=d_)
+    except Exception as e: chk("learning record (every signal's conditions)", False, warn=True, detail=str(e)[:150])
     try:                                                   # Dec 25 audit: every light was green while Blitz lost 75% in 16 days and stopped trading; this only reports, it changes nothing
         ok_, d_ = blitz_pulse(R); chk("Blitz is trading and not losing badly", ok_, warn=True, detail=d_)
     except Exception as e: chk("Blitz is trading and not losing badly", False, warn=True, detail=str(e)[:150])

@@ -108,6 +108,8 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 <div id="impNow"></div>
 <h2>Surest First, live <span class="tag dead">paper only</span></h2>
 <div id="sureBox"></div>
+<h2>Learning record, live <span class="tag dead">record only</span></h2>
+<div id="sitBox"></div>
 <h2>Our own inventions, live <span class="tag dead">paper only</span></h2>
 <p class="help">Trading ideas designed here (Dec 24) around people who are forced to act and markets that wake up before others. Each has its own $500 paper accounts and an exam after a fixed number of trades. They never touch Blitz, the Arbiter or real money.</p>
 <div id="invBox"></div>
@@ -628,6 +630,17 @@ let impHTML=null;(()=>{const I0=RF.impulse||{};let V=I0.view||null,src="the page
   ${(V.open||[]).map(o=>`<p class="nums">${sd(o.s)} <b>${esc(o.c)}</b> with its shield (${esc(kn[o.kind]||o.kind)}) <span ${cl(o.now)}>${pc(o.now)}</span>, out by ${hm(o.out)} UTC</p>`).join("")}${(V.closed||[]).slice(0,6).map(x=>`<p class="nums mute">${hm(x[3])} ${sd(x[1])} ${esc(x[0])} ${pc(x[4])}, ${esc(x[5])}</p>`).join("")}
   <details><summary>Latest decisions</summary>${(V.notes||[]).map(n=>`<p class="nums">${hm(n.t)} UTC · ${esc(n.text)}</p>`).join("")||'<p class="mute">Nothing yet.</p>'}</details>`)});
  draw();const pull=async()=>{try{const r=await fetch("https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/sheriff/live.json",{cache:"no-store"});if(r.ok){const x=await r.json();if(x&&x.at&&(!V||x.at>=V.at))V=x}}catch(e){}draw()};pull();setInterval(pull,300000);setInterval(draw,60000)})();
+// Dec 27: the learning record: which conditions are saved and what they have told so far; the page's copy first, then its own branch by YOUR browser
+(()=>{let V=RF.situations||null;const hm=t=>t?new Date(t*1000).toISOString().slice(5,16).replace("T"," "):"–",pc=v=>v==null?"–":`${v>=0?"+":"−"}${Math.abs(v).toFixed(2)}%`,cl=v=>v==null?"":`style="color:var(--${v>=0?"good":"bad"})"`,
+ st={real:["REAL","good"],suspect:["suspect","warn"],watching:["watching","mute"]},kn={BURST:"liquidation burst",JUMP:"big jump",LOT:"drawn by lot"},wq={ALL:"coin's move",WIN:"signal's result"};
+ const draw=()=>sec("sitBox",()=>{if(!V||!V.at)return card("",`<span class="mute">Starts with its first 5-minute run.</span>`);const age=Math.round((Date.now()/1000-V.at)/60),er=Object.entries(V.errors||{}),bad=age>20||er.length,miss=(V.lost||0)+(V.late||0)+(V.nopx||0);
+  return card("",`<div><b style="color:var(--${bad?"warn":"good"})">${bad?"⚠":"●"} last checked ${age<1?"just now":age+" min ago"}</b>${er.length?` <span class="mute">${er.map(e=>`${esc(e[0])}: ${esc(e[1])}`).join("; ")}</span>`:""}</div><p class="help">At every signal of the squeeze lab (49 coins), and at every liquidation burst and big jump on all coins, traded or not, ${V.conditions} conditions are saved, and then what the price did over the next 3 days. It never trades. A condition is <b>watching</b> until it stands out over at least 15 days, then a <b>suspect</b>; it becomes <b>REAL</b> only when it works again on new days.</p>
+  <p class="nums"><b>${V.n}</b> situations saved · <b>${V.done}</b> with a first result · ${V.waiting} still being followed${miss?` · ${miss} missed`:""} · ${V.status.real||0} real, ${V.status.suspect||0} suspect</p>
+  <p class="nums mute">${Object.entries(V.by||{}).sort((a,b)=>b[1]-a[1]).map(b=>`${esc(kn[b[0]]||b[0].toLowerCase().replace("_"," "))} ${b[1]}`).join(" · ")}</p>
+  ${(V.top||[]).length?`<details open><summary>What stands out so far (${V.questions} questions asked, so about ${Math.round(V.questions/20)} look good by luck)</summary><div class="scroll"><table><tr><th>Condition</th><th>Measured on</th><th>After</th><th>When high</th><th>When low</th><th>Days</th><th>Chance of luck</th><th>Status</th></tr>${V.top.map(x=>`<tr><td>${esc(x[1])}</td><td class="mute">${wq[x[0]]}</td><td>${x[2]} h</td><td ${cl(x[6])}>${pc(x[6])}</td><td ${cl(x[7])}>${pc(x[7])}</td><td>${x[4]}</td><td>${x[8]<.001?"under 0.1":(100*x[8]).toFixed(1)}%</td><td><b style="color:var(--${st[x[3]][1]})">${st[x[3]][0]}</b></td></tr>`).join("")}</table></div></details>`:`<p class="mute">First comparison after the first finished days. Judged once a day.</p>`}
+  <details><summary>All ${V.conditions} conditions and how often each one was filled</summary>${Object.entries(V.groups||{}).map(g=>`<p class="nums"><b>${esc(g[0])}</b>: ${g[1].map(c=>`${esc(c[0])} <span class="mute">${c[1]==null?"–":c[1]+"%"}</span>`).join(" · ")}</p>`).join("")}</details>
+  <details><summary>Latest situations</summary>${(V.recent||[]).map(r=>`<p class="nums">${hm(r[0])} UTC · <b>${esc(r[1])}</b> · ${esc((r[2]||[]).map(k=>kn[k]||k.split("|")[0].toLowerCase().replace("_"," ")).filter((k,i,a)=>a.indexOf(k)==i).join(", "))} · ${r[3]} conditions</p>`).join("")}</details>`)});
+ draw();const pull=async()=>{try{const r=await fetch("https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/situations/live.json",{cache:"no-store"});if(r.ok){const x=await r.json();if(x&&x.at&&(!V||x.at>=V.at))V=x}}catch(e){}draw()};pull();setInterval(pull,300000);setInterval(draw,60000)})();
 // Dec 24: the inventions' 5-minute paper lane, drawn from the page's copy, then refreshed from its own branch by YOUR browser
 (()=>{let V=RF.inventions||null;const hm=t=>t?new Date(t*1000).toISOString().slice(5,16).replace("T"," "):"–",pc=(v,d=2)=>v==null?"–":`${v>=0?"+":"−"}${Math.abs(v).toFixed(d)}%`,cl=v=>v==null?"":`style="color:var(--${v>=0?"good":"bad"})"`,
  ac=(r,L)=>`<td ${cl(r.eq[L]-500)}>${usd(r.eq[L])} <span class="mute">fell ${r.fall[L]}%</span></td>`,nm=i=>esc(((V.rows||[]).find(r=>r.idea==i)||{}).name||i);
@@ -1141,7 +1154,7 @@ def referee_view(R, mem):
             "squeeze": R.get("squeeze"), "arbiterTests": R.get("arbiterTests"), "v2Note": _v2_note(),
             "champ": {**{k: (R.get("champ") or {}).get(k) for k in ("cfg", "since")}, "history": [{**h, "what": NOW_MEANS[h["promoted"]]} if h.get("promoted") in NOW_MEANS else h for h in (R.get("champ") or {}).get("history") or []]}, "judge": (R.get("obs") or {}).get("judge"),
             "lane": arbiter_lane(R), "witnesses": R.get("witnesses"), "chalRejected": {k: v for k, v in (R.get("chalRejected") or {}).items()},
-            "riskLab": R.get("riskLab"), "events": R.get("events"), "brief": R.get("brief"), "arbiterRecord": _arbiter_paused(R), "layers": layers_view(R), "releases": _releases(R), "voters": R.get("voters") or {}, "impulse": _impulse_view(R), "inventions": R.get("inventions"), "sheriff": R.get("sheriff"), "weather": R.get("weather"), "calm": _calm_view(R), "fluid": _fluid_view(R), "voterMap": R.get("voterMap") or {}}
+            "riskLab": R.get("riskLab"), "events": R.get("events"), "brief": R.get("brief"), "arbiterRecord": _arbiter_paused(R), "layers": layers_view(R), "releases": _releases(R), "voters": R.get("voters") or {}, "impulse": _impulse_view(R), "inventions": R.get("inventions"), "sheriff": R.get("sheriff"), "situations": R.get("situations"), "weather": R.get("weather"), "calm": _calm_view(R), "fluid": _fluid_view(R), "voterMap": R.get("voterMap") or {}}
 
 def _fluid_view(R):
     from . import fluid as FL

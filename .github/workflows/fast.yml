@@ -195,3 +195,57 @@ jobs:
           git config user.name "research-machine" && git config user.email "research-machine@users.noreply.github.com"
           git add -A && git commit -qm "surest first (paper) $(date -u +%FT%H:%MZ)"
           git push -q --force-with-lease=refs/heads/sheriff:${{ steps.own.outputs.sha }} "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/sheriff
+
+  # Dec 27: the learning record, RECORD ONLY (rm/situations.py). Every signal on every coin with its whole situation and what happened next. Its own job, its own two branches ("situations" for the last days,
+  # "situations-archive" for finished days, one ordinary commit a day). No exchange keys; the recorder's key only to read liquidations. It never writes the state branch and nothing that trades reads it.
+  situations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    continue-on-error: true            # its failure shows on the Health tab, it never turns the fast lane red
+    permissions:
+      contents: write
+    env:
+      RM_RELAY_KEY: ${{ secrets.RM_RELAY_KEY }}
+      RM_OWN_RELAY: ${{ secrets.RM_OWN_RELAY }}
+      RM_SITUATIONS_TABLES: situations_tables
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: read the slow tables (only the files it needs) and its own saved record
+        id: own
+        run: |
+          mkdir -p situations_tables situations_state
+          git fetch -q --depth 1 --filter=blob:none origin state
+          for f in hl_whales.parquet fund_disp.parquet stables_mints.parquet stables_daily.parquet stable_px.parquet cb_prem5.parquet deribit_opt.parquet mk_dominance.parquet macro5.parquet events.parquet rec_liq.parquet stables_meta.json impulse_in.json; do git show FETCH_HEAD:collect/$f > situations_tables/$f 2>/dev/null || rm -f situations_tables/$f; done
+          sha=$(git ls-remote origin refs/heads/situations | cut -f1)         # fails the job when GitHub does not answer: a record is never restarted by accident
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ -n "$sha" ]; then git fetch -q --depth 1 origin situations; git --work-tree=situations_state checkout FETCH_HEAD -- .; git reset -q; fi
+      - name: once a day, fetch the archive of finished days
+        continue-on-error: true            # without the archive the record itself still runs; learning and moving wait for the next run
+        run: |
+          trap 'rm -rf situations_archive' ERR
+          if [ "$(python -m rm.situations due)" = "yes" ]; then
+            a=$(git ls-remote origin refs/heads/situations-archive | cut -f1)
+            url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+            if [ -n "$a" ]; then git clone -q --depth 1 --branch situations-archive "$url" situations_archive; else git init -q -b situations-archive situations_archive; git -C situations_archive remote add origin "$url"; fi
+          fi
+      - run: python -W ignore -m rm.situations
+      - name: once a day, move finished days into the archive
+        run: |
+          [ -d situations_archive ] || exit 0
+          python -m rm.situations move
+          cd situations_archive && git config user.name "research-machine" && git config user.email "research-machine@users.noreply.github.com"
+          git add -A && { git diff --cached --quiet || { git commit -qm "finished days $(date -u +%F)" && git push -q origin HEAD:refs/heads/situations-archive; }; }
+          cd .. && python -m rm.situations moved
+      - name: save its record
+        if: always() && steps.own.outcome == 'success'
+        run: |
+          cd situations_state && [ -f state.json.gz ]
+          rm -rf .git && git init -q -b situations
+          git config user.name "research-machine" && git config user.email "research-machine@users.noreply.github.com"
+          git add -A && git commit -qm "learning record $(date -u +%FT%H:%MZ)"
+          git push -q --force-with-lease=refs/heads/situations:${{ steps.own.outputs.sha }} "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/situations

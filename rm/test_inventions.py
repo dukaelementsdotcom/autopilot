@@ -117,7 +117,7 @@ def test_a_retired_idea_opens_nothing():
 # ── separation ──
 def test_it_can_touch_nothing_that_trades():
     src = inspect.getsource(I); assert not any(w in src for w in ("BINANCE", "RM_RELAY_KEY", "RM_OWN_RELAY", "realcopy", "import shorts", "from .", "X-MBX", "api_key"))
-    y = open(os.path.join(os.path.dirname(os.path.dirname(I.__file__)), ".github/workflows/fast.yml")).read(); job = y[y.index("\n  inventions:"):]
+    y = open(os.path.join(os.path.dirname(os.path.dirname(I.__file__)), ".github/workflows/fast.yml")).read(); job = y[y.index("\n  inventions:"):y.index("\n  sheriff:")]
     assert not any(w in job for w in ("BINANCE", "RM_RELAY", "secrets.", "origin/state", "heads/state", "impulse")) and "refs/heads/inventions" in job and "continue-on-error: true" in job
     for f in ("realcopy", "shorts", "blitz", "referee", "gatekeeper", "fast"): assert "inventions" not in open(os.path.join(os.path.dirname(I.__file__), f + ".py")).read()
 def test_health():
