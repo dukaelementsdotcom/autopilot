@@ -14,3 +14,10 @@ Stress (stress.out.txt): 0.25% more costs a trade 32% / 45%; one trade in five m
 Run after run: 25% of the bank in each run 1.29x a month (bank falls 44%), 50% 1.40x (75%), the whole bank every time ends at zero. With half the edge 1.04x, 0.94x, zero. So a run must never hold the whole bank.
 Runs overlap (started every 2 days), about 23 are independent. Marked at hourly closes: falls inside the hour are not seen. The trades' own past test is the same as in the two lanes' studies, so any flattery there is in here too. Not yet independently reviewed.
 LIVE: rm/fivex.py, branch "fivex", paper.
+
+## INDEPENDENT REVIEW (Opus 5.6, Dec 28): arithmetic right, no look-ahead, WEAKER THAN CLAIMED
+- Live expectation: about 25% of the runs reach 5x (12 to 40%), about 55% lose nearly everything (40 to 70%).
+- 95% range of the 45%: 30 to 60%. Runs started in Q1 2025 reached it 98% of the time; without them 37% reach it and 37% lose nearly all.
+- Falls inside the hour and real maintenance margins: 34 to 44% reach it, 36 to 58% lose nearly all. With the trades as the live Sheriff takes them 39% / 36%. Half the edge on top: 21 to 25% / 58 to 68%.
+- Run after run with half the edge: 25% of the bank 1.04x a month, 50% 0.94x (loses).
+- Fixed in rm/fivex.py BEFORE the first trade: Bitget's real leverage and size limits per coin, real maintenance margin as the end of the pot, entry at the price when the lane sees the trade. The page shows the live expectation.

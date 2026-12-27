@@ -1,0 +1,9 @@
+2023-24: every trade its own shield (as live)        reached 5x:  34% of 349 runs | gone (under 0.2x)  14% | middle 1.76x | average 2.47x | days to the goal 24 | trades 118
+2023-24: one shield for all                          reached 5x:  41% of 349 runs | gone (under 0.2x)  23% | middle 2.42x | average 2.70x | days to the goal 25 | trades 121
+   average margin in use 20746.91
+   no edge                                           reached 5x:   9% of 349 runs | gone (under 0.2x)  60% | middle 0.06x | average 0.84x | days to the goal 25 | trades 107
+2025-26: every trade its own shield (as live)        reached 5x:  45% of 333 runs | gone (under 0.2x)  32% | middle 2.82x | average 2.67x | days to the goal 24 | trades 104
+2025-26: one shield for all                          reached 5x:  48% of 333 runs | gone (under 0.2x)  35% | middle 3.93x | average 2.80x | days to the goal 24 | trades 103
+   0.25% more costs                                  reached 5x:  37% of 333 runs | gone (under 0.2x)  46% | middle 0.73x | average 2.20x | days to the goal 24 | trades 102
+   half the edge                                     reached 5x:  33% of 333 runs | gone (under 0.2x)  51% | middle 0.16x | average 1.98x | days to the goal 26 | trades 102
+   no edge                                           reached 5x:  14% of 333 runs | gone (under 0.2x)  68% | middle 0.00x | average 1.09x | days to the goal 26 | trades 96

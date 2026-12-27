@@ -1,0 +1,24 @@
+moments 189929 judge years 83370
+THE LONG HAUL, 1.5% bar            trades   781, 7.8 a week on 3.3 days, won 48% each +0.48% week t +1.1 | 2025: +0.72 2026: +0.01 | long +0.81 (202) short +0.36
+  bar 1%                           trades  1153, 11.5 a week on 5.0 days, won 47% each +0.64% week t +1.7 | 2025: +0.76 2026: +0.47 | long +0.00 (358) short +0.92
+  bar 2%                           trades   516, 5.2 a week on 2.0 days, won 48% each +0.38% week t +0.7 | 2025: +0.92 2026: -0.69 | long +0.55 (108) short +0.33
+  bar 3%                           trades   185, 1.9 a week on 0.6 days, won 47% each -1.83% week t -1.6 | 2025: -1.87 2026: -1.74 | long -9.80 (20) short -0.86
+  October and November: 26 trades -0.84
+  costs 0.6%: 0.23 | 1%: -0.17
+  without the best five coins ['COAI', 'TUT', 'LA', 'BROCCOLIF3B', 'TA'] 0.12 | quarters [1.75, 0.54, -1.07, 2.62, 0.19, -0.59, 0.75, -0.84]
+  p (sign flips by week) 0.15025
+  coins shuffled 0                 trades   817, 8.2 a week on 3.5 days, won 50% each +0.59% week t +1.2 | 2025: +0.81 2026: +0.17 | long +0.19 (217) short +0.73
+  coins shuffled 1                 trades   806, 8.1 a week on 3.8 days, won 51% each +0.76% week t +1.8 | 2025: +1.02 2026: +0.30 | long -0.23 (215) short +1.12
+  coins shuffled 2                 trades   816, 8.2 a week on 3.6 days, won 49% each +0.29% week t +0.7 | 2025: +0.82 2026: -0.66 | long +0.01 (205) short +0.38
+  coins shuffled 3                 trades   836, 8.4 a week on 3.8 days, won 46% each -0.07% week t -0.2 | 2025: +0.27 2026: -0.70 | long -1.08 (217) short +0.28
+  1 hours late: +0.66% (781)
+  6 hours late: +0.67% (781)
+    weeks with the Sheriff: -0.06
+    weeks with the Draft: 0.02
+  Long Haul alone, 30% margin in all, 10x: a month +2.0%, deepest fall 42%
+  Long Haul alone, 30% margin in all, 20x: a month +2.0%, deepest fall 70%
+  Sheriff + Draft, 30% margin in all, 10x: a month +14.2%, deepest fall 33%
+  Sheriff + Draft, 30% margin in all, 20x: a month +28.1%, deepest fall 57%
+  all three, 30% margin in all, 10x: a month +9.6%, deepest fall 30%
+  all three, 30% margin in all, 20x: a month +18.7%, deepest fall 51%
+FINISHED

@@ -1,0 +1,8 @@
+moments 106559 without a learner: long 20/10 -0.93 short 20/10 +0.13 long 30/12 -1.25 short 30/12 +0.34 long 40/15 -1.29 short 40/15 +0.21
+  bar 1%                           trades  1111, 10.6 a week on 4.9 days, won 53% each +1.77% week t +4.2 | 2023: +1.33 2024: +2.15 | long +0.09 (372) short +2.61
+  bar 1.5%                         trades  1031, 9.9 a week on 4.5 days, won 53% each +1.72% week t +3.8 | 2023: +1.13 2024: +2.25 | long +0.59 (339) short +2.27
+  bar 2%                           trades   829, 7.9 a week on 3.5 days, won 54% each +1.84% week t +3.4 | 2023: +1.20 2024: +2.50 | long -0.17 (258) short +2.75
+  bar 3%                           trades   272, 2.6 a week on 0.9 days, won 55% each +2.02% week t +1.8 | 2023: +1.48 2024: +2.57 | long -0.06 (101) short +3.25
+    weeks with the Sheriff: 0.15
+    weeks with the Draft: 0.28
+  bars held: 122 hours

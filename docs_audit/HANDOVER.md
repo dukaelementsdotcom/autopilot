@@ -129,7 +129,7 @@ NEXT - owner: "make sure you do them ALL, don't forget them" (scheduled session 
   Also verify the voters board filled after the first hourly run on commit 62ffb58 (05:17 UTC Dec 13).
 
 ## Dec 28 2026 (night): THE 5X RUN live on paper; the search for a third strategy
-- OWNER (01:32): "Our goal is to 5x". rm/fivex.py, own job and branch "fivex": one pot of $500, goal $2,500 in 30 days, trades of Surest First (violent moves only) and the Draft, sized by the rule that makes reaching a goal before a deadline most likely. Study docs_audit/studies/fivex_2026-12-28: 45% of 333 past runs reached 5x, 32% lost nearly the pot; with half the edge 28% / 52%. FROZEN, not independently reviewed yet; needs that and his yes before any real money.
+- OWNER (01:32): "Our goal is to 5x". rm/fivex.py, own job and branch "fivex": one pot of $500, goal $2,500 in 30 days, trades of Surest First (violent moves only) and the Draft, sized by the rule that makes reaching a goal before a deadline most likely. Study docs_audit/studies/fivex_2026-12-28: 45% of 333 past runs reached 5x, 32% lost nearly the pot; with half the edge 28% / 52%. Independently reviewed the same night: weaker, expect about 25% to reach 5x and 55% to lose nearly all; three findings fixed before the first trade. FROZEN from then on; real money needs his yes. Also out: the Long Haul (trades held for days) and one shared shield (studies/net_2026-12-28).
 - What raises the 45%: more strategies as good as these two that win at other times. Tried and out (studies/neighbours_2026-12-28): Shockwave, Echo (neighbouring coins), the Draft at 06:00/18:00 UTC (second shift). Do not repeat.
 
 ## Dec 27 2026 (evening): THE DRAFT, the second strategy of the factory, live on paper
