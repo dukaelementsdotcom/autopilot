@@ -128,6 +128,11 @@ NEXT - owner: "make sure you do them ALL, don't forget them" (scheduled session 
   5. Owner decision card: the v2 B bar does not really rise when calls hit less than predicted; fix only after his Approve.
   Also verify the voters board filled after the first hourly run on commit 62ffb58 (05:17 UTC Dec 13).
 
+## Dec 27 2026, 15:08-: income goal, THE TEAM (rm/team.py, paper) and THE FACTORY (studies/factory_2026-12-27)
+- Owner: wants to live from Volvox, 3x-5x a month; idea: 5 or 6 proven strategies together, many trades a day; no "impossible" answers. Told him the arithmetic: 3x a month with falls he can survive needs about 16 strategies as good as Surest First's past test; the way is more strategies, not more leverage.
+- THE TEAM: six strategies (Surest First, SNAP_SHORT|W15|RUNNER, FLUSH_SHORT|X6|MICRO, COOL_LONG|BASE|RUNNER, BOUNCE_LONG|W15|MID, SQZ_LONG|W15|RUNNER) in one $500 paper account, 20x, 15% a trade, six at most; a second account plays only those that pass an entry check (30 trades, 8 days, chance of luck under 3%, again every 10 trades). Own job and branch "team", card on the Testing tab, health check. Reviewed (Opus 5.6): safe; findings fixed.
+- Honest number: on the 4.5 days BEFORE its birth the same six would have made $911 of $500, but they were chosen with that knowledge. Chosen on the first half of those days instead, the best six lost 0.5 to 1.0% a trade in the second half. Only trades after the birth count.
+
 ## Dec 27 2026, 13:27-14:10: THE LEARNING RECORD is built (rm/situations.py; record only, nothing that trades reads it)
 - Owner said yes at 13:27: save every condition at every signal, all coins; and slowly bring all of Volvox (data and tests) to all coins if room allows.
 - Own job `situations` in fast.yml, own branches `situations` (last 5 days, state, live.json) and `situations-archive` (finished days, one commit a day). Signals: every squeeze-lab signal (49 coins), liquidation bursts and Surest First's jumps on ALL coins, ten coins an hour by lot. 119 conditions as of the signal's time, null when missing or old; price, highest, lowest and a basket of ten after 5 min to 72 h.

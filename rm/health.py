@@ -215,6 +215,10 @@ def write(mem, J, timings, problems, live, t0, log=print):
         from . import sheriff as SF
         ok_, d_ = SF.health(R); chk("surest first (5-minute paper lane)", ok_, warn=True, detail=d_)
     except Exception as e: chk("surest first (5-minute paper lane)", False, warn=True, detail=str(e)[:150])
+    try:                                                   # Dec 27: the team, its own 5-minute paper lane
+        from . import team as TM
+        ok_, d_ = TM.health(R); chk("the team (5-minute paper lane)", ok_, warn=True, detail=d_)
+    except Exception as e: chk("the team (5-minute paper lane)", False, warn=True, detail=str(e)[:150])
     try:                                                   # Dec 27: the learning record, its own 5-minute lane (record only)
         from . import situations as SR
         ok_, d_ = SR.health(R); chk("learning record (every signal's conditions)", ok_, warn=True, detail=d_)
