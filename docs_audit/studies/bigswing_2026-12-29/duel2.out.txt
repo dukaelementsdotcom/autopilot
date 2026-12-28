@@ -1,0 +1,15 @@
+OWN POT 1v1 target 0.05                   208, 2.1/week | won 60% | +1.38% = +28% on margin | t 4.0 | 2023 +1.39 2024 +1.36 | worst -5% | gone 59 | month x1.41, middle 1.36, best 8.2, up 67% | fall 83%
+OWN POT 1v1 target 0.1                    186, 1.9/week | won 53% | +1.57% = +31% on margin | t 3.2 | 2023 +1.69 2024 +1.43 | worst -5% | gone 57 | month x1.30, middle 1.16, best 5.9, up 58% | fall 98%
+OWN POT 1v1 target none                   173, 1.7/week | won 52% | +1.09% = +22% on margin | t 2.4 | 2023 +1.66 2024 +0.39 | worst -5% | gone 53 | month x1.07, middle 0.94, best 5.7, up 46% | fall 99%
+OWN POT 2v2 target 0.05                   181, 1.8/week | won 61% | +1.26% = +25% on margin | t 3.8 | 2023 +1.42 2024 +1.08 | worst -5% | gone 39 | month x1.35, middle 1.13, best 6.4, up 62% | fall 93%
+OWN POT 2v2 target 0.1                    169, 1.7/week | won 58% | +1.32% = +26% on margin | t 3.4 | 2023 +1.71 2024 +0.88 | worst -5% | gone 38 | month x1.28, middle 1.06, best 7.8, up 58% | fall 90%
+OWN POT 2v2 target none                   162, 1.6/week | won 56% | +0.85% = +17% on margin | t 2.4 | 2023 +1.38 2024 +0.27 | worst -5% | gone 37 | month x1.09, middle 0.99, best 5.4, up 46% | fall 96%
+OWN POT 4v4 target 0.05                   151, 1.5/week | won 58% | +0.73% = +15% on margin | t 2.6 | 2023 +0.96 2024 +0.46 | worst -5% | gone 23 | month x1.13, middle 1.26, best 5.2, up 67% | fall 80%
+OWN POT 4v4 target 0.1                    144, 1.5/week | won 58% | +0.85% = +17% on margin | t 2.7 | 2023 +1.23 2024 +0.44 | worst -5% | gone 21 | month x1.16, middle 1.21, best 5.4, up 62% | fall 82%
+OWN POT 4v4 target none                   143, 1.5/week | won 59% | +0.88% = +18% on margin | t 2.8 | 2023 +1.30 2024 +0.45 | worst -5% | gone 21 | month x1.16, middle 1.21, best 6.6, up 62% | fall 82%
+WIDER 6v6 target 0.025                    153, 1.6/week | won 62% | +0.47% = +9% on margin | t 2.1 | 2023 +0.60 2024 +0.31 | worst -8% | gone 0 | month x1.09, middle 1.11, best 2.9, up 62% | fall 81%
+WIDER 6v6 target 0.05                     144, 1.5/week | won 57% | +0.48% = +10% on margin | t 1.9 | 2023 +0.61 2024 +0.33 | worst -8% | gone 0 | month x1.07, middle 1.09, best 3.6, up 62% | fall 83%
+WIDER 6v6 target none                     139, 1.4/week | won 58% | +0.59% = +12% on margin | t 2.2 | 2023 +0.78 2024 +0.40 | worst -8% | gone 0 | month x1.10, middle 1.07, best 3.3, up 62% | fall 85%
+WIDER 8v8 target 0.025                    156, 1.6/week | won 56% | +0.26% = +5% on margin | t 1.5 | 2023 +0.55 2024 -0.05 | worst -7% | gone 0 | month x1.03, middle 1.01, best 2.3, up 50% | fall 90%
+WIDER 8v8 target 0.05                     150, 1.5/week | won 55% | +0.37% = +7% on margin | t 1.6 | 2023 +0.77 2024 -0.10 | worst -7% | gone 0 | month x1.04, middle 1.04, best 2.7, up 54% | fall 95%
+WIDER 8v8 target none                     145, 1.5/week | won 54% | +0.35% = +7% on margin | t 1.6 | 2023 +0.75 2024 -0.10 | worst -7% | gone 0 | month x1.04, middle 1.01, best 3.1, up 54% | fall 95%

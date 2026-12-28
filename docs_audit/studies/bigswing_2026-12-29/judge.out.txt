@@ -1,0 +1,21 @@
+
+#### 2023-01-01 to 2025-01-01
+REAL version (closed at 2.8%)             233, 2.4/week | won 47% | -0.04% = -1% on margin | t -0.1 | 2023 +0.00 2024 -0.08 | worst -5% | gone 108 | month x0.62, middle 0.67, best 2.8, up 38% | fall 100%
+      random coins: mean -0.80%, best of 20 -0.45%
+worst prices of the hour, 2.8%            262, 2.6/week | won 34% | -1.47% = -29% on margin | t -5.0 | 2023 -1.35 2024 -1.61 | worst -5% | gone 165 | month x0.22, middle 0.28, best 1.8, up 8% | fall 100%
+kind version (4.5%)                       208, 2.1/week | won 60% | +1.38% = +28% on margin | t 4.0 | 2023 +1.39 2024 +1.36 | worst -5% | gone 59 | month x1.41, middle 1.36, best 8.2, up 67% | fall 83%
+REAL, 0.25% more costs                    233, 2.4/week | won 45% | -0.24% = -5% on margin | t -0.7 | 2023 -0.01 2024 -0.50 | worst -5% | gone 114 | month x0.55, middle 0.57, best 2.7, up 29% | fall 100%
+REAL, entered an hour late                230, 2.3/week | won 51% | +0.46% = +9% on margin | t 1.4 | 2023 +0.88 2024 -0.04 | worst -5% | gone 96 | month x0.83, middle 0.93, best 19.9, up 42% | fall 100%
+2v2 REAL                                  191, 1.9/week | won 56% | +0.58% = +12% on margin | t 1.8 | 2023 +0.75 2024 +0.40 | worst -5% | gone 67 | month x0.96, middle 1.00, best 4.1, up 50% | fall 99%
+4v4 whole account behind it, no target    140, 1.4/week | won 58% | +0.94% = +19% on margin | t 2.8 | 2023 +1.44 2024 +0.40 | worst -10% | gone 0 | month x1.18, middle 1.30, best 5.7, up 58% | fall 83%
+
+#### 2025-01-01 to 2026-12-01
+REAL version (closed at 2.8%)             283, 3.0/week | won 49% | +0.92% = +18% on margin | t 3.0 | 2025 +0.82 2026 +0.99 | worst -5% | gone 144 | month x0.86, middle 0.94, best 5.5, up 45% | fall 106%
+      random coins: mean -0.73%, best of 20 -0.23%
+worst prices of the hour, 2.8%            306, 3.2/week | won 28% | -1.58% = -32% on margin | t -4.8 | 2025 -1.32 2026 -1.75 | worst -5% | gone 218 | month x0.11, middle 0.15, best 1.7, up 5% | fall 100%
+kind version (4.5%)                       261, 2.8/week | won 57% | +1.99% = +40% on margin | t 5.4 | 2025 +1.43 2026 +2.39 | worst -5% | gone 104 | month x1.86, middle 2.06, best 30.3, up 77% | fall 113%
+REAL, 0.25% more costs                    285, 3.0/week | won 45% | +0.43% = +9% on margin | t 1.4 | 2025 +0.11 2026 +0.67 | worst -5% | gone 156 | month x0.60, middle 0.70, best 3.2, up 32% | fall 100%
+REAL, entered an hour late                282, 3.0/week | won 48% | +0.51% = +10% on margin | t 1.7 | 2025 +0.11 2026 +0.78 | worst -5% | gone 145 | month x0.69, middle 0.55, best 5.3, up 36% | fall 100%
+2v2 REAL                                  246, 2.6/week | won 46% | +0.21% = +4% on margin | t 0.7 | 2025 -0.14 2026 +0.45 | worst -5% | gone 129 | month x0.61, middle 0.70, best 4.6, up 32% | fall 100%
+4v4 whole account behind it, no target    130, 1.4/week | won 58% | +1.40% = +28% on margin | t 1.5 | 2025 +2.32 2026 +0.68 | worst -17% | gone 10 | month x0.07, middle 1.02, best 5.8, up 55% | fall 100%
+quarters {'2025Q1': (10, np.float64(0.55)), '2025Q2': (38, np.float64(0.19)), '2025Q3': (27, np.float64(1.76)), '2025Q4': (43, np.float64(0.85)), '2026Q1': (39, np.float64(0.7)), '2026Q2': (54, np.float64(1.85)), '2026Q3': (40, np.float64(0.98)), '2026Q4': (32, np.float64(-0.11))}

@@ -57,11 +57,12 @@ def draft(S, Q, now, hour, rwa, memory, stop, get=SF.feed, days=SF.month, clock=
         r = reading(v["k"], v["m"], hour, W)
         if r["crowd"] is not None and r["oi24"] is not None: rows.append((c, r))
     if len(rows) < .7 * len(live): raise RuntimeError(f"who holds the coins is known for only {len(rows)} of {len(live)}")
-    C = [x[1] for x in B["crowds"] if hour - 72 * H < x[0] < hour] + [r["crowd"] for c, r in rows if c in jumped]; mc = st.median(C) if len(C) >= 5 else None; col = model()["columns"]; out = []
+    C = [x[1] for x in B["crowds"] if hour - 72 * H < x[0] < hour] + [r["crowd"] for c, r in rows if c in jumped]; mc = st.median(C) if len(C) >= 5 else None; col = model()["columns"]; out = []; board = []
     for c, r in rows:
-        r["midcrowd"], r["relcrowd"] = mc, SF.sub(r["crowd"], mc); p = predict([r[n] for n in col]); k = max(range(6), key=p.__getitem__)
+        r["midcrowd"], r["relcrowd"] = mc, SF.sub(r["crowd"], mc); p = predict([r[n] for n in col]); k = max(range(6), key=p.__getitem__); board.append((c, max(v for v, a in zip(p, model()["actions"]) if a[0] > 0), max(v for v, a in zip(p, model()["actions"]) if a[0] < 0)))
         if p[k] >= BAR: s, *ex = model()["actions"][k]; out.append({"c": c, "s": int(s), "x": ex, "sure": round(p[k], 5), "kind": "sure" if p[k] >= SURE else "usual", "why": "the surest of the whole market"})
     S["read"] = [int(now), len(names), len(rows), len(out)]; S["drafts"] += 1
+    S["board"] = {"t": hour, "n": len(board), "L": [[c, round(l, 5)] for c, l, _ in sorted(board, key=lambda x: -x[1])[:15]], "S": [[c, round(s, 5)] for c, _, s in sorted(board, key=lambda x: -x[2])[:15]]}     # Dec 29: read by the duels (rm/pots.py); changes nothing here
     if now - B["born"] < SF.WARM:
         for w in sorted(out, key=lambda w: -w["sure"])[:PLACES]: SF.say(S, now, f"only looking until the market has been watched for three days: would have {'bought' if w['s'] > 0 else 'shorted'} {w['c']} ({100 * w['sure']:.1f}% expected)")
         return []

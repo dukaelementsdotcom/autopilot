@@ -1,0 +1,7 @@
+from duel import *
+def block(a,b,pk,npy,cut):
+    global w; X=load(); m=(ts(cut)-T0)//H if cut else len(X["c"]); X={k:X[k][:m] for k in("c","o","h","l","v")}|{"names":X["names"]}; A=fund_panel(X)[:m]; G=shields(X,A); w=World(X,A,G); nm=X["names"]; del X; gc.collect(); D=pd.read_pickle(pk)[["i","j","t"]]; DR=drafts(D,np.load(npy),a,b); del D
+    print(f"\n#### {a} to {b}"); f=lambda **k:simulate(w,DR,"DUEL",1,.05,.75,**k)
+    R=f(die=.028); report("REAL version (closed at 2.8%)",R); c=[report("",f(die=.028,rnd=np.random.default_rng(s)),False)[0] for s in range(20)]; print(f"      random coins: mean {100*np.mean(c):+.2f}%, best of 20 {100*max(c):+.2f}%"); report("worst prices of the hour, 2.8%",f(die=.028,harsh=True)); report("kind version (4.5%)",f(die=.045)); report("REAL, 0.25% more costs",f(die=.028,cost=.0025)); report("REAL, entered an hour late",f(die=.028,late=1)); report("2v2 REAL",simulate(w,DR,"DUEL",2,.05,.75,die=.028)); report("4v4 whole account behind it, no target",simulate(w,DR,"DUEL",4,None,.75)); return R
+if __name__=="__main__":
+    block("2023-01-01","2025-01-01","/home/claude/op/fac_DRAFT24.pkl","/home/claude/op/fac_DRAFT24.npy","2025-01-10"); gc.collect(); R=block("2025-01-01","2026-12-01","/home/claude/op/fac_DRAFT26.pkl","/home/claude/op/fac_DRAFTlive.npy",None); pickle.dump(R,open("/home/claude/op/duel26.pkl","wb")); r=pd.Series([t[2] for t in R],index=pd.to_datetime([t[0]*H+T0 for t in R],unit="s")); print("quarters",{str(k):(len(v),round(100*v.mean(),2)) for k,v in r.groupby(r.index.to_period("Q"))})

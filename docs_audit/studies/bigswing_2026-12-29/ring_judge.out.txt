@@ -1,0 +1,23 @@
+
+#### 2023-24
+THE RING, frozen                                 277, 2.8/week | won 58% | +1.51% = +30% on margin | t 3.1 | month x1.16, middle 1.14, best 1.8, worst 0.52, up 83% | fall 71%
+  by year {2023: (161, np.float64(1.62)), 2024: (116, np.float64(1.36))} | quarters [0.41, 0.78, 2.05, 4.71, 4.16, -1.39, 1.49, 2.18]
+  forced closing at the hour's worst prices      277, 2.8/week | won 58% | +1.51% = +30% on margin | t 3.1 | month x1.16, middle 1.14, best 1.8, worst 0.52, up 83% | fall 71%
+  0.25% more costs a leg                         276, 2.8/week | won 57% | +1.37% = +27% on margin | t 2.8 | month x1.14, middle 1.11, best 1.8, worst 0.52, up 74% | fall 73%
+  worst duel -27%, best 28%; without the ten best +1.00%
+  60% margin in all                              277, 2.8/week | won 58% | +1.51% = +30% on margin | t 3.1 | month x1.25, middle 1.26, best 2.9, worst 0.22, up 74% | fall 94%
+  60%, worst prices of the hour                  192, 1.9/week | won 57% | +2.02% = +40% on margin | t 3.6 | month x0.55, middle 0.98, best 2.9, worst 0.00, up 48% | fall 100% | GONE
+
+#### 2025-26
+THE RING, frozen                                 123, 1.3/week | won 69% | +3.78% = +76% on margin | t 2.9 | month x0.53, middle 0.74, best 3.2, worst 0.00, up 36% | fall 100% | GONE
+  by year {2025: (96, np.float64(2.97)), 2026: (27, np.float64(6.67))} | quarters [2.53, -1.16, 7.3, 4.8, 6.21, 12.43]
+  forced closing at the hour's worst prices      123, 1.3/week | won 69% | +3.78% = +76% on margin | t 2.9 | month x0.53, middle 0.74, best 3.2, worst 0.00, up 36% | fall 100% | GONE
+  0.25% more costs a leg                         120, 1.3/week | won 68% | +3.22% = +64% on margin | t 2.5 | month x0.53, middle 0.72, best 3.2, worst 0.00, up 27% | fall 100% | GONE
+  worst duel -55%, best 43%; without the ten best +2.36%
+  60% margin in all                               18, 0.2/week | won 67% | +5.84% = +117% on margin | t 1.5 | month x0.53, middle 0.00, best 2.4, worst 0.00, up 5% | fall 100% | GONE
+  60%, worst prices of the hour                   18, 0.2/week | won 67% | +5.84% = +117% on margin | t 1.5 | month x0.53, middle 0.00, best 2.4, worst 0.00, up 5% | fall 100% | GONE
+
+how a duel grows 2025-26, best quarter: 1h +0.21  3h +0.66  6h +1.70  12h +1.89  24h +2.94  36h +3.79  48h +4.47  60h +6.05  72h +6.70
+random coins at the same moments, 72h: -0.74%, best of 20 +0.42%
+weeks with the Draft: -0.04
+weeks with the Sheriff: 0.04

@@ -206,6 +206,8 @@ def run(budget=None, log=print):
         safe("surest first (paper, reads only)", _sheriff)                                    # Dec 25: the Sheriff, births and Seoul's door in one paper account on their own branch
         def _draft(): from . import draft; draft.hourly(mem["referee"], log=log)
         safe("the draft (paper, reads only)", _draft)                                         # Dec 27: twice a day the whole market, on its own branch
+        def _pots(): from . import pots; pots.hourly(mem["referee"], log=log)
+        safe("the duels (paper, reads only)", _pots)                                          # Dec 29: one coin against another, six pots, on its own branch
         def _fivex(): from . import fivex; fivex.hourly(mem["referee"], log=log)
         safe("the 5x run (paper, reads only)", _fivex)                                        # Dec 28: one pot, 5x in 30 days, on its own branch
         def _team(): from . import team; team.hourly(mem["referee"], log=log)

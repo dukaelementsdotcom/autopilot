@@ -128,6 +128,11 @@ NEXT - owner: "make sure you do them ALL, don't forget them" (scheduled session 
   5. Owner decision card: the v2 B bar does not really rise when calls hit less than predicted; fix only after his Approve.
   Also verify the voters board filled after the first hourly run on commit 62ffb58 (05:17 UTC Dec 13).
 
+## Dec 29 2026 (night): THE DUELS live on paper (owner's "no stop, 30% margin, strict 20x, let it play out")
+- rm/pots.py, own job and branch "pots": the Draft's surest riser bought against its surest faller, no stop, 72 hours, +10% target, six separate pots (30% of a pot as margin at 20x). Study docs_audit/studies/bigswing_2026-12-29: x1.17 a month 2023-24, x1.20 2025-26, falls 61 to 76%; pessimistic prices x1.01. The pots came after seeing 2025-26, so only live counts. FROZEN; judged at 60 duels and 8 weeks (week t 2). Not independently reviewed; do that before any real money.
+- rm/draft.py now also writes its 15 best risers and fallers ("board"); its own rule is unchanged.
+- Learned: single coins without a stop at 30% x 20 die 25 to 35 times in two years even while winning 84% of trades; isolated margin at 20x is closed near 2.8% against, too close for any of these picks; the Draft's scores keep earning for at least 72 hours.
+
 ## Dec 28 2026 (evening): Health tab made truthful (rm/test_health_alarms.py)
 - The Arbiter's brain retrains weekly (last Dec 28 14:15 UTC). That run takes about 50 minutes and makes all witnesses untrained; they then train three per hourly run, about six hours in all.
 - "Data promises": clocks now start at the last retrain (the old ones said 169 h and 367 h) and end when a source fails its exam. After 48 h without training it still FAILS.

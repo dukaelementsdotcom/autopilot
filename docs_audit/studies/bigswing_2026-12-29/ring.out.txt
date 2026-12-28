@@ -1,0 +1,21 @@
+how a duel grows, % of the position after costs, by hours held:
+  best pair, every draft, all (1391): 1h -0.13  3h +0.01  6h +0.05  12h +0.28  18h +0.53  24h +0.63  36h +0.81  48h +0.91  60h +1.23  72h +1.26
+  best pair, every draft, best half (685): 1h -0.09  3h +0.06  6h +0.19  12h +0.32  18h +0.54  24h +0.65  36h +0.74  48h +0.72  60h +0.99  72h +1.11
+  best pair, every draft, best quarter (359): 1h -0.01  3h +0.20  6h +0.35  12h +0.58  18h +0.90  24h +1.05  36h +1.36  48h +1.61  60h +1.77  72h +1.78
+  pair number 2, every draft: 6h -0.03  12h -0.04  24h +0.16  48h +0.53  72h +0.68
+  pair number 3, every draft: 6h -0.09  12h -0.00  24h +0.08  48h +0.19  72h +0.22
+  pair number 6, every draft: 6h -0.14  12h -0.18  24h -0.18  48h +0.05  72h +0.02
+
+average growth a month by hold {6: 0.76, 12: 0.75, 24: 0.74, 48: 0.69, 72: 0.72} | duels at once {1: 0.55, 3: 0.78, 6: 0.92} | how sure {0.0: 0.59, 0.5: 0.75, 0.75: 0.88} | target {'None': 0.73, '0.05': 0.73, '0.1': 0.73}
+
+by own and neighbours' growth:
+hold 72h, 6 at once, best 25%, target 0.1 [1.16]   277, 2.8/week | won 58% | +1.51% = +30% on margin | t 3.1 | month x1.16, middle 1.14, best 1.8, worst 0.52, up 83% | fall 71%
+hold 72h, 6 at once, best 25%, target 0.05 [1.15]   303, 3.0/week | won 64% | +1.26% = +25% on margin | t 3.2 | month x1.14, middle 1.10, best 2.0, worst 0.74, up 78% | fall 58%
+hold 72h, 6 at once, best 25%, target none [1.12]   257, 2.6/week | won 55% | +1.59% = +32% on margin | t 2.7 | month x1.14, middle 1.13, best 2.6, worst 0.52, up 65% | fall 74%
+hold 48h, 6 at once, best 25%, target 0.1 [1.11]   302, 3.0/week | won 54% | +0.86% = +17% on margin | t 2.2 | month x1.08, middle 1.12, best 1.6, worst 0.53, up 78% | fall 64%
+hold 48h, 6 at once, best 25%, target 0.05 [1.11]   320, 3.2/week | won 59% | +0.88% = +18% on margin | t 2.7 | month x1.10, middle 1.13, best 1.6, worst 0.63, up 74% | fall 54%
+hold 24h, 6 at once, best 25%, target 0.05 [1.10]   389, 3.9/week | won 60% | +0.70% = +14% on margin | t 3.0 | month x1.10, middle 1.09, best 1.5, worst 0.80, up 74% | fall 53%
+hold 24h, 6 at once, best 25%, target 0.1 [1.10]   377, 3.8/week | won 57% | +0.73% = +15% on margin | t 2.6 | month x1.10, middle 1.06, best 1.5, worst 0.81, up 83% | fall 54%
+hold 12h, 6 at once, best 25%, target 0.1 [1.08]   520, 5.2/week | won 54% | +0.46% = +9% on margin | t 2.4 | month x1.09, middle 1.06, best 1.7, worst 0.82, up 65% | fall 40%
+accounts gone: 71 of 135
+CHOICE (4, 2, 2, 2) hold 72h, 6 at once, best 25%, target 0.1

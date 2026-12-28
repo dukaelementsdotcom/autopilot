@@ -1,0 +1,31 @@
+any coin, any time: WAIT +2.5%: long -0.39%, short +0.01%, forced 6%/7%
+any coin, any time: WAIT +5%: long -0.33%, short -0.02%, forced 8%/10%
+any coin, any time: WAIT +10%: long -0.25%, short -0.19%, forced 9%/12%
+any coin, any time: TICKET +10%: long -0.66%, short -0.26%, forced 52%/46%
+any coin, any time: TICKET open: long -0.63%, short -0.49%, forced 54%/48%
+
+WAIT +2.5%, ONE                     268 trades 2.7/week | won 84% | +0.23% a trade = +5% on margin | week t 0.8 | long 19% | closed by force 9% | months: middle 0.00x best 4.0x, up 32% | account gone 25x, deepest fall 100% | growth a month 0.16x
+      random coin, same draft and side: +0.20% (from -0.08 to +0.51)
+WAIT +2.5%, PACK of 4               210 trades 2.2/week | won 67% | +0.20% a trade = +4% on margin | week t 0.8 | long 21% | closed by force 8% | months: middle 1.01x best 3.9x, up 50% | account gone 0x, deepest fall 100% | growth a month 0.86x
+      random coin, same draft and side: -0.05% (from -0.21 to +0.10)
+
+WAIT +5%, ONE                       247 trades 2.5/week | won 72% | +0.71% a trade = +14% on margin | week t 1.5 | long 19% | closed by force 14% | months: middle 0.00x best 34.5x, up 30% | account gone 35x, deepest fall 100% | growth a month 0.21x
+      random coin, same draft and side: +0.47% (from +0.23 to +0.72)
+WAIT +5%, PACK of 4                 171 trades 1.7/week | won 61% | +0.71% a trade = +14% on margin | week t 1.9 | long 22% | closed by force 12% | months: middle 1.19x best 7.1x, up 70% | account gone 0x, deepest fall 100% | growth a month 1.09x
+      random coin, same draft and side: +0.32% (from -0.19 to +0.48)
+
+WAIT +10%, ONE                      181 trades 1.8/week | won 61% | +1.60% a trade = +32% on margin | week t 2.1 | long 34% | closed by force 18% | months: middle 0.00x best 6.3x, up 22% | account gone 32x, deepest fall 100% | growth a month 0.15x
+      random coin, same draft and side: +0.16% (from -0.26 to +0.59)
+WAIT +10%, PACK of 4                140 trades 1.4/week | won 59% | +0.86% a trade = +17% on margin | week t 1.8 | long 36% | closed by force 16% | months: middle 1.10x best 4.4x, up 57% | account gone 0x, deepest fall 99% | growth a month 0.90x
+      random coin, same draft and side: +0.12% (from -0.36 to +0.58)
+
+TICKET +10%, ONE                    185 trades 1.9/week | won 45% | +0.62% a trade = +12% on margin | week t 1.6 | long 34% | closed by force 42% | months: middle 0.99x best 10.1x, up 50% | account gone 0x, deepest fall 100% | growth a month 0.83x
+      random coin, same draft and side: +0.20% (from -0.31 to +0.52)
+TICKET +10%, PACK of 4              149 trades 1.5/week | won 47% | +0.41% a trade = +8% on margin | week t 1.1 | long 33% | closed by force 41% | months: middle 1.04x best 4.7x, up 58% | account gone 0x, deepest fall 100% | growth a month 0.93x
+      random coin, same draft and side: -0.13% (from -0.46 to +0.28)
+
+TICKET open, ONE                    160 trades 1.6/week | won 40% | -0.21% a trade = -4% on margin | week t -0.5 | long 35% | closed by force 40% | months: middle 0.56x best 3.1x, up 29% | account gone 0x, deepest fall 100% | growth a month 0.63x
+      random coin, same draft and side: +0.02% (from -0.63 to +0.59)
+TICKET open, PACK of 4              140 trades 1.4/week | won 35% | -0.15% a trade = -3% on margin | week t -0.3 | long 36% | closed by force 40% | months: middle 0.64x best 4.8x, up 29% | account gone 0x, deepest fall 100% | growth a month 0.74x
+      random coin, same draft and side: -0.24% (from -0.47 to +0.05)
+FINISHED

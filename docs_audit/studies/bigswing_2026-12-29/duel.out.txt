@@ -1,0 +1,49 @@
+DUEL 1v1 target 2.5% best 50%             360, 3.6/week | won 72% | +0.50% = +10% on margin | t 1.6 | 2023 +0.55 2024 +0.44 | worst -17% | gone 20 | month x0.01, middle 0.01, best 9.0, up 38% | fall 100%
+      random coins -0.32% (best -0.09)
+DUEL 1v1 target 5% best 50%               292, 2.9/week | won 59% | +0.47% = +9% on margin | t 1.1 | 2023 +0.91 2024 -0.00 | worst -17% | gone 19 | month x0.01, middle 0.01, best 12.6, up 38% | fall 100%
+      random coins -0.22% (best -0.08)
+DUEL 1v1 target none best 50%             244, 2.5/week | won 52% | +0.15% = +3% on margin | t 0.3 | 2023 +1.01 2024 -0.76 | worst -17% | gone 19 | month x0.00, middle 0.08, best 9.9, up 42% | fall 100%
+      random coins -0.18% (best -0.03)
+DUEL 2v2 target 2.5% best 50%             309, 3.1/week | won 65% | +0.42% = +8% on margin | t 1.8 | 2023 +0.74 2024 +0.07 | worst -17% | gone 5 | month x0.28, middle 1.04, best 19.2, up 54% | fall 118%
+      random coins -0.25% (best -0.15)
+DUEL 2v2 target 5% best 50%               264, 2.7/week | won 61% | +0.89% = +18% on margin | t 2.6 | 2023 +1.21 2024 +0.55 | worst -17% | gone 5 | month x0.33, middle 1.14, best 37.8, up 54% | fall 116%
+      random coins -0.18% (best +0.15)
+DUEL 2v2 target none best 50%             231, 2.3/week | won 54% | +0.61% = +12% on margin | t 1.5 | 2023 +1.49 2024 -0.34 | worst -17% | gone 4 | month x0.34, middle 1.08, best 21.2, up 50% | fall 145%
+      random coins -0.27% (best -0.03)
+DUEL 4v4 target 2.5% best 50%             270, 2.7/week | won 62% | +0.34% = +7% on margin | t 1.7 | 2023 +0.43 2024 +0.23 | worst -17% | gone 2 | month x0.63, middle 1.04, best 3.6, up 54% | fall 100%
+      random coins -0.27% (best -0.13)
+DUEL 4v4 target 5% best 50%               246, 2.5/week | won 59% | +0.80% = +16% on margin | t 3.3 | 2023 +1.00 2024 +0.59 | worst -17% | gone 2 | month x0.79, middle 1.14, best 7.0, up 62% | fall 100%
+      random coins -0.34% (best -0.22)
+DUEL 4v4 target none best 50%             234, 2.4/week | won 56% | +0.55% = +11% on margin | t 2.1 | 2023 +0.95 2024 +0.11 | worst -17% | gone 2 | month x0.66, middle 1.04, best 10.5, up 54% | fall 100%
+      random coins -0.21% (best -0.05)
+SHIELDED 1vten target 5% best 50%         282, 2.8/week | won 60% | +0.51% = +10% on margin | t 1.6 | 2023 +0.80 2024 +0.21 | worst -17% | gone 13 | month x0.04, middle 0.87, best 5.7, up 50% | fall 100%
+      random coins -0.24% (best +0.12)
+SHIELDED 1vten target 10% best 50%        261, 2.6/week | won 59% | +0.67% = +13% on margin | t 1.8 | 2023 +1.02 2024 +0.32 | worst -17% | gone 12 | month x0.06, middle 1.11, best 9.0, up 54% | fall 100%
+      random coins -0.28% (best +0.16)
+SHIELDED 1vten target none best 50%       253, 2.5/week | won 59% | +0.67% = +13% on margin | t 1.6 | 2023 +1.24 2024 +0.10 | worst -17% | gone 11 | month x0.07, middle 0.99, best 6.1, up 50% | fall 100%
+      random coins -0.28% (best -0.02)
+DUEL 1v1 target 2.5% best 25%             221, 2.2/week | won 77% | +1.06% = +21% on margin | t 3.6 | 2023 +0.77 2024 +1.38 | worst -17% | gone 9 | month x0.16, middle 1.47, best 7.4, up 67% | fall 100%
+      random coins -0.38% (best -0.06)
+DUEL 1v1 target 5% best 25%               190, 1.9/week | won 67% | +1.59% = +32% on margin | t 4.0 | 2023 +1.53 2024 +1.65 | worst -17% | gone 8 | month x0.21, middle 1.59, best 10.4, up 67% | fall 100%
+      random coins -0.33% (best -0.18)
+DUEL 1v1 target none best 25%             160, 1.6/week | won 59% | +1.09% = +22% on margin | t 1.9 | 2023 +1.75 2024 +0.29 | worst -17% | gone 13 | month x0.04, middle 1.07, best 5.7, up 58% | fall 100%
+      random coins -0.02% (best +0.21)
+DUEL 2v2 target 2.5% best 25%             199, 2.0/week | won 70% | +0.75% = +15% on margin | t 3.0 | 2023 +0.69 2024 +0.82 | worst -17% | gone 3 | month x0.55, middle 1.28, best 5.7, up 67% | fall 100%
+      random coins -0.33% (best -0.24)
+DUEL 2v2 target 5% best 25%               169, 1.7/week | won 64% | +1.34% = +27% on margin | t 3.8 | 2023 +1.42 2024 +1.26 | worst -17% | gone 3 | month x0.63, middle 1.15, best 7.6, up 62% | fall 100%
+      random coins -0.39% (best -0.01)
+DUEL 2v2 target none best 25%             151, 1.5/week | won 59% | +0.98% = +20% on margin | t 2.2 | 2023 +1.45 2024 +0.41 | worst -17% | gone 2 | month x0.64, middle 1.05, best 6.4, up 54% | fall 100%
+      random coins -0.32% (best +0.13)
+DUEL 4v4 target 2.5% best 25%             162, 1.6/week | won 62% | +0.53% = +11% on margin | t 2.3 | 2023 +0.80 2024 +0.22 | worst -10% | gone 0 | month x1.10, middle 1.18, best 3.7, up 67% | fall 87%
+      random coins -0.31% (best -0.01)
+DUEL 4v4 target 5% best 25%               147, 1.5/week | won 57% | +0.84% = +17% on margin | t 2.7 | 2023 +1.19 2024 +0.43 | worst -10% | gone 0 | month x1.17, middle 1.32, best 7.8, up 62% | fall 78%
+      random coins -0.35% (best -0.29)
+DUEL 4v4 target none best 25%             140, 1.4/week | won 58% | +0.94% = +19% on margin | t 2.8 | 2023 +1.44 2024 +0.40 | worst -10% | gone 0 | month x1.18, middle 1.30, best 5.7, up 58% | fall 83%
+      random coins -0.36% (best -0.29)
+SHIELDED 1vten target 5% best 25%         181, 1.8/week | won 61% | +1.04% = +21% on margin | t 3.1 | 2023 +0.73 2024 +1.38 | worst -17% | gone 3 | month x0.62, middle 1.31, best 4.5, up 67% | fall 100%
+      random coins -0.26% (best +0.01)
+SHIELDED 1vten target 10% best 25%        168, 1.7/week | won 61% | +1.00% = +20% on margin | t 2.4 | 2023 +0.64 2024 +1.39 | worst -17% | gone 4 | month x0.45, middle 1.27, best 10.8, up 62% | fall 100%
+      random coins -0.19% (best -0.03)
+SHIELDED 1vten target none best 25%       165, 1.7/week | won 60% | +0.80% = +16% on margin | t 2.1 | 2023 +0.73 2024 +0.88 | worst -17% | gone 5 | month x0.32, middle 1.06, best 4.6, up 54% | fall 100%
+      random coins -0.18% (best -0.01)
+['vol24', 'oi_vol']
