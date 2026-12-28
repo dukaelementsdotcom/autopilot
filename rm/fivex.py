@@ -12,7 +12,7 @@ FROZEN  Dec 28 2026; a changed rule = a new name. It says nothing about real mon
 import gzip, json, os, time
 import rm.inventions as I
 from statistics import NormalDist
-from rm.sheriff import web, hm, FEE
+from rm.sheriff import hm, FEE
 
 DAY, START, GOAL, DAYS, K, MULT, CAP, LEV, PLACES, EARLY, KEEP = 86400, 500.0, 5.0, 30, 1.24, 1.5, .90, 20, 12, .002, .006
 OPENCOST, SEEN = 4 * FEE + .0002, 40 * 60; N = NormalDist(); LANES = {"sheriff": "Surest First", "draft": "The Draft"}
@@ -95,7 +95,7 @@ def view(S):
 RAW = "https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/fivex/live.json"
 def hourly(R, log=print):
     """the hourly run only LOOKS"""
-    V = web(RAW, 15)
+    V = I.look(RAW)
     if V.get("at") and V["at"] >= ((R.get("fivex") or {}).get("at") or 0): R["fivex"] = V
     log(f"the 5x run: last ran {(time.time() - V.get('at', 0)) / 60:.0f} min ago, pot ${V.get('pot')}")
 def health(R, now=None):

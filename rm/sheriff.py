@@ -331,7 +331,7 @@ def view(S):
 RAW = "https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/sheriff/live.json"
 def hourly(R, log=print):
     """the hourly run only LOOKS: a small copy of the lane's public view for the page and the health report"""
-    V = web(RAW, 15)
+    V = I.look(RAW)
     if V.get("at") and V["at"] >= ((R.get("sheriff") or {}).get("at") or 0): R["sheriff"] = V
     log(f"surest first: lane last ran {(time.time() - V.get('at', 0)) / 60:.0f} min ago, {len(V.get('open') or [])} open")
 def health(R, now=None):

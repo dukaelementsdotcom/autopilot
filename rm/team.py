@@ -93,7 +93,7 @@ def view(S, A):
 
 # ── for the hourly run: looks only ───────────────────────────────────────────────────────────────────────
 def hourly(R, log=print):
-    with urllib.request.urlopen(urllib.request.Request("https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/team/live.json", headers={"User-Agent": "research-machine/1.0"}), timeout=15) as r: V = json.load(r)
+    from rm.inventions import look; V = look("https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/team/live.json")
     if V.get("at") and V["at"] >= ((R.get("team") or {}).get("at") or 0): R["team"] = V
     log(f"the team: last ran {(time.time() - V.get('at', 0)) / 60:.0f} min ago, {V['acc']['ALL']['n']} trades closed")
 def health(R, now=None):

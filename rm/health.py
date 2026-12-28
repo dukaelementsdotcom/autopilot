@@ -41,6 +41,10 @@ def _freshness(J):
                   "usable": _utc(n), "usableLagH": round((now - n) / 3600, 1) if n else None}
     return out
 
+def planned_pause(X, age, ran):
+    """the real copy did not run for `age` minutes: only because this hourly run (`ran` minutes long) was working, and is every open trade protected on Binance without us?"""
+    return age <= 75 and age <= ran + 10 and all(p.get("stopRef") and p.get("tgtRef") and (not p.get("tEnd") or (p.get("timer") or {}).get("armed")) for p in (X.get("pos") or {}).values())
+
 def write(mem, J, timings, problems, live, t0, log=print):
     now = time.time(); rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6      # GB (Linux reports kB)
     fresh = {}
@@ -255,7 +259,9 @@ def write(mem, J, timings, problems, live, t0, log=print):
         if X.get("unknown"): bad.append(f"open on Binance but not managed by Volvox: {', '.join(X['unknown'])} (Dec 11: never again silent)")
         try: age_m = (dt.datetime.utcnow() - dt.datetime.strptime(X.get("at") or "", "%Y-%m-%d %H:%M")).total_seconds() / 60
         except Exception: age_m = None
-        if age_m is not None and age_m > 20: bad.append(f"the real copy has not run for {age_m:.0f} minutes (it should run every 5)")
+        if age_m is not None and age_m > 20:                # Dec 28: the 5-minute lane leaves the real account alone while the hourly run works, so a long training run is a planned pause: a warning, but only while every open trade is fully protected without us
+            if planned_pause(X, age_m, (time.time() - t0) / 60): soft.append(f"paused {age_m:.0f} min while this hourly run was training; every open trade kept its stop, target and time limit")
+            else: bad.append(f"the real copy has not run for {age_m:.0f} minutes (it should run every 5)")
         chk("REAL account in control", not bad and not soft, warn=not bad, detail="; ".join(bad + soft) or f"${X.get('equity')}; {len(X.get('pos') or {})} open, all protected on Binance")
     try:                                                   # owner, Dec 13: every Approve / Decline must reach the code (rm/decisions.py)
       DD = (mem.get("referee") or {}).get("decisions")

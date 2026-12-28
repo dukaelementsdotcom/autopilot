@@ -203,7 +203,7 @@ def test_d_idempotent(monkeypatch):
 
 def test_e_decline_after_live_withdraws_and_rewrites_receipt(monkeypatch):
     R = mk(); decide(monkeypatch, {"bbar:raise": AT}); BB.update(R, log=_quiet)
-    NO = "2026-12-14 09:00"; decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": NO}); BB.update(R, log=_quiet); BB.update(R, log=_quiet)
+    NO = time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() - 3600)); decide(monkeypatch, {"bbar:raise": AT}, {"bbar:raise": NO}); BB.update(R, log=_quiet); BB.update(R, log=_quiet)
     assert R["bbarChange"]["state"] == BB.WITHDRAWN and R["bbarChange"]["withdrawnAt"] == NO and not BB.raise_on(R)
     assert len(R["approvalLog"]) == 1 and R["approvalLog"][0]["outcome"].startswith("withdrawn") and NO in R["approvalLog"][0]["outcome"] and "live since" in R["approvalLog"][0]["outcome"]
     assert not any(x["outcome"].startswith("applied") for x in R["approvalLog"]) and R["bbar"]["declined"]["bbar:raise"] == NO and "bbar:raise" not in keys(R) and not BB.on_card(R)

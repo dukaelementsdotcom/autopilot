@@ -3,7 +3,7 @@ import json, os, re
 import pytest
 from rm import draft as DR, sheriff as SF
 from rm.test_sheriff import Q, k_, m_, nofund, H
-T = 1_798_416_000; h0 = T // H; N = [f"C{i}" for i in range(60)]                            # a full hour that is also a draft hour
+T = 2_113_776_000; h0 = T // H; N = [f"C{i}" for i in range(60)]                            # a full hour that is also a draft hour
 def mem(born=T - 90 * H, log=(), gap=0): return lambda: ({"born": born, "log": [list(x) for x in log], "crowds": [[T - 5 * H, .1]] * 6}, {**{f"C{i}": {str(h0 - n): 1. for n in range(2, 171)} for i in range(260)}, "BTC": {str(h0 - n): 5e4 for n in range(2, 171 - gap)}})
 def feed(names, stop=0, clock=None, tag=0, vol=4e6): return {c: {"k": k_(T, 1.02, vol=vol if c in N else 1e4), "m": m_(T)} for c in names}
 days = lambda c: [[0, 0, 1.3]]; rwa = {f"C{i}": 0 for i in range(260)}

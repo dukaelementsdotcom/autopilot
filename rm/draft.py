@@ -114,7 +114,7 @@ def view(S):
 RAW = "https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/draft/live.json"
 def hourly(R, log=print):
     """the hourly run only LOOKS"""
-    V = SF.web(RAW, 15)
+    V = I.look(RAW)
     if V.get("at") and V["at"] >= ((R.get("draft") or {}).get("at") or 0): R["draft"] = V
     log(f"the draft: lane last ran {(time.time() - V.get('at', 0)) / 60:.0f} min ago, {len(V.get('open') or [])} open")
 def health(R, now=None):

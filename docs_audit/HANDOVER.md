@@ -128,6 +128,13 @@ NEXT - owner: "make sure you do them ALL, don't forget them" (scheduled session 
   5. Owner decision card: the v2 B bar does not really rise when calls hit less than predicted; fix only after his Approve.
   Also verify the voters board filled after the first hourly run on commit 62ffb58 (05:17 UTC Dec 13).
 
+## Dec 28 2026 (evening): Health tab made truthful (rm/test_health_alarms.py)
+- The Arbiter's brain retrains weekly (last Dec 28 14:15 UTC). That run takes about 50 minutes and makes all witnesses untrained; they then train three per hourly run, about six hours in all.
+- "Data promises": clocks now start at the last retrain (the old ones said 169 h and 367 h) and end when a source fails its exam. After 48 h without training it still FAILS.
+- "The real copy has not run": the 5-minute lane leaves the real account alone while the hourly run works, on purpose. Now a WARN when the pause is no longer than that run, at most 75 min, and every open trade has stop, target and timer; otherwise still FAIL. Trading code untouched.
+- Learning record: the dollar's 24 h change may be empty for the first four days (born on a Sunday, currency market closed). GitHub pages are read with three tries.
+- "Blitz is 73% below its best of the last 30 days" is a true warning and stays.
+
 ## Dec 28 2026 (night): THE 5X RUN live on paper; the search for a third strategy
 - OWNER (01:32): "Our goal is to 5x". rm/fivex.py, own job and branch "fivex": one pot of $500, goal $2,500 in 30 days, trades of Surest First (violent moves only) and the Draft, sized by the rule that makes reaching a goal before a deadline most likely. Study docs_audit/studies/fivex_2026-12-28: 45% of 333 past runs reached 5x, 32% lost nearly the pot; with half the edge 28% / 52%. Independently reviewed the same night: weaker, expect about 25% to reach 5x and 55% to lose nearly all; three findings fixed before the first trade. FROZEN from then on; real money needs his yes. Also out: the Long Haul (trades held for days) and one shared shield (studies/net_2026-12-28).
 - What raises the 45%: more strategies as good as these two that win at other times. Tried and out (studies/neighbours_2026-12-28): Shockwave, Echo (neighbouring coins), the Draft at 06:00/18:00 UTC (second shift). Do not repeat.

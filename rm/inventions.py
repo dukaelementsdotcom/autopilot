@@ -49,6 +49,14 @@ DIR = lambda: os.environ.get("RM_INVENTIONS_STATE", "inventions_state")
 date = lambda t: time.strftime("%Y-%m-%d", time.gmtime(t)); wday = lambda t: time.gmtime(t).tm_wday
 
 # ── prices ───────────────────────────────────────────────────────────────────────────────────────────
+def look(url, wait=15, tries=3):
+    """a page of our own on GitHub, read by the hourly run; GitHub sometimes answers 503 for a second (Dec 28), so one hiccup is not a problem"""
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "research-machine/1.0"}), timeout=wait) as r: return json.load(r)
+        except Exception:
+            if k == tries - 1: raise
+            time.sleep(2 * (k + 1))
 def get(path, **q):
     for k in range(3):
         try:
@@ -370,7 +378,7 @@ def run(S, now, fetch=get, stop=None):
 RAW = "https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/inventions/live.json"
 def hourly(R, log=print):
     """the hourly run only LOOKS: a small copy of the lane's public view for the page and the health report"""
-    with urllib.request.urlopen(urllib.request.Request(RAW, headers={"User-Agent": "research-machine/1.0"}), timeout=15) as r: V = json.load(r)
+    V = look(RAW)
     if V.get("at") and V["at"] >= ((R.get("inventions") or {}).get("at") or 0): R["inventions"] = V
     log(f"inventions: lane last ran {(time.time() - V.get('at', 0)) / 60:.0f} min ago, {len(V.get('open') or [])} open")
 

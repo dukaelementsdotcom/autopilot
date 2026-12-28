@@ -51,11 +51,17 @@ def _is_family(n):
     from . import layers as LY
     return LY.is_family(n)
 
+def _brain_age(R, now=None):
+    """hours since the Arbiter's brain was last retrained. A retrain makes every witness untrained again on purpose; they then train a few per hourly run"""
+    import calendar
+    try: return ((now or time.time()) - calendar.timegm(time.strptime((R.get("model") or {}).get("trainedAt"), "%Y-%m-%d %H:%M"))) / H
+    except Exception: return 1e9
+
 def promises(mem, J):
     from .challengers import PARKED as _CHP                     # owner, Dec 8: witnesses retired from the race by the owner's review are not "broken"
     from . import witnesses as W, livew as LW
     R = mem.get("referee") or {}; st = R.get("witnesses") or {}; chal = R.get("chal") or {}; sc = R.get("chalScores") or {}
-    cp = _recent_cp(R); out = []
+    cp = _recent_cp(R); out = []; brain = _brain_age(R); fresh = 0 <= brain < 48      # Dec 28: a promise is measured from the last retrain; the old clocks (169 h, 367 h) ran through it and called the queue broken
     def racing(n):
         k = f"witness-{n}"; s = sc.get(k) or {}; lt = (((R.get("layers") or {}).get("tests")) or {}).get(k) or {}
         if lt.get("moves"):            # Dec 13: the one pass rule for a data family is the layered add-on test (day-aware bar + Holm), not the old lead-of-z line
@@ -68,8 +74,8 @@ def promises(mem, J):
         s = (st.get(w) or {}).get("state", "")
         ok, txt = racing(w)
         if ok: wait.pop(w, None); out.append({"source": name, "user": f"witness-{w}", "status": "in use", "detail": txt}); continue
-        since = wait.setdefault(w, int(time.time())); hrs = (time.time() - since) / H
-        if "back-filling" in s or "failed its exams" in s: out.append({"source": name, "user": f"witness-{w}", "status": "on track", "detail": s})
+        since = wait.setdefault(w, int(time.time())); hrs = min((time.time() - since) / H, max(brain, 0))
+        if "back-filling" in s or "failed its exams" in s: wait.pop(w, None); out.append({"source": name, "user": f"witness-{w}", "status": "on track", "detail": s})
         elif hrs < 48:          # new, or the brain just retrained: one witness trains per run, then its first live scores appear
             out.append({"source": name, "user": f"witness-{w}", "status": "on track", "detail": f"{s or 'waiting to be trained'}: training and entering the race within the next runs ({hrs:.0f}h so far, allowed 48h)"})
         else: out.append({"source": name, "user": f"witness-{w}", "status": "BROKEN", "detail": f"should be racing but is not after {hrs:.0f}h ({s or 'no status'})"})
@@ -85,7 +91,7 @@ def promises(mem, J):
             late = left == 0 and LW.days(w) - LW.LIVE[w]["warm"] > 14 and "not enough for an honest exam" not in s["state"] and "worse than" not in s["state"] and "(needs " not in s["state"] and "readings so far" not in s["state"]   # a data source that was exam-tested and lost is the system WORKING, not broken; one still short of exam samples ("needs 300") is waiting    # slow weekly tables wait for exam samples: waiting, not broken
             out.append({"source": name, "user": f"witness-{w}", "status": "BROKEN" if late else "on track", "detail": s["state"] + (" (for over 2 weeks: its evidence may simply carry no edge)" if late else "")})
         else:
-            late = LW.days(w) - LW.LIVE[w]["warm"] > 1.5
+            late = LW.days(w) - LW.LIVE[w]["warm"] > 1.5 and not fresh
             out.append({"source": name, "user": f"witness-{w}", "status": "BROKEN" if late else "on track", "detail": "warm-up finished but it has not trained" if late else "warm-up finished: training in the next runs"})
     for f_, why_ in getattr(LW, "PARKED_DATA", {}).items():      # owner, Dec 8: parked by decision, not broken
         out.append({"source": why_.split(":")[0], "user": "nobody (parked)", "status": "parked", "detail": why_})

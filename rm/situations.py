@@ -490,14 +490,15 @@ def view(S):
             "groups": {g: [[PLAIN[n], round(100 * f[n]) if n in f else None] for n in v.split()] for g, v in GROUPS.items()}, "learnt": S["learnt"], "top": L[:sum(x[3] != "watching" for x in L) + 15], "status": {s: sum(k["s"] == s for k in K.values()) for s in rank}, "questions": len(questions()), "recent": S["recent"]}
 
 # ── for the hourly run: looks only ───────────────────────────────────────────────────────────────────────
+CLOSED = (PLAIN["dollar1"], PLAIN["dollar24"])                 # the currency market sleeps from Friday to Sunday night: a record born on a weekend cannot have these yet
 def hourly(R, log=print):
-    V = web(REPO + "situations/live.json", 15)
+    V = I.look(REPO + "situations/live.json")
     if V.get("at") and V["at"] >= ((R.get("situations") or {}).get("at") or 0): R["situations"] = V
     log(f"learning record: last ran {(time.time() - V.get('at', 0)) / 60:.0f} min ago, {V.get('n')} situations saved")
 def health(R, now=None):
     now = now or time.time(); V = R.get("situations") or {}
     if not V.get("at"): return False, "the learning record has not been read yet"
-    age = (now - V["at"]) / 60; empty = [n for g in V["groups"].values() for n, p in g if p == 0] if V["n"] >= 200 else []; miss = V["lost"] + V["late"] + V["nopx"]
+    age = (now - V["at"]) / 60; empty = [n for g in V["groups"].values() for n, p in g if p == 0 and (n not in CLOSED or now - V["born"] > 4 * DAY)] if V["n"] >= 200 else []; miss = V["lost"] + V["late"] + V["nopx"]
     bad = ([f"last run {age:.0f} min ago"] if age > 45 else []) + ([f"problems: {json.dumps(V['errors'])[:160]}"] if V.get("errors") else []) + ([f"never filled: {', '.join(empty)[:200]}"] if empty else []) + ([f"{miss} signals not saved"] if miss > .03 * max(V["n"], 200) else [])
     return not bad, "; ".join(bad) or f"last run {age:.0f} min ago, {V['n']} situations saved, {miss} missed, {V['done']} with a result"
 
