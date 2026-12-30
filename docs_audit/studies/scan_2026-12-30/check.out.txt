@@ -1,0 +1,13 @@
+1. scan trades against the checked simulator: same within 0.05% (funding is the difference): 0.975 | middle difference 3.5499873743927504e-05
+2. 1 h: a typical condition's growth is known to +-0.64%; whole-scan proof (t 3.85) needs a true growth of about 3.0% a trade = 0.50% net move; the 50-list road (p .001 in validation) about 2.7%
+2. 4 h: a typical condition's growth is known to +-1.41%; whole-scan proof (t 3.85) needs a true growth of about 6.6% a trade = 1.10% net move; the 50-list road (p .001 in validation) about 5.9%
+2. MID: a typical condition's growth is known to +-2.26%; whole-scan proof (t 3.85) needs a true growth of about 10.6% a trade = 1.77% net move; the 50-list road (p .001 in validation) about 9.5%
+2. LOCK: a typical condition's growth is known to +-1.45%; whole-scan proof (t 3.85) needs a true growth of about 6.8% a trade = 1.14% net move; the 50-list road (p .001 in validation) about 6.1%
+2. gap 4 h: a typical condition's growth is known to +-0.44%; whole-scan proof (t 3.85) needs a true growth of about 2.1% a trade = 0.34% net move; the 50-list road (p .001 in validation) about 1.8%
+2. gap 24 h: a typical condition's growth is known to +-1.00%; whole-scan proof (t 3.85) needs a true growth of about 4.7% a trade = 0.78% net move; the 50-list road (p .001 in validation) about 4.2%
+   planted growth of +6% a trade (about +1% net move) into 40 random conditions: test A finds 5
+3. PERSISTENCE before costs, coin against the market (net result minus the average of all moments), all conditions with 200+ moments in both halves
+   gap 1 h: link between the halves -0.11; the 500 strongest of weeks 1-4 promised 0.29% gap move before costs, weeks 5-7 gave -0.052% (cost of coin + basket 0.34%)
+   gap 4 h: link between the halves -0.11; the 500 strongest of weeks 1-4 promised 0.70% gap move before costs, weeks 5-7 gave -0.042% (cost of coin + basket 0.34%)
+   gap 12 h: link between the halves -0.06; the 500 strongest of weeks 1-4 promised 1.22% gap move before costs, weeks 5-7 gave -0.176% (cost of coin + basket 0.34%)
+   gap 24 h: link between the halves +0.00; the 500 strongest of weeks 1-4 promised 1.77% gap move before costs, weeks 5-7 gave -0.197% (cost of coin + basket 0.34%)

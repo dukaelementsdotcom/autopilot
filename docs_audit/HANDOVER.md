@@ -134,6 +134,11 @@ NEXT - owner: "make sure you do them ALL, don't forget them" (scheduled session 
   5. Owner decision card: the v2 B bar does not really rise when calls hit less than predicted; fix only after his Approve.
   Also verify the voters board filled after the first hourly run on commit 62ffb58 (05:17 UTC Dec 13).
 
+## Dec 30 2026 (noon): THE UNBIASED SCAN of the seven recorded weeks: nothing passes (studies/scan_2026-12-30)
+- 1.47 million tests (60 readings incl. backfilled OKX, Hyperliquid, Bitget funding, Binance 5-minute positions, Coinbase; singles and pairs; 13 shapes; also coin against market, ranked books, a learner). Weeks 1-4 chose, weeks 5-7 judged once. 0 survivors, 50 best: +4.1% then -2.2% growth a trade. Nothing wired forward.
+- Do not mine these seven weeks again: both halves are now used. Only edges above roughly 0.5 to 1% net a trade could have been proven.
+- Next real step: the same scan (build.py, scan.py, validate.py) on Binance's 5-minute archive of 4 years, without liquidations and book. And keep the minute order book from now on.
+
 ## Dec 30 2026: squeeze lab, week 1 autopsy and GENERATION 2 (studies/week1_2026-12-30)
 - History exists: the recorder has liquidations, book and premium since Nov 9, one-minute Bitget prices can be fetched for the 50 coins in 9 minutes, and docs_audit/studies/week1_2026-12-30/sim.py reproduces the lab's trades. Any new lab idea must first be run there (minutes), not only waited for.
 - Week 1's winners lost in the six weeks before; no entry, exit or reading of the lab shows an edge in both periods. Do not build on "W15 surged".

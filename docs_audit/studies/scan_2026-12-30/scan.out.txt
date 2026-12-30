@@ -1,0 +1,19 @@
+discovery 2026-11-12 00:00:00 2026-12-07 23:55:00 | validation 2026-12-10 00:00:00 2026-12-30 08:10:00
+conditions 363 | singles and pairs 65163 | tests 1694238 6 s
+discovery days 26 52 s
+tests with 200 moments on 12 days: 1466816 | growth above 0: 167142 | t>2: 2931 | t>3: 33 | t<-3: 347038 | best t 3.31
+TEST A: 95% of luck stays below t = 3.85 (centered: 4.03 ) middle of luck 3.43 | survivors 0 | p of the best 0.688 66 s
+
+the 50 frozen for validation, first 12:
+  short LOCK: buyers 30m 3 highest coins + crowd long/short highest 15% | 860 moments, 26 days, growth +3.26% a trade, t 3.31
+  short LOCK: impact (Kyle) 1h / 24h highest 5% + funding Hyperliquid highest 5% | 4897 moments, 26 days, growth +2.83% a trade, t 3.26
+  short LOCK: impact (Kyle) 1h / 24h highest 5% + funding Hyperliquid highest 15% | 4897 moments, 26 days, growth +2.83% a trade, t 3.26
+  short MID: move 4h 3 lowest coins + big minus crowd highest 5% | 946 moments, 24 days, growth +7.84% a trade, t 3.25
+  short MID: vs market 4h 3 lowest coins + big minus crowd highest 5% | 946 moments, 24 days, growth +7.84% a trade, t 3.25
+  short LOCK: buyers 2h 3 lowest coins + book 5m lowest 5% | 1377 moments, 26 days, growth +2.45% a trade, t 3.25
+  short LOCK: buyers 5m highest 5% + bids depth vs day lowest 5% | 405 moments, 26 days, growth +2.43% a trade, t 3.20
+  short MID: impact (Kyle) 1h / 24h highest 5% + funding Hyperliquid highest 15% | 4897 moments, 26 days, growth +5.74% a trade, t 3.19
+  short LOCK: buyers 5m highest 5% + crowd long/short highest 15% | 369 moments, 23 days, growth +2.29% a trade, t 3.18
+  short LOCK: buyers 2h 3 lowest coins + bids depth vs day 3 lowest coins | 1387 moments, 26 days, growth +2.84% a trade, t 3.17
+  short MID: net buying 24h 3 highest coins + place in day's range 3 lowest coins | 1289 moments, 24 days, growth +7.34% a trade, t 3.16
+  short MID: buyers 30m lowest 5% + asks depth vs day lowest 5% | 462 moments, 24 days, growth +6.33% a trade, t 3.16

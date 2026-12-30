@@ -1,0 +1,6 @@
+# readings rebuilt with every later row removed must be identical
+import re,numpy as np,subprocess,json,shutil,os,pandas as pd
+s=open("build.py").read(); s=s[:s.index("# outcomes")].replace('np.save("X.npy",X)','np.save("X_cut.npy",X)').replace('json.dump(list(F),open("X.json","w"))','0').replace('np.save("G.npy",G)','np.save("G_cut.npy",G)'); CUT=1796500000//300*300
+s=s.replace('from sim import *;','from sim import *; _r=pd.read_parquet; CUT=%d\ndef _c(p,*a,**k):\n    d=_r(p,*a,**k); q="t"; lag=3600 if any(z in p for z in("rec_depth","rec_funding","deribit")) else 0; return d[d.t+lag<=CUT] if not any(z in p for z in("m0","m1")) else d[d.t<CUT+300]\npd.read_parquet=_c;'%CUT,1)
+open("build_cut.py","w").write(s); print(subprocess.run(["python3","-W","ignore","build_cut.py"],capture_output=True,text=True).stderr[-300:]); G=np.load("G.npy"); g=np.load("G_cut.npy"); X=np.load("X.npy",mmap_mode="r"); Xc=np.load("X_cut.npy"); F=json.load(open("X.json")); i=np.searchsorted(G,g[-1]); a,b=np.array(X[i-40:i+1]),Xc[-41:]; print("bars compared to",g[-1],"cut",CUT); 
+bad={f:round(float(np.nanmax(np.abs(a[...,k]-b[...,k])/(1e-6+np.nanstd(a[...,k])))),4) for k,f in enumerate(F) if np.nanmax(np.abs(a[...,k]-b[...,k]))/(1e-6+np.nanstd(a[...,k]))>1e-2 or (np.isnan(a[...,k])!=np.isnan(b[...,k])).any()}; print("readings that change when the future is removed:",bad)

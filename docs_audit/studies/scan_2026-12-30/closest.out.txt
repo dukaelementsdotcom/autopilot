@@ -1,0 +1,12 @@
+
+ short LOCK funding Hyperliquid - Binance highest 15% + premium highest 5%
+   weeks 1-4: 20x: $500 -> $80, 326 trades, fell 99% | 15x: $500 -> $410, 326 trades, fell 91% | coins 29, top coin 27% of moments | against the market (gap LOCK) -0.15% net | any short LOCK at that time +0.19%
+   weeks 5-7: 20x: $500 -> $79, 145 trades, fell 96% | 15x: $500 -> $179, 145 trades, fell 88% | coins 30, top coin 34% of moments | against the market (gap LOCK) -0.07% net | any short LOCK at that time -0.23%
+
+ short MID buyers 30m lowest 5% + asks depth vs day lowest 5%
+   weeks 1-4: 20x: $500 -> $7,691, 96 trades, fell 69% | 15x: $500 -> $5,333, 96 trades, fell 56% | coins 36, top coin 20% of moments | against the market (gap LOCK) -0.02% net | any short LOCK at that time +0.19%
+   weeks 5-7: 20x: $500 -> $153, 70 trades, fell 88% | 15x: $500 -> $261, 70 trades, fell 77% | coins 33, top coin 10% of moments | against the market (gap LOCK) -0.07% net | any short LOCK at that time -0.23%
+
+ short RUNNER asks depth vs day 3 lowest coins + funding OKX - Bitget 3 highest coins
+   weeks 1-4: 20x: $500 -> $677, 76 trades, fell 73% | 15x: $500 -> $721, 76 trades, fell 61% | coins 28, top coin 14% of moments | against the market (gap LOCK) -0.14% net | any short LOCK at that time +0.19%
+   weeks 5-7: 20x: $500 -> $255, 34 trades, fell 58% | 15x: $500 -> $320, 34 trades, fell 47% | coins 19, top coin 13% of moments | against the market (gap LOCK) -0.20% net | any short LOCK at that time -0.23%
