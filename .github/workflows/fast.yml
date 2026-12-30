@@ -349,3 +349,42 @@ jobs:
           git config user.name "research-machine" && git config user.email "research-machine@users.noreply.github.com"
           git add -A && git commit -qm "the duels (paper) $(date -u +%FT%H:%MZ)"
           git push -q --force-with-lease=refs/heads/pots:${{ steps.own.outputs.sha }} "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/pots
+
+  # Dec 30: the minute order book, RECORDS ONLY (rm/bookmin.py): reads our own server, adds finished hours and rescued earlier days to the branch "book". It only ever adds files; most runs find nothing to do and stop at once.
+  book:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    continue-on-error: true
+    permissions:
+      contents: write
+    env:
+      RM_RELAY_KEY: ${{ secrets.RM_RELAY_KEY }}
+      RM_OWN_RELAY: ${{ secrets.RM_OWN_RELAY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: what is already saved?
+        id: own
+        run: |
+          sha=$(git ls-remote origin refs/heads/book | cut -f1)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          : > have.txt; : > live_old.json
+          if [ -n "$sha" ]; then git fetch -q --depth 1 --filter=blob:none origin book; git ls-tree -r --name-only "$sha" > have.txt; git show "$sha:live.json" > live_old.json; fi
+          last=$(date -u -d "@$(( ( $(date +%s) - 240 ) / 3600 * 3600 - 3600 ))" +book/%Y-%m-%d/%H.parquet)
+          if grep -qx "$last" have.txt && [ "$(jq -r '.daysLeft // 1' live_old.json)" = "0" ]; then echo "go=0" >> "$GITHUB_OUTPUT"; else echo "go=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v5
+        if: steps.own.outputs.go == '1'
+        with:
+          python-version: "3.13"
+          cache: pip
+      - if: steps.own.outputs.go == '1'
+        run: pip install -q -r requirements.txt && python -W ignore -m rm.bookmin have.txt live_old.json
+      - name: add the new files
+        if: steps.own.outputs.go == '1'
+        run: |
+          [ -f book_new/live.json ]
+          git config user.name "research-machine" && git config user.email "research-machine@users.noreply.github.com"
+          export GIT_INDEX_FILE=$PWD/.git/book-index; old="${{ steps.own.outputs.sha }}"
+          if [ -n "$old" ]; then git read-tree "$old"; else git read-tree --empty; fi
+          (cd book_new && find . -type f | sed 's|^\./||') | while read -r f; do git update-index --add --cacheinfo "100644,$(git hash-object -w "book_new/$f"),$f"; done
+          tree=$(git write-tree --missing-ok); c=$(git commit-tree "$tree" ${old:+-p "$old"} -m "minute book $(date -u +%FT%H:%MZ)")
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$c:refs/heads/book"
