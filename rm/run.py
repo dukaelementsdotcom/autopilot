@@ -210,6 +210,10 @@ def run(budget=None, log=print):
         safe("the duels (paper, reads only)", _pots)                                          # Dec 29: one coin against another, six pots, on its own branch
         def _book(): from . import bookmin; bookmin.hourly(mem["referee"], log=log)
         safe("minute order book (reads only)", _book)                                         # Dec 30: every minute of 12 books, kept on the branch "book"
+        def _liquid(): from . import liquid; liquid.hourly(mem["referee"], log=log)
+        safe("the draft, liquid (paper, reads only)", _liquid)                                # Dec 30: the same drafts with a spread floor, filled at the full hour
+        def _fivexl(): from . import fivexl; fivexl.hourly(mem["referee"], log=log)
+        safe("the 5x run, liquid (paper, reads only)", _fivexl)                               # Dec 30: the 5x goal with the Vault
         def _brules(): from . import bookrules; bookrules.hourly(mem["referee"], log=log)
         safe("book rules (paper, reads only)", _brules)                                       # Dec 30: 8 frozen order-book rules, judged on new minutes only, own workflow and branch
         def _fivex(): from . import fivex; fivex.hourly(mem["referee"], log=log)

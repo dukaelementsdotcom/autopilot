@@ -1,0 +1,32 @@
+# Dec 30 2026: the ENTRY of "The Draft, liquid" (paper, rm/liquid.py): reads the market before 00:00 and 12:00 UTC, waits, and reads the order books at the full hour. No keys, nothing here can trade.
+name: draft at the hour (paper)
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "20,35 11,23 * * *"      # only a second line of defence: fast.yml wakes it at :35 to :50
+concurrency:
+  group: liquid-entry
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  entry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: read its own saved record
+        id: own
+        run: |
+          mkdir -p liquidin_state
+          sha=$(git ls-remote origin refs/heads/liquidin | cut -f1)         # fails when GitHub does not answer: a record is never restarted by accident
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ -n "$sha" ]; then git fetch -q --depth 1 origin liquidin; git --work-tree=liquidin_state checkout FETCH_HEAD -- .; git reset -q; fi
+      - run: python3 -m rm.liquid entry
+      - name: save its record
+        run: |
+          cd liquidin_state && { [ -f live.json ] || exit 0; }
+          rm -rf .git && git init -q -b liquidin
+          git config user.name "research-machine" && git config user.email "research-machine@users.noreply.github.com"
+          git add -A && git commit -qm "draft at the hour (paper) $(date -u +%FT%H:%MZ)"
+          git push -q --force-with-lease=refs/heads/liquidin:${{ steps.own.outputs.sha }} "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/liquidin

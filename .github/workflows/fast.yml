@@ -325,6 +325,70 @@ jobs:
           git add -A && git commit -qm "the 5x run (paper) $(date -u +%FT%H:%MZ)"
           git push -q --force-with-lease=refs/heads/fivex:${{ steps.own.outputs.sha }} "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/fivex
 
+  # Dec 30: "The Draft, liquid", PAPER ONLY (rm/liquid.py): takes the fills of the branch "liquidin" (written at the full hour by liquid.yml) into its places and follows them. Its own branch ("liquid"). No keys of any kind.
+  liquid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    continue-on-error: true            # its failure shows on the Health tab, it never turns the fast lane red
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: read its own saved record
+        id: own
+        run: |
+          mkdir -p liquid_state
+          sha=$(git ls-remote origin refs/heads/liquid | cut -f1)         # fails the job when GitHub does not answer: a record is never restarted by accident
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ -n "$sha" ]; then git fetch -q --depth 1 origin liquid; git --work-tree=liquid_state checkout FETCH_HEAD -- .; git reset -q; fi
+      - run: python3 -m rm.liquid
+      - name: save its record
+        run: |
+          cd liquid_state && [ -f state.json.gz ]
+          rm -rf .git && git init -q -b liquid
+          git config user.name "research-machine" && git config user.email "research-machine@users.noreply.github.com"
+          git add -A && git commit -qm "the draft, liquid (paper) $(date -u +%FT%H:%MZ)"
+          git push -q --force-with-lease=refs/heads/liquid:${{ steps.own.outputs.sha }} "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/liquid
+
+  # Dec 30: "The 5x Run, liquid", PAPER ONLY (rm/fivexl.py): the 5x goal with a Vault; it only reads the branches "sheriff" and "liquid". Its own branch ("fivexl"). No keys of any kind.
+  fivexl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    continue-on-error: true            # its failure shows on the Health tab, it never turns the fast lane red
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: read its own saved record
+        id: own
+        run: |
+          mkdir -p fivexl_state
+          sha=$(git ls-remote origin refs/heads/fivexl | cut -f1)         # fails the job when GitHub does not answer: a record is never restarted by accident
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ -n "$sha" ]; then git fetch -q --depth 1 origin fivexl; git --work-tree=fivexl_state checkout FETCH_HEAD -- .; git reset -q; fi
+      - run: python3 -m rm.fivexl
+      - name: save its record
+        run: |
+          cd fivexl_state && [ -f state.json.gz ]
+          rm -rf .git && git init -q -b fivexl
+          git config user.name "research-machine" && git config user.email "research-machine@users.noreply.github.com"
+          git add -A && git commit -qm "the 5x run, liquid (paper) $(date -u +%FT%H:%MZ)"
+          git push -q --force-with-lease=refs/heads/fivexl:${{ steps.own.outputs.sha }} "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/fivexl
+
+  # Dec 30: wakes liquid.yml early enough for the drafts of 00:00 and 12:00 UTC (GitHub's own clock can be half an hour late). Three calls; the second waits behind the first and then finds the draft done.
+  liquidcall:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    continue-on-error: true
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          h=$(date -u +%-H); m=$(date -u +%-M)
+          if { [ "$h" = 11 ] || [ "$h" = 23 ]; } && [ "$m" -ge 34 ] && [ "$m" -le 52 ]; then gh workflow run liquid.yml -R ${{ github.repository }} --ref main; else echo "not now"; fi
+
   # Dec 29: "The Duels", PAPER ONLY (rm/pots.py): one coin against another without a stop, in six separate pots. Its own job, its own branch ("pots"); it only reads the branch "draft". No keys of any kind.
   pots:
     runs-on: ubuntu-latest
