@@ -1,3 +1,5 @@
+> **DEC 31, 2026, 00:20 Addis Ababa (Opus 5.6). THE HEDGE LIVE (display only):** the two 5x cards show both sides of every open trade (coin against shield) in dollars, second by second: entries from the lanes' live.json ("in", "ten", "k", "at", "off"), prices from Bitget's public stream in the viewer's browser (HG in rm/report.py). No trading rule touched. rm/test_hedge_view.py.
+
 > **DEC 31, 2026, 00:15 Addis Ababa (Opus 5.6; studies/helpers_2026-12-30). FOCUS ON THE DRAFT, THE DRAFT LIQUID AND SUREST FIRST (agreed with the owner: no new inventions until they are judged).** Seven helpers (sureness, agreement, company, funding, book lean, fresh coin, calm Bitcoin) and their confluence were tested: none confirmed in 2026, no filter added; do not test them again on these trades. Data audit clean. The Render feed is refused by Binance (418): the learner lanes stand on one feed. rm/liquid.py now asks silent coins once more.
 
 > **DEC 30, 2026, 19:00 Addis Ababa (Opus 5.6; owner's yes). TWO NEW PAPER LANES, THE ORIGINALS UNTOUCHED.**

@@ -326,7 +326,7 @@ def view(S):
     wk = max(1.0, (S["ats"][-1] - S["born"]) / (7 * DAY)) if S["ats"] else 1.0; m = S["sum"] / S["n"] if S["n"] else None
     return {"at": S["ats"][-1] if S["ats"] else S["born"], "born": S["born"], "runs24": len(S["ats"]), "errors": S["errors"], "name": NAME, "what": WHAT, "past": PAST, "expect": EXPECT, "n": S["n"], "won": round(100 * S["wins"] / S["n"], 1) if S["n"] else None, "r": round(100 * m, 2) if S["n"] else None, "onMargin": round(100 * LEV / 2 * m, 1) if S["n"] else None,
             "eq": S["eq"], "fall": round(100 * S["dd"], 1), "eq20": S.get("eq20"), "fall20": round(100 * S.get("dd20", 0), 1), "status": S["status"], "next": (S["n"] // EVERY + 1) * EVERY, "days": round(len(S["days"]) / wk, 1) if S["n"] else None, "by": {k: [v[0], round(100 * v[1] / v[0], 2)] for k, v in S["by"].items()}, "missed": S["missed"], "full": S["full"], "read": S["read"],
-            "open": [{"c": p["c"], "s": p["s"], "kind": p["kind"], "at": p["at"], "out": p["out"], "now": round(100 * p["now"], 2)} for p in S["open"]], "closed": [[x["c"], x["s"], x["kind"], x["at"], round(100 * x["r"], 2), x["how"]] for x in S["closed"][-12:]][::-1], "notes": S["notes"][:15]}
+            "open": [{"c": p["c"], "s": p["s"], "kind": p["kind"], "at": p["at"], "out": p["out"], "now": round(100 * p["now"], 2), "in": p["in"], "ten": p["ten"]} for p in S["open"]], "closed": [[x["c"], x["s"], x["kind"], x["at"], round(100 * x["r"], 2), x["how"]] for x in S["closed"][-12:]][::-1], "notes": S["notes"][:15]}
 
 RAW = "https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/sheriff/live.json"
 def hourly(R, log=print):

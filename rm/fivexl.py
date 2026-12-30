@@ -95,7 +95,7 @@ def run(S, now, sheriff, liquid, ask=F.tiers, book=LQ.depth):
 def view(S):
     v = F.worth(S); at = S["ats"][-1] if S["ats"] else S["born"]; tot = v + S["vault"]
     return {"at": at, "born": S["born"], "runs24": len(S["ats"]), "errors": S["errors"], "pot": round(v, 2), "x": round(v / S["start"], 2), "start": S["start"], "goal": round(S["start"] * UP, 2), "vault": S["vault"], "paid": S["paid"], "total": round(tot, 2), "net": round(tot - S["paid"], 2), "t0": S["t0"], "until": S["t0"] + F.DAYS * DAY if S["t0"] else None, "n": S["n"], "won": S["won"], "low": S["low"],
-            "margin": round(100 * F.used(S) / v) if v > 0 else 0, "open": [{"c": p["c"], "s": p["s"], "l": LANES[p["l"]], "usd": p["usd"], "lev": p["lev"], "r": round(100 * p["r"], 2), "gain": round(p["usd"] * p["r"], 2)} for p in S["open"].values()], "runs": S["runs"][-12:][::-1], "hit": sum(r["how"] == "goal" for r in S["runs"]), "bust": sum(r["how"] == "gone" for r in S["runs"]), "all": len(S["runs"]), "log": S["log"][:15], "missed": S["missed"], "past": PAST, "curve": S["curve"]}
+            "margin": round(100 * F.used(S) / v) if v > 0 else 0, "open": [{"c": p["c"], "s": p["s"], "k": p["l"], "at": p["at"], "off": round(p["base"] + p["slip"], 6), "l": LANES[p["l"]], "usd": p["usd"], "lev": p["lev"], "r": round(100 * p["r"], 2), "gain": round(p["usd"] * p["r"], 2)} for p in S["open"].values()], "runs": S["runs"][-12:][::-1], "hit": sum(r["how"] == "goal" for r in S["runs"]), "bust": sum(r["how"] == "gone" for r in S["runs"]), "all": len(S["runs"]), "log": S["log"][:15], "missed": S["missed"], "past": PAST, "curve": S["curve"]}
 RAW = "https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/fivexl/live.json"
 def hourly(R, log=print):
     """the hourly run only LOOKS"""

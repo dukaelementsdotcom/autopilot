@@ -91,7 +91,7 @@ def run(S, now, sheriff, draft, ask=tiers):
 def view(S):
     v = worth(S); at = S["ats"][-1] if S["ats"] else S["born"]
     return {"at": at, "born": S["born"], "runs24": len(S["ats"]), "errors": S["errors"], "pot": round(v, 2), "x": round(v / START, 2), "goal": START * GOAL, "start": START, "t0": S["t0"], "until": S["t0"] + DAYS * DAY if S["t0"] else None, "n": S["n"], "won": S["won"], "low": S["low"], "margin": round(100 * used(S) / v) if v > 0 else None,
-            "open": [{"c": p["c"], "s": p["s"], "l": LANES[p["l"]], "usd": p["usd"], "lev": p["lev"], "r": round(100 * p["r"], 2), "gain": round(p["usd"] * p["r"], 2)} for p in S["open"].values()], "runs": S["runs"][-12:][::-1], "hit": sum(r["how"] == "goal" for r in S["runs"]), "all": len(S["runs"]), "log": S["log"][:15], "missed": S["missed"], "past": PAST, "curve": S["curve"]}
+            "open": [{"c": p["c"], "s": p["s"], "k": p["l"], "at": p["at"], "off": round(p["base"] + 0, 6), "l": LANES[p["l"]], "usd": p["usd"], "lev": p["lev"], "r": round(100 * p["r"], 2), "gain": round(p["usd"] * p["r"], 2)} for p in S["open"].values()], "runs": S["runs"][-12:][::-1], "hit": sum(r["how"] == "goal" for r in S["runs"]), "all": len(S["runs"]), "log": S["log"][:15], "missed": S["missed"], "past": PAST, "curve": S["curve"]}
 RAW = "https://raw.githubusercontent.com/dukaelementsdotcom/autopilot/fivex/live.json"
 def hourly(R, log=print):
     """the hourly run only LOOKS"""
