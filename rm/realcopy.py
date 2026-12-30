@@ -44,6 +44,8 @@ OWNER_FORCE = {"HBAR|1796803200"}   # owner, Dec 9 15:43 Nairobi: "let it take t
 # a stop that failed or filled far past its price (a gap) can cost far more than the 30% margin, up to the whole account. Mitigation:
 # the account holds only Volvox's money, one trade at a time, and every run asks BINANCE whether the stop and target still exist.
 MODE = "real-blitz-v1"
+OWNER_PAUSE = "paused by you on Dec 30 2026: no new real trades"      # owner, Dec 30 2026: "Pause/disable real-money mirroring ... immediately". Not empty = no NEW entry, ever; an open trade keeps its stop,
+                             # target and time limit and is closed as always. The Resume button does not lift it: only a reviewed code change, with the owner's yes, does. Paper Blitz goes on untouched.
 BACKUP_GAP = 0.0015          # the backup take-profit trigger sits 0.15% past the target (the limit order at the target fills first)
 MIN_FUNDED = 1.0             # below this the account is treated as "not funded yet": no start balance, no kill switch, no trades
 
@@ -660,8 +662,13 @@ def run(R, log=print, now=None):
         if X.get("transferArch"): X["transferArch"]["netR"] = X["transferArch"]["outR"] = 0
 
     # 3) entry: one at a time, and only on an account with NO open position at all
+    if OWNER_PAUSE != (X.get("ownerPaused") or ""):               # shown on the page; saved once
+        X["ownerPaused"] = OWNER_PAUSE; X["ownerPausedAt"] = stamp; done.append({"ownerPause": OWNER_PAUSE or "lifted"})
     for b in B:
         pid = _pid(b)
+        if OWNER_PAUSE:
+            if pid not in X["skipped"] and pid not in (X.get("copied") or []): X["skipped"][pid] = {"at": stamp, "coin": b["coin"], "side": b["side"], "why": OWNER_PAUSE}; done.append({"skip": b["coin"] + "USDT", "why": OWNER_PAUSE})
+            continue
         if X.get("paused") or hold or X["pos"] or held or (pid in X["skipped"] and pid not in OWNER_FORCE) or pid in (X.get("copied") or []): continue
         sym = b["coin"] + "USDT"; sd = 1 if b["side"] == "LONG" else -1; why = None; I = info(sym); cid = _cid(pid)
         if not I or I.get("status") != "TRADING": why = "not tradable on Binance futures"

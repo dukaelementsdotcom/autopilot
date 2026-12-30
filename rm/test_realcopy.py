@@ -77,6 +77,7 @@ class FakeTimer:
 @pytest.fixture
 def env(monkeypatch):
     monkeypatch.setenv("BINANCE_REAL_KEY", "k"); monkeypatch.setenv("BINANCE_REAL_SECRET", "s"); RC._INFO.clear()
+    monkeypatch.setattr(RC, "OWNER_PAUSE", "")                       # Dec 30: the owner's pause is on in the shipped code (rm/test_owner_pause.py); these tests check the machine behind it
     def use(fb): monkeypatch.setattr(RC, "req", fb); return fb
     monkeypatch.setattr(RC, "timer", FakeTimer(armed=False))         # default: the server holds no Binance key (old behaviour)
     yield use
