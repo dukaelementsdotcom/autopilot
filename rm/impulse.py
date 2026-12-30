@@ -25,7 +25,7 @@ THE EXIT SHAPES
   RUNNER  take profit +5%; same stop as MID; once the best gain reaches +1.5% the stop moves to +0.3%, then keeps at least half of the best gain; 72 hours.
   RUNFIX  the same as RUNNER without the moving stop (is the ratchet worth it?).
 
-THE ARMS (one paper account each, 136 in all; the first 90 are unchanged since Dec 23 00:00 UTC, the 46 "physics" arms joined the same morning, before any arm had been judged)
+THE ARMS (one paper account each; 136 in week 1, 152 since Dec 30, when 16 of generation 2 joined and Fuel, Spring and the small targets were closed, see archived(); the first 90 are unchanged since Dec 23 00:00 UTC, the 46 "physics" arms joined the same morning, before any arm had been judged)
   base        4 triggers x MICRO, MID, RUNNER (12)                          chair calls  2 x MICRO, MID, RUNNER (6)
   challengers 4 triggers x MICRO, MID, RUNNER with ONE thing changed: X6 (6x normal), X15 (15x), W15 (15-minute window) (36)
               4 triggers x MICRO04, MICRO10, RUNFIX (12)
@@ -47,11 +47,15 @@ SIG_BARS, SIG_MIN = 288, 144
 ARM, FIRST_LOCK, KEEP_FRAC = 0.015, 0.003, 0.5
 _M = {"k": 1.5, "lo": 0.0035, "hi": 0.012, "hold": 2 * H}; _W = {"k": 3.0, "lo": 0.008, "hi": 0.030}
 SHAPES = {"MICRO": {"tp": 0.006, **_M}, "MICRO04": {"tp": 0.004, **_M}, "MICRO10": {"tp": 0.010, **_M}, "MID": {"tp": 0.025, **_W, "hold": 48 * H},
-          "RUNNER": {"tp": 0.050, **_W, "hold": 72 * H, "ratchet": True}, "RUNFIX": {"tp": 0.050, **_W, "hold": 72 * H}}
+          "RUNNER": {"tp": 0.050, **_W, "hold": 72 * H, "ratchet": True}, "RUNFIX": {"tp": 0.050, **_W, "hold": 72 * H},
+          "LOCK": {"tp": 0.050, **_W, "hold": 72 * H, "ratchet": True, "arm": 0.012, "first": 0.003, "keep": 0.8},                                # Dec 30, generation 2 (rm/gen2.py)
+          "TRAIL": {"tp": 0.100, **_W, "hold": 72 * H, "ratchet": True, "armVol": 2.0, "first": 0.0015, "keep": 0.0, "trailVol": 2.0}}
+MOVING = ("RUNNER", "LOCK", "TRAIL")               # exits with a moving stop
 assert max(s["hi"] for s in SHAPES.values()) < LIQ_DIST          # every stop sits inside the liquidation distance
 PHYSICS = {"HAWKES_LONG": 1, "HAWKES_SHORT": -1, "COOL_SHORT": -1, "COOL_LONG": 1, "KYLE_LONG": 1, "KYLE_SHORT": -1, "FUEL_LONG": 1, "FUEL_SHORT": -1,
            "ISING_LONG": 1, "ISING_SHORT": -1, "SPRING_LONG": 1, "SPRING_SHORT": -1}
-TRIGGERS = {"SQZ_LONG": 1, "SNAP_SHORT": -1, "FLUSH_SHORT": -1, "BOUNCE_LONG": 1, "CHAIR_LONG": 1, "CHAIR_SHORT": -1, **PHYSICS}
+GEN2 = {"SQZ5_LONG": 1, "SQZ10_LONG": 1, "SNAP5_SHORT": -1, "SNAP10_SHORT": -1, "DIPSQZ_LONG": 1, "CROWDFLUSH_SHORT": -1}      # rm/gen2.py
+TRIGGERS = {"SQZ_LONG": 1, "SNAP_SHORT": -1, "FLUSH_SHORT": -1, "BOUNCE_LONG": 1, "CHAIR_LONG": 1, "CHAIR_SHORT": -1, **PHYSICS, **GEN2}
 VARIANTS = {"BASE": {"xmin": X_MIN, "n": N6}, "X6": {"xmin": 6.0, "n": N6}, "X15": {"xmin": 15.0, "n": N6}, "W15": {"xmin": X_MIN, "n": 3}}
 CORE = ("MICRO", "MID", "RUNNER"); LIQ_TRIGGERS = tuple(TRIGGERS)[:4]
 COMBOS = {  # name: (trigger, plain rule). The checks themselves are in impulse_live.Context
@@ -84,8 +88,24 @@ def arms():
     for r, (trs, shapes) in ROUTES.items():
         for tr in trs:
             for s in shapes: add(tr, "BASE", r, s, "physics")
+    for tr in GEN2:                                                    # Dec 30: generation 2, 16 accounts
+        for s in ("LOCK", "TRAIL"): add(tr, "BASE", None, s, "gen2")
+    for tr in ("SQZ_LONG", "SNAP_SHORT"):                              # the same W15 signals as the first generation, with the new exits: a fair duel of exits
+        for s in ("LOCK", "TRAIL"): add(tr, "W15", None, s, "gen2")
     return out
 ARMS = arms()
+
+# ── closed after week 1 (Dec 30 2026, docs_audit/studies/week1_2026-12-30) ──
+# They open nothing more; open trades run out; records stay; they still count in every "how many were tested". Their signals are still written down for the learning record.
+DEAD_TRIGGERS = ("FUEL_LONG", "FUEL_SHORT", "SPRING_LONG", "SPRING_SHORT"); DEAD_FAMILIES = ("Fuel", "Spring"); DEAD_SHAPES = ("MICRO", "MICRO04", "MICRO10")
+def archived(arm):
+    """why an account was closed after week 1, or None"""
+    x = ARMS[arm]
+    if x["tier"] == "gen2": return None
+    if x["trigger"].startswith("FUEL"): return "Fuel: 3,638 signals picked coins no better than a lot (+0.004% a signal); every trade then paid about 0.12% in costs"
+    if x["trigger"].startswith("SPRING"): return "Spring: 472 signals did worse than coins drawn by lot (-0.07% a signal); its longs also lost in the six weeks before (-0.45% a trade)"
+    if x["shape"] in DEAD_SHAPES: return "Small target: wins +0.5%, loses 0.9%, so it must win 64 of 100 and won 52; it lost on 8,851 signals in both periods (-0.13% and -0.18% a trade)"
+    return None
 
 # ── measures ─────────────────────────────────────────────────────────────────────────────────────────
 def features(K, liq, book, upto, n=N6):

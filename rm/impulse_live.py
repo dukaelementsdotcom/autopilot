@@ -44,6 +44,12 @@ def prepare(S, now):
         if a not in A: A[a] = new_arm(now)
     return S
 
+def close_dead(S, now):
+    """Dec 30: the accounts closed after week 1 (rm/impulse.py archived()) open nothing more; their open trades run out by their own rules"""
+    for a in ARMS:
+        x = S["arms"][a]; why = I.archived(a)
+        if why and x["status"] == "running": x["status"] = "archived"; x["archived"] = {"at": int(now), "n": x["n"], "why": why}
+
 # ── live data ────────────────────────────────────────────────────────────────────────────────────────
 def _json(url, timeout=10, **params):
     r = WEB.get(url, params=params, timeout=timeout); r.raise_for_status(); return r.json()
@@ -186,7 +192,7 @@ class Context:
 # ── trades ───────────────────────────────────────────────────────────────────────────────────────────
 def enter(S, arm, order, now, quote, sig, regime, tape=None):
     cfg = ARMS[arm]; A = S["arms"][arm]; mine = [p for p in S["open"] if p["arm"] == arm]
-    if A["status"] == "retired" or any(p["coin"] == order["coin"] for p in mine): return None
+    if A["status"] in ("retired", "archived") or any(p["coin"] == order["coin"] for p in mine): return None
     if len(mine) >= I.MAX_OPEN: A["skipped"] += 1; return None
     sh = SHAPES[cfg["shape"]]; sd = I.TRIGGERS[cfg["trigger"]]; mid, half, _, sym = quote; stp = float(np.clip(sh["k"] * sig, sh["lo"], sh["hi"])); first = int(now // 60 + 1) * 60
     p = {"arm": arm, "coin": order["coin"], "sym": sym, "sd": sd, "sid": order["sid"], "t": int(now), "entry": mid * (1 + sd * (half + DELAY)), "half": round(half, 6), "stop": round(stp, 5), "lock": -stp, "armed": False, "best": 0.0,
@@ -207,8 +213,8 @@ def walk(p, M):
         if hi >= sh["tp"] - 1e-12: p["mfe"] = max(p["mfe"], sh["tp"]); return e * (1 + sd * sh["tp"]), t + 60, "target"
         p["mfe"] = max(p["mfe"], hi); p["best"] = max(p["best"], hi); p["mark"] = c; p["next"] = t + 60
         if sh.get("ratchet") and (t + 60) % BAR == 0:
-            if not p["armed"] and p["best"] >= I.ARM - 1e-12: p["armed"] = True; p["lock"] = I.FIRST_LOCK
-            elif p["armed"]: p["lock"] = max(p["lock"], I.KEEP_FRAC * p["best"])
+            if not p["armed"] and p["best"] >= (sh["armVol"] * p["sig"] if "armVol" in sh else sh.get("arm", I.ARM)) - 1e-12: p["armed"] = True; p["lock"] = sh.get("first", I.FIRST_LOCK)
+            elif p["armed"]: p["lock"] = max(p["lock"], sh.get("keep", I.KEEP_FRAC) * p["best"], p["best"] - sh["trailVol"] * p["sig"] if "trailVol" in sh else -1.0)
         if t + 60 >= p["end"]: return c, t + 60, "time"
     return None
 
@@ -234,8 +240,8 @@ def tape_regime(hs):
 
 def passage(S, p, sh, t, how):
     """first-passage record per exit, side and Hurst regime: how often the target came first, against the driftless chance and the break-even rate. The same entry traded by several arms
-    counts once; RUNNER is left out (its moving stop has no single break-even; RUNFIX is its twin without one)"""
-    if sh == "RUNNER" or p.get("sig") is None: return
+    counts once; exits with a moving stop are left out (no single break-even; RUNFIX is their twin without one)"""
+    if sh in I.MOVING or p.get("sig") is None: return
     key = f"{p['coin']}|{p['sd']}|{sh}|{p['t']}"; seen = S.setdefault("fptSeen", [])
     if key in seen: return
     seen.append(key); del seen[:-3000]; tp, st = SHAPES[sh]["tp"], p["stop"]; win = tp - C.FEE_TAKER - C.FEE_MAKER; loss = st + 2 * C.FEE_TAKER + p["half"] + DELAY
@@ -290,7 +296,7 @@ def handle(S, orders, now, quote_of, ctx, sig_of, regime):
                 if k and k not in ok: ok[k] = ctx.check(k, o["coin"])
                 if k and ok[k] is None: S["arms"][a]["noInput"] += 1
                 if (not k or ok[k]) and enter(S, a, o, now, q, sig, regime, getattr(ctx, "tape", {}).get(o["coin"])): row["entered"] += 1
-            if not row["entered"]: row["why"] = "no room: its accounts already hold 3 trades or this coin"
+            if not row["entered"]: row["why"] = "closed after week 1: written down only" if o["trigger"] in I.DEAD_TRIGGERS else "no room: its accounts already hold 3 trades or this coin"
             row["combos"] = {k: v for k, v in ok.items()}; n += row["entered"]
         S["signals"].append(row)
     del S["signals"][:-400]
@@ -307,7 +313,7 @@ def settle(S, M, F, now):
 def run(now=None, log=print):
     from . import flowlab as FL, feeds_new as FN, impulse_auto as AU, impulse_fast as FR
     from .calmtrend import funding
-    t0 = time.time(); now = now or t0; stop = t0 + 100; S = prepare(load_state(), now); err = {}
+    t0 = time.time(); now = now or t0; stop = t0 + 100; S = prepare(load_state(), now); close_dead(S, now); err = {}
     coins = [c for c in FL.scan_coins()]; clock = int(now) // BAR * BAR
     # prices: the hourly run's 48 hours of 5-minute bars, then live 1-minute bars up to now
     buf = pd.read_parquet(f"{C.STATE_DIR}/collect/rec5m_buf.parquet"); last = (buf.groupby("coin").t.max() + BAR).to_dict(); Z = FR.prepare(S, now); FM = futures_minutes(S["open"] + Z["probes"], now, t0 + 45)
@@ -330,6 +336,10 @@ def run(now=None, log=print):
         if len(fresh): liq = pd.concat([liq, fresh]).drop_duplicates(["coin", "t"], keep="last")
         upto = min(clock - BAR, (beat + 60) // BAR * BAR - BAR); book = FL.agg_server("book", dep.to_dict("records"))
         orders = signals(S, K, liq[liq.t <= upto], book[book.t <= upto], upto, now); S["lastBar"] = upto
+        try:                                                    # rm/gen2.py: generation 2, forward from its registration on Dec 30
+            from . import gen2 as G2
+            orders += G2.orders(K, liq[liq.t <= upto], book[book.t <= upto], upto, S.setdefault("gen2", {}), S.setdefault("gen2Born", int(now)), vb)
+        except Exception as e: err["gen2"] = f"{type(e).__name__}: {str(e)[:100]}"
         try:                                                    # rm/physics.py: a fault there never stops the first engine
             from . import physics as PH
             M_ = PH.measure(K, liq, dep, vb, upto); tape = PH.router(M_); orders += PH.orders(M_, S.setdefault("phys", {}), S.setdefault("physBorn", int(now)), now, FRESH)

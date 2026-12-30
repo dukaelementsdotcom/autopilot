@@ -134,6 +134,13 @@ NEXT - owner: "make sure you do them ALL, don't forget them" (scheduled session 
   5. Owner decision card: the v2 B bar does not really rise when calls hit less than predicted; fix only after his Approve.
   Also verify the voters board filled after the first hourly run on commit 62ffb58 (05:17 UTC Dec 13).
 
+## Dec 30 2026: squeeze lab, week 1 autopsy and GENERATION 2 (studies/week1_2026-12-30)
+- History exists: the recorder has liquidations, book and premium since Nov 9, one-minute Bitget prices can be fetched for the 50 coins in 9 minutes, and docs_audit/studies/week1_2026-12-30/sim.py reproduces the lab's trades. Any new lab idea must first be run there (minutes), not only waited for.
+- Week 1's winners lost in the six weeks before; no entry, exit or reading of the lab shows an edge in both periods. Do not build on "W15 surged".
+- Closed (status "archived"): all Fuel and Spring accounts, all small targets (MICRO, MICRO04, MICRO10): 52 accounts, besides the 8 retired. Their signals are still written down for the learning record. The Team's "short micro" therefore gets no new trades.
+- New: rm/gen2.py, 6 entries x 2 exits (LOCK, TRAIL) + SQZ W15 and SNAP W15 with the new exits = 16 accounts, 152 in all. FROZEN. One family "Gen2" in the fast reader (needs 80), tier "gen2" in the exam. On history about 0 to +0.1% a trade: unproven.
+- Chairs: 842 scored calls (300 needed) on 6 of 10 days; first verdicts possible about Jan 3.
+
 ## Dec 29 2026 (night): THE DUELS live on paper (owner's "no stop, 30% margin, strict 20x, let it play out")
 - rm/pots.py, own job and branch "pots": the Draft's surest riser bought against its surest faller, no stop, 72 hours, +10% target, six separate pots (30% of a pot as margin at 20x). Study docs_audit/studies/bigswing_2026-12-29: x1.17 a month 2023-24, x1.20 2025-26, falls 61 to 76%; pessimistic prices x1.01. The pots came after seeing 2025-26, so only live counts. FROZEN; judged at 60 duels and 8 weeks (week t 2). Not independently reviewed; do that before any real money.
 - rm/draft.py now also writes its 15 best risers and fallers ("board"); its own rule is unchanged.

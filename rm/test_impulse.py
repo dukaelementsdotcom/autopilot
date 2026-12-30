@@ -24,7 +24,7 @@ names = lambda out: {o["trigger"] for o in out}
 
 # ── signals ──
 def test_registered_arms():
-    tiers = [a["tier"] for a in I.ARMS.values()]; assert [tiers.count(k) for k in ("base", "challenger", "physics")] == [12, 78, 46] and sum(A.SHARE.values()) == .5 and I.MARGIN == .30 and I.LEVS == (20, 15)
+    tiers = [a["tier"] for a in I.ARMS.values()]; assert [tiers.count(k) for k in ("base", "challenger", "physics", "gen2")] == [12, 78, 46, 16] and sum(A.SHARE.values()) == pytest.approx(.45) and I.MARGIN == .30 and I.LEVS == (20, 15)
     assert all(re.fullmatch(r"[A-Za-z0-9_.:\-]{1,60}", "impulse:" + A.card(a)) for a in I.ARMS)          # the Approve button's recorder accepts every name
 @pytest.mark.parametrize("side,name", [(1, "SQZ_LONG"), (-1, "FLUSH_SHORT")])
 def test_ride_fires_at_the_bar_close(side, name):
@@ -129,7 +129,7 @@ def test_state_round_trip_and_broken_file(tmp_path):
     with pytest.raises(Exception): L.load_state(str(tmp_path))
 def test_hand_over_view_page_health(tmp_path, monkeypatch):
     monkeypatch.setattr(C, "STATE_DIR", str(tmp_path)); A.hand_over({"regimeNow": "up-calm"}, [{"coin": "AAA", "side": "long", "t": 1}], now=5); assert json.load(open(tmp_path / "collect/impulse_in.json"))["regime"] == "up-calm"
-    S = st(); put(S); S.update(at=NOW, lastBar=NOW - 400); v = json.loads(json.dumps(A.view(S))); assert v["openN"] == 6 and len(v["rows"]) == 6 and v["signals"][0]["entered"] == 6
+    S = st(); put(S); S.update(at=NOW, lastBar=NOW - 400); v = json.loads(json.dumps(A.view(S))); assert v["openN"] == 6 and len([r for r in v["rows"] if r["tier"] != "gen2"]) == 6 and len(v["rows"]) == 22 and v["signals"][0]["entered"] == 6
     R = {"impulse": {"v": 2, "view": v}}; assert A.health(R, NOW + 60)[0] and not A.health(R, NOW + 7200)[0] and not A.health({}, NOW)[0]; p = A.page(R); json.dumps(p); assert not any(f["ok"] for f in p["feeds"])
 def test_lane_is_isolated_from_real_money():
     src = open(L.__file__).read() + open(A.__file__).read(); assert "realcopy" not in src and "BINANCE" not in src and "memory.json" not in src
@@ -157,6 +157,6 @@ def test_router_opens_the_right_exits():
 def test_full_accounts_say_so_and_slots_have_no_alphabet():
     coins = ["AAA", "BBB", "CCC", "DDD"]; q = {c: (100.0, .0003, False, "X") for c in coins}; first = set()
     for k in range(12):
-        S = st(); L.handle(S, [{"trigger": "FUEL_LONG", "variant": "BASE", "coin": c, "te": NOW - 45 - k, "m": {}} for c in coins], NOW, q, Ctx(), lambda c: .004, "up-calm"); left = [s for s in S["signals"] if not s["entered"]]
+        S = st(); L.handle(S, [{"trigger": "COOL_LONG", "variant": "BASE", "coin": c, "te": NOW - 45 - k, "m": {}} for c in coins], NOW, q, Ctx(), lambda c: .004, "up-calm"); left = [s for s in S["signals"] if not s["entered"]]
         assert len(left) == 1 and "no room" in left[0]["why"]; first.add(left[0]["coin"])
     assert len(first) > 1

@@ -18,7 +18,7 @@ import gzip, json, math, os, subprocess, time, urllib.request
 import rm.inventions as I
 
 DAY, START, PART, PLACES, MOST = 86400, 500.0, .15, 6, 3
-MEMBERS = {"SUREST": "Surest First", "SNAP": "Short after a squeeze", "FLUSH": "Short micro", "COOL": "Cool longs", "BOUNCE": "Buy the bounce", "SQUEEZE": "Buy the squeeze", "DRAFT": "The Draft"}; LANES = {"SUREST": "Surest First", "DRAFT": "The Draft"}
+MEMBERS = {"SUREST": "Surest First", "SNAP": "Short after a squeeze", "FLUSH": "Short micro (its account closed Dec 30)", "COOL": "Cool longs", "BOUNCE": "Buy the bounce", "SQUEEZE": "Buy the squeeze", "DRAFT": "The Draft"}; LANES = {"SUREST": "Surest First", "DRAFT": "The Draft"}
 ARMS = {"SNAP_SHORT|W15|RUNNER": "SNAP", "FLUSH_SHORT|X6|MICRO": "FLUSH", "COOL_LONG|BASE|RUNNER": "COOL", "BOUNCE_LONG|W15|MID": "BOUNCE", "SQZ_LONG|W15|RUNNER": "SQUEEZE"}
 LEV = {m: 10 if m in LANES else 20 for m in MEMBERS}; NEED, NEEDDAYS, AGAIN, IN, OUT, COST = 30, 8, 10, .03, .25, .0015
 DIR = lambda: os.environ.get("RM_TEAM_STATE", "team_state")

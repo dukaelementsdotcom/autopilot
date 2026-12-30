@@ -1,0 +1,8 @@
+from sim import *; D=pd.read_parquet("D.parquet"); B=pd.read_parquet("draft_nov.parquet"); B=B.sort_values("te"); B["n"]=B.groupby("te").coin.transform("size"); B["rl"]=B.groupby("te").l.rank(ascending=False)/B.n; B["rs"]=B.groupby("te").s.rank(ascending=False)/B.n
+E=D[(D.te<1796083200+43200)&~D["var"].isin(["n6x6","n6x15","n2x10"])].copy().sort_values("te"); E["tj"]=E.te-600; m=pd.merge_asof(E,B.rename(columns={"te":"tb"}),left_on="tj",right_on="tb",by="coin",tolerance=43200+3600); m=m[m.l.notna()&m.RUNNER_r.notna()]; m["ag"]=np.where(m.sd>0,m.l-m.s,m.s-m.l); m["own"]=np.where(m.sd>0,m.l,m.s); m["rk"]=np.where(m.sd>0,m.rl,m.rs); d=m.te//86400; m=m.drop_duplicates(["coin","te","sd"]); d=m.te//86400
+def tt(x): g=x.groupby(d.loc[x.index]).sum(); return g.mean()/g.std()*len(g)**.5
+print(len(m),"events Nov 12-30 with a draft score"); 
+for nm,x in(("agreement (its side minus the other)",m.ag),("its own side's score",-m.rk)):
+    for lo,hi in((0,.25),(.25,.5),(.5,.75),(.75,1)):
+        a,b=x.quantile([lo,hi]); g=m[(x>=a)&(x<=b)]; print(f"{nm} quarter {int(4*lo)+1}: n {len(g)} | RUNNER {g.RUNNER_r.mean():+.2f}% (t {tt(g.RUNNER_r):.1f}) MID {g.MID_r.mean():+.2f}% | 4h {g.d240.mean():+.2f}, against market {g.m240.mean():+.2f} (t {tt(g.m240):.1f}) | 24h {g.d1440.mean():+.2f}, against market {g.m1440.mean():+.2f} (t {tt(g.m1440):.1f})")
+print("by side, top quarter:"); a=m.ag.quantile(.75); print(m[m.ag>=a].groupby("sd")[["RUNNER_r","MID_r","m240","m1440","d1440"]].agg(["mean","size"]).round(2).iloc[:,[0,1,2,4,6,8]]); print(m[m.ag>=a].groupby("trigger")[["RUNNER_r","m1440"]].agg(["mean","size"]).round(2))

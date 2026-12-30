@@ -5,8 +5,8 @@ CHANCE    p = the chance that an arm with no edge looks this good: a one-sided t
           opened in the same market move count as one piece of evidence. It replaces the first draft's resampling of whole weeks, which would have called any
           arm with 3 good weeks certain (that happens by luck 1 time in 8).
 CORRECTED for looking many times: look k may only spend its share x 6 / (pi^2 k^2), which adds up to the whole share over all looks.
-          for many arms: Holm over ALL registered arms, not only those judged so far. This exam owns 2.5% (12 base arms 1.25%, 78 challengers 0.625%, 46 physics arms
-          0.625%); the fast reader (rm/impulse_fast.py) owns the other 2.5%. Split before any arm had reached its first look; the total stays 5%.
+          for many arms: Holm over ALL registered arms, not only those judged so far. This exam owns 2.25% (since Dec 30: 12 base arms 0.625%, 78 challengers 0.3125%, 46 physics arms
+          0.3125%, generation 2 with 16 arms 1%; the 30 looks taken before that had used 0.23%); the fast reader (rm/impulse_fast.py) owns the other 2.5%. Split before any arm had reached its first look; the total stays 5%.
 PASS      corrected p <= 5%, average result above 0 after all costs, trades in 3 or more separate weeks, and 30% margin compounding above 1 at 20x or at 15x.
           -> a Needs-you card. Approve records your wish; real trades still need a separately reviewed build. Nothing here trades real money.
 RETIRE    at a look: average below 0 with 90% confidence; or, from 90 trades on, average below 0 and both leverages shrinking. A retired arm opens nothing
@@ -16,7 +16,7 @@ from . import config as C, impulse as I
 from .impulse import ARMS, SHAPES
 
 EVERY, ALPHA, WEEKS, LOSE_P, HARD_N = 30, 0.05, 3, 0.10, 90
-SHARE = {"base": 0.25, "challenger": 0.125, "physics": 0.125}          # adds up to half: the other half of the 5% belongs to the fast reader (rm/impulse_fast.py)
+SHARE = {"base": 0.125, "challenger": 0.0625, "physics": 0.0625, "gen2": 0.20}          # 2.25% here + 2.5% in the fast reader (rm/impulse_fast.py) + 0.23% already used by the first 30 looks, taken at the old shares = under 5%
 DAY = 86400
 
 def block_p(blocks):
@@ -55,7 +55,7 @@ def referee(S, now, log=print):
     A = S["arms"]; new = []
     for a in ARMS:
         x = A[a]
-        if x["status"] == "retired" or x["n"] // EVERY <= (x["looks"][-1]["k"] if x["looks"] else 0): continue
+        if x["status"] in ("retired", "archived") or x["n"] // EVERY <= (x["looks"][-1]["k"] if x["looks"] else 0): continue
         k = x["n"] // EVERY; p = block_p(x["blocks"])
         x["looks"].append({"k": k, "at": int(now), "n": x["n"], "mean": x["sumR"] / x["n"], "p": p, "pLook": min(1.0, p * np.pi ** 2 * k * k / 6), "weeks": len(x["weeks"]), "blocks": len(x["blocks"]), "logg": {L: v["logg"] for L, v in x["lev"].items()}}); new.append(a)
     if not new: return []
@@ -90,17 +90,17 @@ def view(S):
     for a, x in A.items():
         if a not in ARMS: continue
         n = x["n"]; L = x["looks"][-1] if x["looks"] else None
-        if n or op.get(a) or x["status"] != "running":
+        if n or op.get(a) or x["status"] != "running" or ARMS[a]["tier"] == "gen2":
             rows.append({"arm": a, "side": ARMS[a]["side"], "tier": ARMS[a]["tier"], "n": n, "open": len(op.get(a, [])), "win": round(100 * x["wins"] / n, 1) if n else None, "r": round(100 * x["sumR"] / n, 3) if n else None,
                          "eq": {v: round(q["mtm"], 2) for v, q in x["lev"].items()}, "dd": {v: round(q["dd"] * 100, 1) for v, q in x["lev"].items()}, "gh": speed(x, S.get("at") or time.time()), "status": x["status"], "next": (n // EVERY + 1) * EVERY,
-                         "p": round(L["pCorr"], 4) if L else None, "why": (x.get("retired") or {}).get("why")})
-    rows.sort(key=lambda r: (r["status"] == "retired", -min(r["n"] // 10, 1), r["n"] == 0, -max(r["gh"].values())))
+                         "p": round(L["pCorr"], 4) if L else None, "why": (x.get("retired") or x.get("archived") or {}).get("why")})
+    rows.sort(key=lambda r: (r["status"] in ("retired", "archived"), r["tier"] != "gen2", -min(r["n"] // 10, 1), r["n"] == 0, -max(r["gh"].values())))
     trades = {}
     for p in S.get("open") or []:
         k = (p["coin"], p["sd"], p["t"]); q = trades.setdefault(k, {"coin": p["coin"], "side": "LONG" if p["sd"] > 0 else "SHORT", "t": p["t"], "entry": p["entry"], "now": round(p["sd"] * (p["mark"] / p["entry"] - 1) * 100, 2), "arms": 0}); q["arms"] += 1
     ats = [t for t in S.get("ats") or [] if t >= (S.get("at") or 0) - DAY]
-    return {"at": S.get("at"), "born": S.get("born"), "lastBar": S.get("lastBar"), "errors": S.get("errors") or {}, "near": S.get("near") or [], "signals": (S.get("signals") or [])[-12:][::-1], "signalsN": S.get("seq", 0), "missed": S.get("missed", 0),
-            "armsN": len(ARMS), "rows": rows, "open": sorted(trades.values(), key=lambda q: -q["t"])[:20], "openN": len(S.get("open") or []), "venues": S.get("venues") or {}, "runs24": len(ats), "gap": max([b - a for a, b in zip(ats, ats[1:])], default=0), "secs": S.get("secs"), "regime": S.get("regime"), "fpt": passage_table(S), "tape": S.get("tape") or {}, "fast": _fast(S)}
+    return {"at": S.get("at"), "born": S.get("born"), "lastBar": S.get("lastBar"), "errors": S.get("errors") or {}, "near": S.get("near") or [], "signals": [s for s in S.get("signals") or [] if s["trigger"] not in I.DEAD_TRIGGERS][-12:][::-1], "signalsN": S.get("seq", 0), "missed": S.get("missed", 0),
+            "armsN": len(ARMS), "closedN": sum(x["status"] in ("retired", "archived") for x in A.values()), "gen2Born": S.get("gen2Born"), "rows": rows, "open": sorted(trades.values(), key=lambda q: -q["t"])[:20], "openN": len(S.get("open") or []), "venues": S.get("venues") or {}, "runs24": len(ats), "gap": max([b - a for a, b in zip(ats, ats[1:])], default=0), "secs": S.get("secs"), "regime": S.get("regime"), "fpt": passage_table(S), "tape": S.get("tape") or {}, "fast": _fast(S)}
 
 def _fast(S):
     from . import impulse_fast as FR
@@ -128,7 +128,7 @@ def hourly(R, now_iso, log=print, d=None):
     for a, x in S["arms"].items():
         q = card(a)
         won = x.get("passed") or quick(S).get(a)                           # by the 30/60/90 exam or by the fast reader; a retired account keeps no card
-        if a not in ARMS or not won or x["status"] == "retired": P.pop(q, None); continue
+        if a not in ARMS or not won or x["status"] in ("retired", "archived"): P.pop(q, None); continue
         k = f"impulse:{q}"; yes, nay = ok.get(k, ""), no.get(k, "")
         if nay and nay >= yes and time.time() - _epoch(nay) < 14 * DAY: P.pop(q, None); continue
         p = P.setdefault(q, {"since": now_iso}); p.update(won, label=label(a))
