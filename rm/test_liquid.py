@@ -28,6 +28,11 @@ def test_the_order_goes_out_at_the_hour_and_nothing_later_is_read_before_it(worl
     assert all(q["endTime"] <= T * 1000 for p, _, q in world.asked if p == "candles")
 def test_started_too_late_it_leaves_the_originals_limits_alone(world):
     world.now = T - LQ.SHUT + 1; E = world.entry(); assert "without disturbing" in E["error"] and not world.tags and not E["W"]
+def test_coins_that_did_not_answer_are_asked_once_more_but_never_late(world):
+    first = world.get
+    def patchy(names, stop, clock, tag=0): X = first(names, stop, clock, tag); return {c: v for c, v in X.items() if c not in ("C1", "C2")} if tag.endswith("early") else X
+    world.get = patchy; E = world.entry(); assert E["again"] == [2, 2] and {"C1", "C2"} <= {w["c"] for w in E["W"]} and [t for t, _ in world.tags] == [f"{T}-early", f"{T}-early2"]
+    late = World(slow=LQ.READ - LQ.SHUT + 5); first = late.get; late.get = patchy; E = late.entry(); assert E["again"] == [2, 0] and len(late.tags) == 1 and E["at"] == T
 def test_a_slow_day_is_missed_not_made_up(world):
     world.slow = LQ.READ + 200; E = world.entry(); assert E["error"] and E["at"] is None or E["at"] - T <= LQ.LATEST or "after the hour" in E["error"]
 def test_the_floor_is_measured_on_bitget_the_middle_of_five_looks(world):

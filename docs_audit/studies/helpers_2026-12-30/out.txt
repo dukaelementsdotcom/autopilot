@@ -1,0 +1,24 @@
+
+draft: 1744 trades, +0.81% each
+  SURE      2025: good  594 +0.95% / not  593 +0.07% p 0.016 | 2026: good  323 +1.51% / not  234 +1.34% p 0.398
+  AGREE     2025: good  136 +0.53% / not 1051 +0.51% p 0.469 | 2026: good   68 +0.96% / not  489 +1.51% p 0.683
+  COMPANY   2025: good  664 +0.49% / not  523 +0.54% p 0.524 | 2026: good  117 +1.09% / not  440 +1.53% p 0.704
+  FUNDING   2025: good  631 +0.73% / not  556 +0.26% p 0.137 | 2026: good  163 +1.37% / not  394 +1.47% p 0.538
+  BOOK      2025: good  436 +0.56% / not  717 +0.45% p 0.389 | 2026: good  224 +1.67% / not  328 +1.30% p 0.307
+  FRESH     2025: good  791 +0.30% / not  396 +0.92% p 0.944 | 2026: good  414 +1.46% / not  143 +1.38% p 0.456
+  CALM BTC  2025: good 1059 +0.49% / not  128 +0.64% p 0.584 | 2026: good  524 +1.25% / not   33 +4.47% p 0.979
+  chosen by 2025: ['SURE'] | confirmed by 2026 (corrected p): [('SURE', 0.398)]
+  CONFLUENCE 2025: 0-3 good: 510 trades +0.28% | 4-4 good: 391 trades +0.65% | 5-5 good: 238 trades +0.72% | 6-7 good: 48 trades +0.71%  p of 5+ against less 0.3135
+  CONFLUENCE 2026: 0-3 good: 334 trades +1.61% | 4-4 good: 136 trades +1.08% | 5-5 good: 81 trades +1.29% | 6-7 good: 6 trades +2.24%  p of 5+ against less 0.549
+
+surest: 1241 trades, +0.81% each
+  SURE      2025: good  487 +1.38% / not  486 +0.31% p 0.018 | 2026: good  123 +0.83% / not  145 +0.50% p 0.373
+  AGREE     2025: good   68 +1.74% / not  905 +0.78% p 0.163 | 2026: good   12 +nan% / not  256 +nan% p 1.000
+  COMPANY   2025: good   50 +0.67% / not  923 +0.86% p 0.620 | 2026: good    0 +nan% / not  268 +nan% p 1.000
+  FUNDING   2025: good  657 +0.83% / not  316 +0.88% p 0.514 | 2026: good  137 +0.10% / not  131 +1.23% p 0.878
+  BOOK      2025: good  395 +0.87% / not  566 +0.83% p 0.463 | 2026: good  121 +0.32% / not  144 +0.94% p 0.720
+  FRESH     2025: good  845 +0.79% / not  128 +1.26% p 0.759 | 2026: good  241 +nan% / not   27 +nan% p 1.000
+  CALM BTC  2025: good  885 +0.82% / not   88 +1.10% p 0.637 | 2026: good  240 +nan% / not   28 +nan% p 1.000
+  chosen by 2025: ['SURE'] | confirmed by 2026 (corrected p): [('SURE', 0.373)]
+  CONFLUENCE 2025: 0-3 good: 492 trades +0.61% | 4-4 good: 340 trades +1.16% | 5-5 good: 131 trades +0.63% | 6-7 good: 10 trades +4.99%  p of 5+ against less 0.441
+  CONFLUENCE 2026: 0-3 good: 164 trades +0.96% | 4-4 good: 71 trades -0.08% | 5-5 good: 32 trades +0.58% | 6-7 good: 1 trades +4.66%  p of 5+ against less 0.496

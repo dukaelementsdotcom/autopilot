@@ -60,6 +60,8 @@ def entry(hour, memory, old, clock=time.time, sleep=time.sleep, fetch=I.get, get
         till(hour - READ); rwa = {x["symbol"][:-4]: int(x.get("isRwa") == "YES") for x in fetch("contracts")}; Q = I.quotes(fetch("tickers")); S = {"cold": dict(old.get("cold") or {}), "vol": dict(old.get("vol") or {}), "drafts": 0, "notes": []}
         names = [c for c in Q if c not in SF.NOT and not rwa.get(c, 1) and Q[c][3] >= 3e5 and hour >= S["cold"].get(c, 0)]; names = sorted(names, key=lambda c: -max(S["vol"].get(c, 0), 3 * Q[c][3]))[:DR.ASK]; bn = {SF.binance_name(c): c for c in names}
         X = get(list(bn), hour - PRICE - 25, clock, tag=f"{hour}-early")                                       # its own tag: never the original's copy in the relay's cache
+        gone = [n for n in bn if n not in X]; E["again"] = [len(gone), 0]
+        if gone and clock() < hour - SHUT: more = get(gone, hour - PRICE - 25, clock, tag=f"{hour}-early2"); X.update(more); E["again"][1] = len(more)          # Dec 30: coins that did not answer are asked once more, inside the same safe minutes
         MO = I.many({c: (lambda c=c: days(c)) for c in names}, hour - PRICE - 5, 8)
         till(hour - PRICE); Q = I.quotes(fetch("tickers")); Y = early(X, bn, hour, Q, hour - 45, fetch); want = DR.draft(S, Q, int(clock()), hour, rwa, memory, hour - 20, lambda n, *a, **k: {x: Y[x] for x in n if x in Y}, lambda c: MO[c], clock)
         E["read"], E["made"] = S["read"], round(hour - clock(), 1); W = [w for w in sorted(want, key=lambda w: -w["sure"])]; looks = {w["c"]: [] for w in W}
