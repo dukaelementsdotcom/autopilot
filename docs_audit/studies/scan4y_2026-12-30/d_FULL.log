@@ -1,0 +1,14 @@
+FULL discovery 2022-11 - 2024-10 24 months
+conditions 265 singles and pairs 34591 tests 899366 2 s
+2022-11 11 s | 2022-12 22 s | 2023-01 32 s | 2023-02 41 s | 2023-03 51 s | 2023-04 62 s | 2023-05 74 s | 2023-06 87 s | 2023-07 98 s | 2023-08 108 s | 2023-09 117 s | 2023-10 128 s | 2023-11 137 s | 2023-12 147 s | 2024-01 157 s | 2024-02 167 s | 2024-03 177 s | 2024-04 187 s | 2024-05 197 s | 2024-06 206 s | 2024-07 217 s | 2024-08 227 s | 2024-09 237 s | 2024-10 246 s | 
+valid tests 881244 | growth above 0: 2311 | t>2: 26 | t>3: 2 | t>4: 0 | best t 3.16
+TEST A: luck's best: middle 3.69 95% 4.36 | above it: 0 | p of the best 0.935
+frozen 50
+  short gap LOCK: move 24h 3 highest coins + crowd long/short highest 5% | discovery 1014 moments, 49 weeks, growth +1.17%, t 3.2
+  short gap LOCK: vs market 24h 3 highest coins + crowd long/short highest 5% | discovery 1014 moments, 49 weeks, growth +1.17%, t 3.2
+  short TRAIL: open interest 24h highest 5% + crowd long/short highest 5% | discovery 3586 moments, 54 weeks, growth +5.70%, t 2.8
+  short MID: open interest 24h highest 5% + crowd long/short highest 5% | discovery 3586 moments, 54 weeks, growth +4.96%, t 2.5
+  long gap LOCK: volatility 24h / week lowest 5% + below the 30-day high 3 highest coins | discovery 8591 moments, 72 weeks, growth +1.17%, t 2.5
+  short ADAPT: open interest 24h highest 5% + crowd long/short highest 5% | discovery 3586 moments, 54 weeks, growth +6.11%, t 2.5
+  short MID: move 4h lowest 15% + volatility lowest 5% | discovery 1059 moments, 66 weeks, growth +3.68%, t 2.4
+  short gap 24 h: move 24h 3 highest coins + crowd long/short highest 5% | discovery 1014 moments, 49 weeks, growth +2.35%, t 2.4
