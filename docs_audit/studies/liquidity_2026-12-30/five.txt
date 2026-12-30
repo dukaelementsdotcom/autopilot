@@ -1,0 +1,25 @@
+coins above $20M on Binance now: 65, Bitget trades 8% of Binance's volume (middle half 6 to 11%); spread over 0.15% on Bitget: 6%
+
+THE 5X RUN, 333 runs (reached 5x | left with under 0.2x | middle end)
+  as in its study (full hour, flat 0.35%, 20x everywhere)           52% |  30% | 5.00x   2026 only:  49% |  25% | 4.80x
+  + in 1.5 minutes late                                             33% |  47% | 0.34x   2026 only:  33% |  49% | 0.28x
+  + in 5.5 minutes late, as it really is                            33% |  46% | 0.39x   2026 only:  42% |  45% | 0.85x
+  + real books at $1,100, and Bitget's leverage (cap)               27% |  42% | 0.41x   2026 only:  35% |  38% | 0.71x
+  + real books at $3,000, and Bitget's leverage (cap)               23% |  45% | 0.30x   2026 only:  32% |  40% | 0.49x
+  REAL with OWNER'S FLOOR: $25M and 0.15%                           23% |  24% | 1.71x   2026 only:  10% |  23% | 1.59x
+  REAL with $50M and 0.15%                                          20% |  22% | 1.88x   2026 only:   9% |  23% | 1.21x
+  REAL with $100M and 0.15%                                         23% |  19% | 1.97x   2026 only:   9% |  17% | 1.57x
+  REAL with $25M ON BITGET (Binance $311M) and 0.15%                 5% |   8% | 1.35x   2026 only:   3% |   5% | 1.25x
+  REAL but 1.5 minutes late instead of 5.5, no floor                24% |  44% | 0.30x   2026 only:  25% |  37% | 0.70x
+  REAL, 1.5 minutes late, owner's floor                             25% |  26% | 1.01x   2026 only:  15% |  26% | 0.80x
+
+KEPT AGAINST THROWN OUT (owner's floor), difference a trade, weeks as pieces
+  draft: +0.89% (95% range +0.15 to +1.67), chance it is not above zero 0.010
+  surest: +0.25% (95% range -0.66 to +1.10), chance it is not above zero 0.292
+late fill of the past drafts: middle +0.04%, mean +0.13%, spread 0.92%; ten in a row as bad as the live 1.08%: 0.003
+
+THE 5X RUN with the owner's floor on its Draft trades only (looked at after the results above)
+  REAL, floor on the Draft half only                                25% |  29% | 1.29x   2026 only:  23% |  26% | 1.39x
+  all: 3696 trades, +0.40% each 5.5 minutes late at $1,100; 2026 +0.49%
+  owner's floor: 2474 trades, +0.65% each 5.5 minutes late at $1,100; 2026 +0.72%
+  floor on the Draft half: 2985 trades, +0.57% each 5.5 minutes late at $1,100; 2026 +0.74%
