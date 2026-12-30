@@ -1,0 +1,16 @@
+Three-book dip        taker: 595 signals, 595 trades on 20 days | net +0.294% | growth a trade +1.58% at 20x, +1.22% at 15x | p 0.015, against drift p 0.000 | $500 with 3 places -> $902 at 20x, $858 at 15x
+Three-book dip        maker: 595 signals, 538 trades on 20 days | net +0.326% | growth a trade +1.77% at 20x, +1.36% at 15x | p 0.009, against drift p 0.000 | $500 with 3 places -> $1,191 at 20x, $1,050 at 15x
+Three-book crash      taker: 210 signals, 210 trades on 17 days | net +0.482% | growth a trade +2.70% at 20x, +2.06% at 15x | p 0.007, against drift p 0.003 | $500 with 3 places -> $1,393 at 20x, $1,117 at 15x
+Three-book crash      maker: 210 signals, 194 trades on 17 days | net +0.519% | growth a trade +2.91% at 20x, +2.22% at 15x | p 0.004, against drift p 0.003 | $500 with 3 places -> $1,784 at 20x, $1,351 at 15x
+Hollow top            taker: 1292 signals, 1292 trades on 48 days | net +0.272% | growth a trade +1.21% at 20x, +0.98% at 15x | p 0.044, against drift p 0.000 | $500 with 3 places -> $158 at 20x, $478 at 15x
+Hollow top            maker: 1292 signals, 1027 trades on 48 days | net +0.337% | growth a trade +1.58% at 20x, +1.26% at 15x | p 0.020, against drift p 0.000 | $500 with 3 places -> $1,277 at 20x, $2,049 at 15x
+Leaning away          taker: 392 signals, 392 trades on 48 days | net +0.195% | growth a trade +0.75% at 20x, +0.64% at 15x | p 0.067, against drift p 0.001 | $500 with 3 places -> $868 at 20x, $1,003 at 15x
+Leaning away          maker: 392 signals, 327 trades on 48 days | net +0.256% | growth a trade +1.09% at 20x, +0.90% at 15x | p 0.030, against drift p 0.001 | $500 with 3 places -> $2,286 at 20x, $2,001 at 15x
+Last buyer            taker: 287 signals, 287 trades on 46 days | net +0.386% | growth a trade +2.04% at 20x, +1.58% at 15x | p 0.002, against drift p 0.000 | $500 with 3 places -> $5,503 at 20x, $3,578 at 15x
+Last buyer            maker: 287 signals, 214 trades on 45 days | net +0.431% | growth a trade +2.31% at 20x, +1.78% at 15x | p 0.001, against drift p 0.000 | $500 with 3 places -> $6,392 at 20x, $3,880 at 15x
+No floor              taker: 873 signals, 873 trades on 49 days | net +0.086% | growth a trade +0.33% at 20x, +0.28% at 15x | p 0.215, against drift p 0.008 | $500 with 3 places -> $304 at 20x, $484 at 15x
+No floor              maker: 873 signals, 682 trades on 49 days | net +0.128% | growth a trade +0.58% at 20x, +0.47% at 15x | p 0.079, against drift p 0.003 | $500 with 3 places -> $626 at 20x, $791 at 15x
+Wall                  taker: 358 signals, 358 trades on 46 days | net +0.170% | growth a trade +0.78% at 20x, +0.63% at 15x | p 0.071, against drift p 0.052 | $500 with 3 places -> $3,483 at 20x, $2,400 at 15x
+Wall                  maker: 358 signals, 324 trades on 45 days | net +0.226% | growth a trade +1.09% at 20x, +0.87% at 15x | p 0.022, against drift p 0.035 | $500 with 3 places -> $4,424 at 20x, $2,872 at 15x
+Bitcoin leaves first  taker: 306 signals, 306 trades on 21 days | net +0.166% | growth a trade +0.70% at 20x, +0.58% at 15x | p 0.194, against drift p 0.013 | $500 with 3 places -> $130 at 20x, $213 at 15x
+Bitcoin leaves first  maker: 306 signals, 251 trades on 20 days | net +0.266% | growth a trade +1.28% at 20x, +1.02% at 15x | p 0.079, against drift p 0.014 | $500 with 3 places -> $364 at 20x, $451 at 15x

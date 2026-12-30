@@ -1,0 +1,5 @@
+REACHING 5x within 150 trades, everything banked at 5x:
+  good edge: 5x reached 100% without, 97% with | left with under 0.3x 0% without, 0% with | mean x5.14 / x5.01
+  edge flips after 60: 5x reached 68% without, 0% with | left with under 0.3x 3% without, 0% with | mean x3.82 / x2.58
+  edge flips after 30: 5x reached 2% without, 0% with | left with under 0.3x 43% without, 0% with | mean x0.60 / x1.41
+  dead edge: 5x reached 0% without, 0% with | left with under 0.3x 90% without, 0% with | mean x0.14 / x0.75

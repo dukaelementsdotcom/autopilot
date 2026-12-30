@@ -231,6 +231,10 @@ def write(mem, J, timings, problems, live, t0, log=print):
         from . import bookmin as BM
         ok_, d_ = BM.health(R); chk("minute order book (records only)", ok_, warn=True, detail=d_)
     except Exception as e: chk("minute order book (records only)", False, warn=True, detail=str(e)[:150])
+    try:                                                   # Dec 30: 8 frozen order-book rules, judged four times a day on finished new days
+        from . import bookrules as BKR
+        ok_, d_ = BKR.health(R); chk("book rules (paper, new minutes only)", ok_, warn=True, detail=d_)
+    except Exception as e: chk("book rules (paper, new minutes only)", False, warn=True, detail=str(e)[:150])
     try:                                                   # Dec 28: the 5x run, its own 5-minute paper lane
         from . import fivex as FX
         ok_, d_ = FX.health(R); chk("the 5x run (5-minute paper lane)", ok_, warn=True, detail=d_)

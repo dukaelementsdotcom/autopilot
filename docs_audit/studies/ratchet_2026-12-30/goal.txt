@@ -1,0 +1,9 @@
+
+WITH A 5x GOAL: which sweep? (brake and floor always on)
+  half banked at 2x: 5x reached / mean end | good 97% / x5.02 | flips at 60 0% / x2.58 | flips at 30 0% / x1.43 | dead 0% / x0.75 | mixed 0% / x1.29
+  half banked at 3x: 5x reached / mean end | good 98% / x5.03 | flips at 60 12% / x3.00 | flips at 30 0% / x1.41 | dead 0% / x0.75 | mixed 1% / x1.25
+  no early sweep, floor 50%: 5x reached / mean end | good 98% / x5.07 | flips at 60 41% / x3.60 | flips at 30 0% / x1.39 | dead 0% / x0.76 | mixed 3% / x1.25
+  no early sweep, floor 60%: 5x reached / mean end | good 59% / x3.90 | flips at 60 34% / x3.42 | flips at 30 0% / x1.58 | dead 0% / x0.85 | mixed 0% / x1.10
+  no rule at all, mixed: 12% / x1.93, under 0.3x 6%
+  BLITZ itself, brake + floor, no goal $500 -> top $2,367 -> $1,671, worst fall 29% the run ended at its floor; everything is banked
+  BLITZ itself, brake + floor, all banked at 5x $500 -> top $2,367 -> $1,671, worst fall 29% the run ended at its floor; everything is banked

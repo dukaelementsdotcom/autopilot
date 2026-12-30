@@ -1,0 +1,27 @@
+GOOD EDGE for 150 trades (Blitz's first 63 trades reshuffled)
+   without: end middle x67.46, mean x77.04, worst fall middle 19%, fall over 77%: 0%, biggest fall 46%
+   ratchet: end middle x7.01, mean x6.96, worst fall middle 10%, fall over 77%: 0%, biggest fall 38%
+EDGE FLIPS after 60 trades
+   without: end middle x1.24, mean x1.69, worst fall middle 81%, fall over 77%: 63%, biggest fall 99%
+   ratchet: end middle x2.69, mean x2.58, worst fall middle 20%, fall over 77%: 0%, biggest fall 47%
+DEAD EDGE from the start
+   without: end middle x0.10, mean x0.15, worst fall middle 93%, fall over 77%: 91%, biggest fall 100%
+   ratchet: end middle x0.72, mean x0.76, worst fall middle 32%, fall over 77%: 0%, biggest fall 48%
+MIXED (all 153)
+   without: end middle x1.38, mean x1.92, worst fall middle 56%, fall over 77%: 12%, biggest fall 95%
+   ratchet: end middle x0.93, mean x1.25, worst fall middle 31%, fall over 77%: 0%, biggest fall 47%
+BLITZ itself, one trade after the other, without $500 -> top $2,886 -> $680, worst fall 76% 
+BLITZ itself, one trade after the other, ratchet $500 -> top $1,655 -> $1,277, worst fall 23% 
+LAB: 1 paper records with 40+ trades one at a time (40 trades each)
+   without: middle end x0.42, mean x0.42, middle worst fall 61%, fall over 77%: 0
+   ratchet: middle end x0.73, mean x0.73, middle worst fall 30%, fall over 50%: 0
+   ended higher with it: 1 of 1
+   none of them made money without it
+NEIGHBOURS (good edge | flip): middle end, middle worst fall
+   rule x6.91, 10%|x2.72, 19%
+   sweep 1.5x x3.10, 7%|x2.17, 10%
+   sweep 3x x13.81, 13%|x2.88, 27%
+   10 trades x6.97, 10%|x2.74, 21%
+   40 trades x6.59, 9%|x2.02, 25%
+   floor 40% x6.98, 10%|x2.72, 20%
+   floor 60% x6.83, 10%|x2.67, 18%

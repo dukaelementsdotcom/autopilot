@@ -1,0 +1,6 @@
+import sys,time,numpy as np,pandas as pd,json; sys.path.insert(0,"/home/claude/autopilot"); import rm.bookrules as BR; t0=time.time()
+Z=np.load("/home/claude/book/g.npz"); g=Z["g"]; CO=list(BR.CO); f=lambda k:pd.DataFrame(Z[k],g,CO); B={v:{k:f(f"{v}_{k}") for k in("mid","spr","b02","a02","b1","a1")} for v in BR.VEN}; K={k:f("k_"+k) for k in("o","h","l","c","v","tb")}
+F=BR.readings(B,K); sd=F.pop("_sd"); S=(B["binance"]["spr"].ffill(limit=30)/1e4).to_numpy(); out=np.full((len(g),12,5,2,2),np.nan); BR.every(*[K[k].to_numpy() for k in "ohlc"],S,sd.where(F["lean"].notna()).to_numpy(),BR.PAR,out); print("built",round(time.time()-t0),"s",len(F),"readings")
+np.save("/home/claude/book/Y.npy",out.astype(np.float32)); np.save("/home/claude/book/X.npy",np.stack([x.to_numpy(np.float32) for x in F.values()],2)); json.dump(list(F),open("/home/claude/book/names.json","w"))
+print("ANY MOMENT, % net a trade (long / short) and share filled"); 
+for w,n in enumerate(BR.SHAPES): print(f"  {n}: taker {100*np.nanmean(out[:,:,w,0,0]):+.3f} / {100*np.nanmean(out[:,:,w,0,1]):+.3f} | maker {100*np.nanmean(out[:,:,w,1,0]):+.3f} / {100*np.nanmean(out[:,:,w,1,1]):+.3f}, filled {np.isfinite(out[:,:,w,1,0]).sum()/np.isfinite(out[:,:,w,0,0]).sum():.0%}")
