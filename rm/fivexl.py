@@ -1,16 +1,16 @@
 """THE 5X RUN, LIQUID (paper only, forward only). Owner, Dec 30 2026: "fed by The Draft, liquid (plus Surest First), and encode our 2x Vault Sweep / 3x Roll-Forward rule". Study: docs_audit/studies/liquid_2026-12-30. The 5x Run (rm/fivex.py) is not changed.
 
 SAME       the goal rule for the size, 30 days, twelve places, one a coin, 90% margin at most, 20x at most and never more than Bitget allows, the real maintenance margin as the end of the pot.
-VAULT      a sprint starts with START dollars and wants 5 x START. Reached: 2 x START (and any cents above) go to the Vault, 3 x START start the next sprint.
-           Bust: the next sprint starts with $500, taken from the Vault; what the Vault does not have is new money and is counted as "put in".
-           30 days over without either: the pot rolls on as it stands; below $500 it is filled up to $500 the same way. (Not said by the owner; chosen because it moves no money without need.)
+LADDER     (owner, Dec 31, before the first sprint had ended; it replaces "2x to the Vault, 3x rolls on") steps of $500: a sprint starts with START and wants 5 x START. Reached: the next one starts with START + $500, everything above that is taken out
+           (500 -> 2,500: 1,500 out, 1,000 stays; 1,000 -> 5,000: 3,500 out, 1,500 stays; ...). Bust, or 30 days over: back to $500; what is above it is taken out, what is missing comes from the money taken out before, else it is new money and counted as "put in".
+           Past replay, same trades (ladder.py): middle +$18,274 against +$9,624 for the Vault rule; with half the edge +$8,213 against +$1,564.
 FILL       every trade pays the walked price of Bitget's book for ITS size, in and out; an order never moves the price more than 0.5% on average, else it is made smaller.
            Trades of the Draft, liquid count from the hour itself: both orders go out in the same second. Surest First's trades are entered when this lane first sees them, like in the original.
 FROZEN     Dec 30 2026; a changed rule = a new name."""
 import gzip, json, os, time
 import rm.fivex as F, rm.inventions as I, rm.liquid as LQ
 from rm.sheriff import hm
-DAY, FLOOR, UP, SWEEP, ROLL, MAXWALK = 86400, 500.0, 5.0, 2.0, 3.0, .005; LANES = {"sheriff": "Surest First", "liquid": "The Draft, liquid"}
+DAY, FLOOR, UP, STEP, MAXWALK = 86400, 500.0, 5.0, 500.0, .005; LANES = {"sheriff": "Surest First", "liquid": "The Draft, liquid"}
 PAST = {"runs": 333, "hit": 33, "gone": 24, "mid": 2.05}
 DIR = lambda: os.environ.get("RM_FIVEXL_STATE", "fivexl_state")
 
@@ -38,11 +38,10 @@ def size(v, start, used, left, T):
 def fresh(now): return {"born": int(now), "last": int(now), "start": FLOOR, "cash": FLOOR, "vault": 0.0, "paid": FLOOR, "t0": None, "open": {}, "done": [], "n": 0, "won": 0, "low": FLOOR, "runs": [], "log": [], "missed": 0, "ats": [], "errors": {}, "curve": []}
 def end(S, now, how):
     v = 0.0 if how == "gone" else max(F.worth(S) - F.EARLY * F.coins(S), 0.0); a = S["start"]; swept = 0.0
-    if how == "goal": swept = round(v - ROLL * a, 2); S["vault"] = round(S["vault"] + swept, 2); nxt = ROLL * a
-    else: nxt = round(v, 2)
+    nxt = a + STEP if how == "goal" else min(round(v, 2), FLOOR); swept = round(max(0.0, v - nxt), 2); S["vault"] = round(S["vault"] + swept, 2)
     need = round(max(0.0, FLOOR - nxt), 2); back = min(need, S["vault"]); S["vault"] = round(S["vault"] - back, 2); new = round(need - back, 2); S["paid"] = round(S["paid"] + new, 2); nxt = round(nxt + need, 2)
     S["runs"] = (S["runs"] + [{"from": S["t0"], "to": int(now), "start": a, "end": round(v, 2), "x": round(v / a, 2), "how": how, "n": S["n"], "won": S["won"], "swept": swept, "back": back, "new": new, "next": nxt}])[-200:]
-    F.say(S, now, f"SPRINT {len(S['runs'])} ENDED: " + (f"5x REACHED, ${a:,.0f} became ${v:,.0f}; ${swept:,.0f} to the Vault" if how == "goal" else f"30 days over, ${a:,.0f} is ${v:,.0f}" if how == "time" else f"BUST, ${a:,.0f} lost") + (f"; ${back:,.0f} from the Vault" if back else "") + (f"; ${new:,.0f} new money" if new else "") + f"; next sprint starts with ${nxt:,.0f}")
+    F.say(S, now, f"SPRINT {len(S['runs'])} ENDED: " + (f"5x REACHED, ${a:,.0f} became ${v:,.0f}" if how == "goal" else f"30 days over, ${a:,.0f} is ${v:,.0f}" if how == "time" else f"BUST, ${a:,.0f} lost") + (f"; ${swept:,.0f} taken out" if swept else "") + (f"; ${back:,.0f} put back from the money taken out" if back else "") + (f"; ${new:,.0f} new money" if new else "") + f"; next sprint starts with ${nxt:,.0f}")
     S.update(start=nxt, cash=nxt, t0=None, open={}, n=0, won=0, low=nxt, curve=[])
 def check(S, now):
     if S["t0"] is None: return False
@@ -101,16 +100,16 @@ def hourly(R, log=print):
     """the hourly run only LOOKS"""
     V = I.look(RAW)
     if V.get("at") and V["at"] >= ((R.get("fivexl") or {}).get("at") or 0): R["fivexl"] = V
-    log(f"the 5x run, liquid: last ran {(time.time() - V.get('at', 0)) / 60:.0f} min ago, pot ${V.get('pot')}, vault ${V.get('vault')}")
+    log(f"the 5x run, liquid: last ran {(time.time() - V.get('at', 0)) / 60:.0f} min ago, pot ${V.get('pot')}, taken out ${V.get('vault')}")
 def health(R, now=None):
     now = now or time.time(); V = R.get("fivexl") or {}
     if not V.get("at"): return False, "the lane has not been read yet"
     age = (now - V["at"]) / 60; bad = ([f"last run {age:.0f} min ago"] if age > 45 else []) + ([f"problems: {json.dumps(V['errors'])[:160]}"] if V.get("errors") else [])
-    return not bad, "; ".join(bad) or f"last run {age:.0f} min ago, pot ${V['pot']:,.0f}, vault ${V['vault']:,.0f}, put in ${V['paid']:,.0f}, {V['all']} sprints finished, {V['hit']} reached 5x"
+    return not bad, "; ".join(bad) or f"last run {age:.0f} min ago, pot ${V['pot']:,.0f}, taken out ${V['vault']:,.0f}, put in ${V['paid']:,.0f}, {V['all']} sprints finished, {V['hit']} reached 5x"
 def main():
     from rm.team import branch_json
     d = DIR(); os.makedirs(d, exist_ok=True); p = os.path.join(d, "state.json.gz"); S = json.load(gzip.open(p, "rt")) if os.path.exists(p) else {}
     S = run(S, time.time(), lambda: branch_json("sheriff", "state.json.gz"), lambda: branch_json("liquid", "state.json.gz"))
     with gzip.GzipFile(p + ".tmp", "wb", mtime=0) as z: z.write(json.dumps(S, separators=(",", ":")).encode())
-    os.replace(p + ".tmp", p); V = view(S); json.dump(V, open(os.path.join(d, "live.json"), "w"), separators=(",", ":")); print(f"the 5x run, liquid: pot ${V['pot']}, vault ${V['vault']}, {len(V['open'])} open, {V['n']} closed" + (f"; {V['errors']}" if V["errors"] else ""))
+    os.replace(p + ".tmp", p); V = view(S); json.dump(V, open(os.path.join(d, "live.json"), "w"), separators=(",", ":")); print(f"the 5x run, liquid: pot ${V['pot']}, taken out ${V['vault']}, {len(V['open'])} open, {V['n']} closed" + (f"; {V['errors']}" if V["errors"] else ""))
 if __name__ == "__main__": main()

@@ -1,0 +1,24 @@
+
+LIQUID, full past edge
+  ladder, after a miss back to $500          middle $ +18,274 (worst $+8,963, best $+32,369) ahead 100% | put in $500 (most $2,709) | 5x reached 6.2 times | largest start $1,500
+  ladder, after a miss the same step again   middle $ +33,366 (worst $+12,590, best $+69,328) ahead 100% | put in $500 (most $3,350) | 5x reached 4.6 times | largest start $2,500
+  always $500, bank all                      middle $ +13,730 (worst $+8,708, best $+19,617) ahead 100% | put in $500 (most $2,709) | 5x reached 6.3 times | largest start $500
+  vault 2x / roll 3x                         middle $  +9,624 (worst $+4,392, best $+22,187) ahead 100% | put in $500 (most $2,909) | 5x reached 4.7 times | largest start $8,548
+
+LIQUID, HALF past edge
+  ladder, after a miss back to $500          middle $  +8,213 (worst $+4,694, best $+13,169) ahead 100% | put in $684 (most $4,133) | 5x reached 4.2 times | largest start $1,000
+  ladder, after a miss the same step again   middle $ +11,455 (worst $+3,215, best $+18,010) ahead 100% | put in $3,915 (most $5,190) | 5x reached 2.6 times | largest start $2,000
+  always $500, bank all                      middle $  +7,686 (worst $+3,752, best $+12,011) ahead 100% | put in $900 (most $4,133) | 5x reached 4.2 times | largest start $500
+  vault 2x / roll 3x                         middle $  +1,564 (worst $-1,610, best $+9,841) ahead 80% | put in $2,069 (most $4,155) | 5x reached 3.6 times | largest start $6,524
+
+ORIGINAL, full past edge
+  ladder, after a miss back to $500          middle $ +12,483 (worst $+7,005, best $+18,884) ahead 100% | put in $572 (most $3,187) | 5x reached 6.0 times | largest start $1,500
+  ladder, after a miss the same step again   middle $ +22,136 (worst $+7,834, best $+41,609) ahead 100% | put in $2,778 (most $4,916) | 5x reached 5.2 times | largest start $3,000
+  always $500, bank all                      middle $ +10,980 (worst $+7,252, best $+15,262) ahead 100% | put in $500 (most $3,187) | 5x reached 6.1 times | largest start $500
+  vault 2x / roll 3x                         middle $  +7,827 (worst $-1,495, best $+14,675) ahead 97% | put in $1,957 (most $3,687) | 5x reached 5.0 times | largest start $27,136
+
+ORIGINAL, HALF past edge
+  ladder, after a miss back to $500          middle $  +6,817 (worst $+135, best $+10,308) ahead 100% | put in $1,529 (most $4,336) | 5x reached 4.6 times | largest start $1,500
+  ladder, after a miss the same step again   middle $ +11,172 (worst $-792, best $+25,663) ahead 98% | put in $4,177 (most $6,576) | 5x reached 4.4 times | largest start $2,750
+  always $500, bank all                      middle $  +5,234 (worst $+1,024, best $+9,709) ahead 100% | put in $1,562 (most $4,336) | 5x reached 3.7 times | largest start $500
+  vault 2x / roll 3x                         middle $  -1,841 (worst $-3,093, best $+21,962) ahead 32% | put in $2,879 (most $4,336) | 5x reached 3.3 times | largest start $20,273

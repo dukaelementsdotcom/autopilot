@@ -9,16 +9,16 @@ book = lambda c: ([[.9995, 1e9]], [[1.0005, 1e9]])
 def go(S, t, liq=None, sh=None, ask=TI, bk=book): return X.run(S or X.fresh(B0), B0 + t, lambda: sh or lane(), lambda: liq or lane(), ask, bk)
 def test_the_first_sprint_sizes_exactly_like_the_original():
     for v, u, l in ((500, 0, 1.), (900, 20, .5), (2300, 0, .2)): assert X.size(v, 500., u, l, TI("A")) == pytest.approx(F.size(v, u, l, TI("A")))
-def test_five_times_sweeps_two_and_rolls_three():
+def test_the_ladder_goes_up_by_500_and_the_rest_is_taken_out():
     S = go(None, 100, lane([("A", 50, 0.)])); usd = S["open"][f"liquid|A|{B0+50}"]["usd"]; S = go(S, 400, lane(closed=[("A", 50, 390, 2100 / usd)])); r = S["runs"][0]
-    assert r["how"] == "goal" and S["start"] == 1500 and S["cash"] == 1500 and S["vault"] == pytest.approx(r["end"] - 1500) and S["vault"] >= 1000 and S["paid"] == 500 and X.view(S)["goal"] == 7500
-    S["vault"] = 1000.; S["t0"] = B0; S["cash"] = 7600.; X.check(S, B0 + 500); assert S["start"] == 4500 and S["vault"] == 1000 + 3100
-def test_a_bust_starts_again_from_the_vault_then_from_new_money():
+    assert r["how"] == "goal" and S["start"] == S["cash"] == 1000 and S["vault"] == pytest.approx(r["end"] - 1000) and S["vault"] >= 1500 and S["paid"] == 500 and X.view(S)["goal"] == 5000
+    for step, out in ((1000, 3500), (1500, 5500), (2000, 7500)): S["vault"] = 0.; S["t0"] = B0; S["cash"] = 5. * step; assert S["start"] == step; X.check(S, B0 + 500); assert S["start"] == step + 500 and S["vault"] == out
+def test_a_bust_starts_again_at_500_from_the_money_taken_out_then_from_new_money():
     S = {**X.fresh(B0), "start": 1500., "cash": 1., "vault": 700., "t0": B0}; X.check(S, B0 + 10); assert S["runs"][0]["how"] == "gone" and S["start"] == S["cash"] == 500 and S["vault"] == 200 and S["paid"] == 500
     S.update(cash=1., t0=B0); X.check(S, B0 + 20); assert S["vault"] == 0 and S["paid"] == 800 and S["start"] == 500 and X.view(S)["net"] == -300
-def test_thirty_days_over_rolls_what_is_there():
-    S = {**X.fresh(B0), "cash": 1300., "vault": 50., "t0": B0}; X.check(S, B0 + 31 * D); assert S["start"] == 1300 and S["vault"] == 50 and S["paid"] == 500 and S["runs"][0]["how"] == "time"
-    S.update(cash=400., t0=B0); X.check(S, B0 + 31 * D); assert S["start"] == 500 and S["vault"] == 0 and S["paid"] == 550
+def test_thirty_days_over_goes_back_to_500():
+    S = {**X.fresh(B0), "start": 1000., "cash": 1300., "vault": 50., "t0": B0}; X.check(S, B0 + 31 * D); assert S["start"] == S["cash"] == 500 and S["vault"] == 850 and S["paid"] == 500 and S["runs"][0]["how"] == "time"
+    S.update(cash=400., vault=0., t0=B0); X.check(S, B0 + 31 * D); assert S["start"] == 500 and S["vault"] == 0 and S["paid"] == 600
 def test_money_is_never_made_or_lost_by_the_bookkeeping():
     import random; r = random.Random(1); S = X.fresh(B0); pl = 0.
     for i in range(300):
