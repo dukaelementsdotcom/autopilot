@@ -1,0 +1,51 @@
+trades 2985 middle strength 0.95 shorts 0.71
+draft 2025 1187
+  NONE   mean +0.76% | spread 7.80% | worst 5% -8.3% | t 2.7 | total 899, deepest fall 174 (in % of one trade's dollars) | losing weeks 37%
+  NOW    mean +0.51% | spread 6.99% | worst 5% -9.4% | t 2.6 | total 605, deepest fall 176 (in % of one trade's dollars) | losing weeks 42%
+  BETA   mean +0.55% | spread 6.90% | worst 5% -9.1% | t 2.8 | total 653, deepest fall 128 (in % of one trade's dollars) | losing weeks 42%
+  PEERS  mean +0.38% | spread 7.03% | worst 5% -9.7% | t 2.0 | total 453, deepest fall 161 (in % of one trade's dollars) | losing weeks 42%
+  MIX    mean +0.45% | spread 6.90% | worst 5% -9.5% | t 2.5 | total 529, deepest fall 157 (in % of one trade's dollars) | losing weeks 40%
+draft 2026 557
+  NONE   mean +2.09% | spread 7.87% | worst 5% -8.3% | t 5.6 | total 1166, deepest fall 80 (in % of one trade's dollars) | losing weeks 21%
+  NOW    mean +1.44% | spread 7.86% | worst 5% -9.6% | t 4.7 | total 802, deepest fall 83 (in % of one trade's dollars) | losing weeks 25%
+  BETA   mean +1.49% | spread 7.75% | worst 5% -9.2% | t 4.8 | total 832, deepest fall 82 (in % of one trade's dollars) | losing weeks 23%
+  PEERS  mean +1.27% | spread 7.90% | worst 5% -9.9% | t 4.3 | total 709, deepest fall 95 (in % of one trade's dollars) | losing weeks 25%
+  MIX    mean +1.36% | spread 7.83% | worst 5% -9.5% | t 4.5 | total 755, deepest fall 89 (in % of one trade's dollars) | losing weeks 25%
+surest 2025 973
+  NONE   mean +0.97% | spread 8.42% | worst 5% -8.4% | t 3.6 | total 942, deepest fall 143 (in % of one trade's dollars) | losing weeks 28%
+  NOW    mean +0.85% | spread 8.05% | worst 5% -9.5% | t 3.4 | total 825, deepest fall 123 (in % of one trade's dollars) | losing weeks 30%
+  BETA   mean +0.81% | spread 8.04% | worst 5% -9.5% | t 3.2 | total 790, deepest fall 119 (in % of one trade's dollars) | losing weeks 30%
+  PEERS  mean +0.72% | spread 8.01% | worst 5% -9.9% | t 3.0 | total 704, deepest fall 148 (in % of one trade's dollars) | losing weeks 34%
+  MIX    mean +0.79% | spread 7.97% | worst 5% -9.6% | t 3.3 | total 765, deepest fall 124 (in % of one trade's dollars) | losing weeks 32%
+surest 2026 268
+  NONE   mean +0.76% | spread 8.76% | worst 5% -8.5% | t 1.3 | total 203, deepest fall 124 (in % of one trade's dollars) | losing weeks 40%
+  NOW    mean +0.65% | spread 8.71% | worst 5% -9.3% | t 1.2 | total 175, deepest fall 146 (in % of one trade's dollars) | losing weeks 48%
+  BETA   mean +0.64% | spread 8.71% | worst 5% -9.1% | t 1.2 | total 172, deepest fall 143 (in % of one trade's dollars) | losing weeks 46%
+  PEERS  mean +0.51% | spread 8.74% | worst 5% -9.8% | t 0.9 | total 137, deepest fall 158 (in % of one trade's dollars) | losing weeks 48%
+  MIX    mean +0.58% | spread 8.71% | worst 5% -9.5% | t 1.1 | total 156, deepest fall 152 (in % of one trade's dollars) | losing weeks 46%
+both 2025 2160
+  NONE   mean +0.85% | spread 8.08% | worst 5% -8.3% | t 4.1 | total 1841, deepest fall 237 (in % of one trade's dollars) | losing weeks 23%
+  NOW    mean +0.66% | spread 7.48% | worst 5% -9.5% | t 4.0 | total 1430, deepest fall 193 (in % of one trade's dollars) | losing weeks 36%
+  BETA   mean +0.67% | spread 7.43% | worst 5% -9.2% | t 4.1 | total 1442, deepest fall 183 (in % of one trade's dollars) | losing weeks 36%
+  PEERS  mean +0.54% | spread 7.49% | worst 5% -9.8% | t 3.3 | total 1157, deepest fall 222 (in % of one trade's dollars) | losing weeks 26%
+  MIX    mean +0.60% | spread 7.40% | worst 5% -9.5% | t 3.9 | total 1294, deepest fall 191 (in % of one trade's dollars) | losing weeks 30%
+both 2026 825
+  NONE   mean +1.66% | spread 8.19% | worst 5% -8.4% | t 5.4 | total 1368, deepest fall 102 (in % of one trade's dollars) | losing weeks 23%
+  NOW    mean +1.18% | spread 8.15% | worst 5% -9.5% | t 4.4 | total 977, deepest fall 141 (in % of one trade's dollars) | losing weeks 25%
+  BETA   mean +1.22% | spread 8.08% | worst 5% -9.2% | t 4.5 | total 1004, deepest fall 118 (in % of one trade's dollars) | losing weeks 23%
+  PEERS  mean +1.03% | spread 8.19% | worst 5% -9.9% | t 3.8 | total 846, deepest fall 156 (in % of one trade's dollars) | losing weeks 27%
+  MIX    mean +1.10% | spread 8.13% | worst 5% -9.5% | t 4.1 | total 911, deepest fall 148 (in % of one trade's dollars) | losing weeks 27%
+
+RISING AND FALLING MARKETS (the ten large coins over the trade's own week, Monday to Sunday)
+  up more than 5%    shorts  577 trades | no shield +0.09% | shield +0.70% | strength-matched +0.74%
+  up more than 5%    longs   239 trades | no shield +1.84% | shield +0.85% | strength-matched +1.00%
+  up more than 5%    all     816 trades | no shield +0.60% | shield +0.74% | strength-matched +0.82%
+  -5% to +5%         shorts 1052 trades | no shield +1.17% | shield +0.81% | strength-matched +0.79%
+  -5% to +5%         longs   385 trades | no shield +0.88% | shield +0.66% | strength-matched +0.70%
+  -5% to +5%         all    1437 trades | no shield +1.10% | shield +0.77% | strength-matched +0.77%
+  down more than 5%  shorts  503 trades | no shield +1.84% | shield +0.58% | strength-matched +0.55%
+  down more than 5%  longs   229 trades | no shield +0.96% | shield +1.76% | strength-matched +1.75%
+  down more than 5%  all     732 trades | no shield +1.56% | shield +0.95% | strength-matched +0.93%
+worst weeks, % of one trade's dollars: no shield [-88.0, -70.0, -69.0, -67.0, -49.0] | shield [-73.0, -68.0, -60.0, -47.0, -46.0] | matched [-72.0, -67.0, -63.0, -59.0, -46.0]
+ONE SHIELD FOR ALL TRADES TOGETHER (long and short trades cancel): turnover 73% of now, saves about 0.038% a trade
+shield needed if netted: 76% of now, so that much less margin
