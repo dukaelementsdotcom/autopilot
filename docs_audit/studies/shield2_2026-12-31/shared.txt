@@ -1,0 +1,9 @@
+average share of shield in REGIME 0.78
+shield traded: 71% of separate shields
+shield held: 74% of separate shields
+2023-24 NOW profit 3290 fall 187 | MATCH profit 3248 fall 181 | SHARED profit 3489 fall 173 | LESS profit 3550 fall 182 | REGIME profit 3754 fall 195
+2025 NOW profit 1430 fall 189 | MATCH profit 1442 fall 181 | SHARED profit 1514 fall 177 | LESS profit 1529 fall 186 | REGIME profit 1426 fall 193
+2026 NOW profit 977 fall 141 | MATCH profit 1004 fall 118 | SHARED profit 1021 fall 114 | LESS profit 1084 fall 108 | REGIME profit 1117 fall 106
+SHARED against NOW: profit a trade +0.042%, higher in 98% | fall -9%, smaller in 86%
+REGIME against LESS: profit a trade +0.018%, higher in 75% | fall -1%, smaller in 54%
+REGIME against SHARED: profit a trade +0.035%, higher in 87% | fall +2%, smaller in 39%

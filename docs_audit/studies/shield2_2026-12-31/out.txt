@@ -1,0 +1,60 @@
+trades {('2023-24', 'draft'): 3277, ('2023-24', 'surest'): 1434, ('2025', 'draft'): 1187, ('2025', 'surest'): 973, ('2026', 'draft'): 557, ('2026', 'surest'): 268} | sector known 0.82 {'?': 1417, 'L1': 1304, 'MEME': 1261, 'DEFI': 1120, 'INFRA': 782, 'GAME': 757, 'AI': 660, 'L2': 395} | shorts 0.69
+
+2023-24: 4711 trades
+  NONE     profit   4630 (+0.98% a trade, 4711) | deepest fall  285 | profit / fall  16.2
+  NOW      profit   3290 (+0.70% a trade, 4711) | deepest fall  187 | profit / fall  17.6
+  MATCH    profit   3248 (+0.69% a trade, 4711) | deepest fall  181 | profit / fall  18.0
+  HSTAR    profit   3224 (+0.68% a trade, 4711) | deepest fall  182 | profit / fall  17.7
+  SWING    profit   2240 (+0.48% a trade, 4711) | deepest fall  298 | profit / fall   7.5
+  SECTOR   profit   2395 (+0.51% a trade, 4711) | deepest fall  198 | profit / fall  12.1
+  BLEND    profit   2842 (+0.60% a trade, 4711) | deepest fall  182 | profit / fall  15.6
+  NEAR     profit   2689 (+0.57% a trade, 4711) | deepest fall  159 | profit / fall  17.0
+  REGIME   profit   3754 (+0.80% a trade, 4711) | deepest fall  195 | profit / fall  19.3
+  REGIME0  profit   4261 (+0.90% a trade, 4711) | deepest fall  230 | profit / fall  18.5
+  ANTI     profit   1650 (+0.60% a trade, 2748) | deepest fall  214 | profit / fall   7.7
+
+2025: 2160 trades
+  NONE     profit   1841 (+0.85% a trade, 2160) | deepest fall  237 | profit / fall   7.8
+  NOW      profit   1430 (+0.66% a trade, 2160) | deepest fall  189 | profit / fall   7.6
+  MATCH    profit   1442 (+0.67% a trade, 2160) | deepest fall  181 | profit / fall   8.0
+  HSTAR    profit   1447 (+0.67% a trade, 2160) | deepest fall  181 | profit / fall   8.0
+  SWING    profit    824 (+0.38% a trade, 2160) | deepest fall  380 | profit / fall   2.2
+  SECTOR   profit    813 (+0.38% a trade, 2160) | deepest fall  256 | profit / fall   3.2
+  BLEND    profit   1122 (+0.52% a trade, 2160) | deepest fall  208 | profit / fall   5.4
+  NEAR     profit   1007 (+0.47% a trade, 2160) | deepest fall  212 | profit / fall   4.8
+  REGIME   profit   1426 (+0.66% a trade, 2160) | deepest fall  193 | profit / fall   7.4
+  REGIME0  profit   1410 (+0.65% a trade, 2160) | deepest fall  228 | profit / fall   6.2
+  ANTI     profit   1058 (+0.76% a trade, 1392) | deepest fall  173 | profit / fall   6.1
+
+2026: 825 trades
+  NONE     profit   1368 (+1.66% a trade, 825) | deepest fall  102 | profit / fall  13.5
+  NOW      profit    977 (+1.18% a trade, 825) | deepest fall  141 | profit / fall   6.9
+  MATCH    profit   1004 (+1.22% a trade, 825) | deepest fall  118 | profit / fall   8.5
+  HSTAR    profit   1007 (+1.22% a trade, 825) | deepest fall  116 | profit / fall   8.7
+  SWING    profit    716 (+0.87% a trade, 825) | deepest fall  277 | profit / fall   2.6
+  SECTOR   profit    879 (+1.07% a trade, 825) | deepest fall  140 | profit / fall   6.3
+  BLEND    profit    928 (+1.12% a trade, 825) | deepest fall  141 | profit / fall   6.6
+  NEAR     profit    979 (+1.19% a trade, 825) | deepest fall  136 | profit / fall   7.2
+  REGIME   profit   1117 (+1.35% a trade, 825) | deepest fall  106 | profit / fall  10.5
+  REGIME0  profit   1229 (+1.49% a trade, 825) | deepest fall  104 | profit / fall  11.8
+  ANTI     profit    939 (+1.31% a trade, 718) | deepest fall  118 | profit / fall   8.0
+
+VERDICT against NOW
+  MATCH    better on both in 2 of 3 periods [np.False_, np.True_, np.True_] | fall smaller in 75% of reshuffles (corrected p 1.000), middle change -6% | profit a trade -0.000%, not lower in 99% -> no
+  HSTAR    better on both in 2 of 3 periods [np.False_, np.True_, np.True_] | fall smaller in 74% of reshuffles (corrected p 1.000), middle change -6% | profit a trade -0.002%, not lower in 98% -> no
+  SWING    better on both in 0 of 3 periods [np.False_, np.False_, np.False_] | fall smaller in 3% of reshuffles (corrected p 1.000), middle change +66% | profit a trade -0.251%, not lower in 1% -> no
+  SECTOR   better on both in 0 of 3 periods [np.False_, np.False_, np.False_] | fall smaller in 32% of reshuffles (corrected p 1.000), middle change +9% | profit a trade -0.209%, not lower in 0% -> no
+  BLEND    better on both in 0 of 3 periods [np.False_, np.False_, np.False_] | fall smaller in 59% of reshuffles (corrected p 1.000), middle change -2% | profit a trade -0.104%, not lower in 1% -> no
+  NEAR     better on both in 1 of 3 periods [np.False_, np.False_, np.True_] | fall smaller in 60% of reshuffles (corrected p 1.000), middle change -4% | profit a trade -0.133%, not lower in 1% -> no
+  REGIME   better on both in 1 of 3 periods [np.False_, np.False_, np.True_] | fall smaller in 75% of reshuffles (corrected p 1.000), middle change -8% | profit a trade +0.078%, not lower in 100% -> no
+  REGIME0  better on both in 1 of 3 periods [np.False_, np.False_, np.True_] | fall smaller in 43% of reshuffles (corrected p 1.000), middle change +3% | profit a trade +0.157%, not lower in 100% -> no
+  ANTI     better on both in 0 of 3 periods [np.False_, np.False_, np.False_] | fall smaller in 89% of reshuffles (corrected p 0.995), middle change -22% | profit a trade -0.266%, not lower in 0% -> no
+
+MIRROR (net a trade: no shield / full shield)
+  the week itself (hindsight)  up over 5%    shorts 1666: -0.38 / +0.65 | longs 778: +2.19 / +0.50
+  the week itself (hindsight)  between       shorts 2448: +1.03 / +0.66 | longs 1029: +1.09 / +0.65
+  the week itself (hindsight)  down over 5%  shorts 1172: +2.63 / +1.01 | longs 603: +0.08 / +1.23
+  the last 7 days (known)      up over 5%    shorts 1761: +0.86 / +0.75 | longs 637: +1.37 / +0.73
+  the last 7 days (known)      between       shorts 2451: +1.02 / +0.84 | longs 1012: +1.32 / +0.85
+  the last 7 days (known)      down over 5%  shorts 1074: +0.88 / +0.49 | longs 761: +0.88 / +0.62
+strength below 0.3: 0.041 of trades; quartiles [0.85, 1.04, 1.26]

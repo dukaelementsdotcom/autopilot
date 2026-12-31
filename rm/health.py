@@ -236,8 +236,8 @@ def write(mem, J, timings, problems, live, t0, log=print):
         ok_, d_ = BKR.health(R); chk("book rules (paper, new minutes only)", ok_, warn=True, detail=d_)
     except Exception as e: chk("book rules (paper, new minutes only)", False, warn=True, detail=str(e)[:150])
     try:                                                   # Dec 30: the liquid twins of the draft and of the 5x run
-        from . import liquid as LQ_, fivexl as FL_
-        for nm_, md_ in (("the draft, liquid (5-minute paper lane)", LQ_), ("the 5x run, liquid (5-minute paper lane)", FL_)): ok_, d_ = md_.health(R); chk(nm_, ok_, warn=True, detail=d_)
+        from . import liquid as LQ_, fivexl as FL_, netshield as NS_
+        for nm_, md_ in (("the draft, liquid (5-minute paper lane)", LQ_), ("the 5x run, liquid (5-minute paper lane)", FL_), ("one shared shield (5-minute paper book)", NS_)): ok_, d_ = md_.health(R); chk(nm_, ok_, warn=True, detail=d_)
     except Exception as e: chk("the liquid lanes (5-minute paper lanes)", False, warn=True, detail=str(e)[:150])
     try:                                                   # Dec 28: the 5x run, its own 5-minute paper lane
         from . import fivex as FX

@@ -214,6 +214,8 @@ def run(budget=None, log=print):
         safe("the draft, liquid (paper, reads only)", _liquid)                                # Dec 30: the same drafts with a spread floor, filled at the full hour
         def _fivexl(): from . import fivexl; fivexl.hourly(mem["referee"], log=log)
         safe("the 5x run, liquid (paper, reads only)", _fivexl)                               # Dec 30: the 5x goal with the Vault
+        def _netshield(): from . import netshield; netshield.hourly(mem["referee"], log=log)
+        safe("one shared shield (paper, reads only)", _netshield)                             # Dec 31: beside both 5x pots
         def _brules(): from . import bookrules; bookrules.hourly(mem["referee"], log=log)
         safe("book rules (paper, reads only)", _brules)                                       # Dec 30: 8 frozen order-book rules, judged on new minutes only, own workflow and branch
         def _fivex(): from . import fivex; fivex.hourly(mem["referee"], log=log)
