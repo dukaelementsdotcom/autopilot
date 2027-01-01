@@ -12,7 +12,7 @@ FROZEN  Dec 28 2026; a changed rule = a new name. It says nothing about real mon
 import gzip, json, os, time
 import rm.inventions as I
 from statistics import NormalDist
-from rm.sheriff import hm, FEE
+from rm.sheriff import hm, FEE, TEN, shield
 
 DAY, START, GOAL, DAYS, K, MULT, CAP, LEV, PLACES, EARLY, KEEP = 86400, 500.0, 5.0, 30, 1.24, 1.5, .90, 20, 12, .002, .006
 OPENCOST, SEEN = 4 * FEE + .0002, 40 * 60; N = NormalDist(); LANES = {"sheriff": "Surest First", "draft": "The Draft"}
@@ -45,8 +45,20 @@ def trades(lanes):
     for l, x in lanes.items():
         for p in (x or {}).get("closed", []) + (x or {}).get("open", []):
             if l == "sheriff" and p.get("kind") != "sheriff": continue
-            T[f"{l}|{p['c']}|{p['at']}"] = {"l": l, "c": p["c"], "s": p["s"], "at": p["at"], "x": p.get("exit"), "sure": p.get("sure") or 0, "r": p["r"] if p.get("exit") else p.get("now", 0.0) - OPENCOST, "now": p.get("now", 0.0)}
+            T[f"{l}|{p['c']}|{p['at']}"] = {"l": l, "c": p["c"], "s": p["s"], "at": p["at"], "x": p.get("exit"), "sure": p.get("sure") or 0, "r": p["r"] if p.get("exit") else p.get("now", 0.0) - OPENCOST, "now": p.get("now", 0.0), "in": p.get("in"), "ten": p.get("ten")}
     return T
+def same(S, T):
+    """before the open trades get their new numbers (review, Jan 1 2027). Over in its lane before this pot joined, seen only now: it counts like one that opened and closed between two looks. Its lane has no number yet: the pot keeps its own"""
+    for k, p in S["open"].items():
+        x = T.get(k)
+        if x and x["x"] and x["x"] <= p.get("seen", 0): p["base"] = 0.0
+        elif x and not x["x"] and x["now"] == 0 and p["base"]: x["r"] = p["r"] + p["base"] + p.get("slip", 0)
+def joined(x, prices, S):
+    """What a trade (coin and shield) had already done when this pot joined it, at the price of THIS moment. Jan 1 2027: the lanes run side by side, so a lane's own number was often still the 0 of its opening and the pot got a price about four minutes old.
+    None = no price now: the pot does not join yet and asks again at the next look, until the trade is too old."""
+    if prices is None: return round(x["now"], 6)                                          # only for tests without prices; main() always gives them
+    try: Q = prices(); mid = lambda c: sum(Q[c][:2]) / 2; return round(x["s"] * (mid(x["c"]) / x["in"] - 1) - x["s"] * shield(x["ten"], [mid(c) for c in TEN]), 6)
+    except Exception as e: S["errors"]["prices"] = f"{x['c']}: {type(e).__name__}"; return None
 def check(S, now):
     """5x, gone, or out of time?"""
     if S["t0"] is None: return False
@@ -56,12 +68,12 @@ def check(S, now):
     return bool(how)
 def book(S, k, p, r, t):
     S["open"].pop(k, None); g = p["usd"] * r; S["cash"] = round(S["cash"] + g, 4); S["n"] += 1; S["won"] += r > 0; say(S, t, f"closed {p['c']}: {100 * r:+.2f}%, {'+' if g >= 0 else '−'}${abs(g):,.2f}, pot ${worth(S):,.2f}")
-def run(S, now, sheriff, draft, ask=tiers):
+def run(S, now, sheriff, draft, ask=tiers, prices=None):
     S = json.loads(json.dumps(S)) if S else fresh(now); S["errors"] = {}; L = {}
     for l, fn in (("sheriff", sheriff), ("draft", draft)):
         try: L[l] = fn()
         except Exception as e: L[l] = None; S["errors"][LANES[l]] = type(e).__name__
-    T = trades(L)
+    T = trades(L); same(S, T)
     for k, p in S["open"].items():                                                         # first what is running: new prices, then what has closed
         if k in T: p["r"], p["gone"] = T[k]["r"] - p["base"], 0
         elif L[p["l"]]: p["gone"] = p.get("gone", 0) + 1                                   # gone from its lane without a result: after six looks booked at the last price
@@ -75,6 +87,8 @@ def run(S, now, sheriff, draft, ask=tiers):
         if over: continue                                                                  # opened before this look, in which the old run ended: belongs to no run
         if now - x["at"] > SEEN: S["missed"] += 1; say(S, now, f"{x['c']}: seen too late, left out"); continue
         if any(p["c"] == x["c"] for p in S["open"].values()) or len(S["open"]) >= PLACES: continue
+        base = 0.0 if x["x"] else joined(x, prices, S)
+        if base is None: S["done"].pop(); continue
         v = worth(S); left = 1.0 if S["t0"] is None else 1 - (x["at"] - S["t0"]) / (DAYS * DAY)
         try: lim = ask(x["c"])
         except Exception as e: S["errors"]["limits"] = type(e).__name__; S["missed"] += 1; say(S, now, f"{x['c']}: Bitget did not say what leverage it allows, left out"); continue
@@ -83,7 +97,7 @@ def run(S, now, sheriff, draft, ask=tiers):
         if S["t0"] is None: S["t0"] = x["at"]; say(S, x["at"], f"RUN {len(S['runs']) + 1} starts: ${START:,.0f}, goal ${START * GOAL:,.0f} by {hm(S['t0'] + DAYS * DAY)} UTC")
         p = {"l": x["l"], "c": x["c"], "s": x["s"], "at": x["at"], "usd": usd, "lev": lev, "keep": mm, "base": 0.0, "r": -OPENCOST}; S["open"][k] = p; say(S, now, f"{'bought' if x['s'] > 0 else 'shorted'} ${usd:,.0f} of {x['c']} with its shield ({LANES[x['l']]})")
         if x["x"]: book(S, k, p, x["r"], x["x"])                                           # opened and closed between two looks: it counts like any other
-        else: p["base"] = round(x["now"], 6)                                               # entered now: what the trade did before we saw it is not ours, good or bad
+        else: p["base"], p["seen"] = base, int(now)                                               # entered now: what the trade did before we saw it is not ours, good or bad
     check(S, now); S["last"] = int(now)
     if S["t0"] and (not S["curve"] or now - S["curve"][-1][0] >= 6 * 3600): S["curve"] = (S["curve"] + [[int(now), round(worth(S), 2)]])[-130:]
     S["ats"] = [t for t in S["ats"] if t > now - DAY] + [int(now)]; return S
@@ -106,7 +120,7 @@ def health(R, now=None):
 def main():
     from rm.team import branch_json
     d = DIR(); os.makedirs(d, exist_ok=True); p = os.path.join(d, "state.json.gz"); S = json.load(gzip.open(p, "rt")) if os.path.exists(p) else {}
-    S = run(S, time.time(), lambda: branch_json("sheriff", "state.json.gz"), lambda: branch_json("draft", "state.json.gz"))
+    S = run(S, time.time(), lambda: branch_json("sheriff", "state.json.gz"), lambda: branch_json("draft", "state.json.gz"), prices=lambda: I.quotes(I.get("tickers")))
     with gzip.GzipFile(p + ".tmp", "wb", mtime=0) as z: z.write(json.dumps(S, separators=(",", ":")).encode())
     os.replace(p + ".tmp", p); V = view(S); json.dump(V, open(os.path.join(d, "live.json"), "w"), separators=(",", ":")); print(f"the 5x run: pot ${V['pot']}, {len(V['open'])} open, {V['n']} closed, {V['hit']} of {V['all']} runs reached 5x" + (f"; {V['errors']}" if V["errors"] else ""))
 if __name__ == "__main__": main()

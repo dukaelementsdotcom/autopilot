@@ -55,12 +55,12 @@ def trades(L):
         if x["l"] == "draft": k, x = "liquid" + k[5:], {**x, "l": "liquid", "walk": ((L.get("liquid") or {}).get("curves") or {}).get(f"{x['c']}|{x['at']}")}
         out[k] = x
     return out
-def run(S, now, sheriff, liquid, ask=F.tiers, book=LQ.depth):
+def run(S, now, sheriff, liquid, ask=F.tiers, book=LQ.depth, prices=None):
     S = json.loads(json.dumps(S)) if S else fresh(now); S["errors"] = {}; L = {}
     for l, fn in (("sheriff", sheriff), ("liquid", liquid)):
         try: L[l] = fn()
         except Exception as e: L[l] = None; S["errors"][LANES[l]] = type(e).__name__
-    T = trades(L)
+    T = trades(L); F.same(S, T)
     for k, p in S["open"].items():
         if k in T: p["r"], p["gone"] = T[k]["r"] - p["base"] - p["slip"], 0
         elif L[p["l"]]: p["gone"] = p.get("gone", 0) + 1
@@ -73,6 +73,8 @@ def run(S, now, sheriff, liquid, ask=F.tiers, book=LQ.depth):
         if over: continue
         if now - x["at"] > F.SEEN: S["missed"] += 1; F.say(S, now, f"{c}: seen too late, left out"); continue
         if any(p["c"] == c for p in S["open"].values()) or len(S["open"]) >= F.PLACES: continue
+        base = 0.0 if x["x"] or x["l"] == "liquid" else F.joined(x, prices, S)
+        if base is None: S["done"].pop(); continue
         v = F.worth(S); left = 1.0 if S["t0"] is None else 1 - (x["at"] - S["t0"]) / (F.DAYS * DAY)
         try: lim = ask(c)
         except Exception as e: S["errors"]["limits"] = type(e).__name__; S["missed"] += 1; F.say(S, now, f"{c}: Bitget did not say what leverage it allows, left out"); continue
@@ -87,7 +89,7 @@ def run(S, now, sheriff, liquid, ask=F.tiers, book=LQ.depth):
         p = {"l": x["l"], "c": c, "s": x["s"], "at": x["at"], "usd": usd, "lev": lev, "keep": mm, "base": 0.0, "slip": slip, "r": -F.OPENCOST - slip}; S["open"][k] = p; F.say(S, now, f"{'bought' if x['s'] > 0 else 'shorted'} ${usd:,.0f} of {c} with its shield ({LANES[x['l']]}), {100 * slip:.2f}% for its size")
         if x["x"]: F.book(S, k, p, x["r"] - slip, x["x"])
         elif x["l"] == "liquid": p["r"] = x["r"] - slip                                            # sent in the same second as its lane's own order
-        else: p["base"] = round(x["now"], 6)
+        else: p["base"], p["seen"] = base, int(now)
     check(S, now); S["last"] = int(now)
     if S["t0"] and (not S["curve"] or now - S["curve"][-1][0] >= 6 * 3600): S["curve"] = (S["curve"] + [[int(now), round(F.worth(S), 2)]])[-130:]
     S["ats"] = [t for t in S["ats"] if t > now - DAY] + [int(now)]; return S
@@ -109,7 +111,7 @@ def health(R, now=None):
 def main():
     from rm.team import branch_json
     d = DIR(); os.makedirs(d, exist_ok=True); p = os.path.join(d, "state.json.gz"); S = json.load(gzip.open(p, "rt")) if os.path.exists(p) else {}
-    S = run(S, time.time(), lambda: branch_json("sheriff", "state.json.gz"), lambda: branch_json("liquid", "state.json.gz"))
+    S = run(S, time.time(), lambda: branch_json("sheriff", "state.json.gz"), lambda: branch_json("liquid", "state.json.gz"), prices=lambda: I.quotes(I.get("tickers")))
     with gzip.GzipFile(p + ".tmp", "wb", mtime=0) as z: z.write(json.dumps(S, separators=(",", ":")).encode())
     os.replace(p + ".tmp", p); V = view(S); json.dump(V, open(os.path.join(d, "live.json"), "w"), separators=(",", ":")); print(f"the 5x run, liquid: pot ${V['pot']}, taken out ${V['vault']}, {len(V['open'])} open, {V['n']} closed" + (f"; {V['errors']}" if V["errors"] else ""))
 if __name__ == "__main__": main()

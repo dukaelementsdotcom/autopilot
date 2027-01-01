@@ -35,3 +35,9 @@ def test_no_book_or_no_limits_no_trade():
     assert not go(None, 200, None, lane([("B", 0, 0.)]), bk=bad)["open"] and not go(None, 200, lane([("B", 0, 0.)]), ask=bad)["open"]
 def test_page_and_health():
     V = X.view(go(None, 200, lane([("A", 0, .03)]))); json.dumps(V); assert V["margin"] <= 90 and X.health({"fivexl": V}, V["at"] + 60)[0] and not X.health({"fivexl": V}, V["at"] + 9000)[0] and not X.health({})[0]
+
+def test_violent_moves_are_joined_at_the_price_of_that_moment():
+    from rm import fivex as F
+    t = {"c": "JTO", "s": -1, "at": B0 + 300, "now": 0.0, "kind": "sheriff", "in": 2.0, "ten": [10.0] * 10}; Q = {**{c: (10., 10.) for c in F.TEN}, "JTO": (1.9, 1.9)}
+    f = lambda q: X.run(X.fresh(B0), B0 + 600, lambda: {"closed": [], "open": [t]}, lambda: lane(), TI, book, q); p = list(f(lambda: Q)["open"].values())[0]; assert abs(p["base"] - .05) < 1e-9
+    S = f(lambda: {}); assert not S["open"] and not S["done"] and "prices" in S["errors"]

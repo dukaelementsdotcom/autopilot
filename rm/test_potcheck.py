@@ -28,3 +28,10 @@ def test_display():
     page = report.PAGE.replace("__DATA__", '{"referee":{"fivex":{"at":%d}}}' % (NOW - 60)); f = lambda h=page, P=P: K.display(h, V, L, P, NOW)
     assert not bad(f()) and "1 open trades show the right dollars" in f()[-1][1] and K.dollars(V["fivex"]["open"][0], x, P) == pytest.approx(66.4)
     assert bad(f(page.replace(".0026", ".0126"))) and bad(f(page.replace(str(NOW - 60), str(NOW - 90000)))) and bad(f("<script>1</script>")) and bad(f(page.replace("const HG=", "const HG=(;const HG=", 1)))
+
+def test_joins():
+    now = K.JOINFIX + 7200; t = K.JOINFIX + 3600; x = {"c": "US", "s": -1, "kind": "sheriff", "at": t - 290, "in": 2.}; L = {"sheriff": {"open": [x], "closed": []}, "draft": {"open": [], "closed": []}}; k = K.key("sheriff", x); op = {"t": t, "text": "shorted $1,000 of US with its shield (Surest First)"}
+    g = lambda S, L=L: K.joins("p", S, ("sheriff", "draft"), L, now, lambda *a: [[t, 1.9, 1.91, 1.89, 1.9]]); assert not bad(g({"log": [op], "open": {k: {"base": .05}}})) and "1 trades" in g({"log": [op], "open": {k: {"base": .05}}})[0][1] and "Bitget says" in bad(g({"log": [op], "open": {k: {"base": 0.}}}))[0]
+    done = {**L, "sheriff": {"open": [], "closed": [{**x, "exit": t + 900, "r": -.08}]}}; cl = lambda r: {"log": [{"t": t + 900, "text": f"closed US: {r}%, −$9.00, pot $1.00"}, op], "open": {}}
+    assert not bad(g(cl("-13.00"), done)) and bad(g(cl("-8.00"), done)) and not bad(g({"log": [{**op, "t": K.JOINFIX - 9}], "open": {k: {"base": 0.}}}))
+    over = {**L, "sheriff": {"open": [], "closed": [{**x, "exit": t - 60, "r": -.08}]}}; assert not bad(g(cl("-8.00"), over)) and "over in its lane" in bad(g(cl("-3.00"), over))[0]

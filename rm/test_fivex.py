@@ -55,3 +55,19 @@ def test_page_and_health():
 def test_its_job_and_who_reads_it():
     d = os.path.dirname(os.path.abspath(F.__file__)); y = open(os.path.join(os.path.dirname(d), ".github/workflows/fast.yml")).read(); job = re.split(r"\n  [a-z]+:\n", y[y.index("\n  fivex:") + 1:])[0]; assert "secrets" not in job and "needs:" not in job and set(re.findall(r"HEAD:refs/heads/([a-z-]+)", job)) == {"fivex"} and "continue-on-error: true" in job
     for f in ("realcopy", "shorts", "blitz", "referee", "gatekeeper", "fast"): assert not re.search(r"import fivex|rm\.fivex", open(os.path.join(d, f + ".py")).read())
+
+def test_a_trade_is_joined_at_the_price_of_that_moment_not_at_its_lanes_last_number():
+    """Jan 1 2027: the lanes run side by side; the draft's number was still the 0 of its opening when the pot joined four minutes later"""
+    t = {"c": "US", "s": -1, "at": B + 300, "now": 0.0, "kind": "sheriff", "in": 2.0, "ten": [10.0] * 10}; Q = {**{c: (10.1, 10.1) for c in F.TEN}, "US": (1.95, 1.97)}; L = lambda **k: {"closed": [], "open": [{**t, **k}]}; none = lambda: lane(kind="usual"); r = lambda S, dt, l, q: F.run(S, B + dt, lambda: l, none, lambda c: BIG, prices=q)
+    def dead(): raise OSError
+    S = r(new(), 600, L(), lambda: Q); p = S["open"][f"sheriff|US|{B + 300}"]; assert p["base"] == pytest.approx(.02 + .01) and p["r"] == -F.OPENCOST             # coin 2% down for the short, large coins 1% up for the shield
+    S = r(S, 900, L(now=.05), lambda: Q); assert S["open"][f"sheriff|US|{B + 300}"]["r"] == pytest.approx(.05 - .03 - F.OPENCOST)
+    W = r(new(), 600, L(), dead); assert not W["open"] and not W["done"] and "prices" in W["errors"] and not W["missed"] and W["t0"] is None                       # no price: not joined, not forgotten
+    assert r(W, 900, L(), lambda: Q)["open"] and not r(W, 300 + F.SEEN + 60, L(), lambda: Q)["open"]
+    assert not r(new(), 600, L(), lambda: {k: v for k, v in Q.items() if k != "US"})["open"]
+    import inspect; from rm import fivexl; assert all("prices=lambda: I.quotes" in inspect.getsource(m.main) for m in (F, fivexl))
+
+    k = f"sheriff|US|{B + 300}"; S = r(new(), 600, L(), lambda: Q); c = lambda x, res: {"open": [], "closed": [{**t, "exit": B + x, "r": res}]}
+    assert r(S, 900, c(540, -.08), lambda: Q)["cash"] == pytest.approx(500 - .08 * S["open"][k]["usd"], abs=.01)                                                  # its stop was hit before the pot joined: no gift of the minutes after it
+    assert r(S, 900, c(780, -.08), lambda: Q)["cash"] == pytest.approx(500 - .11 * S["open"][k]["usd"], abs=.01)
+    assert r(S, 900, L(), lambda: Q)["open"][k]["r"] == pytest.approx(-F.OPENCOST)                                                                                # the lane skipped a run: its 0 is no number

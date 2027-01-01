@@ -314,3 +314,8 @@ apart keeps waiting, as the rule says ('7 days after the LAST').
 ## 2026-12-25: "Seoul Opens the Door", paper only (rm/seoul.py inside the inventions' 5-minute lane)
 - Independent Opus 5.6 review, two passes. Finding: REAL, fair expectation +0.7 to +0.9% a trade. Code, first pass NOT SAFE (HIGH: no time limit, late fills from before the decision; MEDIUM: a share or another coin with the same ticker, the decision's moment; LOW: spread, health noise): all six fixed with tests. Second pass SAFE TO PUSH; its two remaining MEDIUM points (an unanswered Bitcoin price dropped an opening, the silence counter) fixed afterwards with a test, not re-reviewed. Known: volume and spread are read minutes after the fill price.
 - Touches no key, no real account, no Blitz, no Arbiter. A fault in it leaves the other ideas' record alone (tested).
+
+## 2027-01-01 · Joining price of the two paper 5x pots (rm/fivex.py, rm/fivexl.py)
+- Why: changes how a paper trade is booked.
+- Reviewer: independent Opus 5.6, read-only. Arithmetic right, no strategy rule changed. Found two: a trade whose stop was hit before the pot joined got the minutes after it as a gift; a lane that skips a run would show its 0 as a number.
+- Changed the change: yes, both fixed as proposed, each with a test (the fixes were not reviewed a second time). 990 tests green.

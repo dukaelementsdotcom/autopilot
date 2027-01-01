@@ -10,7 +10,7 @@ DISPLAY  the public page answers, is fresh, and ITS OWN script gives the same do
 import json, os, re, shutil, subprocess, sys, tempfile, time
 import rm.fivex as F, rm.inventions as I, rm.sheriff as SF
 LANES = ("sheriff", "draft", "liquid", "fivex", "fivexl", "netshield"); POTS = {"fivex": ("The 5x Run", ("sheriff", "draft")), "fivexl": ("The 5x Run, liquid", ("sheriff", "liquid"))}
-PAGE, BOOK = "https://dukaelementsdotcom.github.io/autopilot/", "docs_audit/potcheck.jsonl"; MIN, H, DAY, BACK, OFF = 60, 3600, 86400, 27 * 3600, .004
+PAGE, BOOK = "https://dukaelementsdotcom.github.io/autopilot/", "docs_audit/potcheck.jsonl"; MIN, H, DAY, BACK, OFF = 60, 3600, 86400, 27 * 3600, .004; JOINFIX = 1798833600      # Jan 1 2027, 20:00 UTC: from here on a pot joins at the price of that moment
 
 def key(l, p): return f"{l}|{p['c']}|{p['at']}"
 def data(S, now):
@@ -75,6 +75,29 @@ def prices(lane, L, now, bars=I.candles, fund=SF.toll):
             if now > p["out"] + 30 * MIN: bad.append(f"{c}: should have closed at {SF.hm(p['out'])}")
     return [(not bad, f"{lane}: " + ("; ".join(bad) or f"{seen} open and lately closed trades agree with Bitget's minutes"))]
 
+def joins(name, S, feeds, L, now, bars=I.candles):
+    """did the pot join every trade at the price of that moment? (Jan 1 2027: it often used one about four minutes old, and this check did not look)"""
+    who = {v: k for k, v in F.LANES.items()}; bad, seen, shut, opened = [], 0, {}, []
+    for x in S["log"]:                                                                     # newest first: a closing is met before its opening
+        m = re.match(r"closed (\S+): ([+-][\d.]+)%", x["text"]); o = re.match(r"(?:bought|shorted) \S+ of (\S+) with its shield \((.+?)\)(?:, ([\d.]+)% for its size)?", x["text"])
+        if m: shut.setdefault(m[1], []).append(float(m[2]) / 100)
+        if o: q = shut.get(o[1]); opened.append((x["t"], o[1], who.get(o[2]), float(o[3] or 0) / 100, q.pop() if q else None))
+    for t, c, l, slip, r in opened:
+        if l not in feeds or t < max(JOINFIX, now - BACK): continue
+        p = next((p for p in L[l]["open"] + L[l]["closed"] if p["c"] == c and p["at"] <= t <= p["at"] + F.SEEN), None); k = p and S["open"].get(key(l, p))
+        if not p or (not k and (r is None or not p.get("exit"))): continue
+        base = k["base"] if k else p["r"] - r - slip
+        if p.get("exit", now) <= t:                                                          # over before the pot joined: it counts with its lane's whole result
+            seen += 1
+            if not k and abs(base) > .0005: bad.append(f"{c}: over in its lane before the pot joined, but not booked with its lane's result")
+            continue
+        try: B = [b for b in bars(c, "1m", t // MIN * MIN - 2 * MIN, t // MIN * MIN + 2 * MIN)]
+        except Exception as e: bad.append(f"{c}: Bitget's minutes could not be read ({type(e).__name__})"); continue
+        if not B: bad.append(f"{c}: Bitget has no minutes for it"); continue
+        w = sorted(p["s"] * (q / p["in"] - 1) for q in (min(b[3] for b in B), max(b[2] for b in B))); seen += 1
+        if not w[0] - .008 <= base <= w[1] + .008: bad.append(f"{c}: joined at {SF.hm(t)} as if it had made {100 * base:.2f}% by then, Bitget says {100 * w[0]:.2f} to {100 * w[1]:.2f}%")      # 0.8%: what the shield can do in those minutes
+    return [(not bad, f"{name}: " + ("; ".join(bad) or f"{seen} trades of the last day joined at the price of that moment"))]
+
 def dollars(o, x, P):
     """one open trade in dollars, the way the card must show it"""
     return o["usd"] * (o["s"] * (P[o["c"]] / x["in"] - 1) - o["s"] * SF.shield(x["ten"], [P[c] for c in SF.TEN]) - F.OPENCOST - o["off"])
@@ -109,7 +132,7 @@ def main(save=False):
         try: R.extend(fn())
         except Exception as e: R.append((False, f"a check itself failed: {type(e).__name__}: {str(e)[:160]}"))
     part(lambda: data(S, now))
-    for k, (name, feeds) in POTS.items(): part(lambda: money(name, S[k], (old.get("pots") or {}).get(k))); part(lambda: pot(name, S[k], feeds, S, now))
+    for k, (name, feeds) in POTS.items(): part(lambda: money(name, S[k], (old.get("pots") or {}).get(k))); part(lambda: pot(name, S[k], feeds, S, now)); part(lambda: joins(name, S[k], ("sheriff", "draft") if k == "fivex" else ("sheriff",), S, now))
     for l in ("sheriff", "draft", "liquid"): part(lambda: prices(l, S[l], now))
     def page():
         Q = I.quotes(I.get("tickers")); P = {c: (q[0] + q[1]) / 2 for c, q in Q.items()}
